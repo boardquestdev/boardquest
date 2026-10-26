@@ -217,7 +217,7 @@ export function Sidebar({
   return (
     <UISidebar
       collapsible="icon"
-      className="font-sans bg-card text-foreground border-none"
+      className="font-sans bg-background/95 text-foreground border-none"
     >
       {/* ── 1. Brand Header ── */}
       <SidebarHeader className="p-2.5 pb-0.5 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:mb-1 group-data-[collapsible=icon]:pt-2.5">

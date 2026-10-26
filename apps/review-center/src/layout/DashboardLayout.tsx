@@ -7,6 +7,7 @@ import { SystemSearchBar } from "@/components/custom/search/SystemSearchBar";
 import { NotificationDropdown } from "@/features/notifications";
 import { FirstLoginDialog } from "@/features/auth";
 import useNotificationStream from "@/hooks/useNotificationStream";
+import { cn } from "@/lib/utils";
 
 export function DashboardLayout() {
   useNotificationStream();
@@ -27,7 +28,8 @@ export function DashboardLayout() {
       <Sidebar />
 
       <main className="flex flex-col flex-1 w-full bg-background h-screen overflow-hidden p-0 md:p-2 md:ps-0">
-        <div className="h-10 sm:h-11 px-3 bg-card border-border flex items-center justify-between shrink-0 sticky top-0 z-10">
+        {/* Top Header Bar matching admin */}
+        <div className="h-10 sm:h-11 px-3 bg-background border-border/70 flex items-center justify-between shrink-0 sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
             <SidebarTrigger />
             <div className="hidden md:flex items-center gap-2.5">
@@ -40,15 +42,24 @@ export function DashboardLayout() {
             <NotificationDropdown />
           </div>
         </div>
+
+        {/* Content Container matching admin with rounded-xl border and centered scrollable content */}
         <div className="md:border md:border-border h-full rounded-xl overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
           <div
-            className={`flex-1 min-h-0 min-w-0 flex flex-col ${
-              isCalendarRoute
-                ? "overflow-hidden"
-                : "overflow-y-auto p-3 sm:p-4 md:p-5"
-            }`}
+            className={cn(
+              "flex-1 min-h-0 min-w-0 flex flex-col",
+              isCalendarRoute ? "overflow-hidden" : "overflow-y-auto"
+            )}
           >
-            <Outlet />
+            {isCalendarRoute ? (
+              <div className="flex-1 min-h-0 h-full w-full flex flex-col overflow-hidden p-3 sm:p-4">
+                <Outlet />
+              </div>
+            ) : (
+              <div className="w-full max-w-6xl mx-auto p-4 md:p-6 flex-1 flex flex-col">
+                <Outlet />
+              </div>
+            )}
           </div>
         </div>
       </main>

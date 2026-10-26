@@ -231,6 +231,17 @@ export const QUICK_COLOR_SWATCHES = [
   { label: "Slate", hex: "#334155" },
 ];
 
+export function toValidColorPickerHex(hex?: string, fallback = "#800000"): string {
+  if (!hex) return fallback;
+  let clean = hex.trim();
+  if (!clean.startsWith("#")) clean = `#${clean}`;
+  if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean;
+  if (/^#[0-9A-Fa-f]{3}$/.test(clean)) {
+    return `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
+  }
+  return fallback;
+}
+
 export function isLightColor(hex: string): boolean {
   let cleanHex = hex.replace("#", "");
   if (cleanHex.length === 3) {

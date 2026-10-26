@@ -8,20 +8,12 @@ import { Button } from "@/components/ui/button";
 export interface SettingsHeaderProps {
   name?: string;
   email?: string;
-  companyName?: string;
-  location?: string;
-  role?: string;
-  status?: string;
   onBack?: () => void;
 }
 
 export function SettingsHeader({
   name,
   email,
-  companyName,
-  location = "Philippines",
-  role = "Review Center Partner",
-  status = "ACTIVE",
   onBack,
 }: SettingsHeaderProps) {
   const navigate = useNavigate();
@@ -73,23 +65,11 @@ export function SettingsHeader({
               <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight capitalize truncate">
                 {displayName}
               </h1>
-              <Badge variant="success">
-                {status}
-              </Badge>
-              <Badge variant="secondary">
-                {role}
-              </Badge>
             </div>
 
             {/* Subtitle: Email, Institution, Location */}
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-medium">
               <span className="truncate">{email || "representative@reviewcenter.com"}</span>
-              <span>•</span>
-              <span className="font-semibold text-primary">
-                {companyName || "Review Center Partner"}
-              </span>
-              <span>•</span>
-              <span>{location}</span>
             </div>
           </div>
         </div>

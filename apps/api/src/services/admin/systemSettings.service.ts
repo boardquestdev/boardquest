@@ -60,7 +60,7 @@ export async function updateSystemSettingsService(
         reviewCenterThemeId: data.reviewCenterThemeId ?? DEFAULT_SETTINGS.reviewCenterThemeId,
         reviewCenterCustomColor: data.reviewCenterCustomColor !== undefined ? data.reviewCenterCustomColor : null,
         updatedBy: userIdentifier,
-      },
+      } as any,
     });
   } else {
     settings = await prisma.systemSettings.update({
@@ -74,7 +74,7 @@ export async function updateSystemSettingsService(
         ...(data.reviewCenterThemeId !== undefined && { reviewCenterThemeId: data.reviewCenterThemeId }),
         ...(data.reviewCenterCustomColor !== undefined && { reviewCenterCustomColor: data.reviewCenterCustomColor }),
         updatedBy: userIdentifier,
-      },
+      } as any,
     });
   }
 
@@ -106,7 +106,7 @@ export async function resetSystemSettingsService(
       data: {
         ...DEFAULT_SETTINGS,
         updatedBy: userIdentifier,
-      },
+      } as any,
     });
   } else {
     settings = await prisma.systemSettings.update({
@@ -114,7 +114,7 @@ export async function resetSystemSettingsService(
       data: {
         ...DEFAULT_SETTINGS,
         updatedBy: userIdentifier,
-      },
+      } as any,
     });
   }
 

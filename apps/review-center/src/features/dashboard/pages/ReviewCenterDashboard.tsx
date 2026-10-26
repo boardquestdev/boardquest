@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import DashboardHeader from "../components/DashboardHeader";
-import DashboardKpiGrid from "../components/DashboardKpiGrid";
 import SubjectPassRateAnalytics from "../components/SubjectPassRateAnalytics";
 import { ErrorBoundary } from "@/components/custom/ErrorBoundary";
 import { useReviewSchedules } from "@/features/schedules/api/useCalendar";
@@ -35,14 +34,6 @@ export function ReviewCenterDashboard() {
     <div className="w-full flex-1 flex flex-col space-y-6 font-sans pb-12 animate-in fade-in duration-200">
       {/* Header Profile Greeting */}
       <DashboardHeader />
-
-      {/* KPI Stats Grid with live counts */}
-      <DashboardKpiGrid
-        candidatesCount={candidatesData?.total || candidatesData?.candidates?.length || 0}
-        schedulesCount={schedules.length}
-        averageScore={averageScore}
-        activeSchoolYear={activeSchoolYear}
-      />
 
       {/* Subject Passing Rates Graphs with error boundary */}
       <ErrorBoundary fallbackTitle="Unable to load subject pass rate analytics">

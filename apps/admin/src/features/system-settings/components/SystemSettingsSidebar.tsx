@@ -98,7 +98,7 @@ export function SystemSettingsSidebar({
           title="Back to main menu"
         >
           <ChevronLeft size={14} className="shrink-0" />
-          <span>Back to Main Menu</span>
+          <span>System Settings</span>
         </button>
       )}
 

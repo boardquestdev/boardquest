@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSystemSettingsStore } from "../store/systemSettingsStore";
-import { REVIEW_CENTER_THEME_PRESETS, QUICK_COLOR_SWATCHES } from "../utils/themeUtils";
+import { REVIEW_CENTER_THEME_PRESETS, QUICK_COLOR_SWATCHES, toValidColorPickerHex } from "../utils/themeUtils";
 import { showFeedback } from "@/components/modal";
 
 export default function ReviewCenterThemeSettingsCard() {
@@ -145,25 +145,22 @@ export default function ReviewCenterThemeSettingsCard() {
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
-              <input
-                ref={colorPickerRef}
-                type="color"
-                value={customHex}
-                onChange={(e) => {
-                  setCustomHex(e.target.value);
-                  handleApplyCustom(e.target.value);
-                }}
-                className="sr-only"
-              />
-              <button
-                type="button"
-                onClick={() => colorPickerRef.current?.click()}
-                className="size-9 rounded-xl border border-border/80 shadow-2xs flex items-center justify-center p-1 cursor-pointer hover:scale-105 transition-transform"
-                style={{ backgroundColor: customHex }}
-                title="Open system color picker"
+              <label
+                className="relative size-9 rounded-xl border border-border/80 shadow-2xs flex items-center justify-center p-1 cursor-pointer hover:scale-105 transition-transform overflow-hidden ring-1 ring-border/50"
+                style={{ backgroundColor: toValidColorPickerHex(customHex, "#18181b") }}
+                title="Click to open system color picker"
               >
-                <Pipette size={14} className="text-white drop-shadow-sm" />
-              </button>
+                <input
+                  type="color"
+                  value={toValidColorPickerHex(customHex, "#18181b")}
+                  onChange={(e) => {
+                    setCustomHex(e.target.value);
+                    handleApplyCustom(e.target.value);
+                  }}
+                  className="absolute inset-0 size-full opacity-0 cursor-pointer"
+                />
+                <Pipette size={14} className="text-white drop-shadow-sm pointer-events-none" />
+              </label>
             </div>
           </div>
 

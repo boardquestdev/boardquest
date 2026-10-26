@@ -129,8 +129,6 @@ export function SettingsPage() {
       <SettingsHeader
         name={user?.name || name}
         email={user?.email}
-        companyName={user?.companyName || user?.reviewCenter?.name || companyName}
-        location={user?.location || user?.reviewCenter?.location || location}
       />
 
       {/* 2. Standardized Navigation Tabs & Content */}
