@@ -8,146 +8,49 @@ import { UserRole } from "@/types/question";
 import { useSystemSettingsStore } from "@/features/system-settings";
 
 // Lazy-loaded page components for optimal bundle splitting
-const LoginPage = lazy(() =>
-  import("@/features/auth").then((m) => ({ default: m.LoginPage })),
-);
-const ForgotPasswordPage = lazy(() =>
-  import("@/features/auth").then((m) => ({ default: m.ForgotPasswordPage })),
-);
-const ResetPasswordPage = lazy(() =>
-  import("@/features/auth").then((m) => ({ default: m.ResetPasswordPage })),
-);
-const Dashboard = lazy(() =>
-  import("@/features/dashboard").then((m) => ({ default: m.Dashboard })),
-);
+const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPasswordPage"));
+const Dashboard = lazy(() => import("@/features/dashboard/pages/Dashboard"));
 
-const FacultyManagement = lazy(() =>
-  import("@/features/users").then((m) => ({ default: m.UserManagement })),
-);
-const AddFacultyMember = lazy(() =>
-  import("@/features/users").then((m) => ({ default: m.AddUser })),
-);
-const ViewFacultyMember = lazy(() =>
-  import("@/features/users").then((m) => ({ default: m.ViewUser })),
-);
+const FacultyManagement = lazy(() => import("@/features/users/pages/UserManagement"));
+const AddFacultyMember = lazy(() => import("@/features/users/pages/AddUser"));
+const ViewFacultyMember = lazy(() => import("@/features/users/pages/ViewUser"));
 
-const StudentManagement = lazy(() =>
-  import("@/features/students").then((m) => ({ default: m.StudentManagement })),
-);
-const EnrollStudentPage = lazy(() =>
-  import("@/features/students").then((m) => ({ default: m.EnrollStudentPage })),
-);
-const ViewStudent = lazy(() =>
-  import("@/features/students").then((m) => ({ default: m.ViewStudent })),
-);
-const ExportStudentsPdfPage = lazy(() =>
-  import("@/features/students").then((m) => ({
-    default: m.ExportStudentsPdfPage,
-  })),
-);
+const StudentManagement = lazy(() => import("@/features/students/pages/StudentManagement"));
+const EnrollStudentPage = lazy(() => import("@/features/students/pages/EnrollStudentPage"));
+const ViewStudent = lazy(() => import("@/features/students/pages/ViewStudent"));
+const ExportStudentsPdfPage = lazy(() => import("@/features/students/pages/ExportStudentsPdfPage"));
 
-const ReviewCenterManagement = lazy(() =>
-  import("@/features/review-center").then((m) => ({
-    default: m.ReviewCenterManagement,
-  })),
-);
-const ReviewCenterDetailsPage = lazy(() =>
-  import("@/features/review-center").then((m) => ({
-    default: m.ReviewCenterDetailsPage,
-  })),
-);
-const CalendarManagement = lazy(() =>
-  import("@/features/review-center").then((m) => ({
-    default: m.CalendarManagement,
-  })),
-);
-const ExportReviewCenterPdfPage = lazy(() =>
-  import("@/features/review-center").then((m) => ({
-    default: m.ExportReviewCenterPdfPage,
-  })),
-);
-const LogsManagement = lazy(() =>
-  import("@/features/logs").then((m) => ({ default: m.LogsManagement })),
-);
-const NotificationsPage = lazy(() =>
-  import("@/features/notifications").then((m) => ({ default: m.NotificationsPage })),
-);
+const ReviewCenterManagement = lazy(() => import("@/features/review-center/pages/ReviewCenterManagement"));
+const ReviewCenterDetailsPage = lazy(() => import("@/features/review-center/pages/ReviewCenterDetailsPage"));
+const CalendarManagement = lazy(() => import("@/features/review-center/pages/CalendarManagement"));
+const ExportReviewCenterPdfPage = lazy(() => import("@/features/review-center/pages/ExportReviewCenterPdfPage"));
+const LogsManagement = lazy(() => import("@/features/logs/pages/LogsManagement"));
+const NotificationsPage = lazy(() => import("@/features/notifications/pages/NotificationsPage"));
 
-const SubjectManagement = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.SubjectManagement,
-  })),
-);
-const SubjectDetailsPage = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.SubjectDetailsPage,
-  })),
-);
-const SubjectTopicsPage = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.SubjectTopicsPage,
-  })),
-);
+const SubjectManagement = lazy(() => import("@/features/question-bank/pages/SubjectManagement"));
+const SubjectDetailsPage = lazy(() => import("@/features/question-bank/pages/SubjectDetailsPage"));
+const SubjectTopicsPage = lazy(() => import("@/features/question-bank/pages/SubjectTopicsPage"));
 
-const MyQuestions = lazy(() =>
-  import("@/features/question-bank").then((m) => ({ default: m.MyQuestions })),
-);
-const ReviewQuestions = lazy(() =>
-  import("@/features/question-bank").then((m) => ({ default: m.ReviewQuestions })),
-);
-const SharedLibrary = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.SharedLibrary,
-  })),
-);
-const AddQuestion = lazy(() =>
-  import("@/features/question-bank").then((m) => ({ default: m.AddQuestion })),
-);
-const ViewQuestion = lazy(() =>
-  import("@/features/question-bank").then((m) => ({ default: m.ViewQuestion })),
-);
-const AddedQuestionUsingCSV = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.AddedQuestionUsingCSV,
-  })),
-);
-const FacultyEncodingTracker = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.FacultyEncodingTracker,
-  })),
-);
-const ExportQuestionsPdfPage = lazy(() =>
-  import("@/features/question-bank").then((m) => ({
-    default: m.ExportQuestionsPdfPage,
-  })),
-);
+const MyQuestions = lazy(() => import("@/features/question-bank/pages/MyQuestions"));
+const ReviewQuestions = lazy(() => import("@/features/question-bank/pages/ReviewQuestions"));
+const SharedLibrary = lazy(() => import("@/features/question-bank/pages/SharedLibrary"));
+const AddQuestion = lazy(() => import("@/features/question-bank/pages/AddQuestion"));
+const ViewQuestion = lazy(() => import("@/features/question-bank/pages/ViewQuestion"));
+const AddedQuestionUsingCSV = lazy(() => import("@/features/question-bank/pages/AddedQuestionUsingCSV"));
+const FacultyEncodingTracker = lazy(() => import("@/features/question-bank/pages/FacultyEncodingTracker"));
+const ExportQuestionsPdfPage = lazy(() => import("@/features/question-bank/pages/ExportQuestionsPdfPage"));
 
+const Analytics = lazy(() => import("@/features/analytics/pages/AnalyticsPage"));
+const GameManagementPage = lazy(() => import("@/features/game-management/pages/GameManagementPage"));
+const LeaderboardPage = lazy(() => import("@/features/leaderboard/pages/LeaderboardPage"));
+const Settings = lazy(() => import("@/features/settings/pages/Settings"));
+const ProfileSettings = lazy(() => import("@/features/settings/pages/ProfileSettings"));
+const SystemSettingsPage = lazy(() => import("@/features/system-settings/pages/SystemSettingsPage"));
 
-const Analytics = lazy(() =>
-  import("@/features/analytics").then((m) => ({ default: m.Analytics })),
-);
-const GameManagementPage = lazy(() =>
-  import("@/features/game-management").then((m) => ({ default: m.GameManagementPage })),
-);
-const LeaderboardPage = lazy(() =>
-  import("@/features/leaderboard").then((m) => ({ default: m.LeaderboardPage })),
-);
-const Settings = lazy(() =>
-  import("@/features/settings").then((m) => ({ default: m.Settings })),
-);
-const ProfileSettings = lazy(() =>
-  import("@/features/settings").then((m) => ({ default: m.ProfileSettings })),
-);
-const SystemSettingsPage = lazy(() =>
-  import("@/features/system-settings").then((m) => ({ default: m.SystemSettingsPage })),
-);
-
-const Missing = lazy(() =>
-  import("@/features/misc").then((m) => ({ default: m.Missing })),
-);
-const Unauthorized = lazy(() =>
-  import("@/features/misc").then((m) => ({ default: m.Unauthorized })),
-);
+const Missing = lazy(() => import("@/features/misc/pages/Missing"));
+const Unauthorized = lazy(() => import("@/features/misc/pages/Unauthorized"));
 
 function PageFallback() {
   return (

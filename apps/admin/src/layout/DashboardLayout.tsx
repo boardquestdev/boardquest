@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/custom/sidebar/Sidebar";
 import useAuth from "../hooks/useAuth";
@@ -12,6 +13,15 @@ import { SystemSearchBar } from "../components/custom/search/SystemSearchBar";
 import usePusherNotifications from "../hooks/usePusherNotifications";
 import { FirstLoginDialog } from "@/features/auth";
 import { useCalendarStore } from "@/features/review-center/components/calendar";
+
+function DashboardContentFallback() {
+  return (
+    <div className="w-full flex-1 flex flex-col items-center justify-center p-12 text-muted-foreground gap-3">
+      <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <span className="text-xs font-semibold animate-pulse">Loading view...</span>
+    </div>
+  );
+}
 
 const sidebarMenuMap: Record<string, any[]> = {
   superadmin: superAdminNavItem,
@@ -58,7 +68,9 @@ function DashboardLayout() {
         </div>
         <div className="md:border md:border-border h-full rounded-xl overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
           <div className="flex-1 min-h-0 min-w-0 overflow-y-auto flex flex-col">
-            <Outlet />
+            <Suspense fallback={<DashboardContentFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </div>
       </main>

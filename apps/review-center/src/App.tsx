@@ -18,46 +18,42 @@ const ResetPasswordPage = lazy(
   () => import("@/features/auth/pages/ReviewCenterResetPasswordPage")
 );
 
-const Dashboard = lazy(() =>
-  import("@/features/dashboard").then((m) => ({ default: m.Dashboard })),
+const Dashboard = lazy(
+  () => import("@/features/dashboard/pages/ReviewCenterDashboard")
 );
-const SchoolYearsPage = lazy(() =>
-  import("@/features/students").then((m) => ({ default: m.SchoolYearsPage })),
+const SchoolYearsPage = lazy(
+  () => import("@/features/students/pages/SchoolYearsPage")
 );
-const SchoolYearStudentsPage = lazy(() =>
-  import("@/features/students").then((m) => ({
-    default: m.SchoolYearStudentsPage,
-  })),
+const SchoolYearStudentsPage = lazy(
+  () => import("@/features/students/pages/SchoolYearStudentsPage")
 );
-const AddStudentsPage = lazy(() =>
-  import("@/features/students").then((m) => ({
-    default: m.AddStudentsPage,
-  })),
+const AddStudentsPage = lazy(
+  () => import("@/features/students/pages/AddStudentsPage")
 );
-const SchedulesPage = lazy(() =>
-  import("@/features/schedules").then((m) => ({ default: m.SchedulesPage })),
+const SchedulesPage = lazy(
+  () => import("@/features/schedules/pages/SchedulesPage")
 );
-const ScoresDashboardPage = lazy(() =>
-  import("@/features/scores").then((m) => ({ default: m.ScoresDashboardPage })),
+const ScoresDashboardPage = lazy(
+  () => import("@/features/scores/pages/ScoresDashboardPage")
 );
-const SubjectScoresPage = lazy(() =>
-  import("@/features/scores").then((m) => ({ default: m.SubjectScoresPage })),
+const SubjectScoresPage = lazy(
+  () => import("@/features/scores/pages/SubjectScoresPage")
 );
-const AssessmentScoresPage = lazy(() =>
-  import("@/features/scores").then((m) => ({ default: m.AssessmentScoresPage })),
+const AssessmentScoresPage = lazy(
+  () => import("@/features/scores/pages/AssessmentScoresPage")
 );
-const SettingsPage = lazy(() =>
-  import("@/features/settings").then((m) => ({ default: m.SettingsPage })),
+const SettingsPage = lazy(
+  () => import("@/features/settings/pages/SettingsPage")
 );
-const NotificationsPage = lazy(() =>
-  import("@/features/notifications").then((m) => ({ default: m.NotificationsPage })),
+const NotificationsPage = lazy(
+  () => import("@/features/notifications/pages/NotificationsPage")
 );
 
-const Missing = lazy(() =>
-  import("@/features/misc").then((m) => ({ default: m.Missing })),
+const Missing = lazy(
+  () => import("@/features/misc/pages/Missing")
 );
-const Unauthorized = lazy(() =>
-  import("@/features/misc").then((m) => ({ default: m.Unauthorized })),
+const Unauthorized = lazy(
+  () => import("@/features/misc/pages/Unauthorized")
 );
 
 import { Navigate } from "react-router-dom";

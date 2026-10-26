@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "@/components/custom/sidebar/Sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -8,6 +9,15 @@ import { NotificationDropdown } from "@/features/notifications";
 import { FirstLoginDialog } from "@/features/auth";
 import useNotificationStream from "@/hooks/useNotificationStream";
 import { cn } from "@/lib/utils";
+
+function DashboardContentFallback() {
+  return (
+    <div className="w-full flex-1 flex flex-col items-center justify-center p-12 text-muted-foreground gap-3">
+      <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <span className="text-xs font-semibold animate-pulse">Loading view...</span>
+    </div>
+  );
+}
 
 export function DashboardLayout() {
   useNotificationStream();
@@ -51,15 +61,17 @@ export function DashboardLayout() {
               isCalendarRoute ? "overflow-hidden" : "overflow-y-auto"
             )}
           >
-            {isCalendarRoute ? (
-              <div className="flex-1 min-h-0 h-full w-full flex flex-col overflow-hidden p-3 sm:p-4">
-                <Outlet />
-              </div>
-            ) : (
-              <div className="w-full max-w-6xl mx-auto p-4 md:p-6 flex-1 flex flex-col">
-                <Outlet />
-              </div>
-            )}
+            <Suspense fallback={<DashboardContentFallback />}>
+              {isCalendarRoute ? (
+                <div className="flex-1 min-h-0 h-full w-full flex flex-col overflow-hidden p-3 sm:p-4">
+                  <Outlet />
+                </div>
+              ) : (
+                <div className="w-full max-w-6xl mx-auto p-4 md:p-6 flex-1 flex flex-col">
+                  <Outlet />
+                </div>
+              )}
+            </Suspense>
           </div>
         </div>
       </main>

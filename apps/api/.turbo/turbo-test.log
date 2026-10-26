@@ -1,31 +1,31 @@
 $ jest
-PASS src/__tests__/encodingQuotaRestriction.test.ts (12.27 s)
-PASS src/__tests__/systemSettings.test.ts (12.289 s)
-PASS src/__tests__/rcNotification.test.ts (12.298 s)
-PASS src/__tests__/schedule.test.ts (12.471 s)
-PASS src/__tests__/game.test.ts (12.695 s)
-PASS src/__tests__/candidate.test.ts (12.728 s)
-PASS src/__tests__/assessmentRoute.test.ts (12.742 s)
-PASS src/__tests__/reviewCenter.test.ts (12.965 s)
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/notification.test.ts
+PASS src/__tests__/systemSettings.test.ts (14.162 s)
+PASS src/__tests__/rcNotification.test.ts (14.181 s)
+PASS src/__tests__/schedule.test.ts (14.243 s)
+PASS src/__tests__/game.test.ts (14.952 s)
+PASS src/__tests__/candidate.test.ts (14.982 s)
+PASS src/__tests__/assessmentRoute.test.ts (14.987 s)
+PASS src/__tests__/calendar.test.ts
+PASS src/__tests__/reviewCenter.test.ts (15.108 s)
 PASS src/__tests__/analytics.test.ts
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/logs.test.ts
 PASS src/__tests__/upload.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
 PASS src/__tests__/questionCommentReview.test.ts
 PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/user.test.ts
-PASS src/__tests__/auth.test.ts (13.667 s)
-PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/logs.test.ts
 PASS src/__tests__/assessment.test.ts
-PASS src/__tests__/calendar.test.ts
+PASS src/__tests__/user.test.ts
+PASS src/__tests__/encodingQuotaRestriction.test.ts (16 s)
 PASS src/__tests__/reviewCenterAuth.test.ts
-PASS src/__tests__/student.test.ts (13.794 s)
-PASS src/__tests__/question.test.ts (13.898 s)
+PASS src/__tests__/auth.test.ts (16.279 s)
+PASS src/__tests__/student.test.ts (16.292 s)
+PASS src/__tests__/question.test.ts (16.585 s)
 
 Test Suites: 23 passed, 23 total
 Tests:       237 passed, 237 total
 Snapshots:   0 total
-Time:        15.441 s, estimated 39 s
+Time:        17.804 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
