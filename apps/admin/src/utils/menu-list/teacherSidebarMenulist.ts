@@ -49,6 +49,11 @@ export const teacherNavItem: NavItemProps[] = [
         path: "/student-management",
         icon: "GraduationCap",
       },
+      {
+        title: "Leaderboards",
+        path: "/leaderboards",
+        icon: "Trophy",
+      },
     ],
   },
   {

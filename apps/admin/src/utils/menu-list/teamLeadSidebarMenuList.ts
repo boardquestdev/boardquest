@@ -8,7 +8,7 @@ export const teamLeadNavItem: NavItemProps[] = [
         title: "Dashboard",
         path: "/",
         icon: "LayoutDashboard",
-      }, 
+      },
     ],
   },
   {
@@ -19,7 +19,7 @@ export const teamLeadNavItem: NavItemProps[] = [
         path: "/faculty-management",
         icon: "Users",
       },
-    ]
+    ],
   },
   {
     sideBarCategoryName: "LEARNING MANAGEMENT",

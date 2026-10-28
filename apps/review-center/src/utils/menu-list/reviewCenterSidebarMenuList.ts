@@ -1,4 +1,7 @@
-import type { NavItemProps, NavContentProps } from "../../types/sidebarMenuItems";
+import type {
+  NavItemProps,
+  NavContentProps,
+} from "../../types/sidebarMenuItems";
 
 export const reviewCenterNavItem: NavItemProps[] = [
   {

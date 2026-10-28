@@ -55,8 +55,8 @@ export function HeaderBreadcrumb() {
             (/^[0-9a-fA-F]{24}$/.test(value)
               ? "Scores & Roster"
               : /^\d{4}-\d{4}$/.test(value)
-              ? `S.Y. ${value}`
-              : decodeURIComponent(value));
+                ? `S.Y. ${value}`
+                : decodeURIComponent(value));
 
           return (
             <React.Fragment key={to}>

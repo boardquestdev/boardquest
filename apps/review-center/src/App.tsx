@@ -9,59 +9,60 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Lazy-loaded page components for optimal bundle splitting
 const LoginPage = lazy(
-  () => import("@/features/auth/pages/ReviewCenterLoginPage")
+  () => import("@/features/auth/pages/ReviewCenterLoginPage"),
 );
 const ForgotPasswordPage = lazy(
-  () => import("@/features/auth/pages/ReviewCenterForgotPasswordPage")
+  () => import("@/features/auth/pages/ReviewCenterForgotPasswordPage"),
 );
 const ResetPasswordPage = lazy(
-  () => import("@/features/auth/pages/ReviewCenterResetPasswordPage")
+  () => import("@/features/auth/pages/ReviewCenterResetPasswordPage"),
 );
 
 const Dashboard = lazy(
-  () => import("@/features/dashboard/pages/ReviewCenterDashboard")
+  () => import("@/features/dashboard/pages/ReviewCenterDashboard"),
 );
 const SchoolYearsPage = lazy(
-  () => import("@/features/students/pages/SchoolYearsPage")
+  () => import("@/features/students/pages/SchoolYearsPage"),
 );
 const SchoolYearStudentsPage = lazy(
-  () => import("@/features/students/pages/SchoolYearStudentsPage")
+  () => import("@/features/students/pages/SchoolYearStudentsPage"),
 );
 const AddStudentsPage = lazy(
-  () => import("@/features/students/pages/AddStudentsPage")
+  () => import("@/features/students/pages/AddStudentsPage"),
 );
 const SchedulesPage = lazy(
-  () => import("@/features/schedules/pages/SchedulesPage")
+  () => import("@/features/schedules/pages/SchedulesPage"),
 );
 const ScoresDashboardPage = lazy(
-  () => import("@/features/scores/pages/ScoresDashboardPage")
+  () => import("@/features/scores/pages/ScoresDashboardPage"),
 );
 const SubjectScoresPage = lazy(
-  () => import("@/features/scores/pages/SubjectScoresPage")
+  () => import("@/features/scores/pages/SubjectScoresPage"),
 );
 const AssessmentScoresPage = lazy(
-  () => import("@/features/scores/pages/AssessmentScoresPage")
+  () => import("@/features/scores/pages/AssessmentScoresPage"),
 );
 const SettingsPage = lazy(
-  () => import("@/features/settings/pages/SettingsPage")
+  () => import("@/features/settings/pages/SettingsPage"),
 );
 const NotificationsPage = lazy(
-  () => import("@/features/notifications/pages/NotificationsPage")
+  () => import("@/features/notifications/pages/NotificationsPage"),
 );
 
-const Missing = lazy(
-  () => import("@/features/misc/pages/Missing")
-);
-const Unauthorized = lazy(
-  () => import("@/features/misc/pages/Unauthorized")
-);
+const Missing = lazy(() => import("@/features/misc/pages/Missing"));
+const Unauthorized = lazy(() => import("@/features/misc/pages/Unauthorized"));
 
 import { Navigate } from "react-router-dom";
 import { useActiveSchoolYear } from "@/context/SchoolYearContext";
 
 function NavigateToActiveSchoolYear() {
   const { activeSchoolYear } = useActiveSchoolYear();
-  return <Navigate to={`/candidates/${encodeURIComponent(activeSchoolYear)}`} replace />;
+  return (
+    <Navigate
+      to={`/candidates/${encodeURIComponent(activeSchoolYear)}`}
+      replace
+    />
+  );
 }
 
 function PageFallback() {
@@ -99,8 +100,14 @@ function App() {
                 >
                   <Route index element={<Dashboard />} />
                   <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="candidates" element={<NavigateToActiveSchoolYear />} />
-                  <Route path="candidates/directory" element={<NavigateToActiveSchoolYear />} />
+                  <Route
+                    path="candidates"
+                    element={<NavigateToActiveSchoolYear />}
+                  />
+                  <Route
+                    path="candidates/directory"
+                    element={<NavigateToActiveSchoolYear />}
+                  />
                   <Route path="candidates/add" element={<AddStudentsPage />} />
                   <Route
                     path="candidates/:schoolYear"
@@ -110,8 +117,14 @@ function App() {
                     path="candidates/:schoolYear/add"
                     element={<AddStudentsPage />}
                   />
-                  <Route path="students" element={<NavigateToActiveSchoolYear />} />
-                  <Route path="students/directory" element={<NavigateToActiveSchoolYear />} />
+                  <Route
+                    path="students"
+                    element={<NavigateToActiveSchoolYear />}
+                  />
+                  <Route
+                    path="students/directory"
+                    element={<NavigateToActiveSchoolYear />}
+                  />
                   <Route path="students/add" element={<AddStudentsPage />} />
                   <Route
                     path="students/:schoolYear"

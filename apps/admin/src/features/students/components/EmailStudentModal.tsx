@@ -165,22 +165,22 @@ export function EmailStudentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden rounded-3xl border-border bg-card shadow-2xl">
+      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-3xl border-border bg-card shadow-2xl">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-primary/10 via-background to-muted p-6 border-b border-border">
+        <div className="bg-gradient-to-r from-primary/10 via-background to-muted p-5 sm:p-6 pr-12 sm:pr-14 border-b border-border shrink-0">
           <DialogHeader className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-primary/15 text-primary">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-primary/15 text-primary shrink-0">
                 <Mail size={18} />
               </div>
-              <div>
-                <DialogTitle className="text-lg font-black tracking-tight text-foreground flex items-center gap-2">
+              <div className="min-w-0">
+                <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground flex flex-wrap items-center gap-2">
                   <span>Reach Out via Email</span>
                   <Badge variant="outline" className="text-[10px] font-bold py-0.5 bg-primary/10 text-primary border-primary/20">
                     Faculty Outreach
                   </Badge>
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
+                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                   Send an official guidance and advising email to your assigned student.
                 </DialogDescription>
               </div>
@@ -189,18 +189,18 @@ export function EmailStudentModal({
 
           {/* Student Profile Card Strip */}
           <div className="mt-4 p-3 rounded-2xl bg-background/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <Avatar className="h-10 w-10 border border-primary/20 bg-primary/10 text-primary shrink-0">
                 <AvatarFallback className="font-bold text-xs uppercase bg-primary/10 text-primary">
                   {student.name.slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="font-bold text-sm text-foreground truncate">{student.name}</span>
                   <Badge
                     variant="outline"
-                    className="text-[9px] font-extrabold px-1.5 py-0 bg-amber-500/10 text-amber-600 border-amber-500/20 rounded-full"
+                    className="text-[9px] font-extrabold px-1.5 py-0 bg-amber-500/10 text-amber-600 border-amber-500/20 rounded-full shrink-0"
                   >
                     Lvl {student.level || 1}
                   </Badge>
@@ -209,7 +209,7 @@ export function EmailStudentModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {student.isFailing || student.academicStanding === "FAILING" ? (
                 <Badge
                   variant="destructive"
@@ -232,76 +232,76 @@ export function EmailStudentModal({
         </div>
 
         {/* Modal Body Form */}
-        <div className="p-6 space-y-4 max-h-[62vh] overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
           {/* Quick Template Picker */}
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-              <Sparkles size={12} className="text-primary" />
+              <Sparkles size={12} className="text-primary shrink-0" />
               <span>Select Communication Template</span>
             </Label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button
                 type="button"
                 onClick={() => applyTemplate("CHECKIN")}
-                className={`p-2 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
                   template === "CHECKIN"
                     ? "border-primary bg-primary/10 text-primary shadow-xs font-bold"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1">
-                  <BookOpen size={12} />
-                  <span>Check-In</span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <BookOpen size={13} className="shrink-0" />
+                  <span className="truncate">Check-In</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal">Study plan review</span>
+                <span className="text-[10px] opacity-80 font-normal truncate">Study plan review</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => applyTemplate("REMEDIAL")}
-                className={`p-2 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
                   template === "REMEDIAL"
                     ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-xs font-bold"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1">
-                  <AlertTriangle size={12} />
-                  <span>Remediation</span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <AlertTriangle size={13} className="shrink-0" />
+                  <span className="truncate">Remediation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal">Weak subjects</span>
+                <span className="text-[10px] opacity-80 font-normal truncate">Weak subjects</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => applyTemplate("CONSULTATION")}
-                className={`p-2 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
                   template === "CONSULTATION"
                     ? "border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-xs font-bold"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1">
-                  <Calendar size={12} />
-                  <span>Consultation</span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Calendar size={13} className="shrink-0" />
+                  <span className="truncate">Consultation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal">1-on-1 meeting</span>
+                <span className="text-[10px] opacity-80 font-normal truncate">1-on-1 meeting</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => applyTemplate("COMMENDATION")}
-                className={`p-2 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
                   template === "COMMENDATION"
                     ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1">
-                  <Sparkles size={12} />
-                  <span>Commend</span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Sparkles size={13} className="shrink-0" />
+                  <span className="truncate">Commendation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal">Praise milestones</span>
+                <span className="text-[10px] opacity-80 font-normal truncate">Praise milestones</span>
               </button>
             </div>
           </div>
@@ -325,11 +325,11 @@ export function EmailStudentModal({
 
           {/* Email Message Textarea */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <Label htmlFor="reachout-message" className="text-xs font-bold text-foreground">
                 Message Body <span className="text-destructive">*</span>
               </Label>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-[11px] text-muted-foreground">
                 Replies will go directly to your faculty email ({currentUser?.email || "advisor email"})
               </span>
             </div>
@@ -340,67 +340,65 @@ export function EmailStudentModal({
                 setMessage(e.target.value);
                 setTemplate("CUSTOM");
               }}
-              rows={6}
+              rows={5}
               placeholder="Write your guidance instructions, feedback, and encouragement..."
-              className="text-xs rounded-xl bg-muted/30 border-border font-sans resize-y leading-relaxed"
+              className="text-xs rounded-xl bg-muted/30 border-border font-sans resize-y leading-relaxed min-h-[120px]"
             />
           </div>
 
-          {/* Optional Video / Consultation Link */}
+          {/* Optional Video / Consultation Link & Focus Subject */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
-              <Label htmlFor="reachout-meeting" className="text-xs font-bold text-foreground flex items-center gap-1">
-                <Video size={12} className="text-blue-500" />
-                <span>Consultation Link (Optional)</span>
+              <Label htmlFor="reachout-meeting" className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <Video size={13} className="text-blue-500 shrink-0" />
+                <span>Consultation Link <span className="text-muted-foreground font-normal">(Optional)</span></span>
               </Label>
               <Input
                 id="reachout-meeting"
                 value={meetingLink}
                 onChange={(e) => setMeetingLink(e.target.value)}
                 placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                className="h-8 text-xs rounded-xl bg-muted/30 border-border"
+                className="h-9 text-xs rounded-xl bg-muted/30 border-border"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="reachout-focus" className="text-xs font-bold text-foreground flex items-center gap-1">
-                <BookOpen size={12} className="text-primary" />
-                <span>Focus Subject (Optional)</span>
+              <Label htmlFor="reachout-focus" className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <BookOpen size={13} className="text-primary shrink-0" />
+                <span>Focus Subject <span className="text-muted-foreground font-normal">(Optional)</span></span>
               </Label>
               <Input
                 id="reachout-focus"
                 value={drillCategory}
                 onChange={(e) => setDrillCategory(e.target.value)}
                 placeholder="e.g. Clinical Chemistry"
-                className="h-8 text-xs rounded-xl bg-muted/30 border-border"
+                className="h-9 text-xs rounded-xl bg-muted/30 border-border"
               />
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="p-4 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           {/* Secondary Action: Open in External Mail Client */}
           <a
             href={getMailtoHref()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 font-semibold transition-colors"
+            className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-semibold transition-colors order-2 sm:order-1"
             title="Open pre-filled draft in your default desktop mail app (Outlook, Apple Mail, etc.)"
           >
-            <ExternalLink size={12} />
+            <ExternalLink size={13} />
             <span>Open in Desktop Mail Client</span>
           </a>
 
           {/* Primary Action Buttons */}
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end order-1 sm:order-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={onClose}
               disabled={sendMutation.isPending}
-              className="h-8 px-3 text-xs rounded-xl cursor-pointer"
+              className="h-9 px-4 text-xs font-semibold rounded-xl cursor-pointer"
             >
               Cancel
             </Button>
@@ -410,11 +408,11 @@ export function EmailStudentModal({
               size="sm"
               onClick={handleSend}
               disabled={sendMutation.isPending}
-              className="h-8 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5"
+              className="h-9 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               {sendMutation.isPending ? (
                 <>
-                  <span className="size-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span className="size-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                   <span>Dispatching...</span>
                 </>
               ) : (

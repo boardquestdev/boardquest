@@ -1,7 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
 import MainLayout from "./layout/MainLayout";
-import { RequireAuth, PersistentSession, RedirectIfAuthenticated } from "@/features/auth";
+import {
+  RequireAuth,
+  PersistentSession,
+  RedirectIfAuthenticated,
+} from "@/features/auth";
 import DashboardLayout from "./layout/DashboardLayout";
 import { GlobalModalContainer } from "@/components/modal";
 import { UserRole } from "@/types/question";
@@ -9,45 +13,101 @@ import { useSystemSettingsStore } from "@/features/system-settings";
 
 // Lazy-loaded page components for optimal bundle splitting
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
-const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
-const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPasswordPage"));
+const ForgotPasswordPage = lazy(
+  () => import("@/features/auth/pages/ForgotPasswordPage"),
+);
+const ResetPasswordPage = lazy(
+  () => import("@/features/auth/pages/ResetPasswordPage"),
+);
 const Dashboard = lazy(() => import("@/features/dashboard/pages/Dashboard"));
 
-const FacultyManagement = lazy(() => import("@/features/users/pages/UserManagement"));
+const FacultyManagement = lazy(
+  () => import("@/features/users/pages/UserManagement"),
+);
 const AddFacultyMember = lazy(() => import("@/features/users/pages/AddUser"));
 const ViewFacultyMember = lazy(() => import("@/features/users/pages/ViewUser"));
 
-const StudentManagement = lazy(() => import("@/features/students/pages/StudentManagement"));
-const EnrollStudentPage = lazy(() => import("@/features/students/pages/EnrollStudentPage"));
+const StudentManagement = lazy(
+  () => import("@/features/students/pages/StudentManagement"),
+);
+const EnrollStudentPage = lazy(
+  () => import("@/features/students/pages/EnrollStudentPage"),
+);
 const ViewStudent = lazy(() => import("@/features/students/pages/ViewStudent"));
-const ExportStudentsPdfPage = lazy(() => import("@/features/students/pages/ExportStudentsPdfPage"));
+const ExportStudentsPdfPage = lazy(
+  () => import("@/features/students/pages/ExportStudentsPdfPage"),
+);
 
-const ReviewCenterManagement = lazy(() => import("@/features/review-center/pages/ReviewCenterManagement"));
-const ReviewCenterDetailsPage = lazy(() => import("@/features/review-center/pages/ReviewCenterDetailsPage"));
-const CalendarManagement = lazy(() => import("@/features/review-center/pages/CalendarManagement"));
-const ExportReviewCenterPdfPage = lazy(() => import("@/features/review-center/pages/ExportReviewCenterPdfPage"));
-const LogsManagement = lazy(() => import("@/features/logs/pages/LogsManagement"));
-const NotificationsPage = lazy(() => import("@/features/notifications/pages/NotificationsPage"));
+const ReviewCenterManagement = lazy(
+  () => import("@/features/review-center/pages/ReviewCenterManagement"),
+);
+const ReviewCenterDetailsPage = lazy(
+  () => import("@/features/review-center/pages/ReviewCenterDetailsPage"),
+);
+const CalendarManagement = lazy(
+  () => import("@/features/review-center/pages/CalendarManagement"),
+);
+const ExportReviewCenterPdfPage = lazy(
+  () => import("@/features/review-center/pages/ExportReviewCenterPdfPage"),
+);
+const LogsManagement = lazy(
+  () => import("@/features/logs/pages/LogsManagement"),
+);
+const NotificationsPage = lazy(
+  () => import("@/features/notifications/pages/NotificationsPage"),
+);
 
-const SubjectManagement = lazy(() => import("@/features/question-bank/pages/SubjectManagement"));
-const SubjectDetailsPage = lazy(() => import("@/features/question-bank/pages/SubjectDetailsPage"));
-const SubjectTopicsPage = lazy(() => import("@/features/question-bank/pages/SubjectTopicsPage"));
+const SubjectManagement = lazy(
+  () => import("@/features/question-bank/pages/SubjectManagement"),
+);
+const SubjectDetailsPage = lazy(
+  () => import("@/features/question-bank/pages/SubjectDetailsPage"),
+);
+const SubjectTopicsPage = lazy(
+  () => import("@/features/question-bank/pages/SubjectTopicsPage"),
+);
 
-const MyQuestions = lazy(() => import("@/features/question-bank/pages/MyQuestions"));
-const ReviewQuestions = lazy(() => import("@/features/question-bank/pages/ReviewQuestions"));
-const SharedLibrary = lazy(() => import("@/features/question-bank/pages/SharedLibrary"));
-const AddQuestion = lazy(() => import("@/features/question-bank/pages/AddQuestion"));
-const ViewQuestion = lazy(() => import("@/features/question-bank/pages/ViewQuestion"));
-const AddedQuestionUsingCSV = lazy(() => import("@/features/question-bank/pages/AddedQuestionUsingCSV"));
-const FacultyEncodingTracker = lazy(() => import("@/features/question-bank/pages/FacultyEncodingTracker"));
-const ExportQuestionsPdfPage = lazy(() => import("@/features/question-bank/pages/ExportQuestionsPdfPage"));
+const MyQuestions = lazy(
+  () => import("@/features/question-bank/pages/MyQuestions"),
+);
+const ReviewQuestions = lazy(
+  () => import("@/features/question-bank/pages/ReviewQuestions"),
+);
+const SharedLibrary = lazy(
+  () => import("@/features/question-bank/pages/SharedLibrary"),
+);
+const AddQuestion = lazy(
+  () => import("@/features/question-bank/pages/AddQuestion"),
+);
+const ViewQuestion = lazy(
+  () => import("@/features/question-bank/pages/ViewQuestion"),
+);
+const AddedQuestionUsingCSV = lazy(
+  () => import("@/features/question-bank/pages/AddedQuestionUsingCSV"),
+);
+const FacultyEncodingTracker = lazy(
+  () => import("@/features/question-bank/pages/FacultyEncodingTracker"),
+);
+const ExportQuestionsPdfPage = lazy(
+  () => import("@/features/question-bank/pages/ExportQuestionsPdfPage"),
+);
 
-const Analytics = lazy(() => import("@/features/analytics/pages/AnalyticsPage"));
-const GameManagementPage = lazy(() => import("@/features/game-management/pages/GameManagementPage"));
-const LeaderboardPage = lazy(() => import("@/features/leaderboard/pages/LeaderboardPage"));
+const Analytics = lazy(
+  () => import("@/features/analytics/pages/AnalyticsPage"),
+);
+const GameManagementPage = lazy(
+  () => import("@/features/game-management/pages/GameManagementPage"),
+);
+const LeaderboardPage = lazy(
+  () => import("@/features/leaderboard/pages/LeaderboardPage"),
+);
 const Settings = lazy(() => import("@/features/settings/pages/Settings"));
-const ProfileSettings = lazy(() => import("@/features/settings/pages/ProfileSettings"));
-const SystemSettingsPage = lazy(() => import("@/features/system-settings/pages/SystemSettingsPage"));
+const ProfileSettings = lazy(
+  () => import("@/features/settings/pages/ProfileSettings"),
+);
+const SystemSettingsPage = lazy(
+  () => import("@/features/system-settings/pages/SystemSettingsPage"),
+);
 
 const Missing = lazy(() => import("@/features/misc/pages/Missing"));
 const Unauthorized = lazy(() => import("@/features/misc/pages/Unauthorized"));
@@ -104,7 +164,11 @@ function App() {
                 <Route
                   element={
                     <RequireAuth
-                      allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN, UserRole.TEAMLEAD]}
+                      allowedRoles={[
+                        UserRole.SUPERADMIN,
+                        UserRole.DEAN,
+                        UserRole.TEAMLEAD,
+                      ]}
                     />
                   }
                 >
@@ -180,7 +244,12 @@ function App() {
                   />
                   <Route
                     path="student-management/import"
-                    element={<Navigate to="/student-management/create?tab=bulk" replace />}
+                    element={
+                      <Navigate
+                        to="/student-management/create?tab=bulk"
+                        replace
+                      />
+                    }
                   />
                 </Route>
 
@@ -191,7 +260,15 @@ function App() {
                 */}
 
                 <Route
-                  element={<RequireAuth allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN, UserRole.TEAMLEAD]} />}
+                  element={
+                    <RequireAuth
+                      allowedRoles={[
+                        UserRole.SUPERADMIN,
+                        UserRole.DEAN,
+                        UserRole.TEAMLEAD,
+                      ]}
+                    />
+                  }
                 >
                   <Route
                     path="review-center"
@@ -246,7 +323,9 @@ function App() {
 
                 <Route
                   element={
-                    <RequireAuth allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN]} />
+                    <RequireAuth
+                      allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN]}
+                    />
                   }
                 >
                   <Route path="logs-management" element={<LogsManagement />} />
@@ -261,7 +340,12 @@ function App() {
                 <Route
                   element={
                     <RequireAuth
-                      allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN, UserRole.TEAMLEAD, UserRole.TEACHER]}
+                      allowedRoles={[
+                        UserRole.SUPERADMIN,
+                        UserRole.DEAN,
+                        UserRole.TEAMLEAD,
+                        UserRole.TEACHER,
+                      ]}
                     />
                   }
                 >
@@ -293,7 +377,11 @@ function App() {
                   <Route
                     element={
                       <RequireAuth
-                        allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN, UserRole.TEAMLEAD]}
+                        allowedRoles={[
+                          UserRole.SUPERADMIN,
+                          UserRole.DEAN,
+                          UserRole.TEAMLEAD,
+                        ]}
                       />
                     }
                   >
@@ -372,14 +460,14 @@ function App() {
                 <Route
                   element={
                     <RequireAuth
-                      allowedRoles={[
-                        UserRole.SUPERADMIN,
-                        UserRole.DEAN,
-                      ]}
+                      allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN]}
                     />
                   }
                 >
-                  <Route path="game-management" element={<GameManagementPage />} />
+                  <Route
+                    path="game-management"
+                    element={<GameManagementPage />}
+                  />
                 </Route>
 
                 {/* Leaderboards - Accessible by SuperAdmin, Dean, and Teamlead */}
@@ -390,6 +478,7 @@ function App() {
                         UserRole.SUPERADMIN,
                         UserRole.DEAN,
                         UserRole.TEAMLEAD,
+                        UserRole.TEACHER
                       ]}
                     />
                   }
@@ -397,20 +486,18 @@ function App() {
                   <Route path="leaderboards" element={<LeaderboardPage />} />
                 </Route>
 
-
-
                 {/* System Settings - Restricted to SuperAdmin and Dean */}
                 <Route
                   element={
                     <RequireAuth
-                      allowedRoles={[
-                        UserRole.SUPERADMIN,
-                        UserRole.DEAN,
-                      ]}
+                      allowedRoles={[UserRole.SUPERADMIN, UserRole.DEAN]}
                     />
                   }
                 >
-                  <Route path="system-settings" element={<SystemSettingsPage />} />
+                  <Route
+                    path="system-settings"
+                    element={<SystemSettingsPage />}
+                  />
                 </Route>
 
                 <Route

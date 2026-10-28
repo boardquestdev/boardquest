@@ -122,9 +122,7 @@ export default function HeaderBreadcrumb() {
         `/review-center/${reviewCenterId}`,
       );
       return (
-        response.data?.data?.reviewCenter ??
-        response.data?.reviewCenter ??
-        null
+        response.data?.data?.reviewCenter ?? response.data?.reviewCenter ?? null
       );
     },
     enabled: !!reviewCenterId,
