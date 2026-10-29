@@ -11,8 +11,7 @@ const useAxiosPrivate = () => {
     const requestIntercept = AxiosInstance.interceptors.request.use(
       (config) => {
         if (!config.headers["Authorization"] && auth?.accessToken) {
-          config.headers["Authorization"] =
-            `Bearer ${auth.accessToken}`;
+          config.headers["Authorization"] = `Bearer ${auth.accessToken}`;
         }
         return config;
       },
@@ -29,6 +28,11 @@ const useAxiosPrivate = () => {
           prevRequest?.url?.includes("/auth/login") ||
           prevRequest?.url?.includes("/auth/refresh") ||
           prevRequest?.url?.includes("/auth/logout");
+
+        // Immediately reject 429 (Too Many Requests) without triggering any retries or refresh calls
+        if (error?.response?.status === 429) {
+          return Promise.reject(error);
+        }
 
         if (
           error?.response?.status === 401 &&

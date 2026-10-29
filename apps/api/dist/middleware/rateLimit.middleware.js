@@ -10,8 +10,9 @@ export function createStore(prefix) {
     });
 }
 /**
- * Global rate limiter to protect all API endpoints.
+ * Global rate limiter to protect general API endpoints.
  * Limits each IP address to 1000 requests per 15 minutes.
+ * Skips sensitive authentication routes so auth is governed by authLimiter.
  */
 export const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
@@ -19,11 +20,19 @@ export const apiLimiter = rateLimit({
     standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
     legacyHeaders: false, // Disable the `X-RateLimit-*` headers
     store: createStore("rl:api:"),
+    validate: { trustProxy: false, xForwardedForHeader: false },
     skip: (req) => {
-        // Skip in test environment, SSE stream, and CORS preflights
+        const path = req.path || req.originalUrl || "";
+        // Skip in test environment, SSE stream, CORS preflights, and auth routes
         return (process.env.NODE_ENV === "test" ||
-            req.path.includes("/notifications/stream") ||
-            req.method === "OPTIONS");
+            req.method === "OPTIONS" ||
+            path.includes("/notifications/stream") ||
+            path.includes("/auth/login") ||
+            path.includes("/auth/refresh") ||
+            path.includes("/auth/logout") ||
+            path.includes("/auth/forgot-password") ||
+            path.includes("/auth/reset-password") ||
+            path.includes("/auth/verify-reset-token"));
     },
     message: {
         success: false,
@@ -33,14 +42,15 @@ export const apiLimiter = rateLimit({
 });
 /**
  * Strict rate limiter for sensitive authentication routes (e.g., login, signup).
- * Limits each IP address to 10 requests per 15 minutes.
+ * Limits each IP address to 100 attempts per 15 minutes in production (200 in dev).
  */
 export const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: process.env.NODE_ENV === "production" ? 15 : 200, // relaxed in development
+    max: process.env.NODE_ENV === "production" ? 100 : 200,
     standardHeaders: true,
     legacyHeaders: false,
     store: createStore("rl:auth:"),
+    validate: { trustProxy: false, xForwardedForHeader: false },
     skip: (req) => process.env.NODE_ENV === "test" ||
         (process.env.NODE_ENV !== "production" &&
             (req.ip === "127.0.0.1" ||
@@ -59,10 +69,11 @@ export const authLimiter = rateLimit({
  */
 export const passwordResetLimiter = rateLimit({
     windowMs: 60 * 60 * 1000, // 1 hour
-    max: 5,
+    max: 10,
     standardHeaders: true,
     legacyHeaders: false,
     store: createStore("rl:pwd:"),
+    validate: { trustProxy: false, xForwardedForHeader: false },
     skip: () => process.env.NODE_ENV === "test",
     message: {
         success: false,

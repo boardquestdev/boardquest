@@ -7,8 +7,8 @@ import { ensureSuperAdminExists } from "./services/admin/bootstrap.service";
 import { startQueue, stopQueue } from "./services/queue.service";
 const app = express();
 // Trust reverse proxy (Render, Cloudflare, Heroku, etc.)
-// 1 = trust first hop (the load balancer/proxy in front of Express)
-app.set("trust proxy", 1);
+// Enable full reverse proxy trusting for multi-hop architectures (Cloudflare -> Render -> Node)
+app.set("trust proxy", true);
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",

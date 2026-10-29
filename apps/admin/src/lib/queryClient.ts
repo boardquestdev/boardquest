@@ -7,12 +7,8 @@ export const queryClient = new QueryClient({
       gcTime: 1000 * 60 * 15, // 15 minutes before unused cache is collected
       refetchOnWindowFocus: false, // Don't trigger refetch storms on browser tab focus
       retry: (failureCount, error: any) => {
-        if (
-          error?.response?.status === 401 ||
-          error?.response?.status === 403 ||
-          error?.status === 401 ||
-          error?.status === 403
-        ) {
+        const status = error?.response?.status || error?.status;
+        if (status === 401 || status === 403 || status === 429) {
           return false;
         }
         return failureCount < 2;
