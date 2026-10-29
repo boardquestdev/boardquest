@@ -1,5 +1,6 @@
 import { Search, X, RotateCcw } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
 import type { RoleType } from "@/features/users/types/types";
 import { getManagedRolesForFilter } from "@/features/users/utils/userUtils";
@@ -43,9 +44,11 @@ export default function UserSearchFiltersBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-xl shadow-2xs w-full">
       {/* Search Input */}
-      <div className="relative flex-1 min-w-[200px] max-w-full sm:max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
-        <Input
+      <InputGroup className="flex-1 min-w-[200px] max-w-full sm:max-w-md h-8.5 rounded-lg bg-muted/30 border-border">
+        <InputGroupAddon align="inline-start">
+          <Search className="size-3.5 text-muted-foreground" />
+        </InputGroupAddon>
+        <InputGroupInput
           type="text"
           placeholder={
             isExternalTab
@@ -54,17 +57,22 @@ export default function UserSearchFiltersBar({
           }
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 pr-8 h-8.5 bg-muted/30 hover:bg-muted/50 border border-border rounded-lg text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground transition-colors w-full"
+          className="text-xs"
         />
         {searchTerm && (
-          <button
-            onClick={() => onSearchChange("")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-0.5 rounded-full hover:bg-muted"
-          >
-            <X size={13} />
-          </button>
+          <InputGroupAddon align="inline-end">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onSearchChange("")}
+              className="size-6 text-muted-foreground hover:text-foreground cursor-pointer p-0"
+            >
+              <X size={13} />
+            </Button>
+          </InputGroupAddon>
         )}
-      </div>
+      </InputGroup>
 
       {/* Reset Filters */}
       {hasActiveFilters && (

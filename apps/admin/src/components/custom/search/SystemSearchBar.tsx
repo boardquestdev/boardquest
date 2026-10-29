@@ -33,6 +33,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import useAuth from "@/hooks/useAuth";
 
 export type SearchCategory = "all" | "component" | "page" | "action";
@@ -606,30 +608,40 @@ export function SystemSearchBar() {
           <DialogTitle className="sr-only">System Component & Page Search</DialogTitle>
 
           {/* Search Input Bar */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card">
-            <Search className="size-4 text-primary shrink-0" />
-            <input
-              ref={inputRef}
-              autoFocus
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search components, pages, sections, actions... (e.g. 'Overview', 'Badges', 'CSV')"
-              className="flex-1 bg-transparent text-sm font-medium text-foreground placeholder:text-muted-foreground outline-hidden"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
-                title="Clear input"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
-            <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-muted/60 px-1.5 font-mono text-[10px] text-muted-foreground">
-              ESC
-            </kbd>
+          <div className="p-2.5 px-3 border-b border-border bg-card">
+            <InputGroup className="h-10 border-0 bg-transparent shadow-none ring-0 focus-within:ring-0 gap-2">
+              <InputGroupAddon align="inline-start">
+                <Search className="size-4 text-primary shrink-0" />
+              </InputGroupAddon>
+              <InputGroupInput
+                ref={inputRef}
+                autoFocus
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search components, pages, sections, actions... (e.g. 'Overview', 'Badges', 'CSV')"
+                className="text-sm font-medium"
+              />
+              {searchQuery && (
+                <InputGroupAddon align="inline-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setSearchQuery("")}
+                    className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+                    title="Clear input"
+                  >
+                    <X className="size-3.5" />
+                  </Button>
+                </InputGroupAddon>
+              )}
+              <InputGroupAddon align="inline-end">
+                <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-muted/60 px-1.5 font-mono text-[10px] text-muted-foreground">
+                  ESC
+                </kbd>
+              </InputGroupAddon>
+            </InputGroup>
           </div>
 
           {/* Category Filter Pills */}

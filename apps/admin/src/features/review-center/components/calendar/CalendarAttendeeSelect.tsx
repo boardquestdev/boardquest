@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { useUsers } from "@/features/users/api/useUsers";
 import { useStudents } from "@/features/students/api/useStudent";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -217,10 +218,10 @@ export function CalendarAttendeeSelect({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
+        <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
           <User size={12} className="text-muted-foreground" />
           <span>Required Attendees</span>
-        </label>
+        </Label>
         {attendees.length > 0 && (
           <span className="text-[10px] text-muted-foreground font-medium">
             {attendees.length} selected ({totalInternal} internal, {totalExternal} external)

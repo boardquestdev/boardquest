@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 
 interface CommentInputFormProps {
@@ -28,12 +29,12 @@ export default function CommentInputForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <textarea
+      <Textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="Type your comment or feedback here..."
         rows={2}
-        className="w-full rounded-xl border border-input bg-background p-2.5 px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-y min-h-[64px]"
+        className="w-full rounded-xl text-xs resize-y min-h-[64px]"
       />
       <div className="flex items-center justify-end">
         <Button

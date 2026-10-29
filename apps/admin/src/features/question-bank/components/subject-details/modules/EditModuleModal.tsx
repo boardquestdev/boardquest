@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { type LearningModule } from "@/features/question-bank";
 import { PdfPreviewModal } from "../PdfPreviewModal";
 import { useModulePdfUpload } from "./useModulePdfUpload";
@@ -127,9 +128,9 @@ export function EditModuleModal({
             <div className="space-y-3.5 pt-1 min-w-0">
               {/* Module Title */}
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-foreground">
+                <Label className="text-xs font-semibold text-foreground">
                   Module Title <span className="text-destructive">*</span>
-                </label>
+                </Label>
                 <Input
                   type="text"
                   required
@@ -142,9 +143,9 @@ export function EditModuleModal({
 
               {/* Description */}
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-foreground">
+                <Label className="text-xs font-semibold text-foreground">
                   Description (Optional)
-                </label>
+                </Label>
                 <Textarea
                   placeholder="Brief description of module content"
                   value={description}
@@ -163,10 +164,10 @@ export function EditModuleModal({
 
               {/* Upload Additional PDFs */}
               <div className="space-y-2 min-w-0">
-                <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>Add More PDF Material(s)</span>
                   <span className="text-[10px] text-muted-foreground">Optional</span>
-                </label>
+                </Label>
 
                 <ModulePdfDropzone
                   fileInputRef={fileInputRef}

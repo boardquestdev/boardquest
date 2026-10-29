@@ -11,6 +11,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { getDifficultyColor, getStatusColor } from "@/utils/style";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 import {
@@ -293,16 +294,9 @@ export default function ReviewQuestionsTable({
               {/* Checkbox Header */}
               <TableHead className="w-10 sm:w-12 px-2 text-center shrink-0">
                 <div className="flex items-center justify-center">
-                  <input
-                    type="checkbox"
-                    checked={isAllSelected}
-                    ref={(input) => {
-                      if (input) {
-                        input.indeterminate = isSomeSelected;
-                      }
-                    }}
-                    onChange={handleToggleSelectAll}
-                    className="rounded border-border text-primary focus:ring-ring/20 h-4 w-4 cursor-pointer accent-primary"
+                  <Checkbox
+                    checked={isAllSelected ? true : isSomeSelected ? "indeterminate" : false}
+                    onCheckedChange={handleToggleSelectAll}
                     aria-label="Select all questions"
                   />
                 </div>
@@ -379,11 +373,9 @@ export default function ReviewQuestionsTable({
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center justify-center">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isSelected}
-                        onChange={() => handleToggleSelectRow(question.id)}
-                        className="rounded border-border text-primary focus:ring-ring/20 h-4 w-4 cursor-pointer accent-primary"
+                        onCheckedChange={() => handleToggleSelectRow(question.id)}
                         aria-label={`Select question ${question.id}`}
                       />
                     </div>

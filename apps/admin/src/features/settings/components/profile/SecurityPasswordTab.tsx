@@ -2,6 +2,9 @@ import { useState, useMemo } from "react";
 import { Lock, KeyRound, CheckCircle2, Shield, Eye, EyeOff, Key, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
 
 interface SecurityPasswordTabProps {
   isSaving: boolean;
@@ -75,58 +78,66 @@ export function SecurityPasswordTab({
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {/* Current Password */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <KeyRound size={12} className="text-primary" /> Current Password
-                </label>
-                <div className="relative">
-                  <input
+                </Label>
+                <InputGroup className="h-10 rounded-xl bg-background border-border">
+                  <InputGroupInput
                     type={showCurrentPassword ? "text" : "password"}
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter your existing password"
-                    className="w-full h-10 px-3.5 pr-10 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium"
+                    className="text-xs sm:text-sm font-medium"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                    tabIndex={-1}
-                  >
-                    {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
+                  <InputGroupAddon align="inline-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowCurrentPassword((prev) => !prev)}
+                      className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </Button>
+                  </InputGroupAddon>
+                </InputGroup>
               </div>
 
               {/* New Password & Strength */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <Lock size={12} className="text-primary" /> New Password <span className="text-primary">*</span>
-                  </label>
+                  </Label>
                   {newPassword && (
                     <span className={`text-[11px] font-bold ${passwordStrengthLabel.color}`}>
                       {passwordStrengthLabel.text}
                     </span>
                   )}
                 </div>
-                <div className="relative">
-                  <input
+                <InputGroup className="h-10 rounded-xl bg-background border-border">
+                  <InputGroupInput
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 6 characters with mixed characters"
-                    className="w-full h-10 px-3.5 pr-10 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium"
+                    className="text-xs sm:text-sm font-medium"
                     required
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                    tabIndex={-1}
-                  >
-                    {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
+                  <InputGroupAddon align="inline-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </Button>
+                  </InputGroupAddon>
+                </InputGroup>
 
                 {/* Visual Password Strength Bar */}
                 {newPassword && (
@@ -141,31 +152,35 @@ export function SecurityPasswordTab({
 
               {/* Confirm New Password */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 size={12} className="text-primary" /> Confirm New Password <span className="text-primary">*</span>
-                </label>
-                <div className="relative">
-                  <input
+                </Label>
+                <InputGroup className={`h-10 rounded-xl bg-background border ${
+                  confirmPassword && confirmPassword !== newPassword
+                    ? "border-rose-500"
+                    : "border-border"
+                }`}>
+                  <InputGroupInput
                     type={showConfirmPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your new password to verify"
-                    className={`w-full h-10 px-3.5 pr-10 bg-background border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all font-medium ${
-                      confirmPassword && confirmPassword !== newPassword
-                        ? "border-rose-500 focus:border-rose-500"
-                        : "border-border focus:border-primary"
-                    }`}
+                    className="text-xs sm:text-sm font-medium"
                     required
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                    tabIndex={-1}
-                  >
-                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
+                  <InputGroupAddon align="inline-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </Button>
+                  </InputGroupAddon>
+                </InputGroup>
                 {confirmPassword && confirmPassword !== newPassword && (
                   <span className="text-[10.5px] font-bold text-rose-500 flex items-center gap-1">
                     <AlertCircle size={12} /> Passwords do not match.

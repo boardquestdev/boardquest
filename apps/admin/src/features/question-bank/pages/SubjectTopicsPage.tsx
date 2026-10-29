@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -126,9 +127,9 @@ function CreateTopicDialog({
 
           <div className="py-4 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
+              <Label className="text-xs font-semibold text-foreground">
                 Topic Name *
-              </label>
+              </Label>
               <Input
                 type="text"
                 required

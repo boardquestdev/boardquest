@@ -1,6 +1,14 @@
 import { FileSpreadsheet, CheckCircle2, AlertCircle, Trash2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import type { ParsedStudentRow } from "../../utils/csvParser";
 
 interface BulkCsvPreviewTableProps {
@@ -67,20 +75,20 @@ export function BulkCsvPreviewTable({
       ) : (
         <div className="border border-border/80 rounded-xl overflow-hidden shadow-2xs bg-card">
           <div className="max-h-64 overflow-y-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/80 text-muted-foreground font-bold border-b border-border/80 sticky top-0 backdrop-blur-xs">
-                <tr>
-                  <th className="py-2 px-3">Status</th>
-                  <th className="py-2 px-3">Name</th>
-                  <th className="hidden sm:table-cell py-2 px-3">Email</th>
-                  <th className="hidden sm:table-cell py-2 px-3">Location</th>
-                  <th className="py-2 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+            <Table className="w-full text-left text-xs">
+              <TableHeader className="bg-muted/80 text-muted-foreground font-bold border-b border-border/80 sticky top-0 backdrop-blur-xs">
+                <TableRow>
+                  <TableHead className="py-2 px-3">Status</TableHead>
+                  <TableHead className="py-2 px-3">Name</TableHead>
+                  <TableHead className="hidden sm:table-cell py-2 px-3">Email</TableHead>
+                  <TableHead className="hidden sm:table-cell py-2 px-3">Location</TableHead>
+                  <TableHead className="py-2 px-3 text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border/60">
                 {parsedRows.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-2 px-3">
+                  <TableRow key={idx} className="hover:bg-muted/30 transition-colors">
+                    <TableCell className="py-2 px-3">
                       {row.isValid ? (
                         <Badge
                           variant="outline"
@@ -96,15 +104,15 @@ export function BulkCsvPreviewTable({
                           <AlertCircle size={10} /> {row.validationError || "Invalid"}
                         </Badge>
                       )}
-                    </td>
-                    <td className="py-2 px-3 font-semibold text-foreground">
+                    </TableCell>
+                    <TableCell className="py-2 px-3 font-semibold text-foreground">
                       {row.name || <span className="text-muted-foreground italic">Missing</span>}
-                    </td>
-                    <td className="hidden sm:table-cell py-2 px-3 text-muted-foreground">{row.email}</td>
-                    <td className="hidden sm:table-cell py-2 px-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell py-2 px-3 text-muted-foreground">{row.email}</TableCell>
+                    <TableCell className="hidden sm:table-cell py-2 px-3 text-muted-foreground">
                       {row.location || "Philippines"}
-                    </td>
-                    <td className="py-2 px-3 text-right">
+                    </TableCell>
+                    <TableCell className="py-2 px-3 text-right">
                       <Button
                         type="button"
                         variant="ghost"
@@ -114,11 +122,11 @@ export function BulkCsvPreviewTable({
                       >
                         <Trash2 size={13} />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

@@ -22,6 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -149,26 +150,26 @@ function SubjectTeachersSubTable({
   return (
     <div className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-border/60 bg-muted/30 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              <th className="py-2.5 px-4">Teacher</th>
-              <th className="py-2.5 px-4 min-w-[220px]">Quota & Approval Progress</th>
-              <th className="py-2.5 px-4">Status</th>
-              <th className="py-2.5 px-4">Deadline</th>
-              <th className="py-2.5 px-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60 text-xs">
+        <Table className="w-full text-left border-collapse">
+          <TableHeader>
+            <TableRow className="border-b border-border/60 bg-muted/30 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <TableHead className="py-2.5 px-4">Teacher</TableHead>
+              <TableHead className="py-2.5 px-4 min-w-[220px]">Quota & Approval Progress</TableHead>
+              <TableHead className="py-2.5 px-4">Status</TableHead>
+              <TableHead className="py-2.5 px-4">Deadline</TableHead>
+              <TableHead className="py-2.5 px-4 text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border/60 text-xs">
             {teachers.length === 0 ? (
-              <tr>
-                <td
+              <TableRow>
+                <TableCell
                   colSpan={5}
                   className="py-6 text-center text-xs text-muted-foreground"
                 >
                   No assigned handlers found for this subject.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               paginatedTeachers.map((teacherTrack) => {
                 const initials = teacherTrack.teacher.name
@@ -191,12 +192,12 @@ function SubjectTeachersSubTable({
                 );
 
                 return (
-                  <tr
+                  <TableRow
                     key={teacherTrack.id}
                     className="hover:bg-muted/30 transition-colors"
                   >
                     {/* Teacher Name & Contact */}
-                    <td className="py-2.5 px-4 align-middle">
+                    <TableCell className="py-2.5 px-4 align-middle">
                       <div className="flex items-center gap-2.5">
                         <Avatar className="size-8 border border-border shrink-0">
                           <AvatarImage
@@ -231,10 +232,10 @@ function SubjectTeachersSubTable({
                           )}
                         </div>
                       </div>
-                    </td>
+                    </TableCell>
 
                     {/* Dual Stacked Progress Bar */}
-                    <td className="py-2.5 px-4 align-middle">
+                    <TableCell className="py-2.5 px-4 align-middle">
                       <div className="space-y-1.5 max-w-sm">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="font-bold text-foreground">
@@ -281,15 +282,15 @@ function SubjectTeachersSubTable({
                           )}
                         </div>
                       </div>
-                    </td>
+                    </TableCell>
 
                     {/* Status Badge */}
-                    <td className="py-2.5 px-4 align-middle whitespace-nowrap">
+                    <TableCell className="py-2.5 px-4 align-middle whitespace-nowrap">
                       {getStatusBadge(teacherTrack.status)}
-                    </td>
+                    </TableCell>
 
                     {/* Deadline */}
-                    <td className="py-2.5 px-4 align-middle whitespace-nowrap">
+                    <TableCell className="py-2.5 px-4 align-middle whitespace-nowrap">
                       <div className="flex items-center gap-1 text-xs">
                         <Calendar className="w-3.5 h-3.5 text-muted-foreground/70" />
                         <span
@@ -302,10 +303,10 @@ function SubjectTeachersSubTable({
                           {formatDate(teacherTrack.deadline)}
                         </span>
                       </div>
-                    </td>
+                    </TableCell>
 
                     {/* Actions */}
-                    <td className="py-2.5 px-4 align-middle text-right whitespace-nowrap">
+                    <TableCell className="py-2.5 px-4 align-middle text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
                           variant="outline"
@@ -333,13 +334,13 @@ function SubjectTeachersSubTable({
                           <span>Extend</span>
                         </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* Pagination Footer */}
@@ -485,11 +486,11 @@ export function SubjectEncodingTable({
 
         {/* Desktop / Tablet Table View */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-border/60 bg-muted/15 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                <th className="py-3 px-4 w-10"></th>
-                <th className="py-3 px-4">
+          <Table className="w-full text-left border-collapse">
+            <TableHeader>
+              <TableRow className="border-b border-border/60 bg-muted/15 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="py-3 px-4 w-10"></TableHead>
+                <TableHead className="py-3 px-4">
                   {onSubjectChange && subjects && subjects.length > 0 ? (
                     <ColumnHeaderFilter
                       title="Subject"
@@ -504,13 +505,13 @@ export function SubjectEncodingTable({
                   ) : (
                     "Subject"
                   )}
-                </th>
-                <th className="py-3 px-4">Assigned Teachers</th>
-                <th className="py-3 px-4 min-w-[200px]">
+                </TableHead>
+                <TableHead className="py-3 px-4">Assigned Teachers</TableHead>
+                <TableHead className="py-3 px-4 min-w-[200px]">
                   Total Quota Progress
-                </th>
-                <th className="py-3 px-4">Quality Breakdown</th>
-                <th className="py-3 px-4">
+                </TableHead>
+                <TableHead className="py-3 px-4">Quality Breakdown</TableHead>
+                <TableHead className="py-3 px-4">
                   {onStatusChange ? (
                     <ColumnHeaderFilter
                       title="Status"
@@ -522,12 +523,12 @@ export function SubjectEncodingTable({
                   ) : (
                     "Status"
                   )}
-                </th>
-                <th className="py-3 px-4">Earliest Deadline</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60 text-xs">
+                </TableHead>
+                <TableHead className="py-3 px-4">Earliest Deadline</TableHead>
+                <TableHead className="py-3 px-4 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border/60 text-xs">
               {items.map((item) => {
                 const IconComp = getCategoryIcon(
                   item.subject.icon,
@@ -539,7 +540,7 @@ export function SubjectEncodingTable({
                 return (
                   <React.Fragment key={item.id}>
                     {/* Main Subject Row */}
-                    <tr
+                    <TableRow
                       className={`hover:bg-muted/40 transition-colors group ${
                         isExpanded ? "bg-muted/20" : ""
                       } ${
@@ -549,7 +550,7 @@ export function SubjectEncodingTable({
                       }`}
                     >
                       {/* Accordion Expand Button — colored left stripe by status */}
-                      <td
+                      <TableCell
                         className={`py-3.5 pl-3 pr-1 text-center align-middle border-l-[3px] transition-colors ${
                           item.status === "OVERDUE"
                             ? "border-rose-500"
@@ -576,10 +577,10 @@ export function SubjectEncodingTable({
                             <ChevronRight className="w-4 h-4 group-hover:text-primary transition-colors" />
                           )}
                         </button>
-                      </td>
+                      </TableCell>
 
                       {/* Subject Name & Icon */}
-                      <td className="py-3.5 px-4 align-middle">
+                      <TableCell className="py-3.5 px-4 align-middle">
                         <div
                           className="flex items-center gap-3 cursor-pointer"
                           onClick={() => toggleExpand(item.id)}
@@ -596,10 +597,10 @@ export function SubjectEncodingTable({
                             </span>
                           </div>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Assigned Teachers Avatar Stack & Count */}
-                      <td className="py-3.5 px-4 align-middle">
+                      <TableCell className="py-3.5 px-4 align-middle">
                         <div className="flex items-center gap-2">
                           <div className="flex -space-x-2 overflow-hidden shrink-0">
                             {item.assignedTeachers.slice(0, 3).map((t) => {
@@ -633,10 +634,10 @@ export function SubjectEncodingTable({
                             {item.teacherCount === 1 ? "Teacher" : "Teachers"}
                           </Badge>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Aggregated Quota Progress */}
-                      <td className="py-3.5 px-4 align-middle min-w-[200px]">
+                      <TableCell className="py-3.5 px-4 align-middle min-w-[200px]">
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-bold text-foreground">
@@ -669,10 +670,10 @@ export function SubjectEncodingTable({
                               : "Curriculum quota reached"}
                           </p>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Quality Breakdown */}
-                      <td className="py-3.5 px-4 align-middle">
+                      <TableCell className="py-3.5 px-4 align-middle">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
                             title="Approved Questions"
@@ -695,23 +696,23 @@ export function SubjectEncodingTable({
                             </span>
                           )}
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4 align-middle">
+                      <TableCell className="py-3.5 px-4 align-middle">
                         {getStatusBadge(item.status)}
-                      </td>
+                      </TableCell>
 
                       {/* Earliest Deadline */}
-                      <td className="py-3.5 px-4 align-middle text-muted-foreground whitespace-nowrap">
+                      <TableCell className="py-3.5 px-4 align-middle text-muted-foreground whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-xs">
                           <Calendar className="w-3.5 h-3.5 text-muted-foreground/70" />
                           <span>{formatDate(item.earliestDeadline)}</span>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Actions — collapsed into ⋮ dropdown */}
-                      <td className="py-3.5 px-4 text-right align-middle whitespace-nowrap">
+                      <TableCell className="py-3.5 px-4 text-right align-middle whitespace-nowrap">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -758,13 +759,13 @@ export function SubjectEncodingTable({
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
 
                     {/* Expandable Teachers Breakdown (Accordion Row) */}
                     {isExpanded && (
-                      <tr className="bg-muted/10 border-b border-border/70">
-                        <td colSpan={8} className="p-0">
+                      <TableRow className="bg-muted/10 border-b border-border/70">
+                        <TableCell colSpan={8} className="p-0">
                           <div className="py-3.5 px-5 sm:pl-14 sm:pr-8 space-y-2.5 animate-in fade-in duration-150">
                             <div className="flex items-center justify-between">
                               <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
@@ -810,14 +811,14 @@ export function SubjectEncodingTable({
                               </div>
                             )}
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     )}
                   </React.Fragment>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
         {/* Pagination bar if provided */}

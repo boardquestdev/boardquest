@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import type { ParaphrasedItemState } from "./paraphraseTypes";
 import ParaphraseVariantsAccordion from "./ParaphraseVariantsAccordion";
 
@@ -170,12 +171,12 @@ export default function ParaphraseQuestionCard({
             )}
           </div>
 
-          <textarea
+          <Textarea
             value={item.current}
             onChange={(e) => onManualEdit(item.id, e.target.value)}
             disabled={isItemLoading}
             rows={2}
-            className={`w-full text-xs font-medium leading-relaxed rounded-lg p-2.5 border transition-all resize-none focus:outline-none focus:ring-1 focus:ring-primary ${
+            className={`w-full text-xs font-medium leading-relaxed rounded-lg p-2.5 border transition-all resize-none ${
               isDifferent
                 ? "bg-card border-primary/35 text-foreground shadow-2xs"
                 : "bg-muted/20 border-border text-foreground/80"

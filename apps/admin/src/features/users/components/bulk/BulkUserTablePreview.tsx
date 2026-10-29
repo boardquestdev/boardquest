@@ -9,6 +9,14 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import type { ParsedUserRow } from "@/features/users/types/types";
 
 interface BulkUserTablePreviewProps {
@@ -38,43 +46,59 @@ export function BulkUserTablePreview({
   onSubmit,
   onCancel,
 }: BulkUserTablePreviewProps) {
+  const invalidCount = parsedRows.length - validCount;
+
   return (
-    <div className="space-y-4">
-      {/* File summary bar */}
-      <div className="flex items-center justify-between p-3 bg-muted/30 border border-border/80 rounded-xl text-xs">
-        <div className="flex items-center gap-2.5">
-          {isExternal ? (
-            <Building2 size={18} className="text-purple-600 dark:text-purple-400" />
-          ) : (
-            <FileSpreadsheet size={18} className="text-primary" />
-          )}
+    <div className="flex flex-col gap-4 font-sans">
+      {/* File Info Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-muted/30 border border-border/80 rounded-xl">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 text-primary rounded-lg border border-primary/20">
+            <FileSpreadsheet size={18} />
+          </div>
           <div>
-            <p className="font-bold text-foreground">{file.name}</p>
-            <p className="text-[11px] text-muted-foreground">
-              {parsedRows.length} entries &bull;{" "}
-              <strong className="text-emerald-600 dark:text-emerald-400">
-                {validCount} valid
-              </strong>
-            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-foreground">{file.name}</span>
+              <span className="text-[10px] text-muted-foreground">
+                ({(file.size / 1024).toFixed(1)} KB)
+              </span>
+            </div>
+            <div className="flex items-center gap-2 mt-0.5">
+              <Badge
+                variant="outline"
+                className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] font-bold"
+              >
+                {validCount} Valid
+              </Badge>
+              {invalidCount > 0 && (
+                <Badge
+                  variant="outline"
+                  className="bg-destructive/10 text-destructive border-destructive/20 text-[10px] font-bold"
+                >
+                  {invalidCount} Invalid
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
 
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={onRemoveFile}
-          className="text-xs font-semibold border-border hover:bg-accent rounded-lg h-7 px-2.5 cursor-pointer"
+          className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer h-8 px-2.5 rounded-lg transition-colors"
         >
-          Change File
+          <Trash2 size={13} className="mr-1" />
+          Choose another file
         </Button>
       </div>
 
-      {/* Table Preview */}
+      {/* Rows Preview Table */}
       {isParsing ? (
-        <div className="py-12 text-center text-muted-foreground">
+        <div className="py-12 flex flex-col items-center justify-center gap-2 text-muted-foreground">
           <div
-            className={`animate-spin inline-block border-2 border-t-transparent rounded-full w-5 h-5 mb-2 ${
+            className={`w-6 h-6 border-2 border-t-transparent rounded-full animate-spin ${
               isExternal ? "border-purple-600" : "border-primary"
             }`}
           />
@@ -87,43 +111,43 @@ export function BulkUserTablePreview({
       ) : (
         <div className="border border-border/80 rounded-xl overflow-hidden shadow-2xs bg-card">
           <div className="max-h-72 overflow-y-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/80 text-muted-foreground font-bold border-b border-border/80 sticky top-0 backdrop-blur-xs">
-                <tr>
-                  <th className="py-2 px-3">Status</th>
+            <Table className="w-full text-left text-xs">
+              <TableHeader className="bg-muted/80 text-muted-foreground font-bold border-b border-border/80 sticky top-0 backdrop-blur-xs">
+                <TableRow>
+                  <TableHead className="py-2 px-3">Status</TableHead>
                   {isExternal ? (
                     <>
-                      <th className="py-2 px-3">Organization</th>
-                      <th className="py-2 px-3">First Name</th>
-                      <th className="py-2 px-3">Last Name</th>
-                      <th className="py-2 px-3">Partner ID</th>
-                      <th className="py-2 px-3">Email</th>
-                      <th className="py-2 px-3">Phone</th>
-                      <th className="py-2 px-3">Location</th>
+                      <TableHead className="py-2 px-3">Organization</TableHead>
+                      <TableHead className="py-2 px-3">First Name</TableHead>
+                      <TableHead className="py-2 px-3">Last Name</TableHead>
+                      <TableHead className="py-2 px-3">Partner ID</TableHead>
+                      <TableHead className="py-2 px-3">Email</TableHead>
+                      <TableHead className="py-2 px-3">Phone</TableHead>
+                      <TableHead className="py-2 px-3">Location</TableHead>
                     </>
                   ) : (
                     <>
-                      <th className="py-2 px-3">First Name</th>
-                      <th className="py-2 px-3">Middle Name</th>
-                      <th className="py-2 px-3">Last Name</th>
-                      <th className="py-2 px-3">Employee ID</th>
-                      <th className="py-2 px-3">Email</th>
-                      <th className="py-2 px-3">Phone</th>
-                      <th className="py-2 px-3">Role</th>
+                      <TableHead className="py-2 px-3">First Name</TableHead>
+                      <TableHead className="py-2 px-3">Middle Name</TableHead>
+                      <TableHead className="py-2 px-3">Last Name</TableHead>
+                      <TableHead className="py-2 px-3">Employee ID</TableHead>
+                      <TableHead className="py-2 px-3">Email</TableHead>
+                      <TableHead className="py-2 px-3">Phone</TableHead>
+                      <TableHead className="py-2 px-3">Role</TableHead>
                     </>
                   )}
-                  <th className="py-2 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+                  <TableHead className="py-2 px-3 text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border/60">
                 {parsedRows.map((row, idx) => (
-                  <tr
+                  <TableRow
                     key={idx}
                     className={`transition-colors ${
                       row.isValid ? "hover:bg-muted/30" : "bg-destructive/5"
                     }`}
                   >
-                    <td className="py-2 px-3 whitespace-nowrap">
+                    <TableCell className="py-2 px-3 whitespace-nowrap">
                       {row.isValid ? (
                         <Badge
                           variant="outline"
@@ -139,72 +163,72 @@ export function BulkUserTablePreview({
                           <AlertCircle size={10} /> {row.validationError || "Invalid"}
                         </Badge>
                       )}
-                    </td>
+                    </TableCell>
 
                     {isExternal ? (
                       <>
-                        <td className="py-2 px-3 font-semibold text-foreground">
+                        <TableCell className="py-2 px-3 font-semibold text-foreground">
                           {row.companyName || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 font-semibold text-foreground">
                           {row.firstName || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 font-semibold text-foreground">
                           {row.lastName || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
                           {row.employeeId || "—"}
-                        </td>
-                        <td className="py-2 px-3 text-muted-foreground">{row.email}</td>
-                        <td className="py-2 px-3 text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">{row.email}</TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">
                           {row.phoneNumber || "—"}
-                        </td>
-                        <td className="py-2 px-3 text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">
                           {row.location || "Philippines"}
-                        </td>
+                        </TableCell>
                       </>
                     ) : (
                       <>
-                        <td className="py-2 px-3 font-semibold text-foreground">
+                        <TableCell className="py-2 px-3 font-semibold text-foreground">
                           {row.firstName || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">
                           {row.middleName || "—"}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 font-semibold text-foreground">
                           {row.lastName || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
                           {row.employeeId || (
                             <span className="text-muted-foreground italic">Missing</span>
                           )}
-                        </td>
-                        <td className="py-2 px-3 text-muted-foreground">{row.email}</td>
-                        <td className="py-2 px-3 text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">{row.email}</TableCell>
+                        <TableCell className="py-2 px-3 text-muted-foreground">
                           {row.phoneNumber || "—"}
-                        </td>
-                        <td className="py-2 px-3">
+                        </TableCell>
+                        <TableCell className="py-2 px-3">
                           <Badge
                             variant="outline"
                             className="text-[9.5px] font-bold uppercase px-1.5 py-0"
                           >
                             {row.role}
                           </Badge>
-                        </td>
+                        </TableCell>
                       </>
                     )}
 
-                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                    <TableCell className="py-2 px-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           type="button"
@@ -227,11 +251,11 @@ export function BulkUserTablePreview({
                           <Trash2 size={13} />
                         </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

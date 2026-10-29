@@ -18,6 +18,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { showFeedback } from "@/components/modal";
@@ -152,10 +153,10 @@ export default function AddEditReviewCenterModal({
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           {/* Review Center Company Name */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <Building2 size={14} className="text-muted-foreground" />
               Review Center / Organization Name *
-            </label>
+            </Label>
             <Input
               type="text"
               placeholder="e.g. Apex Medical Review Center"
@@ -169,10 +170,10 @@ export default function AddEditReviewCenterModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Representative Name */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <User size={14} className="text-muted-foreground" />
                 Representative Name *
-              </label>
+              </Label>
               <Input
                 type="text"
                 placeholder="e.g. Dr. Roberto Santos"
@@ -185,10 +186,10 @@ export default function AddEditReviewCenterModal({
 
             {/* Employee ID */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <BadgeCheck size={14} className="text-muted-foreground" />
                 Employee / Partner ID
-              </label>
+              </Label>
               <Input
                 type="text"
                 placeholder="e.g. RC-2026-001"
@@ -202,10 +203,10 @@ export default function AddEditReviewCenterModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Email Address */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <Mail size={14} className="text-muted-foreground" />
                 Email Address *
-              </label>
+              </Label>
               <Input
                 type="email"
                 placeholder="e.g. contact@apexreview.ph"
@@ -218,10 +219,10 @@ export default function AddEditReviewCenterModal({
 
             {/* Phone Number */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <Phone size={14} className="text-muted-foreground" />
                 Phone Number
-              </label>
+              </Label>
               <Input
                 type="text"
                 placeholder="e.g. +63 917 555 1234"
@@ -235,10 +236,10 @@ export default function AddEditReviewCenterModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Location */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <MapPin size={14} className="text-muted-foreground" />
                 Location / Branch
-              </label>
+              </Label>
               <Input
                 type="text"
                 placeholder="e.g. Manila, Philippines"
@@ -251,10 +252,10 @@ export default function AddEditReviewCenterModal({
             {/* Password (for new user creation) */}
             {!isEditing && (
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Lock size={14} className="text-muted-foreground" />
                   Initial Password
-                </label>
+                </Label>
                 <Input
                   type="password"
                   placeholder="Defaults to ReviewCenter123!"

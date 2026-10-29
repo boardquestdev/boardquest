@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -33,9 +34,9 @@ export default function ExtractedQuestionMetadataEditor({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
         {/* Type */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
             Question Type
-          </label>
+          </Label>
           <Select value={type || "MCQ"} onValueChange={onTypeChange}>
             <SelectTrigger className="h-8 text-xs bg-background w-full">
               <SelectValue placeholder="Question Type" />
@@ -56,9 +57,9 @@ export default function ExtractedQuestionMetadataEditor({
 
         {/* Difficulty */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
             Difficulty Level
-          </label>
+          </Label>
           <Select
             value={difficulty || "MEDIUM"}
             onValueChange={onDifficultyChange}
@@ -82,9 +83,9 @@ export default function ExtractedQuestionMetadataEditor({
 
         {/* Topic / Subject */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
             Topic / Subject
-          </label>
+          </Label>
           <Input
             value={topic}
             onChange={(e) => onTopicChange(e.target.value)}

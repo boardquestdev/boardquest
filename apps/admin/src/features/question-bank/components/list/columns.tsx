@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { type ColumnDef } from "@tanstack/react-table";
 import { UserRole, QuestionStatus, type Question } from "@/types/question";
 import { Eye, Trash2, Edit, Tag, Image as ImageIcon } from "lucide-react";
@@ -26,21 +27,22 @@ export const getQuestionColumns = ({
     },
     header: ({ table }) => (
       <div className="flex items-center justify-center">
-        <input
-          type="checkbox"
-          checked={table.getIsAllRowsSelected()}
-          onChange={table.getToggleAllRowsSelectedHandler()}
-          className="rounded border-border text-primary focus:ring-ring/20 h-4 w-4 cursor-pointer accent-primary"
+        <Checkbox
+          checked={
+            table.getIsAllRowsSelected() ||
+            (table.getIsSomeRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value: boolean | "indeterminate") => table.toggleAllRowsSelected(!!value)}
+          aria-label="Select all"
         />
       </div>
     ),
     cell: ({ row }) => (
       <div className="flex items-center justify-center">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
-          className="rounded border-border text-primary focus:ring-ring/20 h-4 w-4 cursor-pointer accent-primary"
+          onCheckedChange={(value: boolean | "indeterminate") => row.toggleSelected(!!value)}
+          aria-label="Select row"
         />
       </div>
     ),

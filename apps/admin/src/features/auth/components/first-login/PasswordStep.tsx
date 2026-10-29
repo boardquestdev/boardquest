@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import {
   KeyRound,
@@ -164,29 +165,33 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
           >
             New Permanent Password
           </Label>
-          <div className="relative">
-            <Input
+          <InputGroup className="bg-background">
+            <InputGroupInput
               id={newPasswordId}
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter new secure password"
-              className="text-xs pr-9 bg-background"
+              className="text-xs"
               autoComplete="new-password"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              tabIndex={-1}
-            >
-              {showPassword ? (
-                <EyeOff className="size-4" />
-              ) : (
-                <Eye className="size-4" />
-              )}
-            </button>
-          </div>
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="size-7 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </Button>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
 
         <div className="space-y-1.5">
@@ -196,29 +201,33 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
           >
             Confirm New Password
           </Label>
-          <div className="relative">
-            <Input
+          <InputGroup className="bg-background">
+            <InputGroupInput
               id={confirmPasswordId}
               type={showConfirmPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Repeat new password"
-              className="text-xs pr-9 bg-background"
+              className="text-xs"
               autoComplete="new-password"
             />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              tabIndex={-1}
-            >
-              {showConfirmPassword ? (
-                <EyeOff className="size-4" />
-              ) : (
-                <Eye className="size-4" />
-              )}
-            </button>
-          </div>
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="size-7 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                tabIndex={-1}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </Button>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
 
         {/* Strength Indicator */}

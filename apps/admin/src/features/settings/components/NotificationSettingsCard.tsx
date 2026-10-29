@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Bell, ShieldCheck, Globe, Send, Loader2, Mail } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import { showFeedback } from "@/components/modal";
 import { useProfileMutations } from "../api/useProfileMutations";
 
@@ -145,17 +147,12 @@ export default function NotificationSettingsCard() {
               </span>
             </div>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              id="pref-email-notifications"
-              checked={emailNotifications}
-              disabled={isUpdatingPreferences}
-              onChange={(e) => handleToggleEmailNotifications(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-          </label>
+          <Switch
+            id="pref-email-notifications"
+            checked={emailNotifications}
+            disabled={isUpdatingPreferences}
+            onCheckedChange={handleToggleEmailNotifications}
+          />
         </div>
 
         {/* Security & Login Alerts Toggle */}
@@ -184,17 +181,12 @@ export default function NotificationSettingsCard() {
               </span>
             </div>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              id="pref-security-alerts"
-              checked={securityAlerts}
-              disabled={isUpdatingPreferences}
-              onChange={(e) => handleToggleSecurityAlerts(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-          </label>
+          <Switch
+            id="pref-security-alerts"
+            checked={securityAlerts}
+            disabled={isUpdatingPreferences}
+            onCheckedChange={handleToggleSecurityAlerts}
+          />
         </div>
 
         {/* Weekly Performance Digest Toggle */}
@@ -224,17 +216,12 @@ export default function NotificationSettingsCard() {
                 </span>
               </div>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                id="pref-weekly-digest"
-                checked={weeklyDigest}
-                disabled={isUpdatingPreferences}
-                onChange={(e) => handleToggleWeeklyDigest(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-            </label>
+            <Switch
+              id="pref-weekly-digest"
+              checked={weeklyDigest}
+              disabled={isUpdatingPreferences}
+              onCheckedChange={handleToggleWeeklyDigest}
+            />
           </div>
 
           {/* Test Digest Dispatch Option */}
@@ -242,12 +229,14 @@ export default function NotificationSettingsCard() {
             <span className="text-muted-foreground">
               Sent automatically every Monday morning.
             </span>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               id="btn-send-test-digest"
               onClick={handleSendTestDigest}
               disabled={isSendingTestDigest}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-lg text-foreground hover:bg-muted/60 border border-border transition-colors disabled:opacity-50 cursor-pointer"
+              className="h-7 px-2.5 text-[11px] font-medium gap-1.5 rounded-lg border-border cursor-pointer"
             >
               {isSendingTestDigest ? (
                 <>
@@ -260,7 +249,7 @@ export default function NotificationSettingsCard() {
                   <span>Send Test Digest</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </CardContent>

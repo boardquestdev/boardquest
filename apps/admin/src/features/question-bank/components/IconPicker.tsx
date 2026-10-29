@@ -1,3 +1,4 @@
+import { Label } from "@/components/ui/label";
 import {
   FlaskConical,
   Dna,
@@ -79,9 +80,9 @@ interface IconPickerProps {
 export function IconPicker({ selectedIcon, onSelectIcon }: IconPickerProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-xs font-semibold text-foreground">
+      <Label className="text-xs font-semibold text-foreground">
         Select Subject Icon
-      </label>
+      </Label>
       <div className="grid grid-cols-8 sm:grid-cols-8 gap-1.5 p-2 bg-muted/30 border border-border rounded-xl">
         {CATEGORY_ICON_LIST.map((item) => {
           const IconComp = item.icon;

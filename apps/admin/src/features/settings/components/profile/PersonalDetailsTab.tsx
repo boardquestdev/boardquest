@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { User, Mail, Phone, IdCard, Pencil, X, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { UpdateProfileParams } from "../../api/useProfileMutations";
 
 interface PersonalDetailsTabProps {
@@ -60,14 +62,16 @@ export function PersonalDetailsTab({
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                 Personal information
               </h2>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => setIsEditingProfile(true)}
-                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                className="size-8 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Edit personal information"
               >
                 <Pencil size={16} />
-              </button>
+              </Button>
             </div>
 
             {/* 2-Column Key-Value Information Grid */}
@@ -162,16 +166,16 @@ export function PersonalDetailsTab({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <User size={12} className="text-primary" /> Full Name <span className="text-primary">*</span>
-                  </label>
+                  </Label>
                   <div className="relative">
-                    <input
+                    <Input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Jane Doe"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
                       required
                     />
                   </div>
@@ -182,16 +186,16 @@ export function PersonalDetailsTab({
 
                 {/* Employee ID */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <IdCard size={12} className="text-indigo-500" /> Identity Document (Employee ID)
-                  </label>
+                  </Label>
                   <div className="relative">
-                    <input
+                    <Input
                       type="text"
                       value={employeeId}
                       onChange={(e) => setEmployeeId(e.target.value)}
                       placeholder="e.g. a-123-324"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium font-mono"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
                     />
                   </div>
                   <span className="text-[10.5px] text-muted-foreground">
@@ -203,16 +207,16 @@ export function PersonalDetailsTab({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Email Address */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <Mail size={12} className="text-primary" /> Email Address <span className="text-primary">*</span>
-                  </label>
+                  </Label>
                   <div className="relative">
-                    <input
+                    <Input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@university.edu"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
                       required
                     />
                   </div>
@@ -223,16 +227,16 @@ export function PersonalDetailsTab({
 
                 {/* Phone Number */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <Phone size={12} className="text-primary" /> Phone Number
-                  </label>
+                  </Label>
                   <div className="relative">
-                    <input
+                    <Input
                       type="text"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="e.g. +63 917 123 4567"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all font-medium font-mono"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
                     />
                   </div>
                   <span className="text-[10.5px] text-muted-foreground">

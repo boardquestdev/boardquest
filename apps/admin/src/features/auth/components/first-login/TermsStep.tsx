@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Scale, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { TermsAndPrivacyContent } from "./TermsAndPrivacyContent";
 
@@ -53,7 +54,7 @@ export const TermsStep: React.FC<TermsStepProps> = ({
 
       {/* Checkboxes */}
       <div className="space-y-1">
-        <label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
+        <Label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
           <Checkbox
             id="accept-terms-check"
             checked={acceptedTerms}
@@ -64,9 +65,9 @@ export const TermsStep: React.FC<TermsStepProps> = ({
               I have read, understood, and accept the Terms and Conditions.
             </span>
           </div>
-        </label>
+        </Label>
 
-        <label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
+        <Label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
           <Checkbox
             id="accept-privacy-check"
             checked={acceptedPrivacy}
@@ -80,7 +81,7 @@ export const TermsStep: React.FC<TermsStepProps> = ({
               10173).
             </span>
           </div>
-        </label>
+        </Label>
       </div>
 
       {/* Action Buttons */}

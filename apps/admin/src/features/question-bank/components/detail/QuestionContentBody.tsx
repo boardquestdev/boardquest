@@ -1,4 +1,5 @@
 import React from "react";
+import { Label } from "@/components/ui/label";
 import { Check, KeyRound } from "lucide-react";
 import { getInitials } from "@/utils/style";
 import type { Question } from "@/types/question";
@@ -17,9 +18,9 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
     <div className="p-5 md:p-6 space-y-6">
       {/* Question Wording */}
       <div className="space-y-2">
-        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           Question Statement
-        </label>
+        </Label>
         <div className="p-4 rounded-xl bg-muted/30 border border-border text-foreground font-semibold text-sm leading-relaxed whitespace-pre-wrap">
           {question.question || question.text}
         </div>
@@ -28,9 +29,9 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
       {/* Question Image Attachment */}
       {question.imageUrl && (
         <div className="space-y-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Question Image Attachment
-          </label>
+          </Label>
           <div className="p-3 bg-muted/20 border border-border/80 rounded-xl flex items-center justify-center max-h-[320px] overflow-hidden">
             <img
               src={question.imageUrl}
@@ -44,9 +45,9 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
       {/* Answer Choices (for MCQ) */}
       {question.type === "MCQ" && question.choices && (
         <div className="space-y-2.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Answer Choices
-          </label>
+          </Label>
           <div className="grid grid-cols-1 gap-2.5">
             {question.choices.map((choice: string, idx: number) => {
               const isCorrect =
@@ -110,9 +111,9 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
       {/* Answer Display (for True/False or Short Answer) */}
       {question.type !== "MCQ" && (
         <div className="space-y-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Expected Correct Answer
-          </label>
+          </Label>
           <div className="p-3.5 px-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
             <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
               <KeyRound size={14} className="text-emerald-600" />

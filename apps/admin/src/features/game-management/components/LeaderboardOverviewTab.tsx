@@ -6,6 +6,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Trophy, Flame, Crown, Loader2, UserX } from "lucide-react";
 import { useStudents } from "@/features/students";
 
@@ -137,56 +138,56 @@ export function LeaderboardOverviewTab() {
           </CardDescription>
         </CardHeader>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-accent/40 text-muted-foreground text-[10px] uppercase font-bold">
-              <tr>
-                <th className="py-2.5 px-3">Rank</th>
-                <th className="py-2.5 px-3">Aspirant Candidate</th>
-                <th className="py-2.5 px-3">Level</th>
-                <th className="py-2.5 px-3">Total XP</th>
-                <th className="py-2.5 px-3">Streak</th>
-                <th className="py-2.5 px-3 text-right">Badges Unlocked</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <Table className="w-full text-left text-xs">
+            <TableHeader className="bg-accent/40 text-muted-foreground text-[10px] uppercase font-bold">
+              <TableRow>
+                <TableHead className="py-2.5 px-3">Rank</TableHead>
+                <TableHead className="py-2.5 px-3">Aspirant Candidate</TableHead>
+                <TableHead className="py-2.5 px-3">Level</TableHead>
+                <TableHead className="py-2.5 px-3">Total XP</TableHead>
+                <TableHead className="py-2.5 px-3">Streak</TableHead>
+                <TableHead className="py-2.5 px-3 text-right">Badges Unlocked</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border">
               {leaderboardList.map((user) => (
-                <tr
+                <TableRow
                   key={user.id}
                   className="hover:bg-accent/20 transition-colors"
                 >
-                  <td className="py-2.5 px-3 font-extrabold text-foreground">
+                  <TableCell className="py-2.5 px-3 font-extrabold text-foreground">
                     #{user.rank}
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-foreground">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-3 font-bold text-foreground">
                     <div>{user.name}</div>
                     <div className="text-[10px] text-muted-foreground font-normal">
                       {user.email}
                     </div>
-                  </td>
-                  <td className="py-2.5 px-3">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-3">
                     <Badge
                       variant="outline"
                       className="bg-primary/10 text-primary border-primary/20 font-bold text-[10px]"
                     >
                       Level {user.level}
                     </Badge>
-                  </td>
-                  <td className="py-2.5 px-3 font-extrabold text-primary">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-3 font-extrabold text-primary">
                     {user.totalXP.toLocaleString()} XP
-                  </td>
-                  <td className="py-2.5 px-3">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-3">
                     <span className="inline-flex items-center gap-1 font-bold text-orange-500">
                       <Flame className="w-3.5 h-3.5 fill-orange-500/20" />{" "}
                       {user.streak} Days
                     </span>
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-bold text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-3 text-right font-bold text-muted-foreground">
                     {user.unlockedBadges} Badges
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Card>
     </div>

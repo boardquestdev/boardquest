@@ -1,5 +1,6 @@
 import { FileText, Eye, Trash2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   formatFileSize,
   getFileNameFromUrl,
@@ -28,9 +29,9 @@ export default function ModulePdfList({
   if (existingUrls && existingUrls.length > 0) {
     return (
       <div className="space-y-2 min-w-0">
-        <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+        <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <span>{title || `Current Materials (${existingUrls.length})`}</span>
-        </label>
+        </Label>
 
         <div className="space-y-2 max-h-40 overflow-y-auto pr-1 min-w-0">
           {existingUrls.map((url, idx) => {

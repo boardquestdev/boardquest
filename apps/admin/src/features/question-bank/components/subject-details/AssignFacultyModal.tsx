@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Search, UserCheck, ShieldCheck, Users, Loader2 } from "lucide-react";
 import { useUsers } from "@/features/users";
@@ -230,7 +231,7 @@ export function AssignFacultyModal({
                   : "FC";
 
                 return (
-                  <label
+                  <Label
                     key={faculty.id}
                     className={`p-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors hover:bg-accent/40 ${
                       isChecked ? "bg-primary/5" : ""
@@ -260,7 +261,7 @@ export function AssignFacultyModal({
                     >
                       {faculty.role || "TEACHER"}
                     </Badge>
-                  </label>
+                  </Label>
                 );
               })
             )}

@@ -16,6 +16,7 @@ import {
   Percent,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import type { Student, StudyPlanItem, SubjectMetricItem } from "../../types/types";
@@ -336,19 +337,19 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
           </div>
 
           <div className="rounded-xl border border-border overflow-hidden">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-muted/50 text-[10px] font-bold text-muted-foreground uppercase border-b border-border">
-                <tr>
-                  <th className="py-2.5 px-3">Subject</th>
-                  <th className="py-2.5 px-2 text-center">Priority</th>
-                  <th className="py-2.5 px-2.5">Schedule Period</th>
-                  <th className="py-2.5 px-2.5">Target Quota</th>
-                  <th className="py-2.5 px-2.5 text-center">Status</th>
-                  <th className="py-2.5 px-3 text-right">Mastery vs Goal</th>
-                  <th className="py-2.5 px-2 text-center w-8"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+            <Table className="w-full text-xs text-left">
+              <TableHeader className="bg-muted/50 text-[10px] font-bold text-muted-foreground uppercase border-b border-border">
+                <TableRow>
+                  <TableHead className="py-2.5 px-3">Subject</TableHead>
+                  <TableHead className="py-2.5 px-2 text-center">Priority</TableHead>
+                  <TableHead className="py-2.5 px-2.5">Schedule Period</TableHead>
+                  <TableHead className="py-2.5 px-2.5">Target Quota</TableHead>
+                  <TableHead className="py-2.5 px-2.5 text-center">Status</TableHead>
+                  <TableHead className="py-2.5 px-3 text-right">Mastery vs Goal</TableHead>
+                  <TableHead className="py-2.5 px-2 text-center w-8"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border/60">
                 {studyPlans.map((plan) => {
                   const end = new Date(plan.endDate || plan.targetDate || "");
                   const isPast = !isNaN(end.getTime()) && end.getTime() < now.getTime();
@@ -362,25 +363,25 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                   const hasDetails = !!(plan.goal || plan.notes);
 
                   return (
-                    <tr
+                    <TableRow
                       key={plan.id || plan.subject}
                       className="hover:bg-muted/20 transition-colors group"
                     >
                       {/* Subject */}
-                      <td className="py-2 px-3 font-bold text-foreground">
+                      <TableCell className="py-2 px-3 font-bold text-foreground">
                         <div className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                           <span className="truncate max-w-[140px] sm:max-w-[180px]">{plan.subject}</span>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Priority */}
-                      <td className="py-2 px-2 text-center">
+                      <TableCell className="py-2 px-2 text-center">
                         {renderPriorityBadge(plan.priority)}
-                      </td>
+                      </TableCell>
 
                       {/* Period Range & Duration */}
-                      <td className="py-2 px-2.5 text-muted-foreground font-medium text-[11px]">
+                      <TableCell className="py-2 px-2.5 text-muted-foreground font-medium text-[11px]">
                         <div>
                           <span>{formatDate(plan.startDate)}</span>
                           <span className="mx-1 text-muted-foreground/60">&rarr;</span>
@@ -391,10 +392,10 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                             ({duration})
                           </span>
                         )}
-                      </td>
+                      </TableCell>
 
                       {/* Target Commitments (Questions & Accuracy) */}
-                      <td className="py-2 px-2.5 text-foreground font-medium text-[11px]">
+                      <TableCell className="py-2 px-2.5 text-foreground font-medium text-[11px]">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-indigo-600 dark:text-indigo-400 font-bold">
                             {targetQs} Qs
@@ -409,15 +410,15 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                             &ldquo;{plan.goal}&rdquo;
                           </p>
                         )}
-                      </td>
+                      </TableCell>
 
                       {/* Status */}
-                      <td className="py-2 px-2.5 text-center">
+                      <TableCell className="py-2 px-2.5 text-center">
                         {renderStatusBadge(plan.status, isCurrent, isPast)}
-                      </td>
+                      </TableCell>
 
                       {/* Mastery vs Goal */}
-                      <td className="py-2 px-3 text-right font-mono font-bold">
+                      <TableCell className="py-2 px-3 text-right font-mono font-bold">
                         <div className="flex items-center justify-end gap-1">
                           <span className={masteryVal >= targetAcc ? "text-emerald-600 dark:text-emerald-400" : "text-primary"}>
                             {masteryVal}%
@@ -426,10 +427,10 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                             / {targetAcc}%
                           </span>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Expand / Details Toggle */}
-                      <td className="py-2 px-2 text-center">
+                      <TableCell className="py-2 px-2 text-center">
                         {hasDetails ? (
                           <button
                             type="button"
@@ -442,12 +443,12 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                         ) : (
                           <span className="text-[10px] text-muted-foreground/30">-</span>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {/* Expanded Detail Box for Selected Subject */}

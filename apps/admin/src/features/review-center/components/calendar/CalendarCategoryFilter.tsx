@@ -1,5 +1,6 @@
 import React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import type { CategoryFilterItem } from "./types";
 
 interface CalendarCategoryFilterProps {
@@ -19,7 +20,7 @@ export function CalendarCategoryFilter({
 
       <div className="space-y-2">
         {categories.map((cat) => (
-          <label
+          <Label
             key={cat.id}
             className="flex items-center gap-2 cursor-pointer text-[11px] font-medium text-foreground/90 hover:text-primary transition-colors select-none group"
           >
@@ -29,7 +30,7 @@ export function CalendarCategoryFilter({
               className="size-3.5 rounded-sm border-border data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
             <span className="truncate group-hover:underline">{cat.label}</span>
-          </label>
+          </Label>
         ))}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { useSystemSettingsStore } from "../store/systemSettingsStore";
 import { ADMIN_THEME_PRESETS, QUICK_COLOR_SWATCHES, toValidColorPickerHex } from "../utils/themeUtils";
@@ -192,18 +193,20 @@ export default function AdminThemeSettingsCard() {
 
           {/* Input & Apply Row */}
           <div className="flex flex-col sm:flex-row items-center gap-2.5">
-            <div className="relative flex-1 w-full">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground">
-                HEX
-              </span>
-              <Input
+            <InputGroup className="flex-1 w-full h-9 rounded-xl bg-background border-border">
+              <InputGroupAddon align="inline-start">
+                <span className="text-xs font-mono text-muted-foreground font-bold">
+                  HEX
+                </span>
+              </InputGroupAddon>
+              <InputGroupInput
                 type="text"
                 value={customHex}
                 onChange={(e) => setCustomHex(e.target.value)}
                 placeholder="#800000"
-                className="text-xs font-mono h-9 pl-12 uppercase"
+                className="text-xs font-mono uppercase"
               />
-            </div>
+            </InputGroup>
             <Button
               type="button"
               size="sm"

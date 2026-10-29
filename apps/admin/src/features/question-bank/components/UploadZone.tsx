@@ -11,6 +11,7 @@ import CustomSelectWithLabel from "@/components/custom/select/Select";
 import { SelectItem } from "@/components/ui/select";
 import { Upload, Download, AlertCircle, HelpCircle, CheckCircle2, Play, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { useBulkUploadQuestionStore, useUploadZoneState } from "@/store/QuestionBankStore";
@@ -155,9 +156,9 @@ export default function UploadZone({ categories }: UploadZoneProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Category select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
                 Academic Subject
-              </label>
+              </Label>
               <CustomSelectWithLabel
                 value={selectedCategoryId}
                 onValueChange={setSelectedCategoryId}
@@ -173,9 +174,9 @@ export default function UploadZone({ categories }: UploadZoneProps) {
 
             {/* Status information */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
                 Role Constraint Status
-              </label>
+              </Label>
               <div className="h-10 flex items-center px-3.5 rounded-xl border border-border bg-muted/30 text-xs font-semibold text-foreground/80">
                 {isTeacher
                   ? "Auto-Drafted (Pending Approval)"
@@ -186,9 +187,9 @@ export default function UploadZone({ categories }: UploadZoneProps) {
 
           {/* Upload Zone */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pl-1">
               Spreadsheet Attachment
-            </label>
+            </Label>
             <div
               onDragEnter={handleDrag}
               onDragOver={handleDrag}

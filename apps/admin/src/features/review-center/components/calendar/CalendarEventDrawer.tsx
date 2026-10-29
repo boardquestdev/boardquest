@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -511,9 +512,9 @@ export function CalendarEventDrawer({
 
             {/* Event Name */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+              <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                 Event Name
-              </label>
+              </Label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -528,9 +529,9 @@ export function CalendarEventDrawer({
             <div className="grid grid-cols-2 gap-3">
               {/* Start Date */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                   Start Date
-                </label>
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <button
@@ -564,9 +565,9 @@ export function CalendarEventDrawer({
 
               {/* End Date */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                   End Date
-                </label>
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <button
@@ -599,10 +600,10 @@ export function CalendarEventDrawer({
             <div className="grid grid-cols-2 gap-3">
               {/* Start Time */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
                   <Clock size={12} className="text-muted-foreground" />
                   <span>Start Time</span>
-                </label>
+                </Label>
                 <Select value={startTime} onValueChange={setStartTime} disabled={!canUserManage}>
                   <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
                     <SelectValue placeholder="Start Time" />
@@ -625,10 +626,10 @@ export function CalendarEventDrawer({
 
               {/* End Time */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
                   <Clock size={12} className="text-muted-foreground" />
                   <span>End Time</span>
-                </label>
+                </Label>
                 <Select value={endTime} onValueChange={setEndTime} disabled={!canUserManage}>
                   <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
                     <SelectValue placeholder="End Time" />
@@ -652,9 +653,9 @@ export function CalendarEventDrawer({
 
             {/* Location */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+              <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                 Location
-              </label>
+              </Label>
               <div className="relative">
                 <Input
                   value={location}
@@ -679,9 +680,9 @@ export function CalendarEventDrawer({
 
             {/* Link */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+              <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                 Link
-              </label>
+              </Label>
               <div className="relative">
                 <Input
                   value={link}
@@ -700,9 +701,9 @@ export function CalendarEventDrawer({
             {/* Category Type & Highlight Color (Google Calendar Style, Reference Images 2 & 3) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                   Category & Color
-                </label>
+                </Label>
                 {labels.length > 0 && (
                   <span className="text-[10px] text-muted-foreground font-medium">
                     Label: {labels[0]}
@@ -777,9 +778,9 @@ export function CalendarEventDrawer({
 
             {/* Conference Type */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+              <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                 Conference Type
-              </label>
+              </Label>
               <Select
                 value={conferenceType}
                 onValueChange={setConferenceType}
@@ -800,9 +801,9 @@ export function CalendarEventDrawer({
 
             {/* Description */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+              <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                 Description
-              </label>
+              </Label>
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -817,10 +818,10 @@ export function CalendarEventDrawer({
             {showSolutionInput && (
               <div className="space-y-1.5 p-3 rounded-xl bg-accent/40 border border-border/60 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
+                  <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
                     <Sparkles size={12} className="text-primary" />
                     <span>Solution & Review Notes</span>
-                  </label>
+                  </Label>
                   <button
                     type="button"
                     onClick={() => {
@@ -846,9 +847,9 @@ export function CalendarEventDrawer({
             {/* Attachments List */}
             {attachments.length > 0 && (
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
+                <Label className="text-[11px] font-semibold text-foreground/80 tracking-tight">
                   Attachments ({attachments.length})
-                </label>
+                </Label>
                 <div className="space-y-1">
                   {attachments.map((att) => (
                     <div

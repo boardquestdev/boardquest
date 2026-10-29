@@ -1,6 +1,7 @@
 import { Edit2, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { TableRow, TableCell } from "@/components/ui/table";
 import type { GameBadge } from "../../types/types";
 import { getTierMeta, getBadgeIcon } from "./badgeTableUtils";
 
@@ -29,9 +30,9 @@ export default function BadgeTableRow({
   const displayXp = badge.xpReward ?? badge.xp ?? 50;
 
   return (
-    <tr className="hover:bg-muted/20 transition-colors group">
+    <TableRow className="hover:bg-muted/20 transition-colors group">
       {/* Badge Artwork & Title */}
-      <td className="py-2.5 px-4 font-medium">
+      <TableCell className="py-2.5 px-4 font-medium">
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
             {hasCustomPhoto ? (
@@ -72,31 +73,31 @@ export default function BadgeTableRow({
             </div>
           </div>
         </div>
-      </td>
+      </TableCell>
 
       {/* Tier */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
         <span
           className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border bg-background/80 ${tierMeta.color} ${tierMeta.borderColor}`}
         >
           {tierMeta.badgeTag}
         </span>
-      </td>
+      </TableCell>
 
       {/* Category */}
-      <td className="py-2.5 px-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap">
         <span className="px-2 py-0.5 rounded-md bg-muted text-[10px] font-bold border border-border">
           {badge.category}
         </span>
-      </td>
+      </TableCell>
 
       {/* XP Reward */}
-      <td className="py-2.5 px-3 font-extrabold text-primary whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 font-extrabold text-primary whitespace-nowrap">
         +{displayXp} XP
-      </td>
+      </TableCell>
 
       {/* Unlock Rule */}
-      <td className="py-2.5 px-3">
+      <TableCell className="py-2.5 px-3">
         <span
           className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/40 border border-border text-foreground truncate max-w-[200px] inline-block"
           title={
@@ -107,18 +108,18 @@ export default function BadgeTableRow({
           {badge.unlockCondition ||
             `${badge.triggerRule?.type || "Rule"} >= ${badge.triggerRule?.threshold || 0}`}
         </span>
-      </td>
+      </TableCell>
 
       {/* Unlocked Count */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
         <div className="inline-flex items-center gap-1.5 text-muted-foreground font-semibold text-[11px]">
           <Users className="w-3.5 h-3.5 text-primary" />
           <span>{badge.unlockedCount || 0} Students</span>
         </div>
-      </td>
+      </TableCell>
 
       {/* Status Toggle */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
         <div className="flex items-center gap-2">
           <Switch
             checked={badge.isActive}
@@ -134,10 +135,10 @@ export default function BadgeTableRow({
             {badge.isActive ? "ACTIVE" : "DISABLED"}
           </span>
         </div>
-      </td>
+      </TableCell>
 
       {/* Actions */}
-      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+      <TableCell className="py-2.5 px-4 text-right whitespace-nowrap">
         <div className="inline-flex items-center justify-end gap-1">
           <Button
             variant="ghost"
@@ -158,7 +159,7 @@ export default function BadgeTableRow({
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

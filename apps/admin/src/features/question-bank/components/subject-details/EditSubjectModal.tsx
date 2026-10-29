@@ -1,6 +1,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -53,7 +54,7 @@ export default function EditSubjectModal({
 
           <div className="py-4 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Subject Title</label>
+              <Label className="text-xs font-semibold text-foreground">Subject Title</Label>
               <Input
                 type="text"
                 required

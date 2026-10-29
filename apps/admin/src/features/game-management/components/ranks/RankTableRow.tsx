@@ -1,6 +1,7 @@
 import { Edit2, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { TableRow, TableCell } from "@/components/ui/table";
 import type { RankTier } from "../../types/types";
 import { getRankIcon } from "./rankIcons";
 
@@ -24,9 +25,9 @@ export default function RankTableRow({
   const perksList = Array.isArray(rank.perks) ? rank.perks : [];
 
   return (
-    <tr className="hover:bg-muted/20 transition-colors group">
+    <TableRow className="hover:bg-muted/20 transition-colors group">
       {/* Rank Artwork & Title */}
-      <td className="py-2.5 px-4 font-medium">
+      <TableCell className="py-2.5 px-4 font-medium">
         <div className="flex items-center gap-3">
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-2xs"
@@ -53,22 +54,22 @@ export default function RankTableRow({
             </div>
           </div>
         </div>
-      </td>
+      </TableCell>
 
       {/* Level Bracket */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
         <span className="px-2 py-0.5 rounded-md bg-muted text-[10px] font-bold border border-border text-foreground">
           Level {rank.minLevel} {rank.maxLevel ? `– ${rank.maxLevel}` : "+"}
         </span>
-      </td>
+      </TableCell>
 
       {/* Min Required XP */}
-      <td className="py-2.5 px-3 font-extrabold text-primary whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 font-extrabold text-primary whitespace-nowrap">
         {rank.minXp.toLocaleString()} XP
-      </td>
+      </TableCell>
 
       {/* Perks & Benefits */}
-      <td className="py-2.5 px-3">
+      <TableCell className="py-2.5 px-3">
         {perksList.length > 0 ? (
           <div className="flex items-center gap-1 flex-wrap max-w-xs">
             {perksList.slice(0, 2).map((perk, i) => (
@@ -94,23 +95,25 @@ export default function RankTableRow({
             No perks set
           </span>
         )}
-      </td>
+      </TableCell>
 
       {/* Enrolled Students */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
-        <button
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={() => onInspectStudents(rank)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary text-secondary-foreground font-bold hover:bg-accent border border-border transition-all cursor-pointer text-[11px]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 h-auto rounded-lg text-secondary-foreground font-bold hover:bg-accent border border-border transition-all cursor-pointer text-[11px]"
           title="Inspect enrolled students"
         >
           <Users className="w-3.5 h-3.5 text-primary" />
           <span>{studentCount} Students</span>
-        </button>
-      </td>
+        </Button>
+      </TableCell>
 
       {/* Status Toggle */}
-      <td className="py-2.5 px-3 whitespace-nowrap">
+      <TableCell className="py-2.5 px-3 whitespace-nowrap">
         <div className="flex items-center gap-2">
           <Switch
             checked={rank.isActive}
@@ -126,10 +129,10 @@ export default function RankTableRow({
             {rank.isActive ? "ACTIVE" : "DISABLED"}
           </span>
         </div>
-      </td>
+      </TableCell>
 
       {/* Actions */}
-      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+      <TableCell className="py-2.5 px-4 text-right whitespace-nowrap">
         <div className="inline-flex items-center justify-end gap-1">
           <Button
             size="icon"
@@ -150,7 +153,7 @@ export default function RankTableRow({
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

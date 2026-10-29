@@ -1,5 +1,6 @@
 import { RefreshCw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ParaphraseTone } from "./paraphraseTypes";
 
 interface ParaphraseToolbarProps {
@@ -26,17 +27,18 @@ export default function ParaphraseToolbar({
         <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
           Style:
         </span>
-        <select
+        <NativeSelect
+          size="sm"
           value={tone}
           onChange={(e) => onToneChange(e.target.value as ParaphraseTone)}
           disabled={isBulkLoading}
-          className="bg-background text-foreground text-xs font-semibold rounded-lg px-2.5 py-1 border border-border shadow-2xs focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer disabled:opacity-50 h-7.5"
+          className="text-xs font-semibold"
         >
-          <option value="BOARD_EXAM">Board Exam Standard (Formal)</option>
-          <option value="SCENARIO">Clinical Scenario (Case-based)</option>
-          <option value="CONCISE">Concise & Direct (Streamlined)</option>
-          <option value="SIMPLIFIED">Clear Syntax (Active Voice)</option>
-        </select>
+          <NativeSelectOption value="BOARD_EXAM">Board Exam Standard (Formal)</NativeSelectOption>
+          <NativeSelectOption value="SCENARIO">Clinical Scenario (Case-based)</NativeSelectOption>
+          <NativeSelectOption value="CONCISE">Concise & Direct (Streamlined)</NativeSelectOption>
+          <NativeSelectOption value="SIMPLIFIED">Clear Syntax (Active Voice)</NativeSelectOption>
+        </NativeSelect>
       </div>
 
       {/* Global Buttons */}

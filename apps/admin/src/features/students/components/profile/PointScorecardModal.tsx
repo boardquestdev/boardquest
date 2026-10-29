@@ -7,6 +7,14 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import { Printer, GraduationCap, Award, FileText } from "lucide-react";
 import type { SubjectMetricItem } from "../../types/types";
 import swuLogoDefault from "@/assets/swu-logo.png";
@@ -269,51 +277,51 @@ export function PointScorecardModal({
 
           {/* Subjects Table */}
           <div className="rounded-xl border border-border overflow-hidden">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-muted/50 text-[10.5px] font-bold text-muted-foreground uppercase border-b border-border">
-                <tr>
-                  <th className="py-2.5 px-3.5">Subject Discipline</th>
-                  <th className="py-2.5 px-3 text-center">Score Points</th>
-                  <th className="py-2.5 px-3 text-center">Syllabus Completion</th>
-                  <th className="py-2.5 px-3 text-center">Proficiency</th>
-                  <th className="py-2.5 px-3.5 text-right">Mastery Standing</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {subjects.map((s) => {
-                  const isMastered = s.status === "Mastered" || s.proficiency >= 80;
-                  const isProficient = s.status === "Proficient" || s.proficiency >= 65;
+            <Table className="w-full text-xs text-left">
+            <TableHeader className="bg-muted/50 text-[10.5px] font-bold text-muted-foreground uppercase border-b border-border">
+              <TableRow className="hover:bg-transparent border-border">
+                <TableHead className="py-2.5 px-3.5 text-foreground">Subject Discipline</TableHead>
+                <TableHead className="py-2.5 px-3 text-center text-foreground">Score Points</TableHead>
+                <TableHead className="py-2.5 px-3 text-center text-foreground">Syllabus Completion</TableHead>
+                <TableHead className="py-2.5 px-3 text-center text-foreground">Proficiency</TableHead>
+                <TableHead className="py-2.5 px-3.5 text-right text-foreground">Mastery Standing</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border/60">
+              {subjects.map((s) => {
+                const isMastered = s.status === "Mastered" || s.proficiency >= 80;
+                const isProficient = s.status === "Proficient" || s.proficiency >= 65;
 
-                  return (
-                    <tr key={s.subject} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-2 px-3.5 font-bold text-foreground">{s.subject}</td>
-                      <td className="py-2 px-3 text-center font-mono font-bold text-primary">
-                        {s.points} Pts
-                      </td>
-                      <td className="py-2 px-3 text-center font-semibold text-foreground">
-                        {s.completion}%
-                      </td>
-                      <td className="py-2 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">
-                        {s.proficiency}%
-                      </td>
-                      <td className="py-2 px-3.5 text-right">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase ${
-                            isMastered
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                              : isProficient
-                              ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                          }`}
-                        >
-                          {s.status || (isMastered ? "Mastered" : isProficient ? "Proficient" : "In Training")}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                return (
+                  <TableRow key={s.subject} className="hover:bg-muted/30 transition-colors border-border">
+                    <TableCell className="py-2 px-3.5 font-bold text-foreground">{s.subject}</TableCell>
+                    <TableCell className="py-2 px-3 text-center font-mono font-bold text-primary">
+                      {s.points} Pts
+                    </TableCell>
+                    <TableCell className="py-2 px-3 text-center font-semibold text-foreground">
+                      {s.completion}%
+                    </TableCell>
+                    <TableCell className="py-2 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">
+                      {s.proficiency}%
+                    </TableCell>
+                    <TableCell className="py-2 px-3.5 text-right">
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase ${
+                          isMastered
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                            : isProficient
+                            ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                        }`}
+                      >
+                        {s.status || (isMastered ? "Mastered" : isProficient ? "Proficient" : "In Training")}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
           </div>
         </div>
       </DialogContent>

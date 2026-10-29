@@ -14,6 +14,7 @@ import {
 import { useQuestionBankFilterStore } from "@/store/QuestionBankStore";
 import { useTopics } from "../api/useTopics";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -234,9 +235,9 @@ export function QuestionFilter({
             <div className="p-4 space-y-4">
               {/* Topic with Search */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground block">
+                <Label className="text-xs font-medium text-muted-foreground block">
                   Topic
-                </label>
+                </Label>
                 <Popover open={isTopicOpen} onOpenChange={setIsTopicOpen}>
                   <PopoverTrigger asChild>
                     <button
@@ -400,9 +401,9 @@ export function QuestionFilter({
 
               {/* Difficulty */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground block">
+                <Label className="text-xs font-medium text-muted-foreground block">
                   Difficulty
-                </label>
+                </Label>
                 <Select
                   value={tempDifficulty || "ALL"}
                   onValueChange={(val) =>
@@ -426,9 +427,9 @@ export function QuestionFilter({
 
               {/* Question Type */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground block">
+                <Label className="text-xs font-medium text-muted-foreground block">
                   Question type
-                </label>
+                </Label>
                 <Select
                   value={tempType || "ALL"}
                   onValueChange={(val) =>

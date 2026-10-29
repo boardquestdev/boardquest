@@ -1,6 +1,7 @@
 import { Search, Plus, X, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 
 interface BadgesFilterToolbarProps {
   searchTerm: string;
@@ -27,24 +28,30 @@ export default function BadgesFilterToolbar({
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-2.5 px-3 rounded-xl border border-border/80 bg-card shadow-2xs w-full font-sans">
       <div className="flex flex-wrap flex-1 items-center gap-2">
         {/* Search Box */}
-        <div className="relative flex-1 sm:max-w-md min-w-[200px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1 sm:max-w-md min-w-[200px] h-8.5 rounded-lg bg-muted/30 border-border">
+          <InputGroupAddon align="inline-start">
+            <Search className="w-3.5 h-3.5 text-muted-foreground" />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search badges, rules..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8 pr-7 h-8.5 text-xs font-medium bg-muted/30 border-border rounded-lg"
+            className="text-xs font-medium"
           />
           {searchTerm && (
-            <button
-              type="button"
-              onClick={() => onSearchChange("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onSearchChange("")}
+                className="size-6 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
         {hasActiveFilters && (
           <Button

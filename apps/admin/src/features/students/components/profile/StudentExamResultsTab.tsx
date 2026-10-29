@@ -21,7 +21,16 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import {
   Table,
@@ -960,9 +969,11 @@ export default function StudentExamResultsTab({
             {/* Filter and Search Controls */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Search Bar */}
-              <div className="relative w-full sm:w-44 md:w-48">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-                <Input
+              <InputGroup className="w-full sm:w-44 md:w-48 h-8 rounded-xl bg-background border-border">
+                <InputGroupAddon align="inline-start">
+                  <Search className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
                   type="text"
                   placeholder="Search subject..."
                   value={searchTerm}
@@ -970,64 +981,70 @@ export default function StudentExamResultsTab({
                     setSearchTerm(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-8 pl-8 text-xs bg-background rounded-xl border-border"
+                  className="text-xs"
                 />
-              </div>
+              </InputGroup>
 
               {/* Subject Dropdown: Lists Canonical Disciplines */}
-              <div className="relative">
-                <select
-                  value={selectedSubject}
-                  onChange={(e) => {
-                    setSelectedSubject(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-8 text-xs bg-background text-foreground border border-border rounded-xl px-2.5 py-1 pr-6 font-semibold cursor-pointer outline-none focus:ring-1 focus:ring-primary max-w-[170px] truncate"
-                >
-                  <option value="ALL">
+              <Select
+                value={selectedSubject}
+                onValueChange={(val) => {
+                  setSelectedSubject(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold max-w-[170px]">
+                  <SelectValue placeholder="All Subjects" />
+                </SelectTrigger>
+                <SelectContent className="text-xs">
+                  <SelectItem value="ALL">
                     All Subjects ({disciplineBreakdowns.length})
-                  </option>
+                  </SelectItem>
                   {disciplineBreakdowns.map((disc) => (
-                    <option key={disc.key} value={disc.name}>
+                    <SelectItem key={disc.key} value={disc.name}>
                       {disc.name}
-                    </option>
+                    </SelectItem>
                   ))}
-                </select>
-              </div>
+                </SelectContent>
+              </Select>
 
               {/* Status Filter */}
-              <div className="relative">
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => {
-                    setSelectedStatus(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-8 text-xs bg-background text-foreground border border-border rounded-xl px-2.5 py-1 pr-6 font-semibold cursor-pointer outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="PASSED">Passed (≥ 75%)</option>
-                  <option value="BELOW">Below Benchmark (&lt; 75%)</option>
-                </select>
-              </div>
+              <Select
+                value={selectedStatus}
+                onValueChange={(val) => {
+                  setSelectedStatus(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent className="text-xs">
+                  <SelectItem value="ALL">All Statuses</SelectItem>
+                  <SelectItem value="PASSED">Passed (≥ 75%)</SelectItem>
+                  <SelectItem value="BELOW">Below Benchmark (&lt; 75%)</SelectItem>
+                </SelectContent>
+              </Select>
 
               {/* Sorting Filter */}
-              <div className="relative">
-                <select
-                  value={sortBy}
-                  onChange={(e) => {
-                    setSortBy(e.target.value as any);
-                    setCurrentPage(1);
-                  }}
-                  className="h-8 text-xs bg-background text-foreground border border-border rounded-xl px-2.5 py-1 pr-6 font-semibold cursor-pointer outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                  <option value="accuracy_desc">Highest Accuracy</option>
-                  <option value="accuracy_asc">Lowest Accuracy</option>
-                  <option value="score_desc">Highest Score</option>
-                </select>
-              </div>
+              <Select
+                value={sortBy}
+                onValueChange={(val) => {
+                  setSortBy(val as any);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent className="text-xs">
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                  <SelectItem value="accuracy_desc">Highest Accuracy</SelectItem>
+                  <SelectItem value="accuracy_asc">Lowest Accuracy</SelectItem>
+                  <SelectItem value="score_desc">Highest Score</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </CardHeader>
@@ -1047,8 +1064,10 @@ export default function StudentExamResultsTab({
                   : "No attempts match the current search or filter criteria. Try clearing your filters."}
               </p>
               {exams.length > 0 && (
-                <button
+                <Button
                   type="button"
+                  variant="link"
+                  size="sm"
                   onClick={() => {
                     setSearchTerm("");
                     setSelectedSubject("ALL");
@@ -1056,10 +1075,10 @@ export default function StudentExamResultsTab({
                     setSortBy("newest");
                     setCurrentPage(1);
                   }}
-                  className="text-xs text-primary font-bold hover:underline cursor-pointer"
+                  className="text-xs text-primary font-bold hover:underline cursor-pointer p-0 h-auto"
                 >
                   Reset all filters
-                </button>
+                </Button>
               )}
             </div>
           ) : (

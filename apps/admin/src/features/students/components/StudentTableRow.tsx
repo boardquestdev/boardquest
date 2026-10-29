@@ -4,6 +4,7 @@ import type { Student } from "@/features/students";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { TableRow, TableCell } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import useRoleFlags from "@/hooks/useRoleFlags";
 
 interface StudentTableRowProps {
@@ -90,12 +91,10 @@ export default function StudentTableRow({
     >
       {canSelect && (
         <TableCell className="w-10 py-2 px-3 text-center">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={!!isSelected}
             disabled={isAlreadyAssigned}
-            onChange={() => onToggleSelect?.(student.id)}
-            className="rounded border-border size-3.5 accent-primary cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed align-middle"
+            onCheckedChange={() => onToggleSelect?.(student.id)}
             aria-label={`Select ${student.name}`}
             title={
               isAlreadyAssigned

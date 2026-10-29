@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { TableRow, TableCell } from "@/components/ui/table";
 import { Zap, Flame, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import type { LeaderboardStudent } from "../types/types";
 
@@ -11,12 +12,12 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
   const isTop3 = student.rank <= 3;
 
   return (
-    <tr
+    <TableRow
       className={`hover:bg-accent/30 transition-colors ${
         isTop3 ? "bg-accent/10" : ""
       }`}
     >
-      <td className="py-3 px-4 text-center">
+      <TableCell className="py-3 px-4 text-center">
         {student.rank === 1 && (
           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/30 font-extrabold text-[11px]">
             🥇 1
@@ -37,9 +38,9 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
             #{student.rank}
           </span>
         )}
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4">
+      <TableCell className="py-3 px-4">
         <div className="flex items-center gap-2.5">
           <Avatar className="h-7 w-7 border border-primary/20 bg-primary/10 text-primary shrink-0">
             <AvatarFallback className="font-bold text-[10px] bg-primary/10 text-primary uppercase">
@@ -55,9 +56,9 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
             </span>
           </div>
         </div>
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4">
+      <TableCell className="py-3 px-4">
         <Badge
           variant="outline"
           className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[9px] font-bold gap-1 px-2 py-0.5 rounded-full"
@@ -65,13 +66,13 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
           <Zap size={10} className="fill-amber-500 text-amber-500" />
           Lvl {student.level}
         </Badge>
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4 font-extrabold text-primary text-xs">
+      <TableCell className="py-3 px-4 font-extrabold text-primary text-xs">
         {student.totalXP.toLocaleString()} XP
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4">
+      <TableCell className="py-3 px-4">
         <span
           className={`font-bold text-xs ${
             student.accuracy >= 85
@@ -83,20 +84,20 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
         >
           {student.accuracy}%
         </span>
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4">
+      <TableCell className="py-3 px-4">
         <span className="inline-flex items-center gap-1 font-bold text-xs text-orange-600 dark:text-orange-400">
           <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
           {student.streak} Days
         </span>
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4 text-xs font-semibold text-muted-foreground">
+      <TableCell className="py-3 px-4 text-xs font-semibold text-muted-foreground">
         {student.topSubject}
-      </td>
+      </TableCell>
 
-      <td className="py-3 px-4 text-right">
+      <TableCell className="py-3 px-4 text-right">
         {student.rankChange > 0 ? (
           <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
             <ArrowUpRight className="w-3.5 h-3.5" /> +{student.rankChange}
@@ -110,7 +111,7 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
             <Minus className="w-3 h-3" /> 0
           </span>
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

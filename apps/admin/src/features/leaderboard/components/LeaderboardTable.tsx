@@ -1,5 +1,12 @@
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp } from "lucide-react";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+} from "@/components/ui/table";
 import type { LeaderboardStudent } from "../types/types";
 import LeaderboardTableRow from "./LeaderboardTableRow";
 import LeaderboardPagination from "./LeaderboardPagination";
@@ -33,27 +40,25 @@ export default function LeaderboardTable({
         </CardTitle>
       </CardHeader>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase font-bold text-[10px] tracking-wider">
-            <tr>
-              <th className="py-3 px-4 w-16 text-center">Rank</th>
-              <th className="py-3 px-4">Candidate</th>
-              <th className="py-3 px-4">Level</th>
-              <th className="py-3 px-4">Total XP</th>
-              <th className="py-3 px-4">Accuracy</th>
-              <th className="py-3 px-4">Streak</th>
-              <th className="py-3 px-4">Top Subject</th>
-              <th className="py-3 px-4 text-right">Trend</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {students.map((student) => (
-              <LeaderboardTableRow key={student.id} student={student} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader className="bg-muted/50 border-b border-border text-muted-foreground uppercase font-bold text-[10px] tracking-wider">
+          <TableRow>
+            <TableHead className="py-3 px-4 w-16 text-center">Rank</TableHead>
+            <TableHead className="py-3 px-4">Candidate</TableHead>
+            <TableHead className="py-3 px-4">Level</TableHead>
+            <TableHead className="py-3 px-4">Total XP</TableHead>
+            <TableHead className="py-3 px-4">Accuracy</TableHead>
+            <TableHead className="py-3 px-4">Streak</TableHead>
+            <TableHead className="py-3 px-4">Top Subject</TableHead>
+            <TableHead className="py-3 px-4 text-right">Trend</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className="divide-y divide-border">
+          {students.map((student) => (
+            <LeaderboardTableRow key={student.id} student={student} />
+          ))}
+        </TableBody>
+      </Table>
 
       {totalCount > 0 && (
         <LeaderboardPagination

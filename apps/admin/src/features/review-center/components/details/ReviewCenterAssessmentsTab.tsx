@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Award, BookOpen, BarChart3, TrendingUp, Users, CheckCircle2, FileSpreadsheet, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -157,22 +158,22 @@ export default function ReviewCenterAssessmentsTab({
               <span className="text-muted-foreground font-normal">Auto-calculated from uploaded sheets</span>
             </div>
             <div className="overflow-x-auto max-h-72">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-muted/60 sticky top-0 border-b border-border text-[11px] font-bold text-muted-foreground">
-                  <tr>
-                    <th className="p-2.5">Candidate</th>
+              <Table className="w-full text-left text-xs">
+                <TableHeader className="bg-muted/60 sticky top-0 border-b border-border text-[11px] font-bold text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="p-2.5">Candidate</TableHead>
                     {assessments.map((a: any) => (
-                      <th key={a.id} className="p-2.5 text-center truncate max-w-[130px]" title={a.title}>
+                      <TableHead key={a.id} className="p-2.5 text-center truncate max-w-[130px]" title={a.title}>
                         {a.title}
-                      </th>
+                      </TableHead>
                     ))}
-                    <th className="p-2.5 text-center">Average %</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                    <TableHead className="p-2.5 text-center">Average %</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-border">
                   {rows.map((r: any) => (
-                    <tr key={r.candidate.id} className="hover:bg-muted/20">
-                      <td className="p-2.5 font-medium">
+                    <TableRow key={r.candidate.id} className="hover:bg-muted/20">
+                      <TableCell className="p-2.5 font-medium">
                         <button
                           type="button"
                           onClick={() => setSelectedCandidateForScores(r.candidate)}
@@ -189,11 +190,11 @@ export default function ReviewCenterAssessmentsTab({
                             {r.candidate.schoolId || r.candidate.email}
                           </div>
                         </button>
-                      </td>
+                      </TableCell>
                       {assessments.map((a: any) => {
                         const scoreObj = r.scores[a.id];
                         return (
-                          <td key={a.id} className="p-2.5 text-center font-mono">
+                          <TableCell key={a.id} className="p-2.5 text-center font-mono">
                             {scoreObj?.status === "PRESENT" && scoreObj?.score !== null ? (
                               <span className={scoreObj.score >= a.passingScore ? "text-green-600 font-bold" : "text-red-500 font-bold"}>
                                 {scoreObj.score}
@@ -201,10 +202,10 @@ export default function ReviewCenterAssessmentsTab({
                             ) : (
                               <span className="text-muted-foreground italic text-[10px]">{scoreObj?.status || "—"}</span>
                             )}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                      <td className="p-2.5 text-center font-bold">
+                      <TableCell className="p-2.5 text-center font-bold">
                         {r.summary.overallPercentage !== null ? (
                           <Badge variant={r.summary.isPassing ? "outline" : "destructive"} className="text-[10px]">
                             {r.summary.overallPercentage.toFixed(1)}%
@@ -212,11 +213,11 @@ export default function ReviewCenterAssessmentsTab({
                         ) : (
                           "—"
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -72,9 +73,9 @@ export function CreateCategoryDialog({
 
           <div className="py-4 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
+              <Label className="text-xs font-semibold text-foreground">
                 Subject Name *
-              </label>
+              </Label>
               <Input
                 type="text"
                 required

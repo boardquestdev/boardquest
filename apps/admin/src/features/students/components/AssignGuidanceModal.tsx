@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { UserCheck, Send, Target, Calendar, Sparkles, Check, BookOpen, ChevronDown, Plus, X } from "lucide-react";
 import { showFeedback } from "@/components/modal";
@@ -361,25 +363,25 @@ export function AssignGuidanceModal({
             <Label className="text-xs font-semibold">
               Select Advisor (Teacher) <span className="text-destructive">*</span>
             </Label>
-            <select
+            <NativeSelect
               value={selectedAdvisorId}
               onChange={(e) => setSelectedAdvisorId(e.target.value)}
               disabled={isLoadingAdvisors || advisors.length === 0}
               className="w-full h-9 text-xs px-3 rounded-xl border border-border bg-card text-foreground focus:ring-1 focus:ring-primary font-bold disabled:opacity-50"
             >
-              <option value="">
+              <NativeSelectOption value="">
                 {isLoadingAdvisors
                   ? "-- Loading active teachers... --"
                   : advisors.length === 0
                   ? "-- No active teachers available --"
                   : "-- Select Advisor (Teacher) --"}
-              </option>
+              </NativeSelectOption>
               {advisors.map((adv: any) => (
-                <option key={adv.id} value={adv.id}>
+                <NativeSelectOption key={adv.id} value={adv.id}>
                   {adv.name} (TEACHER) • {adv.email}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             {advisors.length === 0 && !isLoadingAdvisors && (
               <p className="text-[11px] text-destructive font-medium">
                 No active faculty members with the Teacher role found to assign.
@@ -627,14 +629,13 @@ export function AssignGuidanceModal({
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <input
-                  type="range"
+                <Slider
                   min={60}
                   max={95}
                   step={5}
-                  value={targetAccuracy}
-                  onChange={(e) => setTargetAccuracy(Number(e.target.value))}
-                  className="flex-1 accent-primary cursor-pointer h-1.5 bg-muted rounded-lg"
+                  value={[targetAccuracy]}
+                  onValueChange={(val) => setTargetAccuracy(val[0])}
+                  className="flex-1"
                 />
                 <span className="text-xs font-bold w-10 text-right text-foreground">
                   {targetAccuracy}%

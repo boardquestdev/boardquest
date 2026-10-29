@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { PdfPreviewModal } from "../PdfPreviewModal";
 import { useModulePdfUpload } from "./useModulePdfUpload";
 import ModulePdfDropzone from "./ModulePdfDropzone";
@@ -130,9 +131,9 @@ export function AddModuleModal({
             <div className="space-y-3.5 pt-1 min-w-0">
               {/* Module Title */}
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-foreground">
+                <Label className="text-xs font-semibold text-foreground">
                   Module Title <span className="text-destructive">*</span>
-                </label>
+                </Label>
                 <Input
                   type="text"
                   required
@@ -145,9 +146,9 @@ export function AddModuleModal({
 
               {/* Description */}
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-foreground">
+                <Label className="text-xs font-semibold text-foreground">
                   Description (Optional)
-                </label>
+                </Label>
                 <Textarea
                   placeholder="Brief summary of topics covered in this module..."
                   value={description}
@@ -159,10 +160,10 @@ export function AddModuleModal({
               {/* PDF Upload Drop Zone */}
               <div className="space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                     <Paperclip size={13} className="text-primary" /> Module PDF
                     Material(s)
-                  </label>
+                  </Label>
                   <span className="text-[10px] font-medium text-muted-foreground">
                     Multiple files supported
                   </span>
@@ -199,9 +200,9 @@ export function AddModuleModal({
                 ) : (
                   <div className="space-y-1.5 p-3 bg-muted/20 border border-border rounded-xl min-w-0">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold text-foreground">
+                      <Label className="text-[11px] font-semibold text-foreground">
                         External PDF URL
-                      </label>
+                      </Label>
                       <button
                         type="button"
                         onClick={() => {

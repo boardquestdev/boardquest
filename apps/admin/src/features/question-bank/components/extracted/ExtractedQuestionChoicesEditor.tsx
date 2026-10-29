@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { Plus, Trash2, Check } from "lucide-react";
 import { CHOICE_LETTERS } from "./extractedTypes";
 
@@ -61,14 +63,14 @@ export default function ExtractedQuestionChoicesEditor({
   return (
     <div className="space-y-2 pt-1 border-t border-border/60">
       <div className="flex items-center justify-between">
-        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+        <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
           <span>Choices &amp; Answer Key</span>
           <span className="text-[10px] font-normal text-muted-foreground">
             {isMcq
               ? "(Select the radio button to set as correct answer)"
               : "(Specify the correct answer)"}
           </span>
-        </label>
+        </Label>
 
         {isMcq && choices.length < 8 && (
           <Button
@@ -101,16 +103,17 @@ export default function ExtractedQuestionChoicesEditor({
                 }`}
               >
                 {/* Radio Button for Correct Answer */}
-                <label
+                <Label
+                  htmlFor={`choice-radio-${index}-${cIdx}`}
                   className="flex items-center gap-1.5 cursor-pointer shrink-0 pl-1"
                   title="Set as correct answer"
                 >
-                  <input
-                    type="radio"
-                    name={`correct-choice-${index}`}
+                  <RadioGroupItem
+                    value={choice}
+                    id={`choice-radio-${index}-${cIdx}`}
                     checked={isCorrect}
-                    onChange={() => onCorrectAnswerChange(choice)}
-                    className="size-4 text-primary accent-primary cursor-pointer"
+                    onClick={() => onCorrectAnswerChange(choice)}
+                    className="size-4 text-primary border-border cursor-pointer"
                   />
                   <span
                     className={`text-xs font-black px-1.5 py-0.5 rounded-md ${
@@ -121,7 +124,7 @@ export default function ExtractedQuestionChoicesEditor({
                   >
                     {letter}
                   </span>
-                </label>
+                </Label>
 
                 {/* Choice Text Input */}
                 <Input
