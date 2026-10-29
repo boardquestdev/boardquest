@@ -39,24 +39,45 @@ export type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
-const AUTH_STORAGE_KEY = "bq_auth_session";
+const AUTH_USER_KEY = "bq_user";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  // In-memory auth state only - not persisted to localStorage for security
-  const [auth, setAuth] = useState<AuthState>({});
+  // Synchronously hydrate cached user profile for instant 0ms rendering
+  const [auth, setAuth] = useState<AuthState>(() => {
+    try {
+      const stored = localStorage.getItem(AUTH_USER_KEY);
+      if (stored) {
+        const user = JSON.parse(stored);
+        if (user?.id || user?._id) {
+          return {
+            user,
+            data: { user },
+          };
+        }
+      }
+    } catch {
+      // ignore JSON parse errors
+    }
+    return {};
+  });
 
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
 
-  // Clean up any legacy localStorage session on mount
+  // Automatically keep cached user profile in sync with auth state
   useEffect(() => {
     try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
+      const currentUser = auth?.data?.user || auth?.user;
+      if (currentUser?.id || (currentUser as any)?._id) {
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(currentUser));
+      } else if (!auth?.accessToken && !currentUser) {
+        localStorage.removeItem(AUTH_USER_KEY);
+      }
     } catch {
-      // ignore
+      // ignore storage errors
     }
-  }, []);
+  }, [auth]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginRequest) => {
@@ -81,6 +102,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const response = await loginMutation.mutateAsync(userData);
       const rawData = response?.data || response;
       const user = rawData?.user || rawData;
+
+      try {
+        if (user?.id || user?._id) {
+          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+        }
+      } catch {
+        // ignore storage errors
+      }
 
       setAuth({
         ...response,
@@ -108,7 +137,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } finally {
       setAuth({});
       try {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem(AUTH_USER_KEY);
       } catch (err) {
         console.error("Failed to clear auth storage:", err);
       }
