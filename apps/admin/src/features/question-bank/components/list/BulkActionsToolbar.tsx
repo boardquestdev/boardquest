@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface UnifiedToolbarProps {
   totalCount?: number;
@@ -48,15 +49,17 @@ export default function BulkActionsToolbar({
               ? "1 question selected"
               : `${selectedCount} questions selected`}
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={onClear}
-            className="ml-1 flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="ml-1 h-auto p-0 flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-transparent transition-colors cursor-pointer"
             title="Clear selection"
           >
             <X size={12} />
             Clear
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -64,10 +67,12 @@ export default function BulkActionsToolbar({
       <div className="flex flex-wrap items-center gap-2.5" data-shimmer-ignore>
         <div className="flex items-center gap-2 animate-in fade-in duration-150">
           {onParaphrase && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onParaphrase}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+              className={`h-auto inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
                 selectedCount > 5
                   ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
                   : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
@@ -85,30 +90,34 @@ export default function BulkActionsToolbar({
                   Max 5
                 </span>
               )}
-            </button>
+            </Button>
           )}
 
           {canManageBulk && onApprove && !isBankView && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onApprove}
               disabled={isApprovePending}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
+              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 size={13} />
               Approve
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onDelete}
             disabled={isDeletePending}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50"
+            className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50"
           >
             <Trash2 size={13} />
             Delete
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -33,13 +33,15 @@ export default function RanksFilterToolbar({
             className="pl-8 pr-7 h-8.5 text-xs font-medium bg-muted/30 border-border rounded-lg"
           />
           {searchTerm && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => onSearchChange("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 

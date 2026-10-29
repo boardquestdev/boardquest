@@ -136,14 +136,16 @@ export default function ExtractedQuestionChoicesEditor({
 
                 {/* Delete Choice Button */}
                 {choices.length > 2 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => handleRemoveChoice(cIdx)}
-                    className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                    className="p-1 h-auto w-auto rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                     title="Delete choice"
                   >
                     <Trash2 size={13} />
-                  </button>
+                  </Button>
                 )}
               </div>
             );
@@ -158,19 +160,20 @@ export default function ExtractedQuestionChoicesEditor({
             const isCorrect =
               correctAnswer.toLowerCase() === opt.toLowerCase();
             return (
-              <button
+              <Button
                 key={opt}
                 type="button"
+                variant={isCorrect ? "default" : "outline"}
                 onClick={() => onCorrectAnswerChange(opt)}
-                className={`flex-1 py-2 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                className={`flex-1 h-auto py-2 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   isCorrect
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs hover:bg-primary hover:text-primary-foreground"
                     : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {isCorrect && <Check size={14} className="stroke-[3]" />}
                 <span>{opt}</span>
-              </button>
+              </Button>
             );
           })}
         </div>

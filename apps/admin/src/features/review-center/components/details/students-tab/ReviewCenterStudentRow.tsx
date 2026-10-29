@@ -25,10 +25,12 @@ export default function ReviewCenterStudentRow({
     <TableRow className="hover:bg-accent/40 transition-colors group border-b border-border">
       {/* Candidate Profile */}
       <TableCell className="py-2.5 px-4">
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           type="button"
           onClick={() => onSelectCandidateForScores(candidate)}
-          className="flex items-center gap-2.5 text-left cursor-pointer group/cand w-fit"
+          className="h-auto p-0 flex items-center gap-2.5 text-left cursor-pointer group/cand w-fit hover:bg-transparent"
           title="Click to view Review Center scores & transcript"
         >
           <Avatar className="h-7 w-7 border border-primary/20 bg-primary/10 text-primary shrink-0 group-hover/cand:scale-105 transition-transform">
@@ -52,7 +54,7 @@ export default function ReviewCenterStudentRow({
               )}
             </div>
           </div>
-        </button>
+        </Button>
       </TableCell>
 
       {/* School Year */}
@@ -131,14 +133,17 @@ export default function ReviewCenterStudentRow({
           </Button>
 
           {candidate.studentId ? (
-            <Link to={`/student-management/${candidate.studentId}`}>
-              <button
-                className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
-                title="View BoardQuest Game Profile & Progress"
-              >
+            <Button
+              asChild
+              variant="ghost"
+              size="icon-xs"
+              className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent cursor-pointer"
+              title="View BoardQuest Game Profile & Progress"
+            >
+              <Link to={`/student-management/${candidate.studentId}`}>
                 <Eye size={14} />
-              </button>
-            </Link>
+              </Link>
+            </Button>
           ) : (
             <span
               className="text-[10px] font-medium text-muted-foreground/60 px-2 py-0.5 bg-muted/40 rounded border border-border/40"

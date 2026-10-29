@@ -39,15 +39,17 @@ export const login = asyncHandler(async (req, res) => {
     }
     const accesstoken = signJWT({ id: user.id, email: user.email, role: user.role }, "15m");
     const refreshtoken = signJWT({ id: user.id, email: user.email, role: user.role }, "1y");
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000,
     };
     res.cookie("accessToken", accesstoken, cookieOptions);
     res.cookie("refreshToken", refreshtoken, cookieOptions);
-    await logInfo("USER_LOGIN_SUCCESS", `${user.role || "User"} (${user.email}) logged in successfully.`, "AuthService", user.email, req.ip);
+    // Write audit log asynchronously in background so response to user is instantaneous
+    logInfo("USER_LOGIN_SUCCESS", `${user.role || "User"} (${user.email}) logged in successfully.`, "AuthService", user.email, req.ip).catch((err) => console.warn("Log write fallback:", err?.message));
     try {
         const prefs = user?.notificationPreferences;
         const securityAlertsEnabled = prefs?.securityAlerts !== false && prefs?.securityAlerts !== undefined
@@ -67,7 +69,12 @@ export const login = asyncHandler(async (req, res) => {
     catch (alertErr) {
         console.warn("Security alert dispatch error:", alertErr);
     }
-    return new ApiResponse(200, { user }, "User login successfully").send(res);
+    return new ApiResponse(200, {
+        user,
+        id: user.id,
+        role: user.role,
+        accessToken: accesstoken,
+    }, "User login successfully").send(res);
 });
 export const signup = asyncHandler(async (req, res) => {
     const newUser = await authService.signupAdmin(req.body);
@@ -102,10 +109,11 @@ export const logout = async (req, res) => {
     catch (error) {
         console.error("Error updating user status during logout:", error);
     }
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
     };
     res.clearCookie("accessToken", cookieOptions);
     res.clearCookie("refreshToken", cookieOptions);
@@ -173,10 +181,11 @@ export const refreshToken = async (req, res) => {
         : false;
     user.termsAcceptedAt = user.termsAcceptedAt || null;
     const newAccessToken = signJWT({ id: user.id, email: user.email, role: user.role }, "15m");
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("accessToken", newAccessToken, {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000,
     });
     return new ApiResponse(200, {

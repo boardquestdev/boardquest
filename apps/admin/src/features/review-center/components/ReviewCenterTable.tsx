@@ -236,10 +236,12 @@ export default function ReviewCenterTable({
                       >
                         {item.email}
                       </span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
                         type="button"
                         onClick={(e) => handleCopyEmail(e, item.email)}
-                        className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
+                        className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                         title="Copy Email"
                       >
                         {copiedId === item.email ? (
@@ -247,7 +249,7 @@ export default function ReviewCenterTable({
                         ) : (
                           <Copy size={11} />
                         )}
-                      </button>
+                      </Button>
                     </div>
                     {item.phonenumber && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

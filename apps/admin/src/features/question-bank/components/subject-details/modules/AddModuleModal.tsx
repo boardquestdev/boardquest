@@ -190,29 +190,33 @@ export function AddModuleModal({
               {/* Optional Manual URL Toggle */}
               <div className="pt-1 min-w-0">
                 {!showManualUrl ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setShowManualUrl(true)}
-                    className="text-[11px] font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
+                    className="h-auto p-0 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer flex items-center gap-1"
                   >
                     + Or attach an external PDF link
-                  </button>
+                  </Button>
                 ) : (
                   <div className="space-y-1.5 p-3 bg-muted/20 border border-border rounded-xl min-w-0">
                     <div className="flex items-center justify-between">
                       <Label className="text-[11px] font-semibold text-foreground">
                         External PDF URL
                       </Label>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="xs"
                         onClick={() => {
                           setShowManualUrl(false);
                           setManualUrl("");
                         }}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                        className="h-auto p-0 text-[10px] text-muted-foreground hover:text-foreground hover:bg-transparent cursor-pointer font-normal"
                       >
                         Cancel
-                      </button>
+                      </Button>
                     </div>
                     <Input
                       type="url"

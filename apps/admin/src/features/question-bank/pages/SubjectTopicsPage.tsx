@@ -499,13 +499,15 @@ export default function SubjectTopicsPage() {
                 <p className="text-2xl font-extrabold text-foreground tracking-tight">
                   {totalQuestionsMapped}
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={() => navigate("/question-bank")}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5"
+                  className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer pt-0.5"
                 >
                   Question Bank <ExternalLink size={10} />
-                </button>
+                </Button>
               </div>
               <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-xl shrink-0">
                 <HelpCircle size={20} />
@@ -543,13 +545,15 @@ export default function SubjectTopicsPage() {
                 className="pl-9 pr-8 h-8.5 text-xs bg-muted/30 border-border rounded-lg text-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground w-full"
               />
               {searchQuery && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => handleSearchChange("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X size={12} />
-                </button>
+                </Button>
               )}
             </div>
 
@@ -557,32 +561,36 @@ export default function SubjectTopicsPage() {
             <div className="flex items-center gap-2 flex-wrap shrink-0">
               {/* View Mode Toggle (List vs Grid) */}
               <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shadow-2xs">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setViewMode("list")}
-                  className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                  className={`p-1.5 size-auto rounded-md transition-all cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                      ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card hover:text-primary"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   title="Table List View"
                   aria-label="Table List View"
                 >
                   <List size={14} />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setViewMode("grid")}
-                  className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                  className={`p-1.5 size-auto rounded-md transition-all cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                      ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card hover:text-primary"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   title="Cards Grid View"
                   aria-label="Cards Grid View"
                 >
                   <LayoutGrid size={14} />
-                </button>
+                </Button>
               </div>
 
               <Select

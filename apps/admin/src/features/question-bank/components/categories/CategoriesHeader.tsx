@@ -37,13 +37,15 @@ export function CategoriesHeader({
           className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-lg text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground w-full"
         />
         {searchTerm && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onSearchChange("")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <X size={13} />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -51,32 +53,36 @@ export function CategoriesHeader({
       <div className="flex items-center gap-2 shrink-0">
         {/* View Mode Toggle */}
         <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shadow-2xs">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onViewModeChange("list")}
-            className={`p-1.5 rounded-md transition-all cursor-pointer ${
+            className={`p-1.5 size-auto rounded-md transition-all cursor-pointer ${
               viewMode === "list"
-                ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card hover:text-primary"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             title="List View"
             aria-label="List View"
           >
             <List size={14} />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onViewModeChange("grid")}
-            className={`p-1.5 rounded-md transition-all cursor-pointer ${
+            className={`p-1.5 size-auto rounded-md transition-all cursor-pointer ${
               viewMode === "grid"
-                ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card hover:text-primary"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             title="Cards View"
             aria-label="Cards View"
           >
             <LayoutGrid size={14} />
-          </button>
+          </Button>
         </div>
 
         {canManage && onOpenAddModal && (

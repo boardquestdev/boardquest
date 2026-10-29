@@ -1,4 +1,5 @@
 import { Layers, ChevronDown, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ParaphraseVariantsAccordionProps {
   alternatives: string[];
@@ -19,10 +20,12 @@ export default function ParaphraseVariantsAccordion({
 
   return (
     <div className="mt-2.5 pt-2 border-t border-border/60">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={onToggle}
-        className="w-full flex items-center justify-between text-left py-1 px-1.5 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
+        className="w-full h-auto flex items-center justify-between text-left py-1 px-1.5 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer font-normal"
       >
         <div className="flex items-center gap-1.5">
           <Layers
@@ -45,7 +48,7 @@ export default function ParaphraseVariantsAccordion({
             }`}
           />
         </div>
-      </button>
+      </Button>
 
       {/* Accordion Expandable Content */}
       {isOpen && (

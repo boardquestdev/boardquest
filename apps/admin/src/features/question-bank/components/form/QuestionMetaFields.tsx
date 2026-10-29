@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { SelectItem } from "@/components/ui/select";
 import {
   DropdownMenu,
@@ -89,10 +90,11 @@ export function QuestionMetaFields({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={!categoryId}
-                className="flex w-full h-8 items-center justify-between gap-1.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-muted/30 py-2 pr-2 pl-2.5 text-sm text-slate-700 dark:text-foreground transition-all duration-150 outline-none select-none focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-[#A70202]/10 focus:border-[#A70202] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-2xs"
+                className="flex w-full h-8 items-center justify-between gap-1.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-muted/30 py-2 pr-2 pl-2.5 text-sm font-normal text-slate-700 dark:text-foreground transition-all duration-150 outline-none select-none focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-[#A70202]/10 focus:border-[#A70202] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-2xs"
                 title={topic ? `Selected Topic: ${topic}` : "Select Topic"}
               >
                 <div className="flex items-center gap-1.5 min-w-0 flex-1 text-left">
@@ -119,7 +121,7 @@ export function QuestionMetaFields({
                 </div>
 
                 <ChevronDown className="size-4 text-muted-foreground shrink-0 pointer-events-none transition-transform duration-200" />
-              </button>
+              </Button>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent

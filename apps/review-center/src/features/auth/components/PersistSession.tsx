@@ -1,43 +1,51 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import useRefreshToken from "@/hooks/useRefreshToken";
 import useAuth from "@/hooks/useAuth";
 import { Spinner } from "@/components/ui/spinner";
 
 function PersistentSession() {
-  const { auth } = useAuth();
+  const { auth, setAuth } = useAuth();
   const refresh = useRefreshToken();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const hasUserId = Boolean(
     auth?.data?.user?.id || (auth as any)?.user?.id || (auth as any)?.id,
   );
   const [isLoading, setIsLoading] = useState(!hasUserId);
 
   useEffect(() => {
-    let isMounted = true;
+    let isCurrent = true;
 
     const verifyRefreshToken = async () => {
       try {
-        await refresh();
+        const result = await refresh();
+        if (!isCurrent) return;
+        if (!result?.user && !hasUserId) {
+          setAuth(null);
+          navigate("/login", { replace: true, state: { from: location } });
+        }
       } catch (err) {
         console.error("Session refresh error:", err);
+        if (!isCurrent) return;
+        if (!hasUserId) {
+          setAuth(null);
+          navigate("/login", { replace: true, state: { from: location } });
+        }
       } finally {
-        if (isMounted) {
+        if (isCurrent) {
           setIsLoading(false);
         }
       }
     };
 
-    if (!hasUserId) {
-      verifyRefreshToken();
-    } else {
-      // Silently verify/refresh session in background without blocking UI
-      verifyRefreshToken();
-    }
+    verifyRefreshToken();
 
     return () => {
-      isMounted = false;
+      isCurrent = false;
     };
-  }, []); // Run once on session mount
+  }, [hasUserId, refresh, navigate, location, setAuth]);
 
   if (isLoading && !hasUserId) {
     return (

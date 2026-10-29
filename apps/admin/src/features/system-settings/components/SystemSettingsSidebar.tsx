@@ -91,15 +91,16 @@ export function SystemSettingsSidebar({
     <div className={`w-full flex flex-col gap-2.5 font-sans ${className}`}>
       {/* Whole Row as Back Button */}
       {onBack && (
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={onBack}
-          className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer text-left"
+          className="w-full flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer text-left h-auto"
           title="Back to main menu"
         >
           <ChevronLeft size={14} className="shrink-0" />
           <span>System Settings</span>
-        </button>
+        </Button>
       )}
 
       {/* Header Info */}
@@ -127,13 +128,14 @@ export function SystemSettingsSidebar({
           const isActive = activeSection === sec.id;
 
           return (
-            <button
+            <Button
               key={sec.id}
+              variant="ghost"
               type="button"
               onClick={() => scrollToSection(sec.id)}
-              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
+              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer h-auto whitespace-normal font-normal ${
                 isActive
-                  ? "bg-primary/10 text-primary font-bold border border-primary/20"
+                  ? "bg-primary/10 text-primary font-bold border border-primary/20 hover:bg-primary/15 hover:text-primary"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               }`}
             >
@@ -152,7 +154,7 @@ export function SystemSettingsSidebar({
                   style={{ backgroundColor: sec.color }}
                 />
               )}
-            </button>
+            </Button>
           );
         })}
       </div>

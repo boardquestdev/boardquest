@@ -129,14 +129,16 @@ export function TopicMasteryAiHeroCard({
                           <span className="text-xs font-bold text-foreground group-hover/topic:text-rose-500 transition-colors">
                             {topicItem.topic}
                           </span>
-                          <button
+                          <Button
+                            variant="outline"
+                            size="xs"
                             type="button"
                             onClick={() => onOpenMatrixModal?.(topicItem.subject)}
-                            className="text-[9px] font-semibold px-1.5 py-0 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border cursor-pointer transition-colors"
+                            className="h-auto text-[9px] font-semibold px-1.5 py-0 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border cursor-pointer transition-colors"
                             title="Click to view all topics in this discipline"
                           >
                             {topicItem.subject}
-                          </button>
+                          </Button>
                         </div>
                         <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">
                           {topicItem.diagnosticNote}
@@ -219,14 +221,16 @@ export function TopicMasteryAiHeroCard({
                         <span className="text-xs font-bold text-foreground group-hover/topic:text-emerald-500 transition-colors">
                           {topicItem.topic}
                         </span>
-                        <button
+                        <Button
+                          variant="outline"
+                          size="xs"
                           type="button"
                           onClick={() => onOpenMatrixModal?.(topicItem.subject)}
-                          className="text-[9px] font-semibold px-1.5 py-0 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border cursor-pointer transition-colors"
+                          className="h-auto text-[9px] font-semibold px-1.5 py-0 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border cursor-pointer transition-colors"
                           title="Click to view all topics in this discipline"
                         >
                           {topicItem.subject}
-                        </button>
+                        </Button>
                       </div>
                       <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">
                         {topicItem.diagnosticNote}

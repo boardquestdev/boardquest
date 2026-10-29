@@ -1,6 +1,7 @@
 import React from "react";
 import type { CalendarEvent } from "./types";
 import { getEventColor } from "./types";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -234,16 +235,18 @@ function DayOverflowPopover({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="xs"
           onClick={(e) => {
             e.stopPropagation();
             setIsOpen(true);
           }}
-          className="text-[10px] sm:text-[11px] font-bold text-primary hover:underline text-left mt-0.5 px-1 py-0.5 cursor-pointer rounded"
+          className="h-auto text-[10px] sm:text-[11px] font-bold text-primary hover:underline text-left mt-0.5 px-1 py-0.5 cursor-pointer rounded hover:bg-transparent"
         >
           + {overflowCount} More
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent
         className="w-64 p-2.5 rounded-xl shadow-lg border border-border bg-card font-sans space-y-1.5 z-40"

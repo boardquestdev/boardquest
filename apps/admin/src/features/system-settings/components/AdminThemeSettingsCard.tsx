@@ -56,16 +56,17 @@ export default function AdminThemeSettingsCard() {
               const isSelected = settings.adminThemeId === preset.id;
 
               return (
-                <button
+                <Button
                   key={preset.id}
+                  variant="ghost"
                   type="button"
                   onClick={() => {
                     setAdminTheme(preset.id);
                     showFeedback.success(`Admin theme updated to ${preset.name}`);
                   }}
-                  className={`relative flex flex-col p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`relative flex flex-col items-start justify-start h-auto p-3.5 rounded-xl border text-left transition-all cursor-pointer whitespace-normal ${
                     isSelected
-                      ? "bg-primary/10 border-primary ring-1 ring-primary/25 shadow-2xs"
+                      ? "bg-primary/10 border-primary ring-1 ring-primary/25 shadow-2xs hover:bg-primary/15"
                       : "bg-muted/30 border-border hover:bg-muted/50 hover:border-muted-foreground/30 text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -117,7 +118,7 @@ export default function AdminThemeSettingsCard() {
                       {preset.previewBg}
                     </span>
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -176,11 +177,13 @@ export default function AdminThemeSettingsCard() {
               Quick Swatches:
             </span>
             {QUICK_COLOR_SWATCHES.map((swatch) => (
-              <button
+              <Button
                 key={swatch.hex}
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleApplyCustom(swatch.hex)}
-                className={`size-6 rounded-lg transition-transform hover:scale-110 cursor-pointer shadow-2xs border ${
+                className={`size-6 rounded-lg transition-transform hover:scale-110 cursor-pointer shadow-2xs border p-0 ${
                   customHex.toLowerCase() === swatch.hex.toLowerCase() && isCustomSelected
                     ? "ring-2 ring-primary ring-offset-1 ring-offset-background scale-110"
                     : "border-border/60"

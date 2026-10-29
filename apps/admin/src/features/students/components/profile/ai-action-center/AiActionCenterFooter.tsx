@@ -38,14 +38,16 @@ export function AiActionCenterFooter({
 
       {/* Quick Action Footer Buttons */}
       <div className="flex items-center justify-between pt-1 gap-2">
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           type="button"
           onClick={onOpenScorecard}
-          className="text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-0.5 cursor-pointer"
+          className="h-auto p-0 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-0.5 cursor-pointer hover:bg-transparent"
         >
           <span>View Full Scorecard</span>
           <ChevronRight size={12} />
-        </button>
+        </Button>
         <Button
           size="sm"
           onClick={onAssignGuidance}

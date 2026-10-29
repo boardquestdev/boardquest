@@ -275,13 +275,14 @@ export default function UserHandledSubjectsTab({
               allSubjects.map((cat: any) => {
                 const isSelected = selectedSubjectIds.includes(cat.id);
                 return (
-                  <button
+                  <Button
                     key={cat.id}
+                    variant="ghost"
                     type="button"
                     onClick={() => toggleCategorySelection(cat.id)}
-                    className={`flex items-center justify-between p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`flex items-center justify-between p-3 rounded-2xl border text-left transition-all cursor-pointer h-auto whitespace-normal font-normal ${
                       isSelected
-                        ? "bg-indigo-500/10 border-indigo-500/40 text-foreground ring-1 ring-indigo-500/20"
+                        ? "bg-indigo-500/10 border-indigo-500/40 text-foreground ring-1 ring-indigo-500/20 hover:bg-indigo-500/15"
                         : "bg-muted/30 border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     }`}
                   >
@@ -312,7 +313,7 @@ export default function UserHandledSubjectsTab({
                     >
                       {isSelected && <Check size={12} className="stroke-[3]" />}
                     </div>
-                  </button>
+                  </Button>
                 );
               })
             )}

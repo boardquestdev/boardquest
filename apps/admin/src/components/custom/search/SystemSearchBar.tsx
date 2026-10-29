@@ -582,10 +582,11 @@ export function SystemSearchBar() {
   return (
     <>
       {/* ── Header Trigger Searchbar ── */}
-      <button
+      <Button
+        variant="outline"
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none"
+        className="group relative flex items-center justify-start gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
         title="Search components, pages, actions (Ctrl+K)"
       >
         <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -596,7 +597,7 @@ export function SystemSearchBar() {
         <kbd className="ml-auto pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border/80 bg-background px-1 font-mono text-[9px] font-medium text-muted-foreground/80 group-hover:text-foreground transition-colors">
           <span className="text-[10px]">⌘</span>K
         </kbd>
-      </button>
+      </Button>
 
       {/* ── Search Modal Dialog ── */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -646,61 +647,53 @@ export function SystemSearchBar() {
 
           {/* Category Filter Pills */}
           <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/80 bg-muted/30 overflow-x-auto text-xs">
-            <button
+            <Button
               type="button"
+              size="xs"
+              variant={activeCategory === "all" ? "default" : "ghost"}
               onClick={() => setActiveCategory("all")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeCategory === "all"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
+              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <Sparkles className="size-3" />
               All
               <span className="text-[10px] opacity-80">({counts.all})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              size="xs"
+              variant={activeCategory === "component" ? "default" : "ghost"}
               onClick={() => setActiveCategory("component")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeCategory === "component"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
+              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <Layers className="size-3" />
               Components
               <span className="text-[10px] opacity-80">({counts.component})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              size="xs"
+              variant={activeCategory === "page" ? "default" : "ghost"}
               onClick={() => setActiveCategory("page")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeCategory === "page"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
+              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <LayoutDashboard className="size-3" />
               Pages
               <span className="text-[10px] opacity-80">({counts.page})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              size="xs"
+              variant={activeCategory === "action" ? "default" : "ghost"}
               onClick={() => setActiveCategory("action")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeCategory === "action"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
+              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <PlusCircle className="size-3" />
               Quick Actions
               <span className="text-[10px] opacity-80">({counts.action})</span>
-            </button>
+            </Button>
           </div>
 
           {/* Results List */}

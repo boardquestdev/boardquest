@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { type LoginRequest } from "@/types/types";
 import { Link, Navigate } from "react-router-dom";
 import useAuth from "@/hooks/useAuth";
+import { AxiosInstance } from "@/utils/AxiosInstance";
 import { Mail, Lock, EyeClosed, Eye, UserX, ShieldAlert } from "lucide-react";
 import boardQuestLogo from "@/assets/boardquest.png";
 import swuLogo from "@/assets/swu-logo.png";
@@ -32,13 +33,7 @@ import {
 
 function LoginPage() {
   const { auth, login, loginMutation } = useAuth();
-  const currentUser = auth?.data?.user || auth?.user;
-  const isAuthenticated = Boolean(
-    currentUser?.id ||
-      (currentUser as any)?._id ||
-      (auth as any)?.id ||
-      auth?.accessToken,
-  );
+  const isAuthenticated = Boolean(auth?.accessToken);
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -54,6 +49,15 @@ function LoginPage() {
   const [deactivatedMsg, setDeactivatedMsg] = useState(
     "Your account has been deactivated. Please contact your system administrator or Dean for assistance."
   );
+
+  // Pre-warm the backend on Render immediately so it wakes up while the user types credentials
+  const handleWarmup = useCallback(() => {
+    AxiosInstance.get("/health").catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    handleWarmup();
+  }, [handleWarmup]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,6 +117,7 @@ function LoginPage() {
                       required
                       placeholder="admin@swumedtech.edu.ph"
                       value={loginInputs.email}
+                      onFocus={handleWarmup}
                       onChange={(e) =>
                         setLoginInputs({
                           ...loginInputs,

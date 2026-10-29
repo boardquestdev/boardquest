@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search, X, Users, UserCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -61,30 +62,34 @@ export function AspirantRosterSidebar({
         {/* Teacher Handled Toggle */}
         {isTeacher && (
           <div className="flex items-center gap-1 bg-muted/40 p-0.5 border border-border rounded-lg">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => setFilterMode("HANDLED")}
-              className={`flex-1 py-1 text-[10.5px] font-bold rounded-md transition-all cursor-pointer flex items-center justify-center gap-1 ${
+              className={`flex-1 py-1 text-[10.5px] font-bold rounded-md transition-all cursor-pointer flex items-center justify-center gap-1 h-auto ${
                 filterMode === "HANDLED"
-                  ? "bg-card text-primary shadow-xs border border-border"
+                  ? "bg-card text-primary shadow-xs border border-border hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <UserCheck size={11} />
               My Handled ({handledCount})
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => setFilterMode("ALL")}
-              className={`flex-1 py-1 text-[10.5px] font-bold rounded-md transition-all cursor-pointer flex items-center justify-center gap-1 ${
+              className={`flex-1 py-1 text-[10.5px] font-bold rounded-md transition-all cursor-pointer flex items-center justify-center gap-1 h-auto ${
                 filterMode === "ALL"
-                  ? "bg-card text-foreground shadow-xs border border-border"
+                  ? "bg-card text-foreground shadow-xs border border-border hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Users size={11} />
               All ({filteredStudents.length})
-            </button>
+            </Button>
           </div>
         )}
 
@@ -98,13 +103,15 @@ export function AspirantRosterSidebar({
             className="pl-8 pr-7 h-8 text-xs bg-muted/30 border-border/70 rounded-lg focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/70"
           />
           {searchQuery && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
             >
               <X size={12} />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -119,13 +126,15 @@ export function AspirantRosterSidebar({
                 : "No matching aspirants found."}
             </p>
             {filterMode === "HANDLED" && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setFilterMode("ALL")}
-                className="text-[11px] font-bold text-primary hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                className="text-[11px] font-bold text-primary hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer h-auto"
               >
                 View All Enrolled Students ({filteredStudents.length})
-              </button>
+              </Button>
             )}
           </div>
         ) : (

@@ -3,6 +3,7 @@ import { Eye, UserCheck, AlertTriangle, CheckCircle2, Mail } from "lucide-react"
 import type { Student } from "@/features/students";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -299,7 +300,9 @@ export default function StudentTableRow({
       <TableCell className="py-2 px-4 text-right">
         <div className="flex items-center justify-end gap-1.5">
           {canAssignGuidance && (
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               type="button"
               onClick={() => onAssignGuidance(student)}
               className={
@@ -311,10 +314,12 @@ export default function StudentTableRow({
             >
               <UserCheck size={12} className={student.isFailing ? "text-rose-500" : ""} />
               {student.isFailing ? "Intervene" : "Assign Guidance"}
-            </button>
+            </Button>
           )}
           {onReachOut && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => onReachOut(student)}
               className="size-7 p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
@@ -334,16 +339,19 @@ export default function StudentTableRow({
                     : ""
                 }
               />
-            </button>
+            </Button>
           )}
-          <Link to={`/student-management/${student.id}`}>
-            <button
-              className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
-              title="View Student Profile & Performance"
-            >
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-xs"
+            className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
+            title="View Student Profile & Performance"
+          >
+            <Link to={`/student-management/${student.id}`}>
               <Eye size={14} />
-            </button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </TableCell>
     </TableRow>

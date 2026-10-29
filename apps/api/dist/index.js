@@ -36,8 +36,10 @@ app.use(cors({
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(cookieParser());
-await ensureSuperAdminExists();
-await startQueue();
+// Instant Health / Keepalive / Pre-warm ping route (unlimited, no DB query, responds in <5ms)
+app.get(["/health", "/api/v1/health", "/ping", "/api/v1/ping"], (_req, res) => {
+    res.status(200).json({ status: "ok", uptime: process.uptime(), timestamp: new Date().toISOString() });
+});
 // Primary versioned API v1
 app.use("/api/v1", apiLimiter, v1Router);
 // Backward-compatibility alias for unversioned /api calls
@@ -45,6 +47,9 @@ app.use("/api", apiLimiter, apiRoutes);
 const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
+    // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
+    ensureSuperAdminExists().catch((err) => console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err));
+    startQueue().catch((err) => console.error("❌ [Queue] Failed to start queue:", err?.message || err));
 });
 // Graceful shutdown handling for Agenda and Express
 const gracefulShutdown = async () => {

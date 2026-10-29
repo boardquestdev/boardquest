@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Student, StudyPlanItem } from "../../types/types";
 
 interface StudentLearningHabitsCardProps {
@@ -324,23 +325,27 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
         {/* Month Switcher (visible when targets exist) */}
         {activeTarget && (
           <div className="flex items-center gap-1 bg-muted/40 border border-border/80 rounded-lg p-0.5">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={prevMonth}
-              className="size-5 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              className="size-5 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors p-0"
             >
               <ChevronLeft size={13} />
-            </button>
+            </Button>
             <span className="text-[11px] font-extrabold px-1.5 text-foreground min-w-[95px] text-center">
               {monthName}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={nextMonth}
-              className="size-5 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              className="size-5 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors p-0"
             >
               <ChevronRight size={13} />
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -594,13 +599,15 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
                 const isSelected = item.subject === selectedSubject;
                 const itemPace = computePaceForTarget(item);
                 return (
-                  <button
+                  <Button
                     key={item.id || item.subject}
+                    variant={isSelected ? "default" : "ghost"}
+                    size="xs"
                     type="button"
                     onClick={() => handleSelectSubject(item.subject)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-2 py-1 rounded-lg text-[10px] font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 h-auto ${
                       isSelected
-                        ? "bg-foreground text-background shadow-xs scale-102"
+                        ? "bg-foreground text-background shadow-xs hover:bg-foreground/90"
                         : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted"
                     }`}
                   >
@@ -628,7 +635,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
                         ({itemPace.lagPercent}%)
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

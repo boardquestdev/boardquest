@@ -240,12 +240,13 @@ export function EmailStudentModal({
               <span>Select Communication Template</span>
             </Label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => applyTemplate("CHECKIN")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "CHECKIN"
-                    ? "border-primary bg-primary/10 text-primary shadow-xs font-bold"
+                    ? "border-primary bg-primary/10 text-primary shadow-xs font-bold hover:bg-primary/15 hover:text-primary"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
@@ -254,14 +255,15 @@ export function EmailStudentModal({
                   <span className="truncate">Check-In</span>
                 </div>
                 <span className="text-[10px] opacity-80 font-normal truncate">Study plan review</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => applyTemplate("REMEDIAL")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "REMEDIAL"
-                    ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-xs font-bold"
+                    ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-xs font-bold hover:bg-rose-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
@@ -270,14 +272,15 @@ export function EmailStudentModal({
                   <span className="truncate">Remediation</span>
                 </div>
                 <span className="text-[10px] opacity-80 font-normal truncate">Weak subjects</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => applyTemplate("CONSULTATION")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "CONSULTATION"
-                    ? "border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-xs font-bold"
+                    ? "border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-xs font-bold hover:bg-blue-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
@@ -286,14 +289,15 @@ export function EmailStudentModal({
                   <span className="truncate">Consultation</span>
                 </div>
                 <span className="text-[10px] opacity-80 font-normal truncate">1-on-1 meeting</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => applyTemplate("COMMENDATION")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col gap-1 min-w-0 ${
+                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "COMMENDATION"
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold"
+                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold hover:bg-emerald-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
                 }`}
               >
@@ -302,7 +306,7 @@ export function EmailStudentModal({
                   <span className="truncate">Commendation</span>
                 </div>
                 <span className="text-[10px] opacity-80 font-normal truncate">Praise milestones</span>
-              </button>
+              </Button>
             </div>
           </div>
 

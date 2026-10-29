@@ -92,13 +92,15 @@ export function ScheduledPeriodsList({
         </div>
         <div className="flex items-center gap-2">
           {selectedScheduleId && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onClearSelection}
-              className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+              className="h-auto p-0 text-[11px] font-bold text-primary hover:underline hover:bg-transparent cursor-pointer"
             >
               Clear Filter
-            </button>
+            </Button>
           )}
           <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
             {filteredSchedules.length}
@@ -117,14 +119,16 @@ export function ScheduledPeriodsList({
           className="h-8 pl-8 pr-7 text-xs bg-muted/30 border-border rounded-lg placeholder:text-muted-foreground/60 focus-visible:ring-1"
         />
         {searchQuery && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => handleSearchChange("")}
-            className="absolute right-2 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="absolute right-2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             title="Clear search"
           >
             <X className="size-3" />
-          </button>
+          </Button>
         )}
       </div>
 

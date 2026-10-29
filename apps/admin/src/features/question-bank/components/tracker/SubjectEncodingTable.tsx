@@ -561,10 +561,12 @@ export function SubjectEncodingTable({
                                 : "border-transparent"
                         }`}
                       >
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-xs"
                           onClick={() => toggleExpand(item.id)}
-                          className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+                          className="p-1 size-auto rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
                           aria-label={
                             isExpanded
                               ? "Collapse subject details"
@@ -576,7 +578,7 @@ export function SubjectEncodingTable({
                           ) : (
                             <ChevronRight className="w-4 h-4 group-hover:text-primary transition-colors" />
                           )}
-                        </button>
+                        </Button>
                       </TableCell>
 
                       {/* Subject Name & Icon */}

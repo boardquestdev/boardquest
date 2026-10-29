@@ -55,10 +55,11 @@ export function CalendarSidebar({
     <div className={`w-full flex flex-col gap-2.5 font-sans ${className}`}>
       {/* Whole Row as Back Button (No top or bottom border) */}
       {onBack && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={onBack}
-          className="flex items-center gap-2 w-full px-2 py-1.5 -mx-0.5 rounded-lg border-0 border-none bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer group select-none text-left"
+          className="flex items-center justify-start gap-2 w-full h-auto px-2 py-1.5 -mx-0.5 rounded-lg border-0 border-none bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer group select-none text-left font-normal"
           title="Back to Navigation Menu"
           aria-label="Back to Navigation Menu"
         >
@@ -70,7 +71,7 @@ export function CalendarSidebar({
           <span className="text-[11.5px] font-semibold text-foreground group-hover:text-primary transition-colors truncate tracking-tight">
             Academic Calendar
           </span>
-        </button>
+        </Button>
       )}
 
       {/* Top: + Create Event Button */}

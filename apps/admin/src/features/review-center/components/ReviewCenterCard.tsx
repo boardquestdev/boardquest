@@ -103,13 +103,16 @@ export default function ReviewCenterCard({
               <span className="font-medium text-foreground/90 truncate max-w-[125px]" title={reviewCenter.email}>
                 {reviewCenter.email}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                type="button"
                 onClick={handleCopyEmail}
-                className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
+                className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Copy Email"
               >
                 {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
-              </button>
+              </Button>
             </div>
           </div>
 

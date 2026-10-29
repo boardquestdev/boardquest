@@ -87,13 +87,15 @@ export default function SubjectOverviewTab({
             <p className="text-2xl font-extrabold text-foreground tracking-tight">
               {totalQuestions}
             </p>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onNavigateQuestionBank}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5"
+              className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer pt-0.5"
             >
               Question Bank <ArrowRight size={11} />
-            </button>
+            </Button>
           </div>
           <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-xl shrink-0">
             <HelpCircle size={20} />
@@ -106,21 +108,25 @@ export default function SubjectOverviewTab({
             <span className="text-xs font-semibold text-muted-foreground block truncate">
               Topics
             </span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={handleNavigateTopics}
-              className="text-2xl font-extrabold text-foreground tracking-tight hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer block text-left"
+              className="h-auto p-0 text-2xl font-extrabold text-foreground tracking-tight hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-transparent transition-colors cursor-pointer block text-left"
               title="View subject topics"
             >
               {resolvedTopicsCount}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={handleNavigateTopics}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer pt-0.5"
+              className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline hover:bg-transparent cursor-pointer pt-0.5"
             >
               Subject topics <ArrowRight size={11} />
-            </button>
+            </Button>
           </div>
           <div
             onClick={handleNavigateTopics}
@@ -140,13 +146,15 @@ export default function SubjectOverviewTab({
             <p className="text-2xl font-extrabold text-foreground tracking-tight">
               {modulesCount}
             </p>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onNavigateModulesTab}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5"
+              className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer pt-0.5"
             >
               Curriculum modules <ArrowRight size={11} />
-            </button>
+            </Button>
           </div>
           <div className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-xl shrink-0">
             <Layers size={20} />

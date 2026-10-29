@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { ICONS_LIST, PRESET_COLORS } from "./rankEditorConstants";
 
 interface RankAppearanceSectionProps {
@@ -26,19 +27,20 @@ export default function RankAppearanceSection({
             const ItemIcon = item.icon;
             const isSelected = icon.toLowerCase() === item.name.toLowerCase();
             return (
-              <button
+              <Button
                 key={item.name}
+                variant="ghost"
                 type="button"
                 onClick={() => onIconChange(item.name)}
-                className={`h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                className={`h-10 w-auto rounded-xl flex items-center justify-center transition-all cursor-pointer p-0 ${
                   isSelected
-                    ? "ring-2 ring-primary bg-primary/10 text-primary scale-105"
+                    ? "ring-2 ring-primary bg-primary/10 text-primary scale-105 hover:bg-primary/20"
                     : "border border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-accent"
                 }`}
                 title={item.label}
               >
                 <ItemIcon className="w-4 h-4" />
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -53,11 +55,13 @@ export default function RankAppearanceSection({
           {PRESET_COLORS.map((c) => {
             const isSelected = color.toLowerCase() === c.hex.toLowerCase();
             return (
-              <button
+              <Button
                 key={c.hex}
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={() => onColorChange(c.hex)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-all h-auto ${
                   isSelected
                     ? "border-primary ring-2 ring-primary/40 bg-accent font-bold"
                     : "border-border bg-background hover:bg-accent/60"
@@ -68,7 +72,7 @@ export default function RankAppearanceSection({
                   style={{ backgroundColor: c.hex }}
                 />
                 <span>{c.label}</span>
-              </button>
+              </Button>
             );
           })}
 

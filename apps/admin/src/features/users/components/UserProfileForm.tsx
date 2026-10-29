@@ -1,5 +1,6 @@
 import { IdCard, User, Mail, Phone, BookOpen, Check, Shield, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -214,8 +215,10 @@ export default function UserProfileForm({
                   const selectedIds = formData.handledSubjectIds || formData.handledCategoryIds || [];
                   const isSelected = selectedIds.includes(cat.id);
                   return (
-                    <button
+                    <Button
                       key={cat.id}
+                      variant={isSelected ? "default" : "outline"}
+                      size="xs"
                       type="button"
                       onClick={() => {
                         const next = isSelected
@@ -223,15 +226,15 @@ export default function UserProfileForm({
                           : [...selectedIds, cat.id];
                         onCategoryChange(next);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer select-none ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer select-none h-auto ${
                         isSelected
-                          ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                          ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
                           : "bg-muted/40 border-border/80 text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                     >
                       {isSelected && <Check size={11} className="stroke-[3]" />}
                       {cat.name}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

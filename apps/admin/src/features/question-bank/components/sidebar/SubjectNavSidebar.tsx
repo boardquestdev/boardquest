@@ -1,6 +1,7 @@
 import React from "react";
 import { Search, X, BookOpen, PanelLeftClose } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface SubjectNavSidebarProps {
   isOpen: boolean;
@@ -42,22 +43,26 @@ export function SubjectNavSidebar({
           </div>
           <div className="flex items-center gap-1.5">
             {selectedCategory && selectedCategory !== "ALL" && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => onSelectCategory("ALL")}
-                className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                className="h-auto p-0 text-[10px] font-bold text-primary hover:underline hover:bg-transparent cursor-pointer"
               >
                 Reset
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={onClose}
-              className="p-1 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors cursor-pointer"
+              className="p-1 size-auto text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors cursor-pointer"
               title="Hide subjects panel"
             >
               <PanelLeftClose size={14} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -72,13 +77,15 @@ export function SubjectNavSidebar({
             className="pl-8 pr-7 h-7.5 text-xs bg-muted/40 border border-border rounded-lg focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
           />
           {search && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => onSearchChange("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X size={12} />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -86,12 +93,14 @@ export function SubjectNavSidebar({
       {/* Compact List Menu */}
       <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
         {/* All Subjects Item */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => onSelectCategory("ALL")}
-          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
+          className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-lg text-xs font-normal transition-all cursor-pointer border ${
             selectedCategory === "ALL" || !selectedCategory
-              ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs"
+              ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs hover:bg-primary/15 hover:text-primary"
               : "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60"
           }`}
         >
@@ -108,7 +117,7 @@ export function SubjectNavSidebar({
           >
             {totalQuestionsCount}
           </span>
-        </button>
+        </Button>
 
         {/* Filtered Subject Items */}
         {categories.length === 0 ? (
@@ -121,13 +130,15 @@ export function SubjectNavSidebar({
             const isSelected = selectedCategory === cat.id;
 
             return (
-              <button
+              <Button
                 key={cat.id}
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
+                className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-lg text-xs font-normal transition-all cursor-pointer border ${
                   isSelected
-                    ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs"
+                    ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs hover:bg-primary/15 hover:text-primary"
                     : "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 }`}
               >
@@ -144,7 +155,7 @@ export function SubjectNavSidebar({
                 >
                   {count}
                 </span>
-              </button>
+              </Button>
             );
           })
         )}

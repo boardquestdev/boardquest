@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { UserX, RotateCcw } from "lucide-react";
 
 interface LeaderboardEmptyStateProps {
@@ -24,13 +25,16 @@ export default function LeaderboardEmptyState({
           : "Enrolled student candidates will automatically appear on the live leaderboard as they complete evaluation quests."}
       </p>
       {searchTerm && onResetSearch && (
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
+          type="button"
           onClick={onResetSearch}
-          className="mt-2 text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+          className="mt-2 text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer h-auto py-1"
         >
           <RotateCcw size={12} />
           Reset Search
-        </button>
+        </Button>
       )}
     </Card>
   );

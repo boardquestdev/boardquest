@@ -1,5 +1,6 @@
 import React from "react";
 import { Calendar as CalendarIcon, Edit3, Trash2, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { ReviewSchedule } from "../../types/types";
 import { evaluateScheduleStatus } from "../../utils/scheduleUtils";
 
@@ -112,26 +113,30 @@ export function ScheduleCardItem({
         </span>
         {canManage && (
           <div className="flex items-center gap-1">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit(schedule);
               }}
-              className="p-1 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-[11px] flex items-center gap-1 font-semibold"
+              className="h-auto p-1 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-[11px] flex items-center gap-1 font-semibold"
             >
               <Edit3 size={12} /> Edit
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(schedule);
               }}
-              className="p-1 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer text-[11px] flex items-center gap-1 font-semibold ml-1"
+              className="h-auto p-1 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer text-[11px] flex items-center gap-1 font-semibold ml-1"
             >
               <Trash2 size={12} /> Delete
-            </button>
+            </Button>
           </div>
         )}
       </div>

@@ -279,41 +279,47 @@ export function CalendarEventDetailsPopover({
             {canEditOrDelete && (
               <>
                 {/* Delete button */}
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-                  className="size-6 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 flex items-center justify-center transition-colors cursor-pointer"
+                  className="size-6 p-0 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 flex items-center justify-center transition-colors cursor-pointer"
                   title="Delete event"
                   aria-label="Delete event"
                 >
                   <Trash2 size={12.5} />
-                </button>
+                </Button>
 
                 {/* Edit button */}
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => {
                     onClose();
                     onEdit?.(event);
                   }}
-                  className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
+                  className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
                   title="Edit event"
                   aria-label="Edit event"
                 >
                   <PenSquare size={12.5} />
-                </button>
+                </Button>
 
                 {/* More Options Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button
+                    <Button
                       type="button"
-                      className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
                       title="More options"
                       aria-label="More options"
                     >
                       <MoreVertical size={12.5} />
-                    </button>
+                    </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="rounded-lg font-sans text-[11px] min-w-[145px] p-1 shadow-md">
                     <DropdownMenuItem
@@ -349,15 +355,17 @@ export function CalendarEventDetailsPopover({
             )}
 
             {/* Close button - always visible */}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={onClose}
-              className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
+              className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
               title="Close"
               aria-label="Close"
             >
               <X size={13} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -507,10 +515,12 @@ export function CalendarEventDetailsPopover({
               >
                 {meetingLink}
               </a>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={handleCopyLink}
-                className="size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-auto"
+                className="size-5 p-0 rounded hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-auto"
                 title="Copy meeting link"
               >
                 {copied ? (
@@ -518,7 +528,7 @@ export function CalendarEventDetailsPopover({
                 ) : (
                   <Copy size={11} />
                 )}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -545,16 +555,18 @@ export function CalendarEventDetailsPopover({
                     {primaryAttachment.name}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() =>
                     showFeedback.info(`Downloading ${primaryAttachment.name}...`)
                   }
-                  className="text-muted-foreground hover:text-foreground cursor-pointer shrink-0 ml-1.5"
+                  className="h-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 ml-1.5"
                   title="Download attachment"
                 >
                   <MoreVertical size={11.5} />
-                </button>
+                </Button>
               </div>
             </div>
           )}

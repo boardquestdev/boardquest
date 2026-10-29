@@ -1,4 +1,5 @@
 import { AlertCircle, FileQuestion } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { type QuestionFilters } from "@/features/question-bank";
 import QuestionTable from "./QuestionTable";
 import { DataTablePagination } from "@/components/custom/pagination";
@@ -69,12 +70,13 @@ export default function QuestionList({
                 : "Failed to fetch questions."}
             </p>
           </div>
-          <button
+          <Button
+            type="button"
             onClick={() => fetchQuestions()}
             className="mt-2 rounded-xl bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer shadow-xs"
           >
             Try again
-          </button>
+          </Button>
         </div>
       )}
 

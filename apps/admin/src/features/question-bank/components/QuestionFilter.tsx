@@ -183,13 +183,15 @@ export function QuestionFilter({
             className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-lg text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
           />
           {search && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X size={13} />
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -240,9 +242,10 @@ export function QuestionFilter({
                 </Label>
                 <Popover open={isTopicOpen} onOpenChange={setIsTopicOpen}>
                   <PopoverTrigger asChild>
-                    <button
+                    <Button
                       type="button"
-                      className="w-full h-9.5 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-ring/20 focus:border-primary"
+                      variant="outline"
+                      className="w-full h-9.5 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-ring/20 focus:border-primary font-normal"
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1 mr-1">
                         <Tag className="size-3.5 text-muted-foreground shrink-0" />
@@ -272,7 +275,7 @@ export function QuestionFilter({
                           )}
                         />
                       </div>
-                    </button>
+                    </Button>
                   </PopoverTrigger>
 
                   <PopoverContent
@@ -303,13 +306,15 @@ export function QuestionFilter({
                           className="h-7.5 pl-8 pr-7 text-xs bg-background border-border rounded-lg placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary w-full"
                         />
                         {topicSearch && (
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
+                            size="icon-xs"
                             onClick={() => setTopicSearch("")}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                           >
                             <X size={12} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -321,17 +326,19 @@ export function QuestionFilter({
                         "all topics".includes(
                           topicSearch.toLowerCase().trim()
                         )) && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => {
                             setTempTopic("");
                             setIsTopicOpen(false);
                             setTopicSearch("");
                           }}
                           className={cn(
-                            "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs",
+                            "w-full h-auto flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs font-normal",
                             !tempTopic
-                              ? "bg-primary/10 text-primary font-semibold"
+                              ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                               : "text-foreground hover:bg-muted/60"
                           )}
                         >
@@ -339,22 +346,24 @@ export function QuestionFilter({
                           {!tempTopic && (
                             <Check className="size-3.5 text-primary shrink-0" />
                           )}
-                        </button>
+                        </Button>
                       )}
 
                       {/* Custom topic if currently set and matching search */}
                       {hasCustomTopic && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => {
                             setIsTopicOpen(false);
                             setTopicSearch("");
                           }}
-                          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs bg-primary/10 text-primary font-semibold"
+                          className="w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                         >
                           <span className="truncate">{tempTopic}</span>
                           <Check className="size-3.5 text-primary shrink-0" />
-                        </button>
+                        </Button>
                       )}
 
                       {isTopicsLoading ? (
@@ -371,18 +380,20 @@ export function QuestionFilter({
                         filteredTopics.map((t) => {
                           const isSelected = tempTopic === t.name;
                           return (
-                            <button
+                            <Button
                               key={t.id || t.name}
                               type="button"
+                              variant="ghost"
+                              size="sm"
                               onClick={() => {
                                 setTempTopic(t.name);
                                 setIsTopicOpen(false);
                                 setTopicSearch("");
                               }}
                               className={cn(
-                                "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs",
+                                "w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs font-normal",
                                 isSelected
-                                  ? "bg-primary/10 text-primary font-semibold"
+                                  ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                                   : "text-foreground hover:bg-muted/60"
                               )}
                             >
@@ -390,7 +401,7 @@ export function QuestionFilter({
                               {isSelected && (
                                 <Check className="size-3.5 text-primary shrink-0" />
                               )}
-                            </button>
+                            </Button>
                           );
                         })
                       )}

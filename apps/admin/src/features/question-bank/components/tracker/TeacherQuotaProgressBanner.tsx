@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Calendar,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useMyEncodingProgress } from "../../api/useEncodingTracker";
 
@@ -80,9 +81,12 @@ export function TeacherQuotaProgressBanner() {
             </div>
 
             {goals.length > 1 && (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium p-1"
+                className="h-auto p-1 inline-flex items-center gap-1 text-[11px] text-primary hover:underline hover:bg-transparent font-medium"
               >
                 <span>{isExpanded ? "Hide Details" : "View Breakdown"}</span>
                 {isExpanded ? (
@@ -90,7 +94,7 @@ export function TeacherQuotaProgressBanner() {
                 ) : (
                   <ChevronDown className="w-3 h-3" />
                 )}
-              </button>
+              </Button>
             )}
           </div>
         </div>

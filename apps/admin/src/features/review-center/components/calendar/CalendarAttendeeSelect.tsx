@@ -257,17 +257,19 @@ export function CalendarAttendeeSelect({
               size={13}
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none"
             />
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 size-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer p-0"
               tabIndex={-1}
             >
               <ChevronDown
                 size={13}
                 className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
               />
-            </button>
+            </Button>
           </div>
         </PopoverTrigger>
 
@@ -280,51 +282,59 @@ export function CalendarAttendeeSelect({
           {/* Header Filter Tabs: All, Internal, External */}
           <div className="p-2 border-b border-border/60 bg-muted/30 flex items-center justify-between gap-1 shrink-0">
             <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg text-[10.5px]">
-              <button
+              <Button
+                variant="ghost"
+                size="xs"
                 type="button"
                 onClick={() => setActiveTab("all")}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer h-auto ${
                   activeTab === "all"
-                    ? "bg-card text-foreground shadow-2xs font-semibold"
+                    ? "bg-card text-foreground shadow-2xs font-semibold hover:bg-card"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 All ({filteredUsers.length})
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="xs"
                 type="button"
                 onClick={() => setActiveTab("internal")}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 cursor-pointer h-auto ${
                   activeTab === "internal"
-                    ? "bg-card text-primary shadow-2xs font-semibold"
+                    ? "bg-card text-primary shadow-2xs font-semibold hover:bg-card"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Building2 size={11} />
                 <span>Internal ({internalAccounts.length})</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="xs"
                 type="button"
                 onClick={() => setActiveTab("external")}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 cursor-pointer h-auto ${
                   activeTab === "external"
-                    ? "bg-card text-amber-600 dark:text-amber-400 shadow-2xs font-semibold"
+                    ? "bg-card text-amber-600 dark:text-amber-400 shadow-2xs font-semibold hover:bg-card"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Globe size={11} />
                 <span>External ({externalAccounts.length})</span>
-              </button>
+              </Button>
             </div>
 
             {searchQuery && (
-              <button
+              <Button
+                variant="ghost"
+                size="xs"
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer px-1"
+                className="h-auto p-0 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer px-1 hover:bg-transparent"
               >
                 Clear
-              </button>
+              </Button>
             )}
           </div>
 
@@ -550,14 +560,16 @@ export function CalendarAttendeeSelect({
                 </div>
 
                 {canManage && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     type="button"
                     onClick={() => handleRemoveAttendee(att.email)}
-                    className="text-muted-foreground hover:text-destructive cursor-pointer ml-0.5 p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                    className="text-muted-foreground hover:text-destructive cursor-pointer ml-0.5 size-4 p-0 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     title={`Remove ${att.name}`}
                   >
                     <X size={11} />
-                  </button>
+                  </Button>
                 )}
               </div>
             );

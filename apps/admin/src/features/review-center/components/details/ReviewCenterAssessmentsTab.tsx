@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Award, BookOpen, BarChart3, TrendingUp, Users, CheckCircle2, FileSpreadsheet, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import {
@@ -174,10 +175,11 @@ export default function ReviewCenterAssessmentsTab({
                   {rows.map((r: any) => (
                     <TableRow key={r.candidate.id} className="hover:bg-muted/20">
                       <TableCell className="p-2.5 font-medium">
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           onClick={() => setSelectedCandidateForScores(r.candidate)}
-                          className="text-left group cursor-pointer hover:opacity-80 transition-opacity block"
+                          className="h-auto p-0 text-left group cursor-pointer hover:opacity-80 block hover:bg-transparent"
                           title="Click to view student review center grade report & transcript"
                         >
                           <div className="font-bold text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
@@ -189,7 +191,7 @@ export default function ReviewCenterAssessmentsTab({
                           <div className="text-[10px] text-muted-foreground font-mono">
                             {r.candidate.schoolId || r.candidate.email}
                           </div>
-                        </button>
+                        </Button>
                       </TableCell>
                       {assessments.map((a: any) => {
                         const scoreObj = r.scores[a.id];

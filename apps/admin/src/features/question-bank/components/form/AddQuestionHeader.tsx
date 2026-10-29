@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowLeft, PlusCircle, FileSpreadsheet } from "lucide-react";
 import { StandardNavTabs } from "@/components/custom/tabs";
+import { Button } from "@/components/ui/button";
 
 interface AddQuestionHeaderProps {
   activeTab: "individual" | "bulk";
@@ -18,17 +19,19 @@ export function AddQuestionHeader({
   return (
     <div className="flex flex-col gap-2 sticky top-0 bg-background/95 backdrop-blur-md pb-2 pt-1 -mt-1 z-10 border-b border-border/80 w-full">
       <div className="flex items-center gap-2">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors group cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors group cursor-pointer h-auto p-0 hover:bg-transparent"
         >
           <ArrowLeft
             size={13}
             className="group-hover:-translate-x-0.5 transition-transform"
           />
           Back
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">

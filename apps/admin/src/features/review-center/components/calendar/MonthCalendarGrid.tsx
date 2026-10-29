@@ -114,14 +114,16 @@ export function MonthCalendarGrid({
                   <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                   <span>Showing: {selectedSchedule.title}</span>
                   {onClearSelection && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={onClearSelection}
-                      className="ml-1 text-muted-foreground hover:text-foreground cursor-pointer font-extrabold"
+                      className="ml-1 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer font-extrabold"
                       title="Clear selection"
                     >
                       ×
-                    </button>
+                    </Button>
                   )}
                 </div>
               ) : (
@@ -148,23 +150,27 @@ export function MonthCalendarGrid({
             Today
           </Button>
           <div className="flex items-center border border-border rounded-lg overflow-hidden bg-background">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={handlePrevMonth}
-              className="p-1.5 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="p-1.5 h-auto w-auto rounded-none hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Previous Month"
             >
               <ChevronLeft size={16} />
-            </button>
+            </Button>
             <div className="w-px h-4 bg-border" />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={handleNextMonth}
-              className="p-1.5 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="p-1.5 h-auto w-auto rounded-none hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Next Month"
             >
               <ChevronRight size={16} />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

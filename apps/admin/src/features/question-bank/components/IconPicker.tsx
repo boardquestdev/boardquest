@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import {
   FlaskConical,
   Dna,
@@ -88,19 +89,21 @@ export function IconPicker({ selectedIcon, onSelectIcon }: IconPickerProps) {
           const IconComp = item.icon;
           const isSelected = selectedIcon === item.name;
           return (
-            <button
+            <Button
               key={item.name}
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => onSelectIcon(item.name)}
               title={item.label}
-              className={`p-2 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+              className={`p-2 size-auto rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-primary text-primary-foreground shadow-xs scale-105"
+                  ? "bg-primary text-primary-foreground shadow-xs scale-105 hover:bg-primary hover:text-primary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground hover:text-foreground border border-border/50"
               }`}
             >
               <IconComp size={18} />
-            </button>
+            </Button>
           );
         })}
       </div>

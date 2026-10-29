@@ -107,16 +107,17 @@ export default function LogoBrandingSettingsCard() {
             {PRESET_LOGOS.map((preset) => {
               const isSelected = settings.logoUrl === preset.url;
               return (
-                <button
+                <Button
                   key={preset.id}
+                  variant="ghost"
                   type="button"
                   onClick={() => {
                     setLogoUrl(preset.url);
                     showFeedback.success(`Applied ${preset.name}`);
                   }}
-                  className={`relative flex flex-col items-center p-3 rounded-xl border text-center transition-all cursor-pointer ${
+                  className={`relative flex flex-col items-center h-auto p-3 rounded-xl border text-center transition-all cursor-pointer whitespace-normal ${
                     isSelected
-                      ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-2xs"
+                      ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-2xs hover:bg-primary/15"
                       : "bg-card border-border hover:bg-muted/40 hover:border-muted-foreground/30"
                   }`}
                 >
@@ -138,7 +139,7 @@ export default function LogoBrandingSettingsCard() {
                       <Check size={10} />
                     </div>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>

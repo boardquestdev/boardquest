@@ -1,6 +1,7 @@
 import React from "react";
 import { BookOpen, PanelLeftOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import AddQuestionButton from "@/components/custom/button/AddQuestionButton";
 
 interface QuestionLibraryHeaderProps {
@@ -24,14 +25,16 @@ export function QuestionLibraryHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border font-sans">
       <div className="flex items-center gap-2.5">
         {!isSidebarOpen && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={onOpenSidebar}
-            className="hidden lg:flex p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-lg transition-colors cursor-pointer"
+            className="hidden lg:flex p-1.5 size-auto text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-lg transition-colors cursor-pointer"
             title="Show subjects panel"
           >
             <PanelLeftOpen size={16} />
-          </button>
+          </Button>
         )}
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">

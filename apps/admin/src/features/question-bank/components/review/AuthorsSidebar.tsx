@@ -1,6 +1,7 @@
 import React from "react";
 import { Users, Search, UserCheck, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -91,13 +92,15 @@ export function AuthorsSidebar({
               .toUpperCase();
 
             return (
-              <button
+              <Button
                 key={author.id}
+                type="button"
+                variant="ghost"
                 onClick={() => onSelectAuthor(author.id)}
-                className={`w-full text-left p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-between group border ${
+                className={`w-full h-auto text-left p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-between group border font-normal whitespace-normal ${
                   isSelected
-                    ? "bg-primary/10 border-primary/30 shadow-2xs"
-                    : "bg-card/70 hover:bg-accent/60 border-border/70 hover:border-border"
+                    ? "bg-primary/10 border-primary/30 shadow-2xs hover:bg-primary/15 hover:text-foreground"
+                    : "bg-card/70 hover:bg-accent/60 border-border/70 hover:border-border text-foreground"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -156,7 +159,7 @@ export function AuthorsSidebar({
                 >
                   {author.pendingCount}
                 </Badge>
-              </button>
+              </Button>
             );
           })
         )}

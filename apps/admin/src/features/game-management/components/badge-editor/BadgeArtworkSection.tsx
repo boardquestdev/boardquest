@@ -213,14 +213,15 @@ export default function BadgeArtworkSection({
           {ICONS.map(({ name, Icon, label }) => {
             const isSelected = selectedIconName === name;
             return (
-              <button
+              <Button
                 key={name}
+                variant="ghost"
                 type="button"
                 onClick={() => onSelectIcon(name)}
                 title={`${label} Icon`}
-                className={`p-2.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-1 group cursor-pointer ${
+                className={`h-auto p-2.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-1 group cursor-pointer ${
                   isSelected
-                    ? "border-primary bg-primary/20 text-primary ring-2 ring-primary/40 shadow-xs scale-105"
+                    ? "border-primary bg-primary/20 text-primary ring-2 ring-primary/40 shadow-xs scale-105 hover:bg-primary/25"
                     : "border-border/70 bg-card hover:bg-accent hover:border-primary/40 text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -228,7 +229,7 @@ export default function BadgeArtworkSection({
                 <span className="text-[9px] font-semibold truncate max-w-full">
                   {label}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>

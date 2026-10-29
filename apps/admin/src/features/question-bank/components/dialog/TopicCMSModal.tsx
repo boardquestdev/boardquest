@@ -229,13 +229,15 @@ export function TopicCMSModal({
               className="h-7.5 pl-8 text-[11px] bg-background/50 border-border rounded-lg"
             />
             {searchQuery && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="size-3" />
-              </button>
+              </Button>
             )}
           </div>
           <span className="text-[11px] font-semibold text-muted-foreground shrink-0">

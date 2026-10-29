@@ -62,13 +62,15 @@ export default function ReviewCenterOverviewTab({
             <p className="text-2xl font-extrabold text-foreground tracking-tight">
               {studentsCount}
             </p>
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               type="button"
               onClick={onNavigateStudentsTab}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5"
+              className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5 hover:bg-transparent"
             >
               View Student Roster <ArrowRight size={11} />
-            </button>
+            </Button>
           </div>
           <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-2xl shrink-0 shadow-2xs">
             <GraduationCap size={22} />
@@ -84,13 +86,15 @@ export default function ReviewCenterOverviewTab({
             <p className="text-2xl font-extrabold text-foreground tracking-tight">
               {schedulesCount}
             </p>
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               type="button"
               onClick={onNavigateSchedulesTab}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5"
+              className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer pt-0.5 hover:bg-transparent"
             >
               Batch Schedules <ArrowRight size={11} />
-            </button>
+            </Button>
           </div>
           <div className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-2xl shrink-0 shadow-2xs">
             <Calendar size={22} />
@@ -155,9 +159,12 @@ export default function ReviewCenterOverviewTab({
                   {reviewCenter?.email || "N/A"}
                 </a>
                 {reviewCenter?.email && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    type="button"
                     onClick={handleCopyEmail}
-                    className="p-1 text-muted-foreground hover:text-foreground rounded transition-colors cursor-pointer"
+                    className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground rounded transition-colors cursor-pointer"
                     title="Copy Email"
                   >
                     {copiedEmail ? (
@@ -165,7 +172,7 @@ export default function ReviewCenterOverviewTab({
                     ) : (
                       <Copy size={12} />
                     )}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

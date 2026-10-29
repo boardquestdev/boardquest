@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
 
 import type { CalendarViewMode } from "./types";
 
@@ -58,24 +59,28 @@ export function MiniCalendar({
           {formattedMonthLabel}
         </h3>
         <div className="flex items-center gap-1">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={handlePrevMonth}
-            className="size-5.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
+            className="size-5.5 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
             title="Previous month"
             aria-label="Previous month"
           >
             <ChevronLeft size={13} strokeWidth={2.2} />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={handleNextMonth}
-            className="size-5.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
+            className="size-5.5 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
             title="Next month"
             aria-label="Next month"
           >
             <ChevronRight size={13} strokeWidth={2.2} />
-          </button>
+          </Button>
         </div>
       </div>
 

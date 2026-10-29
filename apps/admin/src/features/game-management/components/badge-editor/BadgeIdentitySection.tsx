@@ -1,6 +1,7 @@
 import React from "react";
 import { SlidersHorizontal, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -58,13 +59,15 @@ export default function BadgeIdentitySection({
         </div>
         <div className="flex items-center gap-1.5 flex-wrap pt-1">
           {BOARDQUESTERS_PRESETS.map((p) => (
-            <button
+            <Button
               key={p.badgeId}
+              variant="ghost"
+              size="xs"
               type="button"
               onClick={() => onApplyPreset(p)}
-              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition-all cursor-pointer ${
+              className={`h-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition-all cursor-pointer ${
                 formData.badgeId === p.badgeId
-                  ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                  ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
                   : "bg-card hover:bg-accent hover:border-primary/50 text-foreground border-border/80"
               }`}
             >
@@ -72,7 +75,7 @@ export default function BadgeIdentitySection({
               <span className="font-mono text-[9px] opacity-75">
                 ({p.badgeId})
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>

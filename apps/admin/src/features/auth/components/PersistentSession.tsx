@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import useRefreshToken from "@/hooks/useRefreshToken";
 import useAuth from "@/hooks/useAuth";
 import { queryClient } from "@/lib/queryClient";
@@ -9,11 +9,11 @@ function PersistentSession() {
   const { auth, setAuth } = useAuth();
   const refresh = useRefreshToken();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // If we already have an accessToken in memory, we do not need to show loading or refresh
+  // If we already have an accessToken in memory, we are authenticated
   const hasAccessToken = Boolean(auth?.accessToken);
   const [isLoading, setIsLoading] = useState(!hasAccessToken);
-  const verifyStartedRef = useRef(false);
 
   useEffect(() => {
     // If we already have an active access token, no verification needed
@@ -22,39 +22,39 @@ function PersistentSession() {
       return;
     }
 
-    // Ensure verification only executes once on mount
-    if (verifyStartedRef.current) return;
-    verifyStartedRef.current = true;
-
-    let isMounted = true;
+    let isCurrent = true;
 
     const verifyRefreshToken = async () => {
       try {
         const token = await refresh();
-        if (!token && isMounted) {
+        if (!isCurrent) return;
+
+        if (!token) {
           setAuth({});
           try {
             localStorage.removeItem("bq_user");
+            localStorage.removeItem("bq_auth_session");
           } catch {
             // ignore storage errors
           }
           queryClient.clear();
-          navigate("/login", { replace: true });
+          navigate("/login", { replace: true, state: { from: location } });
         }
       } catch (err) {
         console.error("Session refresh error:", err);
-        if (isMounted) {
-          setAuth({});
-          try {
-            localStorage.removeItem("bq_user");
-          } catch {
-            // ignore storage errors
-          }
-          queryClient.clear();
-          navigate("/login", { replace: true });
+        if (!isCurrent) return;
+
+        setAuth({});
+        try {
+          localStorage.removeItem("bq_user");
+          localStorage.removeItem("bq_auth_session");
+        } catch {
+          // ignore storage errors
         }
+        queryClient.clear();
+        navigate("/login", { replace: true, state: { from: location } });
       } finally {
-        if (isMounted) {
+        if (isCurrent) {
           setIsLoading(false);
         }
       }
@@ -63,12 +63,11 @@ function PersistentSession() {
     verifyRefreshToken();
 
     return () => {
-      isMounted = false;
+      isCurrent = false;
     };
-  }, [hasAccessToken, refresh, navigate, setAuth]);
+  }, [hasAccessToken, refresh, navigate, location, setAuth]);
 
-  // While waiting for initial token verification, show a subtle loading spinner
-  // to prevent unauthenticated children from firing a barrage of 401 requests
+  // Show a loading spinner only while verifying session on fresh launch or reload
   if (isLoading && !hasAccessToken) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-foreground font-sans">

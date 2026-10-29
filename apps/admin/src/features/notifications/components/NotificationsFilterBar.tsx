@@ -1,6 +1,7 @@
 import React from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export const NOTIFICATION_TYPE_FILTERS = [
@@ -52,35 +53,39 @@ export function NotificationsFilterBar({
 
         {/* Filter Pills */}
         <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-0.5 sm:pb-0">
-          <button
+          <Button
             type="button"
+            variant={unreadOnly ? "default" : "outline"}
+            size="xs"
             onClick={onToggleUnreadOnly}
-            className={`px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
               unreadOnly
                 ? "bg-primary text-primary-foreground border-primary shadow-2xs"
                 : "bg-muted/40 text-muted-foreground border-border hover:bg-accent hover:text-foreground"
             }`}
           >
             Unread ({unreadCount})
-          </button>
+          </Button>
 
           <div className="h-3.5 w-px bg-border mx-1 hidden sm:block" />
 
           {NOTIFICATION_TYPE_FILTERS.map((t) => {
             const isActive = selectedType === t.value;
             return (
-              <button
+              <Button
                 key={t.value}
                 type="button"
+                variant={isActive ? "default" : "ghost"}
+                size="xs"
                 onClick={() => onSelectType(t.value)}
                 className={`px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                   isActive
-                    ? "bg-foreground text-background shadow-2xs"
+                    ? "bg-foreground text-background shadow-2xs hover:bg-foreground/90"
                     : "bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
                 {t.label}
-              </button>
+              </Button>
             );
           })}
         </div>

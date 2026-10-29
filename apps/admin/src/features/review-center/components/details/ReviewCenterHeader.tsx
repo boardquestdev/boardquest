@@ -49,14 +49,16 @@ export default function ReviewCenterHeader({
     <div className="flex flex-col gap-2.5 sticky top-0 bg-background/95 backdrop-blur-md pb-0 pt-1 -mt-1 z-10 font-sans">
       {/* Back Button */}
       <div className="flex items-center gap-2">
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           type="button"
           onClick={onBackNav}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group"
+          className="h-auto p-0 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group hover:bg-transparent"
         >
           <ArrowLeft size={13} className="group-hover:-translate-x-0.5 transition-transform" />
           Back
-        </button>
+        </Button>
       </div>
 
       {/* Main Title & Action Area */}

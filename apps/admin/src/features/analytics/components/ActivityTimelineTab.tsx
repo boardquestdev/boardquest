@@ -331,17 +331,19 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
             ].map((filter) => {
               const isActive = timelineFilter === filter.id;
               return (
-                <button
+                <Button
                   key={filter.id}
+                  variant={isActive ? "default" : "ghost"}
+                  size="xs"
                   onClick={() => {
                     setTimelineFilter(filter.id);
                     setVisibleCount(PAGE_SIZE);
                   }}
-                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-md transition-all capitalize cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-md transition-all capitalize cursor-pointer shrink-0 flex items-center gap-1.5 h-auto ${
                     isActive
                       ? filter.id === "cheating_incident"
-                        ? "bg-rose-600 text-white shadow-2xs"
-                        : "bg-background text-foreground shadow-2xs"
+                        ? "bg-rose-600 text-white shadow-2xs hover:bg-rose-700"
+                        : "bg-background text-foreground shadow-2xs hover:bg-background"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -357,7 +359,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
                       {filter.count}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>

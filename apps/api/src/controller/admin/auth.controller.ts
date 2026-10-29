@@ -67,23 +67,25 @@ export const login = asyncHandler(async (req, res) => {
     "1y",
   );
 
+  const isProd = process.env.NODE_ENV === "production";
   const cookieOptions = {
     httpOnly: true,
-    secure: true,
-    sameSite: "none" as const,
+    secure: isProd,
+    sameSite: isProd ? ("none" as const) : ("lax" as const),
     maxAge: 24 * 60 * 60 * 1000,
   };
 
   res.cookie("accessToken", accesstoken, cookieOptions);
   res.cookie("refreshToken", refreshtoken, cookieOptions);
 
-  await logInfo(
+  // Write audit log asynchronously in background so response to user is instantaneous
+  logInfo(
     "USER_LOGIN_SUCCESS",
     `${user.role || "User"} (${user.email}) logged in successfully.`,
     "AuthService",
     user.email,
     req.ip,
-  );
+  ).catch((err) => console.warn("Log write fallback:", err?.message));
 
   try {
     const prefs = (user as any)?.notificationPreferences;
@@ -108,7 +110,16 @@ export const login = asyncHandler(async (req, res) => {
     console.warn("Security alert dispatch error:", alertErr);
   }
 
-  return new ApiResponse(200, { user }, "User login successfully").send(res);
+  return new ApiResponse(
+    200,
+    {
+      user,
+      id: user.id,
+      role: user.role,
+      accessToken: accesstoken,
+    },
+    "User login successfully",
+  ).send(res);
 });
 
 export const signup = asyncHandler(async (req, res) => {
@@ -156,10 +167,11 @@ export const logout = async (req: Request, res: Response) => {
     console.error("Error updating user status during logout:", error);
   }
 
+  const isProd = process.env.NODE_ENV === "production";
   const cookieOptions = {
     httpOnly: true,
-    secure: true,
-    sameSite: "none" as const,
+    secure: isProd,
+    sameSite: isProd ? ("none" as const) : ("lax" as const),
   };
 
   res.clearCookie("accessToken", cookieOptions);
@@ -246,10 +258,11 @@ export const refreshToken = async (req: Request, res: Response) => {
     "15m",
   );
 
+  const isProd = process.env.NODE_ENV === "production";
   res.cookie("accessToken", newAccessToken, {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
     maxAge: 24 * 60 * 60 * 1000,
   });
 

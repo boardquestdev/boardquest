@@ -8,6 +8,7 @@ import {
 } from "@/features/users/utils/userUtils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { TableRow, TableCell } from "@/components/ui/table";
 
 interface UserTableRowProps {
@@ -135,17 +136,23 @@ export default function UserTableRow({
       {/* Actions */}
       <TableCell className="py-2 px-4 text-right">
         <div className="flex items-center justify-end gap-1">
-          <Link to={`/faculty-management/view/${member.id}`}>
-            <button
-              className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
-              title="View User Details"
-            >
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-xs"
+            className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent cursor-pointer"
+            title="View User Details"
+          >
+            <Link to={`/faculty-management/view/${member.id}`}>
               <Eye size={14} />
-            </button>
-          </Link>
+            </Link>
+          </Button>
 
           {canManage && !isSuperAdminAccount && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              type="button"
               onClick={() =>
                 onToggleStatus(
                   member.id,
@@ -155,7 +162,7 @@ export default function UserTableRow({
                   member.email,
                 )
               }
-              className={`size-7 p-1 rounded-md transition-all cursor-pointer flex items-center justify-center ${
+              className={`size-7 p-1 rounded-md cursor-pointer ${
                 isAccountActive
                   ? "text-muted-foreground hover:text-amber-600 hover:bg-amber-500/10"
                   : "text-amber-600 hover:text-emerald-600 hover:bg-emerald-500/10"
@@ -165,7 +172,7 @@ export default function UserTableRow({
               }
             >
               <Power size={14} />
-            </button>
+            </Button>
           )}
 
           {canManage && isSuperAdminAccount && (

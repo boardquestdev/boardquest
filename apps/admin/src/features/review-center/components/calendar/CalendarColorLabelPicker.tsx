@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   GOOGLE_CALENDAR_ROW1,
   GOOGLE_CALENDAR_ROW2,
@@ -88,10 +89,11 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
     >
       {/* Trigger Button - Google Calendar Style [ 🔵 ▼ ] */}
       <PopoverTrigger asChild>
-        <button
+        <Button
+          variant="outline"
           type="button"
           disabled={disabled}
-          className="h-9 px-2.5 rounded-xl border border-border/80 bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs shrink-0"
+          className="h-9 px-2.5 rounded-xl border border-border/80 bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs shrink-0 font-normal"
           title="Select highlight color and label"
           aria-label="Select highlight color and label"
         >
@@ -100,7 +102,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
             style={{ backgroundColor: activeHex }}
           />
           <ChevronDown size={12} className="text-muted-foreground shrink-0" />
-        </button>
+        </Button>
       </PopoverTrigger>
 
       {/* Popover Content matching Google Calendar Reference */}
@@ -114,11 +116,13 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
           <div className="flex items-center gap-2">
             {!isEditingLabel ? (
               <div className="flex items-center gap-2 w-full">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setIsEditingLabel(true)}
                   disabled={disabled}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border/90 bg-background text-xs font-medium text-foreground hover:bg-accent/40 transition-colors max-w-[210px] truncate cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border/90 bg-background text-xs font-medium text-foreground hover:bg-accent/40 transition-colors max-w-[210px] truncate cursor-pointer shadow-2xs h-auto"
                   title={currentLabel ? `Label: ${currentLabel}` : "Click to add label"}
                 >
                   <span
@@ -134,20 +138,22 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                       </span>
                     )}
                   </span>
-                </button>
+                </Button>
 
                 {/* Edit labels icon button with tooltip */}
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button
+                    <Button
+                      variant="outline"
+                      size="icon-xs"
                       type="button"
                       onClick={() => setIsEditingLabel(true)}
                       disabled={disabled}
-                      className="size-7 rounded-full border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-2xs"
+                      className="size-7 rounded-full border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-2xs p-0"
                       aria-label="Edit labels"
                     >
                       <Pencil size={12} />
-                    </button>
+                    </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" sideOffset={4}>
                     Edit labels
@@ -177,24 +183,28 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                   placeholder="Label name..."
                   className="h-7 text-xs rounded-full px-2.5 py-0 flex-1 border-primary focus-visible:ring-1"
                 />
-                <button
+                <Button
+                  variant="default"
+                  size="icon-xs"
                   type="button"
                   onClick={handleSaveLabel}
-                  className="size-6.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center cursor-pointer shrink-0"
+                  className="size-6.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center cursor-pointer shrink-0 p-0"
                   title="Save label"
                   aria-label="Save label"
                 >
                   <Check size={11} strokeWidth={2.5} />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   type="button"
                   onClick={handleCancelLabel}
-                  className="size-6.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer shrink-0"
+                  className="size-6.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer shrink-0 p-0"
                   title="Cancel"
                   aria-label="Cancel"
                 >
                   <X size={11} />
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -209,16 +219,18 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                   (colorKey && swatch.colorHex.toLowerCase() === colorKey.toLowerCase());
 
                 return (
-                  <button
+                  <Button
                     key={swatch.key}
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => {
                       onChangeColor(swatch.key);
                     }}
                     disabled={disabled}
                     title={swatch.label}
                     aria-label={swatch.label}
-                    className="size-4.5 rounded-full flex items-center justify-center transition-all cursor-pointer hover:scale-115 active:scale-95 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="size-4.5 p-0 rounded-full flex items-center justify-center transition-all cursor-pointer hover:scale-115 active:scale-95 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     style={{ backgroundColor: swatch.colorHex }}
                   >
                     {isSelected && (
@@ -228,7 +240,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                         className="text-white drop-shadow-xs"
                       />
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -241,16 +253,18 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                   (colorKey && swatch.colorHex.toLowerCase() === colorKey.toLowerCase());
 
                 return (
-                  <button
+                  <Button
                     key={swatch.key}
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => {
                       onChangeColor(swatch.key);
                     }}
                     disabled={disabled}
                     title={swatch.label}
                     aria-label={swatch.label}
-                    className="size-4.5 rounded-full flex items-center justify-center transition-all cursor-pointer hover:scale-115 active:scale-95 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="size-4.5 p-0 rounded-full flex items-center justify-center transition-all cursor-pointer hover:scale-115 active:scale-95 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     style={{ backgroundColor: swatch.colorHex }}
                   >
                     {isSelected && (
@@ -260,7 +274,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
                         className="text-white drop-shadow-xs"
                       />
                     )}
-                  </button>
+                  </Button>
                 );
               })}
               {/* 2 empty spacer cells to maintain grid balance */}
@@ -269,8 +283,10 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
           </div>
 
           {/* Bottom Row: [ 🔘 Default ] Button */}
-          <button
+          <Button
             type="button"
+            variant={isDefault ? "secondary" : "outline"}
+            size="sm"
             onClick={() => {
               onChangeColor(undefined);
             }}
@@ -287,7 +303,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
               }`}
             />
             <span>Default</span>
-          </button>
+          </Button>
         </TooltipProvider>
       </PopoverContent>
     </Popover>

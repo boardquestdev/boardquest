@@ -103,13 +103,15 @@ export default function ModulePdfList({
         <div className="flex items-center justify-between text-xs font-bold text-foreground px-1">
           <span>{title || `Selected Documents (${files.length})`}</span>
           {onClearAll && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onClearAll}
-              className="text-[10px] font-semibold text-destructive hover:underline cursor-pointer"
+              className="h-auto p-0 text-[10px] font-semibold text-destructive hover:underline hover:bg-transparent cursor-pointer"
             >
               Clear all
-            </button>
+            </Button>
           )}
         </div>
 

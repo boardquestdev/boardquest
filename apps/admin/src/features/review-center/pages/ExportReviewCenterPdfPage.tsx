@@ -246,19 +246,21 @@ export default function ExportReviewCenterPdfPage() {
       <header className="px-5 sm:px-7 py-3 border-b border-border bg-card/95 backdrop-blur-sm flex flex-col gap-2.5 shrink-0 shadow-2xs">
         {/* Back Link Row */}
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             type="button"
             onClick={() =>
               window.history.length > 1 ? navigate(-1) : navigate(backUrl)
             }
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group"
+            className="h-auto p-0 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group hover:bg-transparent"
           >
             <ArrowLeft
               size={13}
               className="group-hover:-translate-x-0.5 transition-transform"
             />
             Back
-          </button>
+          </Button>
         </div>
 
         {/* Title, Badge & Main Action CTA Row */}

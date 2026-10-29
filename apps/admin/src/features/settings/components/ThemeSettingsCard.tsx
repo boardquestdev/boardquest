@@ -1,6 +1,7 @@
 import { useTheme } from "next-themes";
 import { Sun, Moon, Laptop, Sparkles, Check } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { showFeedback } from "@/components/modal";
 
 export default function ThemeSettingsCard() {
@@ -43,16 +44,17 @@ export default function ThemeSettingsCard() {
             const isSelected = theme === opt.id;
 
             return (
-              <button
+              <Button
                 key={opt.id}
+                variant="ghost"
                 type="button"
                 onClick={() => {
                   setTheme(opt.id);
                   showFeedback.success(`Theme set to ${opt.name}`);
                 }}
-                className={`relative flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`relative flex items-center justify-start h-auto gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer whitespace-normal ${
                   isSelected
-                    ? "bg-primary/10 border-primary ring-1 ring-primary/20 text-foreground shadow-2xs"
+                    ? "bg-primary/10 border-primary ring-1 ring-primary/20 text-foreground shadow-2xs hover:bg-primary/15"
                     : "bg-muted/30 border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -75,7 +77,7 @@ export default function ThemeSettingsCard() {
                     {opt.description}
                   </p>
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>

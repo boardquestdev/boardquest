@@ -113,33 +113,37 @@ export function ReviewFiltersToolbar({
 
         {/* View Mode Switcher Toggle */}
         <div className="flex items-center p-0.5 rounded-lg bg-muted/60 border border-border shrink-0 ml-auto">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => onViewModeChange("table")}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer ${
+            className={`h-auto flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer ${
               viewMode === "table"
-                ? "bg-card text-foreground shadow-2xs font-bold"
+                ? "bg-card text-foreground shadow-2xs font-bold hover:bg-card"
                 : "text-muted-foreground hover:text-foreground font-medium"
             }`}
             title="Show Questions Table"
           >
             <LayoutList size={13} />
             <span>Table</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => onViewModeChange("workspace")}
             disabled={!hasQuestions}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer disabled:opacity-40 ${
+            className={`h-auto flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer disabled:opacity-40 ${
               viewMode === "workspace"
-                ? "bg-card text-foreground shadow-2xs font-bold"
+                ? "bg-card text-foreground shadow-2xs font-bold hover:bg-card"
                 : "text-muted-foreground hover:text-foreground font-medium"
             }`}
             title="Show Review Workspace"
           >
             <Columns2 size={13} />
             <span>Review Desk</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

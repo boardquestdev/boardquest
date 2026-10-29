@@ -1,4 +1,5 @@
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { type ColumnDef } from "@tanstack/react-table";
 import { UserRole, QuestionStatus, type Question } from "@/types/question";
 import { Eye, Trash2, Edit, Tag, Image as ImageIcon } from "lucide-react";
@@ -163,32 +164,41 @@ export const getQuestionColumns = ({
 
       return (
         <div className="flex items-center justify-end gap-1 pr-1 sm:pr-2 shrink-0">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onView?.(item.id)}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
+            className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
             title="View Details"
           >
             <Eye size={13} />
-          </button>
+          </Button>
 
           {canEdit && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => navigate(`/question-bank/edit/${item.id}`)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
+              className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
               title="Edit Question"
             >
               <Edit size={13} />
-            </button>
+            </Button>
           )}
 
           {canDelete && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => onDelete?.(item.id)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-destructive/30 bg-card text-destructive shadow-2xs transition-colors hover:bg-destructive/10 focus:outline-none cursor-pointer shrink-0"
+              className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-destructive/30 bg-card text-destructive shadow-2xs transition-colors hover:bg-destructive/10 focus:outline-none cursor-pointer shrink-0"
               title="Delete Question"
             >
               <Trash2 size={13} />
-            </button>
+            </Button>
           )}
         </div>
       );

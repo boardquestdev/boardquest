@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { MoreHorizontal, ExternalLink } from "lucide-react";
 import {
   DropdownMenu,
@@ -90,14 +91,16 @@ export function KpiCard({
         {viewLink && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={(e) => e.stopPropagation()}
-                className="p-1 -mr-1 rounded-md text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer shrink-0"
+                className="-mr-1 text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
                 title="Options"
               >
                 <MoreHorizontal className="size-3.5 sm:size-4" />
-              </button>
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"

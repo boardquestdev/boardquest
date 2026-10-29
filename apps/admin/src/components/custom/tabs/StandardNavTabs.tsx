@@ -349,7 +349,8 @@ export function StandardNavTabs<T extends string = string>({
           {tabs.map((tab, idx) => {
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={tab.id}
                 ref={(el) => {
                   tabRefs.current[tab.id] = el;
@@ -386,7 +387,7 @@ export function StandardNavTabs<T extends string = string>({
                     {tab.badgeCount}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -415,7 +416,8 @@ export function StandardNavTabs<T extends string = string>({
           {tabs.map((tab, idx) => {
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={tab.id}
                 ref={(el) => {
                   tabRefs.current[tab.id] = el;
@@ -456,7 +458,7 @@ export function StandardNavTabs<T extends string = string>({
                     {tab.badgeCount}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -509,7 +511,8 @@ export function StandardNavTabs<T extends string = string>({
         {tabs.map((tab, idx) => {
           const isActive = activeTab === tab.id;
           return (
-            <button
+            <Button
+              variant="ghost"
               key={tab.id}
               ref={(el) => {
                 tabRefs.current[tab.id] = el;
@@ -550,7 +553,7 @@ export function StandardNavTabs<T extends string = string>({
                   {tab.badgeCount}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -32,13 +32,15 @@ export default function ReviewCenterFilters({
           className="pl-9 pr-8 h-8 bg-muted/30 border border-border rounded-lg text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
         />
         {searchTerm && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             onClick={() => onSearchChange("")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
           >
             <X size={13} />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -47,32 +49,36 @@ export default function ReviewCenterFilters({
         {/* View Mode Toggle */}
         {onViewModeChange && (
           <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shadow-2xs">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => onViewModeChange("list")}
-              className={`p-1.5 rounded-md transition-all cursor-pointer ${
+              className={`p-1.5 size-7 rounded-md transition-all cursor-pointer ${
                 viewMode === "list"
-                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Table List View"
               aria-label="Table List View"
             >
               <List size={14} />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => onViewModeChange("grid")}
-              className={`p-1.5 rounded-md transition-all cursor-pointer ${
+              className={`p-1.5 size-7 rounded-md transition-all cursor-pointer ${
                 viewMode === "grid"
-                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60"
+                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Cards Grid View"
               aria-label="Cards Grid View"
             >
               <LayoutGrid size={14} />
-            </button>
+            </Button>
           </div>
         )}
 

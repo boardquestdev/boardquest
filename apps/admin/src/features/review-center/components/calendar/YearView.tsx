@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { CalendarEvent } from "./types";
 
 interface YearViewProps {
@@ -104,40 +105,46 @@ export function YearView({
             >
               {/* Month Card Header */}
               <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-border/50">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={handleMonthClick}
-                  className="text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer tracking-tight"
+                  className="h-auto p-0 text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer tracking-tight hover:bg-transparent"
                   title={`Go to ${monthName} ${year}`}
                 >
                   {monthName} {year}
-                </button>
+                </Button>
 
                 <div className="flex items-center gap-0.5 text-muted-foreground/60">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => {
                       const prevMonth = new Date(year, monthIndex - 1, 1);
                       onDateSelect(prevMonth);
                       onMonthSelect?.(prevMonth.getMonth());
                     }}
-                    className="size-5 rounded-md flex items-center justify-center hover:bg-muted/80 hover:text-foreground cursor-pointer transition-colors"
+                    className="size-5 p-0 rounded-md flex items-center justify-center hover:bg-muted/80 hover:text-foreground cursor-pointer transition-colors"
                     aria-label="Previous Month"
                   >
                     <ChevronLeft size={12} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => {
                       const nextMonth = new Date(year, monthIndex + 1, 1);
                       onDateSelect(nextMonth);
                       onMonthSelect?.(nextMonth.getMonth());
                     }}
-                    className="size-5 rounded-md flex items-center justify-center hover:bg-muted/80 hover:text-foreground cursor-pointer transition-colors"
+                    className="size-5 p-0 rounded-md flex items-center justify-center hover:bg-muted/80 hover:text-foreground cursor-pointer transition-colors"
                     aria-label="Next Month"
                   >
                     <ChevronRight size={12} />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -192,13 +199,15 @@ export function YearView({
                   };
 
                   return (
-                    <button
+                    <Button
                       key={`slot-${slotIdx}`}
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={handleDayClick}
-                      className={`relative flex flex-col items-center justify-center h-6 sm:h-6.5 rounded-lg text-[10.5px] font-medium transition-colors cursor-pointer group ${
+                      className={`relative flex flex-col items-center justify-center h-6 sm:h-6.5 w-auto p-0 rounded-lg text-[10.5px] font-medium transition-colors cursor-pointer group ${
                         activeSelected
-                          ? "bg-primary text-primary-foreground font-bold shadow-2xs"
+                          ? "bg-primary text-primary-foreground font-bold shadow-2xs hover:bg-primary hover:text-primary-foreground"
                           : activeToday
                           ? "bg-primary/15 text-primary font-bold border border-primary/30"
                           : isCurrentMonth
@@ -216,7 +225,7 @@ export function YearView({
                           }`}
                         />
                       )}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

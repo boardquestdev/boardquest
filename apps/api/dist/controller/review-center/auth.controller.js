@@ -33,8 +33,8 @@ export const reviewCenterLogin = asyncHandler(async (req, res) => {
     const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
     };
     res.cookie("rc_accessToken", accessToken, {
         ...cookieOptions,
@@ -44,14 +44,16 @@ export const reviewCenterLogin = asyncHandler(async (req, res) => {
         ...cookieOptions,
         maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-    await logInfo("RC_USER_LOGIN_SUCCESS", `Review Center Representative (${user.email} - ${user.companyName}) logged in successfully.`, "ReviewCenterAuthService", user.email, req.ip);
+    // Write audit log asynchronously in background
+    logInfo("RC_USER_LOGIN_SUCCESS", `Review Center Representative (${user.email} - ${user.companyName}) logged in successfully.`, "ReviewCenterAuthService", user.email, req.ip).catch((err) => console.warn("Log write fallback:", err?.message));
     return new ApiResponse(200, { user, accessToken, refreshToken }, "Review Center Representative logged in successfully").send(res);
 });
 export const reviewCenterLogout = asyncHandler(async (_req, res) => {
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
     };
     res.clearCookie("rc_accessToken", cookieOptions);
     res.clearCookie("rc_refreshToken", cookieOptions);
@@ -86,10 +88,11 @@ export const reviewCenterRefreshToken = asyncHandler(async (req, res) => {
         reviewCenterId: user.reviewCenterId,
         companyName: user.companyName,
     }, "1d");
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
     };
     res.cookie("rc_accessToken", newAccessToken, {
         ...cookieOptions,

@@ -38,12 +38,15 @@ export default function ReviewCenterStudentsFilterToolbar({
           className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-xl text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
         />
         {searchTerm && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            type="button"
             onClick={() => onSearchTermChange("")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
           >
             <X size={13} />
-          </button>
+          </Button>
         )}
       </div>
 

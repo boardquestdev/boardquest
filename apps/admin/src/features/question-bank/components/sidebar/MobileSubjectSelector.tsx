@@ -1,5 +1,6 @@
 import React from "react";
 import { BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -31,13 +32,15 @@ export function MobileSubjectSelector({
           {categories.length})
         </span>
         {selectedCategory && selectedCategory !== "ALL" && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => onSelectCategory("ALL")}
-            className="text-[10.5px] font-bold text-primary hover:underline cursor-pointer"
+            className="h-auto p-0 text-[10.5px] font-bold text-primary hover:underline hover:bg-transparent cursor-pointer"
           >
             Reset
-          </button>
+          </Button>
         )}
       </div>
       <Select

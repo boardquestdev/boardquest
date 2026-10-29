@@ -534,16 +534,17 @@ export function CalendarEventDrawer({
                 </Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
                       disabled={!canUserManage}
-                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
+                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs font-normal flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
                     >
                       <span className={startDate ? "text-foreground font-medium" : "text-muted-foreground"}>
                         {formatDisplayDate(startDate)}
                       </span>
                       <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
-                    </button>
+                    </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-2 rounded-2xl" align="start">
                     <Calendar
@@ -570,16 +571,17 @@ export function CalendarEventDrawer({
                 </Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
                       disabled={!canUserManage}
-                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
+                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs font-normal flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
                     >
                       <span className={endDate ? "text-foreground font-medium" : "text-muted-foreground"}>
                         {formatDisplayDate(endDate)}
                       </span>
                       <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
-                    </button>
+                    </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-2 rounded-2xl" align="end">
                     <Calendar
@@ -761,15 +763,17 @@ export function CalendarEventDrawer({
                     />
                     <span>{labels[0]}</span>
                     {canUserManage && (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         onClick={() => setLabels([])}
-                        className="text-muted-foreground hover:text-destructive cursor-pointer ml-0.5"
+                        className="h-auto w-auto p-0 text-muted-foreground hover:text-destructive cursor-pointer ml-0.5"
                         title="Remove label"
                         aria-label="Remove label"
                       >
                         <X size={10} />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -822,16 +826,18 @@ export function CalendarEventDrawer({
                     <Sparkles size={12} className="text-primary" />
                     <span>Solution & Review Notes</span>
                   </Label>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => {
                       setShowSolutionInput(false);
                       setSolutionNotes("");
                     }}
-                    className="text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X size={12} />
-                  </button>
+                  </Button>
                 </div>
                 <Textarea
                   value={solutionNotes}
@@ -868,13 +874,15 @@ export function CalendarEventDrawer({
                         )}
                       </div>
                       {canManage && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-xs"
                           onClick={() => handleRemoveAttachment(att.id)}
-                          className="text-muted-foreground hover:text-destructive cursor-pointer ml-1"
+                          className="h-auto w-auto p-0 text-muted-foreground hover:text-destructive cursor-pointer ml-1"
                         >
                           <X size={12} />
-                        </button>
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -892,24 +900,28 @@ export function CalendarEventDrawer({
                   className="hidden"
                   onChange={handleFileUpload}
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                  className="h-auto p-0 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 >
                   <Paperclip size={13} />
                   <span>Add Attachment</span>
-                </button>
+                </Button>
 
                 {!showSolutionInput && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowSolutionInput(true)}
-                    className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                    className="h-auto p-0 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                   >
                     <Plus size={13} />
                     <span>Add Solution</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

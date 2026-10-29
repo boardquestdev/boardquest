@@ -57,9 +57,11 @@ export default function NotificationDropdown() {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-xs"
           type="button"
-          className="relative size-7.5 sm:size-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-all cursor-pointer border border-transparent hover:border-border outline-hidden focus:ring-2 focus:ring-ring/20 font-sans"
+          className="relative size-7.5 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent hover:border-border cursor-pointer font-sans"
           title="Notifications"
         >
           <Bell size={15} />
@@ -69,7 +71,7 @@ export default function NotificationDropdown() {
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
-        </button>
+        </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
@@ -188,16 +190,18 @@ export default function NotificationDropdown() {
             {notifications.length === 1 ? "entry" : "entries"}
           </span>
 
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             type="button"
             onClick={() => {
               setIsOpen(false);
               navigate("/notifications");
             }}
-            className="text-xs font-bold text-primary hover:underline cursor-pointer flex items-center gap-1 py-1"
+            className="text-xs font-bold text-primary hover:underline cursor-pointer flex items-center gap-1 py-1 h-auto"
           >
             Notification Center <ExternalLink size={12} />
-          </button>
+          </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -406,29 +406,35 @@ export function AssignGuidanceModal({
 
               <div className="flex items-center gap-2">
                 {failingSubjectsList.length > 0 && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     type="button"
                     onClick={handleSelectFailingSubjects}
-                    className="text-[10.5px] font-bold text-destructive hover:underline cursor-pointer"
+                    className="h-auto p-0 text-[10.5px] font-bold text-destructive hover:underline cursor-pointer hover:bg-transparent"
                   >
                     Failing Only ({failingSubjectsList.length})
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="ghost"
+                  size="xs"
                   type="button"
                   onClick={handleSelectAllSubjects}
-                  className="text-[10.5px] font-semibold text-primary hover:underline cursor-pointer"
+                  className="h-auto p-0 text-[10.5px] font-semibold text-primary hover:underline cursor-pointer hover:bg-transparent"
                 >
                   Select All
-                </button>
+                </Button>
                 {selectedSubjects.length > 0 && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     type="button"
                     onClick={handleClearSubjects}
-                    className="text-[10.5px] font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                    className="h-auto p-0 text-[10.5px] font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer hover:bg-transparent"
                   >
                     Clear
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -460,28 +466,32 @@ export function AssignGuidanceModal({
                       />
                     )}
                     <span className="truncate max-w-[200px]">{sub}</span>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() => handleToggleSubject(sub)}
-                      className="p-0.5 -mr-1 rounded-full hover:bg-foreground/15 text-current/70 hover:text-current transition-colors cursor-pointer"
+                      className="p-0.5 -mr-1 size-4 rounded-full hover:bg-foreground/15 text-current/70 hover:text-current transition-colors cursor-pointer"
                       title={`Remove ${sub}`}
                     >
                       <X size={11} strokeWidth={2.5} />
-                    </button>
+                    </Button>
                   </span>
                 );
               })}
 
               {/* Add More Pill Button & Floating Popover */}
               <div className="relative inline-flex">
-                <button
+                <Button
+                  variant="outline"
+                  size="xs"
                   type="button"
                   onClick={() => setIsSubjectDropdownOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-dashed border-primary/50 text-primary bg-primary/5 hover:bg-primary/15 transition-all cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-dashed border-primary/50 text-primary bg-primary/5 hover:bg-primary/15 transition-all cursor-pointer shadow-2xs h-auto"
                 >
                   <Plus size={12} strokeWidth={2.5} />
                   <span>{selectedSubjects.length === 0 ? "Add Subject" : "Add More"}</span>
-                </button>
+                </Button>
 
                 {/* Popover list of unselected subjects */}
                 {isSubjectDropdownOpen && (
@@ -491,16 +501,18 @@ export function AssignGuidanceModal({
                         {unselectedSubjects.length === 0 ? "All Subjects Added" : "Add Subject Domain"}
                       </span>
                       {unselectedSubjects.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="xs"
                           type="button"
                           onClick={() => {
                             setSelectedSubjects([...availableSubjectOptions]);
                             setIsSubjectDropdownOpen(false);
                           }}
-                          className="text-primary hover:underline font-semibold cursor-pointer"
+                          className="h-auto p-0 text-primary hover:underline font-semibold cursor-pointer hover:bg-transparent"
                         >
                           Add All ({unselectedSubjects.length})
-                        </button>
+                        </Button>
                       )}
                     </div>
 
@@ -513,13 +525,14 @@ export function AssignGuidanceModal({
                         unselectedSubjects.map((sub) => {
                           const isFailing = failingSubjectsList.includes(sub);
                           return (
-                            <button
+                            <Button
                               key={sub}
+                              variant="ghost"
                               type="button"
                               onClick={() => {
                                 setSelectedSubjects((prev) => [...prev, sub]);
                               }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs hover:bg-muted text-foreground transition-colors cursor-pointer group"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs hover:bg-muted text-foreground transition-colors cursor-pointer group h-auto font-normal"
                             >
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <Plus size={11} className="text-muted-foreground group-hover:text-primary shrink-0" />
@@ -533,7 +546,7 @@ export function AssignGuidanceModal({
                                   Failing
                                 </Badge>
                               )}
-                            </button>
+                            </Button>
                           );
                         })
                       )}
@@ -541,13 +554,15 @@ export function AssignGuidanceModal({
 
                     <div className="pt-1 border-t border-border/80 flex items-center justify-between px-1 text-[10.5px] text-muted-foreground">
                       <span>{selectedSubjects.length} of {availableSubjectOptions.length} added</span>
-                      <button
+                      <Button
+                        variant="default"
+                        size="xs"
                         type="button"
                         onClick={() => setIsSubjectDropdownOpen(false)}
-                        className="px-2.5 py-0.5 rounded-md bg-primary text-primary-foreground text-[10.5px] font-semibold hover:bg-primary/90 cursor-pointer"
+                        className="px-2.5 py-0.5 rounded-md bg-primary text-primary-foreground text-[10.5px] font-semibold hover:bg-primary/90 cursor-pointer h-auto"
                       >
                         Done
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -590,18 +605,20 @@ export function AssignGuidanceModal({
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {[25, 50, 75, 100].map((q) => (
-                  <button
+                  <Button
                     key={q}
+                    variant={drillQuota === q ? "default" : "outline"}
+                    size="xs"
                     type="button"
                     onClick={() => setDrillQuota(q)}
-                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer h-auto ${
                       drillQuota === q
-                        ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                        ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
                         : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
                     }`}
                   >
                     {q} Qs {q === 50 && "⚡ (Rec)"}
-                  </button>
+                  </Button>
                 ))}
                 <div className="flex items-center gap-1 ml-auto">
                   <span className="text-[10px] text-muted-foreground">Custom:</span>
@@ -668,21 +685,23 @@ export function AssignGuidanceModal({
                   { label: "30 Days", key: "30D" },
                   { label: "No Deadline", key: "NONE" },
                 ].map((item) => (
-                  <button
+                  <Button
                     key={item.key}
+                    variant={deadlinePreset === item.key ? "default" : "outline"}
+                    size="xs"
                     type="button"
                     onClick={() => {
                       setDeadlinePreset(item.key as any);
                       setDeadlineDate(computeDeadline(item.key));
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer h-auto ${
                       deadlinePreset === item.key
-                        ? "bg-primary text-primary-foreground border-primary font-bold shadow-2xs"
+                        ? "bg-primary text-primary-foreground border-primary font-bold shadow-2xs hover:bg-primary/90"
                         : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
                     }`}
                   >
                     {item.label}
-                  </button>
+                  </Button>
                 ))}
                 <Input
                   type="date"

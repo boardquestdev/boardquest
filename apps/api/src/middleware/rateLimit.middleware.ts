@@ -3,7 +3,7 @@ import { RedisStore } from "rate-limit-redis";
 import redisClient from "../config/redis";
 
 export function createStore(prefix: string) {
-  if (!redisClient || process.env.NODE_ENV === "test") return undefined;
+  if (!redisClient || process.env.NODE_ENV === "test" || redisClient.status !== "ready") return undefined;
 
   return new RedisStore({
     prefix,
@@ -26,10 +26,12 @@ export const apiLimiter = rateLimit({
   validate: { trustProxy: false, xForwardedForHeader: false },
   skip: (req) => {
     const path = req.path || req.originalUrl || "";
-    // Skip in test environment, SSE stream, CORS preflights, and auth routes
+    // Skip in test environment, SSE stream, CORS preflights, health/ping, and auth routes
     return (
       process.env.NODE_ENV === "test" ||
       req.method === "OPTIONS" ||
+      path.includes("/health") ||
+      path.includes("/ping") ||
       path.includes("/notifications/stream") ||
       path.includes("/auth/login") ||
       path.includes("/auth/refresh") ||

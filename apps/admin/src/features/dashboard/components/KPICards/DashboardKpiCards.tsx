@@ -18,6 +18,7 @@ import { useSubjectsTotalCount } from "@/features/question-bank";
 import { useStudents } from "@/features/students";
 import { useUsers } from "@/features/users";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export function DashboardKpiCards() {
   const navigate = useNavigate();
@@ -109,14 +110,16 @@ export function DashboardKpiCards() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     type="button"
                     onClick={(e) => e.stopPropagation()}
-                    className="p-1 -mr-1 rounded-md text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer shrink-0"
+                    className="-mr-1 text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
                     title="Options"
                   >
-                    <MoreHorizontal className="size-3.5 sm:size-" />
-                  </button>
+                    <MoreHorizontal className="size-3.5 sm:size-4" />
+                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"

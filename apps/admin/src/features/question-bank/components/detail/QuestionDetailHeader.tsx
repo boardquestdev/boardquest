@@ -25,14 +25,16 @@ export function QuestionDetailHeader({
   return (
     <div className="flex flex-col gap-5 w-full">
       {/* Back navigation */}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={onBack}
-        className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit group"
+        className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit group h-auto p-0 hover:bg-transparent"
       >
         <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
         <span>Back</span>
-      </button>
+      </Button>
 
       {/* Visual Question Lifecycle Stepper */}
       <QuestionLifecycleStepper status={question.status} />

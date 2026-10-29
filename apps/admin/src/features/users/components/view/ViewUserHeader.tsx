@@ -67,14 +67,16 @@ export default function ViewUserHeader({
   return (
     <>
       {/* Back navigation button */}
-      <button
+      <Button
+        variant="ghost"
+        size="xs"
         type="button"
         onClick={handleBack}
-        className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit group"
+        className="h-auto p-0 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit group hover:bg-transparent"
       >
         <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
         <span>Back</span>
-      </button>
+      </Button>
 
       {/* Main Header Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-1">

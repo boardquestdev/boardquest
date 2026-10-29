@@ -104,18 +104,20 @@ export function CalendarHeaderToolbar({
       <div className="flex items-center gap-2">
         <div className="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/70">
           {(["day", "week", "month", "year"] as CalendarViewMode[]).map((mode) => (
-            <button
+            <Button
               key={mode}
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => onViewModeChange(mode)}
-              className={`px-3 py-1 rounded-lg text-xs capitalize transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs capitalize transition-all cursor-pointer h-auto ${
                 viewMode === mode
-                  ? "bg-card text-foreground font-semibold shadow-2xs"
+                  ? "bg-card text-foreground font-semibold shadow-2xs hover:bg-card"
                   : "text-muted-foreground hover:text-foreground font-medium"
               }`}
             >
               {mode}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -197,13 +199,15 @@ export function CalendarHeaderToolbar({
             className="pl-7 pr-6 h-8 text-xs bg-muted/20 border-border rounded-xl placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary"
           />
           {searchQuery && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => onSearchChange("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-auto w-auto p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X size={12} />
-            </button>
+            </Button>
           )}
         </div>
       </div>

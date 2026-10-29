@@ -1,6 +1,7 @@
 import { BookOpen, ChevronRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { SubjectMetricItem } from "../../types/types";
 
@@ -143,14 +144,16 @@ export function StudentDisciplineProgressCard({
                   )}
 
                   {onOpenScorecard && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       type="button"
                       onClick={onOpenScorecard}
-                      className="text-[11px] font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-0.5 cursor-pointer whitespace-nowrap"
+                      className="h-auto p-0 text-[11px] font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-0.5 cursor-pointer whitespace-nowrap hover:bg-transparent"
                     >
                       <span>See Evidence</span>
                       <ChevronRight size={12} />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

@@ -78,11 +78,12 @@ export function ColumnHeaderFilter({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className={cn(
-            "inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider transition-colors cursor-pointer group text-inherit select-none text-left",
-            isActive && "text-primary",
+            "h-auto p-0 inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider transition-colors cursor-pointer group text-inherit select-none text-left hover:bg-transparent hover:text-inherit",
+            isActive && "text-primary hover:text-primary",
             className
           )}
           title={`Filter by ${title}${isActive ? ` (${selectedValue})` : ""}`}
@@ -104,7 +105,7 @@ export function ColumnHeaderFilter({
               )}
             />
           </span>
-        </button>
+        </Button>
       </PopoverTrigger>
 
       <PopoverContent
@@ -118,13 +119,15 @@ export function ColumnHeaderFilter({
             Filter {title}
           </span>
           {tempSelected !== "ALL" && (
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               type="button"
               onClick={handleClear}
-              className="text-[10px] text-muted-foreground hover:text-primary transition-colors cursor-pointer font-medium"
+              className="h-auto p-0 text-[10px] text-muted-foreground hover:text-primary transition-colors cursor-pointer font-medium hover:bg-transparent"
             >
               Clear
-            </button>
+            </Button>
           )}
         </div>
 

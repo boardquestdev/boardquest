@@ -16,6 +16,7 @@ import {
   Percent,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -432,14 +433,16 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                       {/* Expand / Details Toggle */}
                       <TableCell className="py-2 px-2 text-center">
                         {hasDetails ? (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
                             type="button"
                             onClick={() => setExpandedPlanId(isExpanded ? null : (plan.id || plan.subject))}
-                            className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                            className="size-6 p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                             title={isExpanded ? "Hide notes & goal" : "Show notes & goal"}
                           >
                             {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                          </button>
+                          </Button>
                         ) : (
                           <span className="text-[10px] text-muted-foreground/30">-</span>
                         )}
@@ -463,13 +466,15 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                     <Target size={12} />
                     {plan.subject} &mdash; Tactical Blueprint
                   </span>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     type="button"
                     onClick={() => setExpandedPlanId(null)}
-                    className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="h-auto p-0 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer hover:bg-transparent"
                   >
                     Close
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">

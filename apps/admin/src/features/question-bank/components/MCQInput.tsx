@@ -184,14 +184,16 @@ export default function MultipleChoiceInput({
                           </div>
                         )}
                       </div>
-                      <button
+                      <Button
                         type="button"
+                        variant="destructive"
+                        size="icon-xs"
                         onClick={() => handleRemoveChoiceImage(index)}
-                        className="absolute -top-1.5 -right-1.5 h-4 w-4 bg-destructive text-white rounded-full flex items-center justify-center shadow-xs hover:bg-destructive/90 transition-colors cursor-pointer"
+                        className="absolute -top-1.5 -right-1.5 h-4 w-4 p-0 rounded-full flex items-center justify-center shadow-xs cursor-pointer"
                         title="Remove choice image"
                       >
                         <X size={10} />
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <Button

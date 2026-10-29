@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { getDifficultyColor, getStatusColor } from "@/utils/style";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 import {
@@ -234,27 +235,31 @@ export default function ReviewQuestionsTable({
                   ? "1 question selected"
                   : `${selectedIds.length} questions selected`}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={handleClearSelection}
-                className="ml-1 flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="ml-1 h-auto p-0 flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-transparent transition-colors cursor-pointer"
                 title="Clear selection"
               >
                 <X size={12} />
                 Clear
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Right side: Action buttons */}
           <div className="flex items-center gap-2 animate-in fade-in duration-150">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleBulkApprove}
               disabled={
                 bulkApproveMutation.isPending || bulkDeleteMutation.isPending
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
+              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               {bulkApproveMutation.isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -262,10 +267,12 @@ export default function ReviewQuestionsTable({
                 <CheckCircle2 size={13} />
               )}
               <span>Approve ({selectedIds.length})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setSingleDeleteId(null);
                 setIsDeleteDialogOpen(true);
@@ -273,7 +280,7 @@ export default function ReviewQuestionsTable({
               disabled={
                 bulkApproveMutation.isPending || bulkDeleteMutation.isPending
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
+              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               {bulkDeleteMutation.isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -281,7 +288,7 @@ export default function ReviewQuestionsTable({
                 <Trash2 size={13} />
               )}
               <span>Delete ({selectedIds.length})</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -457,45 +464,51 @@ export default function ReviewQuestionsTable({
                   {/* Actions column */}
                   <TableCell className="w-24 sm:w-28 text-right pr-2.5 sm:pr-4 shrink-0 align-middle">
                     <div className="flex items-center justify-end gap-1 pr-1 sm:pr-2 shrink-0">
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectQuestion(question, index);
                         }}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
+                        className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
                         title="Review Question"
                       >
                         <Eye size={13} />
-                      </button>
+                      </Button>
 
                       {canEdit && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-xs"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/question-bank/edit/${question.id}`);
                           }}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
+                          className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs transition-colors hover:bg-accent hover:text-foreground focus:outline-none cursor-pointer shrink-0"
                           title="Edit Question"
                         >
                           <Edit size={13} />
-                        </button>
+                        </Button>
                       )}
 
                       {canDelete && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-xs"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSingleDeleteId(question.id);
                             setIsDeleteDialogOpen(true);
                           }}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-destructive/30 bg-card text-destructive shadow-2xs transition-colors hover:bg-destructive/10 focus:outline-none cursor-pointer shrink-0"
+                          className="flex h-7 w-7 p-0 items-center justify-center rounded-md border border-destructive/30 bg-card text-destructive shadow-2xs transition-colors hover:bg-destructive/10 focus:outline-none cursor-pointer shrink-0"
                           title="Delete Question"
                         >
                           <Trash2 size={13} />
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </TableCell>

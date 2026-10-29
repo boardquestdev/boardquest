@@ -1,4 +1,5 @@
 import { showFeedback } from "@/components/modal";
+import { Button } from "@/components/ui/button";
 import { CheckCircle2, AlertCircle, AlertTriangle, UploadCloud, Loader2 } from "lucide-react";
 
 interface UndoToastOptions {
@@ -189,13 +190,15 @@ export const createProgressToast = ({
                 <Loader2 size={12} className="animate-spin" /> In Progress
               </span>
             ) : (
-              <button
+              <Button
+                variant="ghost"
+                size="xs"
                 type="button"
                 onClick={() => showFeedback.dismiss(toastId)}
-                className="text-xs text-muted-foreground hover:text-foreground font-semibold px-2 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer"
+                className="text-xs text-muted-foreground hover:text-foreground font-semibold px-2 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer h-auto"
               >
                 Dismiss
-              </button>
+              </Button>
             )}
           </div>
         </div>

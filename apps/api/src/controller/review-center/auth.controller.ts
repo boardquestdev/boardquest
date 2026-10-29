@@ -54,8 +54,8 @@ export const reviewCenterLogin = asyncHandler(
     const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
       httpOnly: true,
-      secure: true,
-      sameSite: "none" as const,
+      secure: isProd,
+      sameSite: isProd ? ("none" as const) : ("lax" as const),
     };
 
     res.cookie("rc_accessToken", accessToken, {
@@ -68,13 +68,14 @@ export const reviewCenterLogin = asyncHandler(
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    await logInfo(
+    // Write audit log asynchronously in background
+    logInfo(
       "RC_USER_LOGIN_SUCCESS",
       `Review Center Representative (${user.email} - ${user.companyName}) logged in successfully.`,
       "ReviewCenterAuthService",
       user.email,
       req.ip,
-    );
+    ).catch((err) => console.warn("Log write fallback:", err?.message));
 
     return new ApiResponse(
       200,
@@ -86,10 +87,11 @@ export const reviewCenterLogin = asyncHandler(
 
 export const reviewCenterLogout = asyncHandler(
   async (_req: Request, res: Response) => {
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
       httpOnly: true,
-      secure: true,
-      sameSite: "none" as const,
+      secure: isProd,
+      sameSite: isProd ? ("none" as const) : ("lax" as const),
     };
     res.clearCookie("rc_accessToken", cookieOptions);
     res.clearCookie("rc_refreshToken", cookieOptions);
@@ -143,10 +145,11 @@ export const reviewCenterRefreshToken = asyncHandler(
       "1d",
     );
 
+    const isProd = process.env.NODE_ENV === "production";
     const cookieOptions = {
       httpOnly: true,
-      secure: true,
-      sameSite: "none" as const,
+      secure: isProd,
+      sameSite: isProd ? ("none" as const) : ("lax" as const),
     };
 
     res.cookie("rc_accessToken", newAccessToken, {

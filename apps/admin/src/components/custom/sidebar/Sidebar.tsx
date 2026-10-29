@@ -374,14 +374,16 @@ function Sidebar({ navItem, logout: logoutProp }: SidebarContentProps) {
             />
           </SidebarContent>
           <div className="hidden group-data-[collapsible=icon]:flex flex-col items-center py-3 gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               type="button"
               onClick={() => setShowCalendarSubSidebar(true)}
-              className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
+              className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
               title="Academic Calendar"
             >
               <LucideIcons.Calendar size={16} />
-            </button>
+            </Button>
           </div>
         </>
       ) : isShowingSystemSettingsSubSidebar ? (
@@ -392,14 +394,16 @@ function Sidebar({ navItem, logout: logoutProp }: SidebarContentProps) {
             />
           </SidebarContent>
           <div className="hidden group-data-[collapsible=icon]:flex flex-col items-center py-3 gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               type="button"
               onClick={() => setShowSystemSettingsSubSidebar(true)}
-              className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
+              className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
               title="System Settings"
             >
               <LucideIcons.Sliders size={16} />
-            </button>
+            </Button>
           </div>
         </>
       ) : (
