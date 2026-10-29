@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { AxiosInstance } from "../utils/AxiosInstance";
 import useAuth from "@/hooks/useAuth";
 
@@ -9,7 +10,7 @@ const AUTH_USER_KEY = "bq_user";
 const useRefreshToken = () => {
   const { setAuth } = useAuth();
 
-  const refresh = async (): Promise<string | null> => {
+  const refresh = useCallback(async (): Promise<string | null> => {
     if (refreshPromise) {
       return refreshPromise;
     }
@@ -65,7 +66,7 @@ const useRefreshToken = () => {
     })();
 
     return refreshPromise;
-  };
+  }, [setAuth]);
 
   return refresh;
 };

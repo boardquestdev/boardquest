@@ -7,13 +7,9 @@ export function RedirectIfAuthenticated() {
   const from = location.state?.from?.pathname || "/";
   const target = from === "/login" ? "/" : from;
 
-  const currentUser = auth?.data?.user || auth?.user;
-  const isAuthenticated = Boolean(
-    currentUser?.id ||
-      (currentUser as any)?._id ||
-      (auth as any)?.id ||
-      auth?.accessToken,
-  );
+  // Only consider authenticated if a valid in-memory accessToken exists.
+  // Never redirect on stale cached user profile to prevent ping-pong redirect loops.
+  const isAuthenticated = Boolean(auth?.accessToken);
 
   if (isAuthenticated) {
     return <Navigate to={target} replace />;
