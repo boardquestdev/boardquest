@@ -1,31 +1,32 @@
 $ jest
-PASS src/__tests__/rcNotification.test.ts (13.501 s)
-PASS src/__tests__/systemSettings.test.ts (13.731 s)
-PASS src/__tests__/schedule.test.ts (13.875 s)
-PASS src/__tests__/upload.test.ts
-PASS src/__tests__/encodingQuotaRestriction.test.ts (14.605 s)
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/assessmentRoute.test.ts (14.996 s)
-PASS src/__tests__/candidate.test.ts (14.954 s)
-PASS src/__tests__/reviewCenter.test.ts (15.182 s)
-PASS src/__tests__/calendar.test.ts
-PASS src/__tests__/notification.test.ts
-PASS src/__tests__/auth.test.ts (15.459 s)
-PASS src/__tests__/assessment.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/questionCommentReview.test.ts
-PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/reviewCenterAuth.test.ts
-PASS src/__tests__/user.test.ts
-PASS src/__tests__/question.test.ts (16.129 s)
-PASS src/__tests__/game.test.ts (17.832 s)
-PASS src/__tests__/student.test.ts (18.211 s)
+PASS src/__tests__/systemSettings.test.ts (12.76 s)
+PASS src/__tests__/rcNotification.test.ts (12.909 s)
+PASS src/__tests__/encodingQuotaRestriction.test.ts (13.379 s)
+PASS src/__tests__/schedule.test.ts (13.42 s)
+PASS src/__tests__/candidate.test.ts (13.491 s)
+PASS src/__tests__/assessmentRoute.test.ts (13.82 s)
+PASS src/__tests__/reviewCenter.test.ts (14.062 s)
 PASS src/__tests__/analytics.test.ts
+PASS src/__tests__/game.test.ts (14.561 s)
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/auth.test.ts (14.552 s)
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/student.test.ts (14.664 s)
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/statsCalculator.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/questionCommentReview.test.ts
+PASS src/__tests__/user.test.ts
+PASS src/__tests__/question.test.ts (14.981 s)
+PASS src/__tests__/assessment.test.ts
+PASS src/__tests__/calendar.test.ts
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
 
 Test Suites: 23 passed, 23 total
 Tests:       237 passed, 237 total
 Snapshots:   0 total
-Time:        20.813 s
+Time:        16.747 s, estimated 19 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

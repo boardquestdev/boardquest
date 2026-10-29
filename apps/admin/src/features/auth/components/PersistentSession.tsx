@@ -1,18 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import useRefreshToken from "@/hooks/useRefreshToken";
 import useAuth from "@/hooks/useAuth";
-import { Spinner } from "@/components/ui/spinner";
 
 function PersistentSession() {
-  const { auth, setAuth } = useAuth();
+  const { setAuth } = useAuth();
   const refresh = useRefreshToken();
   const navigate = useNavigate();
-  const currentUser = auth?.data?.user || auth?.user;
-  const hasUserId = Boolean(
-    currentUser?.id || (currentUser as any)?._id || (auth as any)?.id,
-  );
-  const [isLoading, setIsLoading] = useState(!hasUserId);
 
   useEffect(() => {
     let isMounted = true;
@@ -40,10 +34,6 @@ function PersistentSession() {
           }
           navigate("/login", { replace: true });
         }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
       }
     };
 
@@ -52,21 +42,9 @@ function PersistentSession() {
     return () => {
       isMounted = false;
     };
-  }, []); // Run once on session mount
+  }, [refresh, navigate, setAuth]);
 
-  if (isLoading && !hasUserId) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background text-foreground font-sans">
-        <div className="flex flex-col items-center gap-3">
-          <Spinner size="lg" variant="default" />
-          <p className="text-xs font-semibold text-muted-foreground animate-pulse">
-            Loading session...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  // Immediately render the layout and let session verification run silently in the background
   return <Outlet />;
 }
 
