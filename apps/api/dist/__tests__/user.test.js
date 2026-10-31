@@ -172,4 +172,44 @@ describe("User & Faculty Management Routes", () => {
             expect(response.body.data.user.handledSubjectIds).toEqual(["sub-1", "sub-2"]);
         });
     });
+    describe("PATCH /api/users/:id/role", () => {
+        it("should update internal user role successfully", async () => {
+            userService.updateUserRole.mockResolvedValue({
+                ...mockUserMember,
+                role: "TEAMLEAD",
+                replacedDean: null,
+            });
+            const response = await request(app)
+                .patch("/api/users/user-1/role")
+                .send({ role: "TEAMLEAD" });
+            expect(response.status).toBe(200);
+            expect(response.body.data.user.role).toBe("TEAMLEAD");
+            expect(userService.updateUserRole).toHaveBeenCalledWith("user-1", "TEAMLEAD", "DEAN", "1");
+        });
+        it("should block updating role when user has insufficient privileges (e.g. TEACHER)", async () => {
+            authenticateToken.mockImplementation((req, res, next) => {
+                req.user = { id: "3", email: "teacher@example.com", role: "TEACHER" };
+                next();
+            });
+            const response = await request(app)
+                .patch("/api/users/user-1/role")
+                .send({ role: "TEAMLEAD" });
+            expect(response.status).toBe(403);
+        });
+        it("should return 400 when role payload is missing", async () => {
+            const response = await request(app)
+                .patch("/api/users/user-1/role")
+                .send({});
+            expect(response.status).toBe(400);
+            expect(response.body.message).toBe("Role is required");
+        });
+        it("should forward error when attempting to edit external user role", async () => {
+            userService.updateUserRole.mockRejectedValue(new ApiError(400, "Role editing is only permitted for internal users."));
+            const response = await request(app)
+                .patch("/api/users/user-1/role")
+                .send({ role: "TEACHER" });
+            expect(response.status).toBe(400);
+            expect(response.body.message).toBe("Role editing is only permitted for internal users.");
+        });
+    });
 });

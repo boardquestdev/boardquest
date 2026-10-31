@@ -12,6 +12,7 @@ export { default as UserTable } from "./components/UserTable";
 export { default as UserTableRow } from "./components/UserTableRow";
 export { default as UserSearchFiltersBar } from "./components/UserSearchFiltersBar";
 export { default as ToggleUserStatusDialog } from "./components/ToggleUserStatusDialog";
+export { default as EditUserRoleDialog } from "./components/EditUserRoleDialog";
 export { default as AddUserHeader } from "./components/AddUserHeader";
 export { default as AddIndividualUserTab } from "./components/AddIndividualUserTab";
 export { default as AddBulkUserTab } from "./components/AddBulkUserTab";

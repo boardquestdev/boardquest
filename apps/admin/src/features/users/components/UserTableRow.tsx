@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { Eye, Shield, Power, Clock, Lock, Building2 } from "lucide-react";
-import type { UserMember } from "@/features/users";
+import { Eye, Shield, Power, Clock, Lock, Building2, UserCog } from "lucide-react";
+import type { UserMember, RoleType } from "../types/types";
 import { UserRole } from "@/types/question";
 import {
   getRoleBadgeColor,
   isUserOnline,
+  canEditUserRole,
 } from "@/features/users/utils/userUtils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,9 @@ import { TableRow, TableCell } from "@/components/ui/table";
 interface UserTableRowProps {
   member: UserMember;
   canManage: boolean;
+  currentUserRole?: RoleType;
+  currentUserId?: string;
+  onEditRole?: (member: UserMember) => void;
   onToggleStatus: (
     id: string,
     currentStatus: boolean,
@@ -26,12 +30,19 @@ interface UserTableRowProps {
 export default function UserTableRow({
   member,
   canManage,
+  currentUserRole,
+  currentUserId,
+  onEditRole,
   onToggleStatus,
 }: UserTableRowProps) {
   const isAccountActive = member?.accountStatus === "ACTIVE" || member?.accountStatus !== "DEACTIVATED";
   const isOnline = isUserOnline(member?.lastActiveAt);
   const isSuperAdminAccount =
     (member?.role as string) === "SUPERADMIN" || member?.employeeId === "SA-0001";
+  const canEditRole =
+    Boolean(onEditRole) &&
+    Boolean(currentUserRole) &&
+    canEditUserRole(currentUserRole!, currentUserId, member);
 
   const formatLastActive = (dateStr?: string) => {
     if (!dateStr) return "Never";
@@ -147,6 +158,19 @@ export default function UserTableRow({
               <Eye size={14} />
             </Link>
           </Button>
+
+          {canEditRole && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              type="button"
+              onClick={() => onEditRole?.(member)}
+              className="size-7 p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
+              title="Edit User Role"
+            >
+              <UserCog size={14} />
+            </Button>
+          )}
 
           {canManage && !isSuperAdminAccount && (
             <Button

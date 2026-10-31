@@ -171,3 +171,19 @@ export const updateUserSubjects = asyncHandler(async (req, res) => {
 export const updateUserCategories = updateUserSubjects;
 export const updateFacultyCategories = updateUserSubjects;
 export const updateFacultySubjects = updateUserSubjects;
+export const updateUserRole = asyncHandler(async (req, res) => {
+    const creatorRole = req.user?.role;
+    const creatorId = req.user?.id;
+    if (!creatorRole) {
+        throw new ApiError(401, "Unauthorized");
+    }
+    const { id } = req.params;
+    const { role } = req.body;
+    if (!role) {
+        throw new ApiError(400, "Role is required");
+    }
+    const result = await userService.updateUserRole(id, role, creatorRole, creatorId);
+    const { password, ...user } = result;
+    return new ApiResponse(200, { user, faculty: user, replacedDean: result.replacedDean }, "User role updated successfully").send(res);
+});
+export const updateFacultyRole = updateUserRole;

@@ -138,13 +138,15 @@
 
   @media (min-width: 1920px) {
     html {
-      font-size: clamp(16px, 0.85rem + 0.3vw, 18.5px);
+      /* font-size: clamp(16px, 0.85rem + 0.3vw, 18.5px); */
+      font-size: 16px;
     }
   }
 
   @media (min-width: 2560px) {
     html {
-      font-size: clamp(18px, 0.95rem + 0.35vw, 21px);
+      /* font-size: clamp(18px, 0.95rem + 0.35vw, 21px); */
+      font-size: 18px;
     }
   }
 

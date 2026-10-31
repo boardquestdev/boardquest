@@ -719,6 +719,140 @@ export class UserService {
     async toggleFacultyStatus(id, nextStatusInput, creatorRole) {
         return this.toggleUserStatus(id, nextStatusInput, creatorRole);
     }
+    async updateUserRole(id, newRoleInput, creatorRole, creatorId) {
+        if (creatorId && creatorId === id) {
+            throw new ApiError(400, "You cannot edit your own role.");
+        }
+        const cRole = normalizeRole(creatorRole);
+        if (cRole !== Role.SUPERADMIN && cRole !== Role.DEAN) {
+            throw new ApiError(403, "You are not authorized to edit user roles.");
+        }
+        // 1. Check if user exists in adminUser (internal users only)
+        const userToUpdate = await this.db.adminUser.findUnique({
+            where: { id },
+        });
+        if (!userToUpdate) {
+            const repUser = await this.db.reviewCenterRepresentativeUser.findUnique({
+                where: { id },
+            });
+            if (repUser) {
+                throw new ApiError(400, "Role editing is only permitted for internal users.");
+            }
+            throw new ApiError(404, "User account not found");
+        }
+        // 2. Protect primary super admin
+        if (userToUpdate.role === Role.SUPERADMIN &&
+            (userToUpdate.employeeId === "SA-0001" || userToUpdate.id === "1")) {
+            throw new ApiError(400, "The primary Super Admin account is system-protected and cannot be modified.");
+        }
+        // 3. Check if requester has authority over target user's current role
+        if (!this.isAllowedToManageRole(creatorRole, userToUpdate.role)) {
+            throw new ApiError(403, `You are not authorized to modify the role of a user with role ${userToUpdate.role}.`);
+        }
+        // 4. Validate new role: must be an internal role
+        const rawUpperRole = String(newRoleInput || "").toUpperCase().trim();
+        if (rawUpperRole === "EXTERNAL" || rawUpperRole === "REVIEWCENTER") {
+            throw new ApiError(400, "Role editing is only permitted for internal users.");
+        }
+        const newRole = normalizeRole(newRoleInput);
+        const validInternalRoles = [
+            Role.SUPERADMIN,
+            Role.DEAN,
+            Role.TEAMLEAD,
+            Role.TEACHER,
+        ];
+        if (!validInternalRoles.includes(newRole)) {
+            throw new ApiError(400, "Invalid internal user role specified.");
+        }
+        // 5. Check if requester is allowed to assign this specific new role
+        if (cRole === Role.DEAN) {
+            const allowedForDean = [Role.TEAMLEAD, Role.TEACHER];
+            if (!allowedForDean.includes(newRole)) {
+                throw new ApiError(403, "Deans can only assign Team Lead or Teacher roles.");
+            }
+        }
+        else if (cRole !== Role.SUPERADMIN) {
+            throw new ApiError(403, "You do not have permission to assign roles.");
+        }
+        // If role is unchanged, return current user
+        if (userToUpdate.role === newRole) {
+            return {
+                ...userToUpdate,
+                replacedDean: null,
+            };
+        }
+        // 6. Sole Active Dean Policy: If new role is DEAN and user is active, deactivate existing active Dean
+        let replacedDean = null;
+        const isUserActive = userToUpdate.accountStatus === "ACTIVE" || userToUpdate.isActive;
+        if (newRole === Role.DEAN && isUserActive) {
+            replacedDean = await this.db.adminUser.findFirst({
+                where: {
+                    role: Role.DEAN,
+                    id: { not: userToUpdate.id },
+                    isActive: true,
+                },
+                select: userSelect,
+            });
+            if (replacedDean) {
+                await this.db.adminUser.updateMany({
+                    where: {
+                        role: Role.DEAN,
+                        id: { not: userToUpdate.id },
+                        isActive: true,
+                    },
+                    data: {
+                        isActive: false,
+                        accountStatus: "DEACTIVATED",
+                    },
+                });
+            }
+        }
+        // 7. Handled Subjects Cleanup:
+        // If transitioning from TEACHER to a non-TEACHER role, unassign all handled subjects
+        const updateData = {
+            role: newRole,
+        };
+        if (userToUpdate.role === Role.TEACHER && newRole !== Role.TEACHER) {
+            const previousSubjectIds = userToUpdate.handledSubjectIds || [];
+            if (previousSubjectIds.length > 0) {
+                const subjectModel = this.db.subject || this.db.category;
+                for (const subId of previousSubjectIds) {
+                    const sub = await subjectModel.findUnique({
+                        where: { id: subId },
+                        select: { handlerIds: true },
+                    });
+                    if (sub && sub.handlerIds) {
+                        const nextHandlers = sub.handlerIds.filter((uid) => uid !== id);
+                        await subjectModel.update({
+                            where: { id: subId },
+                            data: { handlerIds: nextHandlers },
+                        });
+                    }
+                }
+            }
+            updateData.handledSubjectIds = [];
+        }
+        // 8. Update in DB
+        const updatedAdmin = await this.db.adminUser.update({
+            where: { id },
+            data: updateData,
+            select: userSelect,
+        });
+        return {
+            ...updatedAdmin,
+            replacedDean: replacedDean
+                ? {
+                    id: replacedDean.id,
+                    name: replacedDean.name,
+                    email: replacedDean.email,
+                    employeeId: replacedDean.employeeId,
+                }
+                : null,
+        };
+    }
+    async updateFacultyRole(id, newRoleInput, creatorRole, creatorId) {
+        return this.updateUserRole(id, newRoleInput, creatorRole, creatorId);
+    }
     async updateUserCategories(id, categoryIds, creatorRole) {
         // Strictly restrict updating handled categories to DEAN and SUPERADMIN
         if (creatorRole !== "DEAN" && creatorRole !== "SUPERADMIN") {
@@ -1013,3 +1147,5 @@ export const updateUserCategories = userService.updateUserCategories.bind(userSe
 export const updateUserSubjects = userService.updateUserSubjects.bind(userService);
 export const updateFacultyCategories = updateUserCategories;
 export const updateFacultySubjects = updateUserSubjects;
+export const updateUserRole = userService.updateUserRole.bind(userService);
+export const updateFacultyRole = updateUserRole;

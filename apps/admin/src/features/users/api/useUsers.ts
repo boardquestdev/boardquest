@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
-import type { UserMember, CreateUserPayload } from "@/features/users";
+import type { UserMember, CreateUserPayload, RoleType } from "../types/types";
 
 export function useUsers(params?: {
   search?: string;
@@ -129,6 +129,33 @@ export function useToggleUserStatus() {
 }
 
 export const useToggleFacultyStatus = useToggleUserStatus;
+
+export function useUpdateUserRole() {
+  const axiosPrivate = useAxiosPrivate();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      role,
+    }: {
+      id: string;
+      role: RoleType | string;
+    }) => {
+      return await axiosPrivate.patch(`/faculty/${id}/role`, { role });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["faculties"] });
+      queryClient.invalidateQueries({ queryKey: ["faculty"] });
+      queryClient.invalidateQueries({ queryKey: ["active-dean"] });
+      queryClient.invalidateQueries({ queryKey: ["subjects"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+    },
+  });
+}
+
+export const useUpdateFacultyRole = useUpdateUserRole;
 
 export function useActiveDean(enabled: boolean = true) {
   const axiosPrivate = useAxiosPrivate();

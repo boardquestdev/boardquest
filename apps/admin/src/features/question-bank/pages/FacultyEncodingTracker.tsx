@@ -343,7 +343,12 @@ export default function FacultyEncodingTracker() {
 
   return (
     <div className="flex flex-col gap-4 p-3 sm:p-4 md:p-5 w-full font-sans bg-background text-foreground">
-
+      <div>
+        <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
+          Encoding Tracker
+        </h1>
+      
+      </div>
       {/* KPI Cards: Only reload/skeleton on initial page load, NEVER when navigating tabs */}
       <EncodingKPICards kpis={kpis} isLoading={isInitialLoading} />
 

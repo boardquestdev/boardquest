@@ -7,6 +7,7 @@ import {
   getUsers,
   createUser,
   toggleUserStatus,
+  updateUserRole,
   updateUserCategories,
   bulkCreateUsers,
   getActiveDean,
@@ -47,6 +48,12 @@ router.patch(
   authenticateToken,
   requireRoles(["SUPERADMIN", "DEAN", "TEAMLEAD"]),
   toggleUserStatus,
+);
+router.patch(
+  "/:id/role",
+  authenticateToken,
+  requireRoles(["SUPERADMIN", "DEAN"]),
+  updateUserRole,
 );
 router.patch(
   "/:id/categories",

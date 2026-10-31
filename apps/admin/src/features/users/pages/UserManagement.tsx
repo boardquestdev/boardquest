@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { Shield, Building2 } from "lucide-react";
+import { Shield, Building2, Table} from "lucide-react";
 import { showFeedback } from "@/components/modal";
 import { getAllowedRolesToCreate } from "@/features/users/utils/userUtils";
 import { useUserDirectory } from "../api/useUserDirectory";
 import UserHeader from "../components/UserHeader";
 import UserTable from "../components/UserTable";
 import UserSearchFiltersBar from "../components/UserSearchFiltersBar";
+import EditUserRoleDialog from "../components/EditUserRoleDialog";
+import type { UserMember } from "@/features/users";
 import ToggleUserStatusDialog, {
   type TargetMemberToToggle,
 } from "../components/ToggleUserStatusDialog";
 import { DataTablePagination } from "@/components/custom/pagination";
 import { StandardNavTabs } from "@/components/custom/tabs";
+
 
 export default function UserManagement() {
   const {
@@ -44,6 +47,8 @@ export default function UserManagement() {
 
   const [targetMemberToToggle, setTargetMemberToToggle] =
     useState<TargetMemberToToggle | null>(null);
+  const [targetMemberToEditRole, setTargetMemberToEditRole] =
+    useState<UserMember | null>(null);
 
   const canAddUser = getAllowedRolesToCreate(currentUserRole).length > 0;
 
@@ -159,6 +164,13 @@ export default function UserManagement() {
       <ToggleUserStatusDialog
         targetMember={targetMemberToToggle}
         onClose={() => setTargetMemberToToggle(null)}
+      />
+
+      {/* Edit User Role Dialog (Internal Users Only) */}
+      <EditUserRoleDialog
+        targetMember={targetMemberToEditRole}
+        currentUserRole={currentUserRole}
+        onClose={() => setTargetMemberToEditRole(null)}
       />
     </div>
   );

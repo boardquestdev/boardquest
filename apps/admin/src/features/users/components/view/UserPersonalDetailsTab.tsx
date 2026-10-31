@@ -1,5 +1,7 @@
 import { Card } from "@/components/ui/card";
-import { getRoleTitle } from "@/features/users/utils/userUtils";
+import { Badge } from "@/components/ui/badge";
+import { Shield } from "lucide-react";
+import { getRoleTitle, getRoleBadgeColor } from "@/features/users/utils/userUtils";
 import type { UserMember } from "@/features/users/types/types";
 
 interface UserPersonalDetailsTabProps {
@@ -76,9 +78,17 @@ export default function UserPersonalDetailsTab({
               <span className="text-xs font-normal text-muted-foreground">
                 Assigned role
               </span>
-              <span className="text-sm font-semibold text-foreground">
-                {getRoleTitle(user.role)}
-              </span>
+              <div className="flex items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase ${getRoleBadgeColor(
+                    user.role,
+                  )}`}
+                >
+                  <Shield size={11} />
+                  {getRoleTitle(user.role)}
+                </Badge>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1">

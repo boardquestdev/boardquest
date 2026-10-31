@@ -1,5 +1,5 @@
 import { UserRole } from "@/types/question";
-import type { RoleType, RoleOption } from "@/features/users";
+import type { RoleType, RoleOption, UserMember } from "../types/types";
 
 export const normalizeRole = (role?: any): string => {
   if (!role) return "";
@@ -167,6 +167,81 @@ export const isUserOnline = (
 /**
  * Returns a human-friendly display title for a user role.
  */
+export const isInternalUser = (
+  member?: Partial<UserMember> | { role?: any; companyName?: string } | null,
+): boolean => {
+  if (!member) return false;
+  if (member.companyName && member.companyName.trim().length > 0) return false;
+  const norm = normalizeRole(member.role);
+  if (norm === "EXTERNAL" || norm === "REVIEWCENTER") return false;
+  return ["SUPERADMIN", "DEAN", "TEAMLEAD", "TEACHER"].includes(norm);
+};
+
+export const getAllowedRolesToAssign = (
+  currentUserRole: RoleType,
+): RoleOption[] => {
+  const norm = normalizeRole(currentUserRole);
+  if (norm === "SUPERADMIN" || currentUserRole === UserRole.SUPERADMIN) {
+    return [
+      {
+        value: UserRole.SUPERADMIN,
+        label: "Super Admin",
+        description:
+          "Full system administrator access across all features, settings, and logs.",
+      },
+      {
+        value: UserRole.DEAN,
+        label: "Dean",
+        description:
+          "Full management access across academic programs and user accounts.",
+      },
+      {
+        value: UserRole.TEAMLEAD,
+        label: "Team Lead",
+        description:
+          "Academic lead capable of reviewing questions and managing instructors.",
+      },
+      {
+        value: UserRole.TEACHER,
+        label: "Teacher",
+        description:
+          "Academic staff allowed to create questions and manage course materials.",
+      },
+    ];
+  }
+  if (norm === "DEAN" || currentUserRole === UserRole.DEAN) {
+    return [
+      {
+        value: UserRole.TEAMLEAD,
+        label: "Team Lead",
+        description:
+          "Academic lead capable of reviewing questions and managing instructors.",
+      },
+      {
+        value: UserRole.TEACHER,
+        label: "Teacher",
+        description:
+          "Academic staff allowed to create questions and manage course materials.",
+      },
+    ];
+  }
+  return [];
+};
+
+export const canEditUserRole = (
+  currentUserRole: RoleType,
+  currentUserId: string | undefined,
+  targetMember?: UserMember | null,
+): boolean => {
+  if (!targetMember || !targetMember.id) return false;
+  if (!isInternalUser(targetMember)) return false;
+  if (currentUserId && targetMember.id === currentUserId) return false;
+  if (targetMember.employeeId === "SA-0001") return false;
+  if (!isAllowedToManageRole(currentUserRole, targetMember.role)) return false;
+  const assignable = getAllowedRolesToAssign(currentUserRole);
+  return assignable.length > 0;
+};
+
 export const getRoleTitle = (role?: RoleType | string | number): string => {
   const r = String(role || "").toUpperCase();
   switch (r) {

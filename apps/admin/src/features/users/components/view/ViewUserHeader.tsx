@@ -8,16 +8,19 @@ import {
   Power,
   Mail,
   Phone,
+  UserCog,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { showFeedback } from "@/components/modal";
 import ToggleUserStatusDialog from "../ToggleUserStatusDialog";
+import EditUserRoleDialog from "../EditUserRoleDialog";
 import {
   getRoleBadgeColor,
   getRoleTitle,
   isAllowedToManageRole,
+  canEditUserRole,
   isUserOnline,
 } from "@/features/users/utils/userUtils";
 import type { UserMember, RoleType } from "@/features/users/types/types";
@@ -35,6 +38,7 @@ export default function ViewUserHeader({
 }: ViewUserHeaderProps) {
   const navigate = useNavigate();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
 
   const isAccountActive =
     user.accountStatus === "ACTIVE" || user.accountStatus !== "DEACTIVATED";
@@ -43,6 +47,9 @@ export default function ViewUserHeader({
     user.id !== currentUserId &&
     currentUserRole &&
     isAllowedToManageRole(currentUserRole, user.role);
+  const canEditRole = currentUserRole
+    ? canEditUserRole(currentUserRole, currentUserId, user)
+    : false;
 
   const isExternal =
     String(user.role) === "EXTERNAL" || String(user.role) === "REVIEWCENTER";
@@ -159,6 +166,16 @@ export default function ViewUserHeader({
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-2 flex-wrap">
+          {canEditRole && (
+            <Button
+              onClick={() => setIsRoleDialogOpen(true)}
+              variant="outline"
+              className="h-9 rounded-xl font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs border-border hover:bg-accent text-foreground"
+            >
+              <UserCog size={13} className="text-primary" />
+              <span>Edit Role</span>
+            </Button>
+          )}
           {canManage && (
             <Button
               onClick={handleOpenConfirm}
@@ -206,6 +223,14 @@ export default function ViewUserHeader({
             : null
         }
         onClose={() => setIsConfirmOpen(false)}
+      />
+
+      {/* Edit User Role Dialog (Internal Users Only) */}
+      <EditUserRoleDialog
+        targetMember={user}
+        currentUserRole={currentUserRole || ("TEACHER" as RoleType)}
+        isOpen={isRoleDialogOpen}
+        onClose={() => setIsRoleDialogOpen(false)}
       />
     </>
   );

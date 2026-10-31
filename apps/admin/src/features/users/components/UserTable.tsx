@@ -27,6 +27,7 @@ interface UserTableProps {
     role?: string,
     email?: string,
   ) => void;
+  onEditRole?: (member: UserMember) => void;
   pagination?: React.ReactNode;
   activeTab?: "internal" | "external";
   selectedRole?: string;
@@ -42,6 +43,7 @@ export default function UserTable({
   currentUserRole,
   currentUserId,
   onToggleStatus,
+  onEditRole,
   pagination,
   activeTab = "internal",
   selectedRole,
@@ -154,7 +156,10 @@ export default function UserTable({
                       user.id !== currentUserId &&
                       isAllowedToManageRole(currentUserRole, user.role)
                     }
+                    currentUserRole={currentUserRole}
+                    currentUserId={currentUserId}
                     onToggleStatus={onToggleStatus}
+                    onEditRole={onEditRole}
                   />
                 ))}
               </TableBody>

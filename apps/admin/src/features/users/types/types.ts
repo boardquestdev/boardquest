@@ -55,6 +55,11 @@ export interface CreateUserPayload {
 
 export type CreateFacultyPayload = CreateUserPayload;
 
+export interface UpdateUserRolePayload {
+  id: string;
+  role: RoleType | string;
+}
+
 export interface RoleOption {
   value: RoleType;
   label: string;

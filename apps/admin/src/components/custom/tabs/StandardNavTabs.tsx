@@ -451,7 +451,7 @@ export function StandardNavTabs<T extends string = string>({
                       "rounded-full font-extrabold shrink-0 transition-colors",
                       sizeStyles.badge,
                       isActive
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-foreground text-background"
                         : "bg-muted text-muted-foreground"
                     )}
                   >
@@ -528,10 +528,10 @@ export function StandardNavTabs<T extends string = string>({
               onKeyDown={(e) => handleKeyDown(e, idx)}
               title={tab.title}
               className={cn(
-                "flex items-center gap-2 font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap border-b-2 group select-none",
+                "h-auto flex items-center gap-2 font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap border-b-2 border-t-0 border-x-0 rounded-none group select-none bg-transparent hover:bg-transparent outline-none shadow-none",
                 sizeStyles.tab,
                 isActive
-                  ? "border-primary text-foreground"
+                  ? "border-foreground text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
                 tab.disabled && "opacity-40 cursor-not-allowed pointer-events-none",
                 tabClassName,
@@ -546,7 +546,7 @@ export function StandardNavTabs<T extends string = string>({
                     "rounded-full font-extrabold shrink-0 transition-colors",
                     sizeStyles.badge,
                     isActive
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-foreground text-background"
                       : "bg-muted text-muted-foreground group-hover:bg-muted/80"
                   )}
                 >
