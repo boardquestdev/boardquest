@@ -45,20 +45,24 @@ app.use("/api/v1", apiLimiter, v1Router);
 // Backward-compatibility alias for unversioned /api calls
 app.use("/api", apiLimiter, apiRoutes);
 const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-    // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
-    ensureSuperAdminExists().catch((err) => console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err));
-    startQueue().catch((err) => console.error("❌ [Queue] Failed to start queue:", err?.message || err));
-});
-// Graceful shutdown handling for Agenda and Express
-const gracefulShutdown = async () => {
-    console.log("Received kill signal, shutting down gracefully...");
-    server.close(async () => {
-        console.log("HTTP server closed.");
-        await stopQueue();
-        process.exit(0);
+export default app;
+// Only bind HTTP listener & background queues when running as standalone server (not on Vercel Serverless)
+if (!process.env.VERCEL) {
+    const server = app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+        // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
+        ensureSuperAdminExists().catch((err) => console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err));
+        startQueue().catch((err) => console.error("❌ [Queue] Failed to start queue:", err?.message || err));
     });
-};
-process.on("SIGTERM", gracefulShutdown);
-process.on("SIGINT", gracefulShutdown);
+    // Graceful shutdown handling for Agenda and Express
+    const gracefulShutdown = async () => {
+        console.log("Received kill signal, shutting down gracefully...");
+        server.close(async () => {
+            console.log("HTTP server closed.");
+            await stopQueue();
+            process.exit(0);
+        });
+    };
+    process.on("SIGTERM", gracefulShutdown);
+    process.on("SIGINT", gracefulShutdown);
+}

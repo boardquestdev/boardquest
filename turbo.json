@@ -1,13 +1,49 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    ".env",
+    ".env.local"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "DATABASE_URL",
+    "PORT",
+    "CLIENT_URL",
+    "ADMIN_URL",
+    "JWT_SECRET",
+    "FRONTEND_URL",
+    "PARAPHRASE_COUNT",
+    "N8N_API_KEY",
+    "NON_ANALYSIS_PATH",
+    "RESEND_API_KEY",
+    "RESEND_FROM",
+    "PUSHER_APP_ID",
+    "PUSHER_KEY",
+    "PUSHER_SECRET",
+    "PUSHER_CLUSTER",
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_STORAGE_BUCKET"
+  ],
   "tasks": {
     "dev": {
       "cache": false,
       "persistent": true
     },
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.local"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**"
+      ]
     },
     "typecheck": {
       "outputs": []
