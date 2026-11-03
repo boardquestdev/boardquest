@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ListFilter, X, Check } from "lucide-react";
+import { ListFilter } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -82,8 +82,8 @@ export function ColumnHeaderFilter({
           variant="ghost"
           type="button"
           className={cn(
-            "h-auto p-0 inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider transition-colors cursor-pointer group text-inherit select-none text-left hover:bg-transparent hover:text-inherit",
-            isActive && "text-primary hover:text-primary",
+            "h-auto p-0 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer group select-none text-left hover:bg-transparent",
+            isActive && "text-primary hover:text-primary font-semibold",
             className
           )}
           title={`Filter by ${title}${isActive ? ` (${selectedValue})` : ""}`}
@@ -98,9 +98,8 @@ export function ColumnHeaderFilter({
             )}
           >
             <ListFilter
-              size={13}
               className={cn(
-                "transition-transform",
+                "size-3.5 transition-transform",
                 isActive && "scale-105"
               )}
             />
@@ -111,10 +110,10 @@ export function ColumnHeaderFilter({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className="w-52 p-0 rounded-xl shadow-xl border border-border bg-card overflow-hidden font-sans normal-case tracking-normal"
+        className="w-52 p-0 rounded-xl shadow-lg border border-border bg-popover overflow-hidden font-sans normal-case tracking-normal"
       >
         {/* Header Title */}
-        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border/80 bg-muted/20">
+        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border bg-muted/30">
           <span className="text-xs font-semibold text-foreground">
             Filter {title}
           </span>
@@ -124,7 +123,7 @@ export function ColumnHeaderFilter({
               size="xs"
               type="button"
               onClick={handleClear}
-              className="h-auto p-0 text-[10px] text-muted-foreground hover:text-primary transition-colors cursor-pointer font-medium hover:bg-transparent"
+              className="h-auto p-0 text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer font-medium hover:bg-transparent"
             >
               Clear
             </Button>
@@ -139,7 +138,7 @@ export function ColumnHeaderFilter({
               className={cn(
                 "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer select-none transition-colors",
                 tempSelected === "ALL"
-                  ? "bg-accent/60 text-foreground font-semibold"
+                  ? "bg-muted text-foreground font-medium"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
@@ -161,7 +160,7 @@ export function ColumnHeaderFilter({
                 className={cn(
                   "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer select-none transition-colors",
                   isChecked
-                    ? "bg-accent/60 text-foreground font-semibold"
+                    ? "bg-muted text-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
@@ -180,7 +179,7 @@ export function ColumnHeaderFilter({
         </div>
 
         {/* Action Button */}
-        <div className="p-2 border-t border-border/80 bg-muted/10 flex gap-2">
+        <div className="p-2 border-t border-border bg-muted/10">
           <Button
             type="button"
             size="sm"

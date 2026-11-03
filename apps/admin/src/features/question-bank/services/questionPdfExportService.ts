@@ -1303,7 +1303,8 @@ export async function fetchAllApprovedQuestions(
   } catch (err: any) {
     console.error("Failed to fetch all approved questions:", err);
     throw new Error(
-      err?.response?.data?.message || "Failed to retrieve approved questions from server."
+      err?.response?.data?.message || "Failed to retrieve approved questions from server.",
+      { cause: err }
     );
   }
 }

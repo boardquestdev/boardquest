@@ -92,23 +92,23 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
 
   const containerStyles =
     variant === "table-footer"
-      ? "p-3.5 px-5 border-t border-border bg-card flex flex-col sm:flex-row items-center justify-between gap-3 font-sans shrink-0"
+      ? "px-4 py-3 border-t border-border bg-card flex flex-col sm:flex-row items-center justify-between gap-3 font-sans shrink-0"
       : variant === "standalone"
         ? "flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full py-2"
-        : "p-3.5 px-5 border border-border rounded-2xl bg-card shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full";
+        : "px-4 py-3 border border-border rounded-xl bg-card shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full";
 
   return (
     <div className={`${containerStyles} ${className}`}>
-      {/* Left: Range Summary & Always Present Page Size Dropdown */}
-      <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium flex-wrap">
+      {/* Left: Range Summary & Page Size Dropdown */}
+      <div className="flex items-center gap-3 text-xs text-muted-foreground font-normal flex-wrap">
         <span>
           {totalItems !== undefined ? (
             <>
               Showing{" "}
-              <strong className="text-foreground font-bold">{startIdx}</strong>{" "}
-              to <strong className="text-foreground font-bold">{endIdx}</strong>{" "}
+              <strong className="text-foreground font-semibold">{startIdx}</strong>{" "}
+              to <strong className="text-foreground font-semibold">{endIdx}</strong>{" "}
               of{" "}
-              <strong className="text-foreground font-bold">
+              <strong className="text-foreground font-semibold">
                 {totalItems}
               </strong>{" "}
               {itemLabel}
@@ -116,14 +116,14 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
           ) : (
             <>
               Showing page{" "}
-              <strong className="text-foreground font-bold">
+              <strong className="text-foreground font-semibold">
                 {currentPage}
               </strong>
               {totalPages !== undefined && (
                 <>
                   {" "}
                   of{" "}
-                  <strong className="text-foreground font-bold">
+                  <strong className="text-foreground font-semibold">
                     {computedTotalPages}
                   </strong>
                 </>
@@ -136,14 +136,14 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
         <div className="flex items-center gap-2">
           <span className="text-border hidden sm:inline">•</span>
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
               Items per page:
             </span>
             <Select
               value={String(effectivePageSize)}
               onValueChange={handlePageSizeChange}
             >
-              <SelectTrigger className="h-7.5 w-[74px] text-xs font-semibold bg-muted/40 border-border rounded-lg shadow-2xs">
+              <SelectTrigger className="h-8 w-[72px] text-xs font-medium bg-muted/40 border-border rounded-lg shadow-2xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent
@@ -154,7 +154,7 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
                   <SelectItem
                     key={opt}
                     value={String(opt)}
-                    className="text-xs font-semibold cursor-pointer"
+                    className="text-xs font-medium cursor-pointer"
                   >
                     {opt}
                   </SelectItem>
@@ -172,15 +172,15 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
           size="sm"
           disabled={!canPrevious || isLoading}
           onClick={onPrevious}
-          className="h-8 text-xs gap-1 rounded-full px-3.5 cursor-pointer font-medium border-border/80 hover:bg-accent text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="h-8 text-xs gap-1 rounded-lg px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft className="size-3.5" />
           Previous
         </Button>
 
-        <div className="flex items-center gap-1 text-xs font-bold px-2 select-none">
-          <span className="text-foreground">{currentPage}</span>
-          <span className="text-muted-foreground font-normal">/</span>
+        <div className="flex items-center gap-1 text-xs font-medium px-2 select-none">
+          <span className="text-foreground font-semibold">{currentPage}</span>
+          <span className="text-muted-foreground">/</span>
           <span className="text-muted-foreground">{computedTotalPages}</span>
         </div>
 
@@ -189,10 +189,10 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
           size="sm"
           disabled={!canNext || isLoading}
           onClick={onNext}
-          className="h-8 text-xs gap-1 rounded-full px-3.5 cursor-pointer font-medium border-border/80 hover:bg-accent text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="h-8 text-xs gap-1 rounded-lg px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         >
           Next
-          <ChevronRight size={14} />
+          <ChevronRight className="size-3.5" />
         </Button>
       </div>
     </div>

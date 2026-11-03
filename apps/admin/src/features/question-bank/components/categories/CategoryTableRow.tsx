@@ -18,7 +18,7 @@ export function CategoryTableRow({
 }: CategoryTableRowProps) {
   const navigate = useNavigate();
   const targetId = category.id || category._id;
-  const IconComp = getCategoryIcon(category.icon, category.name);
+  const iconComp = getCategoryIcon(category.icon, category.name);
 
   const handleRowClick = () => {
     if (targetId) {
@@ -34,7 +34,7 @@ export function CategoryTableRow({
       <TableCell className="py-3 pl-4">
         <div className="flex items-center gap-3">
           <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
-            <IconComp size={16} className="stroke-[2.2]" />
+            {React.createElement(iconComp, { size: 16, className: "stroke-[2.2]" })}
           </div>
           <div className="min-w-0">
             <span

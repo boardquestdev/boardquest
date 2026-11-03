@@ -77,7 +77,7 @@ export function exportStudentsToExcel(
       avgProficiency = Math.round(s.avgAccuracy * 10) / 10;
     }
 
-    let readinessScore = 0;
+    let readinessScore: number;
     if ((s as any).readinessScore !== undefined && (s as any).readinessScore !== null) {
       readinessScore = Number((s as any).readinessScore);
     } else if (typeof scorecard?.avgProficiency === "number") {

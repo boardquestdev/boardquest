@@ -40,7 +40,8 @@ export async function fetchAllStudents(
   } catch (err: any) {
     console.error("Failed to fetch students for PDF export:", err);
     throw new Error(
-      err?.response?.data?.message || "Failed to load students roster for PDF export."
+      err?.response?.data?.message || "Failed to load students roster for PDF export.",
+      { cause: err }
     );
   }
 }
@@ -627,7 +628,7 @@ export function generateStudentsPdfHtml(options: GenerateStudentsPdfOptions): st
                   avgProficiency = Math.round(s.avgAccuracy * 10) / 10;
                 }
 
-                let readinessScore = 0;
+                let readinessScore: number;
                 if ((s as any).readinessScore !== undefined && (s as any).readinessScore !== null) {
                   readinessScore = Number((s as any).readinessScore);
                 } else if (typeof scorecard?.avgProficiency === "number") {

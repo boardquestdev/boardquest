@@ -24,40 +24,6 @@ export function useBulkParaphrase({
   const [isBulkLoading, setIsBulkLoading] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
-  // Initialize questions state whenever dialog opens
-  useEffect(() => {
-    if (open && selectedQuestions.length > 0) {
-      if (selectedQuestions.length > 5) {
-        showFeedback.error(
-          `Bulk paraphrasing has a limit of 5 questions per batch. You selected ${selectedQuestions.length} questions.`
-        );
-        onOpenChange(false);
-        return;
-      }
-
-      const initialItems: ParaphrasedItemState[] = selectedQuestions.slice(0, 5).map(
-        (q: any): ParaphrasedItemState => ({
-          id: q.id,
-          original: q.question || q.text || "",
-          current: q.question || q.text || "",
-          alternatives: [],
-          status: "idle",
-          isReverted: true,
-          topic: q.topic || "General",
-          difficulty: q.difficulty || "MEDIUM",
-          type: q.type || q.format || "MCQ",
-          variationIndex: 0,
-        })
-      );
-      setItems(initialItems);
-
-      // Auto-trigger bulk paraphrase upon opening
-      triggerBulkParaphrase(initialItems, "BOARD_EXAM");
-    } else {
-      setItems([]);
-    }
-  }, [open, selectedQuestions]);
-
   // Bulk paraphrase API call
   const triggerBulkParaphrase = async (
     targetItems: ParaphrasedItemState[],
@@ -137,6 +103,40 @@ export function useBulkParaphrase({
       setIsBulkLoading(false);
     }
   };
+
+  // Initialize questions state whenever dialog opens
+  useEffect(() => {
+    if (open && selectedQuestions.length > 0) {
+      if (selectedQuestions.length > 5) {
+        showFeedback.error(
+          `Bulk paraphrasing has a limit of 5 questions per batch. You selected ${selectedQuestions.length} questions.`
+        );
+        onOpenChange(false);
+        return;
+      }
+
+      const initialItems: ParaphrasedItemState[] = selectedQuestions.slice(0, 5).map(
+        (q: any): ParaphrasedItemState => ({
+          id: q.id,
+          original: q.question || q.text || "",
+          current: q.question || q.text || "",
+          alternatives: [],
+          status: "idle",
+          isReverted: true,
+          topic: q.topic || "General",
+          difficulty: q.difficulty || "MEDIUM",
+          type: q.type || q.format || "MCQ",
+          variationIndex: 0,
+        })
+      );
+      setItems(initialItems);
+
+      // Auto-trigger bulk paraphrase upon opening
+      triggerBulkParaphrase(initialItems, "BOARD_EXAM");
+    } else {
+      setItems([]);
+    }
+  }, [open, selectedQuestions]);
 
   // Single question re-paraphrase handler
   const handleSingleReParaphrase = async (id: string) => {

@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Eye } from "lucide-react";
 import type { RankTier } from "../../types/types";
 import { getRankIconComponent } from "./rankEditorConstants";
@@ -27,7 +28,7 @@ export default function RankLivePreviewCard({
   isActive,
   rank,
 }: RankLivePreviewCardProps) {
-  const SelectedIconComp = getRankIconComponent(icon);
+  const selectedIconComp = getRankIconComponent(icon);
 
   return (
     <div className="rounded-2xl p-5 border border-border/80 bg-background/60 backdrop-blur-sm relative overflow-hidden">
@@ -55,7 +56,7 @@ export default function RankLivePreviewCard({
               boxShadow: `0 8px 24px -4px ${color}40`,
             }}
           >
-            <SelectedIconComp className="w-7 h-7" />
+            {createElement(selectedIconComp, { className: "w-7 h-7" })}
           </div>
           <div>
             <h4 className="text-base font-bold text-foreground tracking-tight">

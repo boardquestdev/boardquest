@@ -167,7 +167,7 @@ export default function ExportQuestionsPdfPage() {
     const map = new Map<string, { key: string; name: string; count: number }>();
     for (const q of rawQuestions) {
       let authorName = "Unknown Author";
-      let authorKey = "";
+      let authorKey: string;
       if (typeof q.author === "object" && q.author?.name) {
         authorName = q.author.name;
         authorKey = (q.author as any).id || (q as any).authorId || authorName;
@@ -229,7 +229,7 @@ export default function ExportQuestionsPdfPage() {
 
       // 5. Author filter
       if (filterAuthor !== "ALL") {
-        let authorKey = "";
+        let authorKey: string;
         if (typeof q.author === "object" && (q.author as any).id) {
           authorKey = (q.author as any).id;
         } else if ((q as any).authorId) {

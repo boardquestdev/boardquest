@@ -50,7 +50,7 @@ export function useExportQuestionsToPdf(options?: UseExportQuestionsToPdfOptions
         setIsDirectExporting(false);
       }
     },
-    [axiosPrivate, currentUserName, options?.currentCategory, options?.currentCategoryName]
+    [axiosPrivate, currentUserName, options]
   );
 
   const openExportDialog = useCallback((defaultTypes?: string[]) => {

@@ -56,7 +56,7 @@ export function RankEditorModal({
     onSave,
   });
 
-  const SelectedIconComp = getRankIconComponent(icon);
+  const selectedIconComp = getRankIconComponent(icon);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -67,7 +67,7 @@ export function RankEditorModal({
               className="p-2.5 rounded-xl text-white shadow-md flex items-center justify-center"
               style={{ backgroundColor: color }}
             >
-              <SelectedIconComp className="w-6 h-6" />
+              {React.createElement(selectedIconComp, { className: "w-6 h-6" })}
             </div>
             <div>
               <DialogTitle className="text-lg font-bold text-foreground">

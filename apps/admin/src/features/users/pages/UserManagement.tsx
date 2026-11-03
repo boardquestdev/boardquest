@@ -141,7 +141,7 @@ export default function UserManagement() {
         }}
         showRoleFilter={showRoleFilter}
         pagination={
-          !isUsersLoading && (
+          (totalUsers > 0 || isUsersLoading) && (
             <DataTablePagination
               currentPage={currentPageIndex + 1}
               hasNextPage={!!hasNextPage}
@@ -154,6 +154,7 @@ export default function UserManagement() {
               pageSizeOptions={[10, 20, 30, 50]}
               onPageSizeChange={setPageSize}
               itemLabel={activeTab === "external" ? "external users" : "users"}
+              isLoading={isUsersLoading}
               variant="table-footer"
             />
           )

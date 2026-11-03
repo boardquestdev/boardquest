@@ -32,6 +32,7 @@ export * from "./components/profile/StudentAchievementHistory";
 export * from "./components/profile/StudentSubjectProgressCard";
 export { default as StudentExamResultsTab } from "./components/profile/StudentExamResultsTab";
 export * from "./components/profile/StudentOutreachHistoryTab";
+export * from "./components/profile/StudentCalendarTab";
 export * from "./components/enroll";
 
 // API & Types

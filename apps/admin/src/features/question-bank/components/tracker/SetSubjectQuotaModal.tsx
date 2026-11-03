@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createElement } from "react";
 import {
   Dialog,
   DialogContent,
@@ -60,7 +60,7 @@ export function SetSubjectQuotaModal({
 
   if (!subject) return null;
 
-  const IconComp = getCategoryIcon(subject.subject.icon, subject.subject.name);
+  const iconComp = getCategoryIcon(subject.subject.icon, subject.subject.name);
   const isInvalidMin = handlerCount > 0 && totalQuota < handlerCount;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -110,7 +110,7 @@ export function SetSubjectQuotaModal({
           <DialogHeader>
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-2xs">
-                <IconComp size={20} />
+                {createElement(iconComp, { size: 20 })}
               </div>
               <div className="min-w-0">
                 <DialogTitle className="text-base font-bold text-foreground">

@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Edit2, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -23,7 +24,7 @@ export default function BadgeTableRow({
   onToggleActive,
 }: BadgeTableRowProps) {
   const tierMeta = getTierMeta(badge);
-  const IconComp = getBadgeIcon(badge.icon || badge.iconName);
+  const iconComp = getBadgeIcon(badge.icon || badge.iconName);
   const photoUrl = badge.spriteUrl || badge.imageUrl;
   const hasCustomPhoto = Boolean(photoUrl && !imageError);
   const displayName = badge.name || badge.title;
@@ -50,7 +51,7 @@ export default function BadgeTableRow({
               <div
                 className={`w-9 h-9 rounded-xl border bg-background/90 shadow-2xs flex items-center justify-center ${tierMeta.color} ${tierMeta.borderColor}`}
               >
-                <IconComp className="w-4 h-4" />
+                {createElement(iconComp, { className: "w-4 h-4" })}
               </div>
             )}
           </div>

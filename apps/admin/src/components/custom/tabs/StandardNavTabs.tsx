@@ -580,12 +580,6 @@ export function StandardNavTabs<T extends string = string>({
         </Button>
       )}
 
-      {/* Optional right-aligned accessories */}
-      {rightContent && (
-        <div className="shrink-0 ml-1 flex items-center gap-2 pb-1">
-          {rightContent}
-        </div>
-      )}
     </div>
   );
 }

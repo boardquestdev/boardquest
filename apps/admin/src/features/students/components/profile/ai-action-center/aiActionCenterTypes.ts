@@ -162,8 +162,8 @@ export function computeStrengthsAndGaps(
 
   let primaryStrength: StrengthOrGapItem | null = null;
   let secondaryStrength: StrengthOrGapItem | null = null;
-  let hasAcademicStrength = false;
-  let academicStrengthRationale = "";
+  let hasAcademicStrength: boolean;
+  let academicStrengthRationale: string;
 
   if (validStrengthCandidates.length > 0) {
     hasAcademicStrength = true;

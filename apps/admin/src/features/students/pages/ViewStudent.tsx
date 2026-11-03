@@ -8,6 +8,7 @@ import {
   Award,
   Calculator,
   GraduationCap,
+  Calendar as CalendarIcon,
   FileSpreadsheet,
   Mail,
   Sparkles,
@@ -51,12 +52,14 @@ import { StudentOutreachHistoryTab } from "../components/profile/StudentOutreach
 import StudentReviewCenterTab from "../components/profile/StudentReviewCenterTab";
 import StudentExamResultsTab from "../components/profile/StudentExamResultsTab";
 import { StudentTopicMasteryTab } from "../components/profile/StudentTopicMasteryTab";
+import { StudentCalendarTab } from "../components/profile/StudentCalendarTab";
 
 type StudentProfileTab =
   | "overview"
   | "timeline"
   | "graphs"
   | "readiness"
+  | "student-calendar"
   | "topic-mastery"
   | "achievements"
   | "exam-results"
@@ -73,13 +76,18 @@ export default function ViewStudent() {
     "timeline",
     "graphs",
     "readiness",
+    "student-calendar",
     "topic-mastery",
     "achievements",
     "exam-results",
     "review-center",
     "advising-outreach",
   ];
-  const tabParam = searchParams.get("tab") as StudentProfileTab | null;
+  const rawTabParam = searchParams.get("tab");
+  const tabParam =
+    rawTabParam === "calendar"
+      ? ("student-calendar" as StudentProfileTab)
+      : (rawTabParam as StudentProfileTab | null);
   const activeTab: StudentProfileTab =
     tabParam && validTabs.includes(tabParam) ? tabParam : "overview";
 
@@ -197,6 +205,11 @@ export default function ViewStudent() {
     { id: "timeline", label: "Activity Timeline", icon: Clock },
     { id: "graphs", label: "Performance Graphs", icon: TrendingUp },
     { id: "readiness", label: "Syllabus & Readiness", icon: Target },
+    {
+      id: "student-calendar",
+      label: "Student Calendar",
+      icon: CalendarIcon,
+    },
     {
       id: "topic-mastery",
       label: "Topic Mastery",
@@ -357,6 +370,15 @@ export default function ViewStudent() {
             </Card>
           )}
         </div>
+      )}
+
+      {/* TAB: STUDENT ACADEMIC CALENDAR */}
+      {activeTab === "student-calendar" && (
+        <StudentCalendarTab
+          student={activeStudent}
+          onAssignGuidance={() => setIsGuidanceOpen(true)}
+          onReachOut={() => setIsEmailModalOpen(true)}
+        />
       )}
 
       {/* TAB: TOPIC MASTERY VIA AI ANALYTICS */}

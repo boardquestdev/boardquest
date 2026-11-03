@@ -7,23 +7,29 @@ import {
   CheckCircle2,
   AlertTriangle,
   ArrowLeft,
-  Loader2,
 } from "lucide-react";
 import boardQuestLogo from "@/assets/boardquest.png";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
 } from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AxiosInstance } from "@/utils/AxiosInstance";
 import { showFeedback } from "@/components/modal";
 
@@ -36,7 +42,7 @@ export default function ResetPasswordPage() {
   const [tokenError, setTokenError] = useState<string | null>(
     !token
       ? "This password reset link is invalid or missing a token. Please request a new reset email."
-      : null,
+      : null
   );
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -50,7 +56,7 @@ export default function ResetPasswordPage() {
     if (!token) {
       setIsVerifyingToken(false);
       setTokenError(
-        "This password reset link is invalid or missing a token. Please request a new reset email.",
+        "This password reset link is invalid or missing a token. Please request a new reset email."
       );
       return;
     }
@@ -68,10 +74,11 @@ export default function ResetPasswordPage() {
           setTokenError(null);
         }
       })
-      .catch((err: any) => {
+      .catch((err: unknown) => {
         if (isMounted) {
+          const errorObj = err as { response?: { data?: { message?: string } } };
           const message =
-            err.response?.data?.message ||
+            errorObj.response?.data?.message ||
             "This password reset link is invalid, has expired (5-minute limit), or has already been used.";
           setTokenError(message);
           setIsVerifyingToken(false);
@@ -110,9 +117,10 @@ export default function ResetPasswordPage() {
       });
       setIsSuccess(true);
       showFeedback.success("Password reset successful!");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorObj = err as { response?: { data?: { message?: string } } };
       const errorMsg =
-        err.response?.data?.message ||
+        errorObj.response?.data?.message ||
         "Failed to reset password. The link may have expired or was already used.";
       showFeedback.error(errorMsg);
       if (
@@ -128,187 +136,200 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background text-foreground font-sans p-4">
-      <div className="w-full max-w-[420px] bg-card border border-border rounded-[2rem] p-8 md:p-10 shadow-2xl flex flex-col items-center">
-        {/* Logo Section */}
-        <div className="flex flex-col items-center mb-6">
-          <img
-            src={boardQuestLogo}
-            alt="BoardQuest Logo"
-            className="h-16 sm:h-20 w-auto object-contain mb-1"
-          />
-        </div>
-
-        {/* 1. Verifying Token State */}
-        {isVerifyingToken ? (
-          <div className="flex flex-col items-center text-center space-y-4 py-8 animate-in fade-in duration-300">
-            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary">
-              <Loader2 className="size-7 animate-spin" />
-            </div>
-            <h2 className="text-sm font-extrabold uppercase tracking-wide text-foreground">
-              Verifying <span className="text-primary">Reset Link</span>
-            </h2>
-            <p className="text-xs font-medium text-muted-foreground max-w-[280px] leading-relaxed">
-              Validating your security link. Please wait a moment...
-            </p>
+    <div className="relative flex min-h-svh flex-col items-center justify-center bg-muted/40 p-4 sm:p-6 md:p-10">
+      <div className="flex w-full max-w-sm sm:max-w-md flex-col gap-6">
+        {/* Card */}
+        <Card className="w-full max-w-sm shadow-lg border-border/80">
+          <div className="flex justify-center pt-6 pb-0 px-6">
+            <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+              <img
+                src={boardQuestLogo}
+                alt="BoardQuest Logo"
+                className="h-14 sm:h-16 w-auto object-contain"
+              />
+            </Link>
           </div>
-        ) : tokenError ? (
-          /* 2. Token Error State (Missing, Expired > 5m, or Already Used) */
-          <div className="flex flex-col items-center text-center space-y-4 w-full animate-in fade-in duration-300">
-            <div className="w-14 h-14 bg-destructive/10 rounded-full flex items-center justify-center text-destructive border border-destructive/20">
-              <AlertTriangle size={30} />
-            </div>
-            <h2 className="text-lg font-extrabold text-foreground tracking-tight">
-              LINK EXPIRED OR <span className="text-destructive">INVALID</span>
-            </h2>
-            <p className="text-xs font-semibold text-muted-foreground max-w-[300px] leading-relaxed">
-              {tokenError}
-            </p>
 
-            <div className="w-full space-y-2.5 pt-2">
-              <Button
-                type="button"
-                onClick={() => navigate("/forgot-password")}
-                className="w-full bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
-              >
-                REQUEST NEW LINK
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/login")}
-                className="w-full rounded-xl font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer"
-              >
-                BACK TO LOG IN
-              </Button>
-            </div>
-          </div>
-        ) : isSuccess ? (
-          /* 3. Password Successfully Reset State */
-          <div className="flex flex-col items-center text-center space-y-4 w-full animate-in fade-in duration-300">
-            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary border border-primary/20">
-              <CheckCircle2 size={32} />
-            </div>
-            <h2 className="text-lg font-extrabold text-foreground">
-              PASSWORD <span className="text-primary">RESET SUCCESSFUL</span>
-            </h2>
-            <p className="text-xs font-bold text-muted-foreground max-w-[280px] leading-relaxed">
-              Your password has been updated successfully. You can now log in with your new credentials.
-            </p>
+          {/* 1. Verifying Token State */}
+          {isVerifyingToken ? (
+            <CardContent className="flex flex-col items-center text-center gap-4 py-8">
+              <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Spinner size="md" />
+              </div>
+              <CardTitle className="text-xl font-bold tracking-tight">
+                Verifying reset link
+              </CardTitle>
+              <CardDescription>
+                Validating your security link. Please wait a moment...
+              </CardDescription>
+            </CardContent>
+          ) : tokenError ? (
+            /* 2. Token Error State */
+            <>
+              <CardHeader className="text-center">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-2">
+                  <AlertTriangle className="size-6" />
+                </div>
+                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-destructive">
+                  Link expired or invalid
+                </CardTitle>
+                <CardDescription className="max-w-[320px] mx-auto">
+                  {tokenError}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <Button
+                  type="button"
+                  onClick={() => navigate("/forgot-password")}
+                  className="w-full cursor-pointer"
+                >
+                  Request new link
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/login")}
+                  className="w-full cursor-pointer"
+                >
+                  Back to log in
+                </Button>
+              </CardContent>
+            </>
+          ) : isSuccess ? (
+            /* 3. Password Successfully Reset State */
+            <>
+              <CardHeader className="text-center">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-2">
+                  <CheckCircle2 className="size-6" />
+                </div>
+                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
+                  Password reset successful
+                </CardTitle>
+                <CardDescription>
+                  Your password has been updated. You can now sign in with your new credentials.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className="w-full cursor-pointer"
+                >
+                  Proceed to log in
+                </Button>
+              </CardContent>
+            </>
+          ) : (
+            /* 4. Active Reset Password Form */
+            <>
+              <CardHeader className="text-center">
+                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
+                  Set new password
+                </CardTitle>
+                <CardDescription>
+                  Enter your new password to restore access to your account
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                  <FieldGroup>
+                    {/* New Password */}
+                    <Field>
+                      <FieldLabel htmlFor="new-password">New password</FieldLabel>
+                      <InputGroup className="h-9">
+                        <InputGroupAddon align="inline-start">
+                          <Lock />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          id="new-password"
+                          type={togglePassword ? "text" : "password"}
+                          required
+                          placeholder="••••••••"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupButton
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            onClick={() => setTogglePassword((prev) => !prev)}
+                            aria-label={togglePassword ? "Hide password" : "Show password"}
+                          >
+                            {togglePassword ? <Eye /> : <EyeClosed />}
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      </InputGroup>
+                    </Field>
 
-            <Button
-              type="button"
-              onClick={() => navigate("/login")}
-              className="w-full mt-4 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
-            >
-              PROCEED TO LOG IN
-            </Button>
-          </div>
-        ) : (
-          /* 4. Active Reset Password Form */
-          <form onSubmit={handleSubmit} className="w-full space-y-5">
-            <FieldGroup>
-              <FieldSet className="text-center mb-8">
-                <FieldLegend className="text-lg font-extrabold text-foreground mb-1">
-                  SET NEW <span className="text-primary">PASSWORD</span>
-                </FieldLegend>
-                <FieldDescription className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-wide max-w-[260px] mx-auto leading-snug">
-                  ENTER YOUR NEW PASSWORD TO RESTORE ACCESS
-                </FieldDescription>
+                    {/* Confirm Password */}
+                    <Field>
+                      <FieldLabel htmlFor="confirm-password">Confirm password</FieldLabel>
+                      <InputGroup className="h-9">
+                        <InputGroupAddon align="inline-start">
+                          <Lock />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          id="confirm-password"
+                          type={toggleConfirmPassword ? "text" : "password"}
+                          required
+                          placeholder="••••••••"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupButton
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            onClick={() => setToggleConfirmPassword((prev) => !prev)}
+                            aria-label={toggleConfirmPassword ? "Hide password" : "Show password"}
+                          >
+                            {toggleConfirmPassword ? <Eye /> : <EyeClosed />}
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      </InputGroup>
+                    </Field>
 
-                <FieldGroup className="mt-6">
-                  {/* New Password */}
-                  <Field>
-                    <FieldLabel
-                      className="text-[11px] font-bold text-foreground uppercase tracking-wide text-left block"
-                      htmlFor="new-password"
+                    <Button
+                      type="submit"
+                      size="lg"
+                      className="w-full cursor-pointer font-medium"
+                      disabled={loading}
                     >
-                      NEW PASSWORD
-                    </FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon align="inline-start">
-                        <Lock className="size-4 text-muted-foreground" />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        id="new-password"
-                        type={togglePassword ? "text" : "password"}
-                        required
-                        placeholder="**********"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                      />
-                      <InputGroupAddon align="inline-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => setTogglePassword(!togglePassword)}
-                          className="text-muted-foreground hover:text-foreground cursor-pointer"
-                        >
-                          {togglePassword ? <Eye className="size-4" /> : <EyeClosed className="size-4" />}
-                        </Button>
-                      </InputGroupAddon>
-                    </InputGroup>
-                  </Field>
+                      {loading ? (
+                        <>
+                          <Spinner data-icon="inline-start" />
+                          Resetting password...
+                        </>
+                      ) : (
+                        "Reset password"
+                      )}
+                    </Button>
 
-                  {/* Confirm Password */}
-                  <Field>
-                    <FieldLabel
-                      className="text-[11px] font-bold text-foreground uppercase tracking-wide text-left block"
-                      htmlFor="confirm-password"
-                    >
-                      CONFIRM PASSWORD
-                    </FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon align="inline-start">
-                        <Lock className="size-4 text-muted-foreground" />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        id="confirm-password"
-                        type={toggleConfirmPassword ? "text" : "password"}
-                        required
-                        placeholder="**********"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                      />
-                      <InputGroupAddon align="inline-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => setToggleConfirmPassword(!toggleConfirmPassword)}
-                          className="text-muted-foreground hover:text-foreground cursor-pointer"
-                        >
-                          {toggleConfirmPassword ? <Eye className="size-4" /> : <EyeClosed className="size-4" />}
-                        </Button>
-                      </InputGroupAddon>
-                    </InputGroup>
-                  </Field>
+                    <div className="text-center pt-1">
+                      <Link
+                        to="/login"
+                        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors underline-offset-4 hover:underline"
+                      >
+                        <ArrowLeft className="size-3.5" /> Back to log in
+                      </Link>
+                    </div>
+                  </FieldGroup>
+                </form>
+              </CardContent>
+            </>
+          )}
+        </Card>
 
-                  <Button
-                    className="w-full bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 transition-all mt-2 cursor-pointer shadow-xs"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "RESETTING..." : "RESET PASSWORD"}
-                  </Button>
-
-                  {/* Back to Login Footer */}
-                  <div className="mt-8 text-center w-full">
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline uppercase tracking-wide transition-colors"
-                    >
-                      <ArrowLeft size={14} /> BACK TO LOG IN
-                    </Link>
-                  </div>
-                </FieldGroup>
-              </FieldSet>
-            </FieldGroup>
-          </form>
-        )}
+        {/* Footer */}
+        <footer className="w-full max-w-sm text-center text-xs text-muted-foreground select-none">
+          <p className="tracking-wide">
+            &copy; {new Date().getFullYear()}{" "}
+            <span className="font-semibold text-foreground/80">BoardQuest</span>. All rights reserved.
+          </p>
+        </footer>
       </div>
     </div>
   );
 }
-

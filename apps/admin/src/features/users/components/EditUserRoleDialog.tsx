@@ -61,6 +61,23 @@ export default function EditUserRoleDialog({
     }
   }, [targetMember]);
 
+
+
+  const isSelectingDean =
+    String(selectedRole).toUpperCase() === "DEAN";
+  const wasDean =
+    String(targetMember?.role || "").toUpperCase() === "DEAN";
+
+  const isCurrentActive =
+    Boolean(targetMember) &&
+    (targetMember?.accountStatus === "ACTIVE" ||
+      targetMember?.isActive !== false);
+
+  // Check if there is currently an active Dean in the system to warn user
+  const { data: activeDean, isLoading: isLoadingDean } = useActiveDean(
+    isOpen && Boolean(targetMember) && isCurrentActive && isSelectingDean && !wasDean,
+  );
+
   if (!targetMember) return null;
 
   const isInternal = isInternalUser(targetMember);
@@ -69,20 +86,6 @@ export default function EditUserRoleDialog({
     targetMember.employeeId === "SA-0001";
 
   const allowedRoles = getAllowedRolesToAssign(currentUserRole);
-
-  const isCurrentActive =
-    targetMember.accountStatus === "ACTIVE" ||
-    targetMember.isActive !== false;
-
-  const isSelectingDean =
-    String(selectedRole).toUpperCase() === "DEAN";
-  const wasDean =
-    String(targetMember.role).toUpperCase() === "DEAN";
-
-  // Check if there is currently an active Dean in the system to warn user
-  const { data: activeDean, isLoading: isLoadingDean } = useActiveDean(
-    isOpen && isCurrentActive && isSelectingDean && !wasDean,
-  );
 
   const hasActiveDeanConflict = Boolean(
     isCurrentActive &&

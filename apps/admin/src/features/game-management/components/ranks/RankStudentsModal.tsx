@@ -28,7 +28,7 @@ export default function RankStudentsModal({
   const { data: rankStudentsData, isLoading: isStudentsLoading } =
     useRankStudents(rank ? rank.id : null, { search: studentSearch });
 
-  const IconComp = getRankIcon(rank?.icon);
+  const iconComp = getRankIcon(rank?.icon);
 
   return (
     <Dialog
@@ -47,7 +47,7 @@ export default function RankStudentsModal({
               className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md"
               style={{ backgroundColor: rank?.color || "#3B82F6" }}
             >
-              <IconComp className="w-5 h-5" />
+              {React.createElement(iconComp, { className: "w-5 h-5" })}
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-foreground">

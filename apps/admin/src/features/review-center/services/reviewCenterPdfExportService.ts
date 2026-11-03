@@ -87,7 +87,8 @@ export async function fetchReviewCenterCandidates(
   } catch (err: any) {
     console.error("Failed to fetch review center candidates for PDF export:", err);
     throw new Error(
-      err?.response?.data?.message || "Failed to load candidates for PDF export."
+      err?.response?.data?.message || "Failed to load candidates for PDF export.",
+      { cause: err }
     );
   }
 }

@@ -62,7 +62,7 @@ export default function StudentTable({
   const displayStudents = students;
   const assignableCount = displayStudents.filter(
     (s: any) =>
-      !Boolean(
+      !(
         s.activeGuidance ||
           (s.guidanceAssignments || []).some(
             (g: any) =>

@@ -33,12 +33,6 @@ export default function LeaderboardTable({
 }: LeaderboardTableProps) {
   return (
     <Card className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden w-full p-0">
-      <CardHeader className="border-b border-border bg-muted/40 py-3 px-4">
-        <CardTitle className="text-xs sm:text-sm font-bold flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-primary" />
-          <span>Live Candidate Rankings Roster</span>
-        </CardTitle>
-      </CardHeader>
 
       <Table>
         <TableHeader className="bg-muted/50 border-b border-border text-muted-foreground uppercase font-bold text-[10px] tracking-wider">

@@ -45,7 +45,7 @@ export function YearView({
       const end = ev.endDate || ev.startDate;
 
       // Handle single or multi-day range
-      let cur = new Date(`${start}T00:00:00`);
+      const cur = new Date(`${start}T00:00:00`);
       const endD = new Date(`${end}T00:00:00`);
 
       // Prevent runaway loop on invalid dates

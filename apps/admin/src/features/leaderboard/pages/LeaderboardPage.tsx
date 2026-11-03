@@ -22,10 +22,12 @@ export function LeaderboardPage() {
   const [pageSize, setPageSize] = useState<number>(5);
 
   const { data: studentsData, isLoading } = useStudents({ search: searchTerm });
-  const rawStudents = studentsData?.students || [];
+
 
   // Transform database students into leaderboard metrics
-  const processedStudents: LeaderboardStudent[] = rawStudents.map((s: any) => {
+  const filteredStudents = useMemo(() => {
+    const rawStudents = studentsData?.students || [];
+    const processedStudents: LeaderboardStudent[] = rawStudents.map((s: any) => {
     const exams = Array.isArray(s.examResults) ? s.examResults : [];
     const avgAccuracy =
       exams.length > 0
@@ -69,7 +71,7 @@ export function LeaderboardPage() {
   });
 
   // Sort students based on active category (search filtering performed on backend)
-  const filteredStudents = processedStudents
+    return [...processedStudents]
     .sort((a, b) => {
       if (category === "accuracy") return b.accuracy - a.accuracy;
       if (category === "streak") return b.streak - a.streak;
@@ -77,7 +79,8 @@ export function LeaderboardPage() {
         return b.masteredSubjectsCount - a.masteredSubjectsCount;
       return b.totalXP - a.totalXP;
     })
-    .map((s, index) => ({ ...s, rank: index + 1 }));
+      .map((s, index) => ({ ...s, rank: index + 1 }));
+  }, [studentsData?.students, category]);
 
   const top1 = filteredStudents[0];
   const top2 = filteredStudents[1];

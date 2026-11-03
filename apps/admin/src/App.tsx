@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
 import MainLayout from "./layout/MainLayout";
+import ErrorBoundary from "@/components/common/ErrorBoundary";
 import {
   RequireAuth,
   PersistentSession,
@@ -127,6 +128,7 @@ function App() {
 
   return (
     <>
+    <ErrorBoundary>
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<MainLayout />}>
@@ -526,6 +528,7 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
+    </ErrorBoundary>
       <GlobalModalContainer />
     </>
   );

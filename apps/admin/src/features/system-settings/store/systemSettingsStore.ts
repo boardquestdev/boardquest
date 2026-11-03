@@ -336,7 +336,9 @@ if (typeof window !== "undefined") {
           const preset = ADMIN_THEME_PRESETS.find((p) => p.id === parsed.adminThemeId);
           if (preset) applyThemeToDOM(preset);
         }
-      } catch {}
+      } catch {
+        // Ignore JSON parse errors from invalid storage changes
+      }
     }
   });
 

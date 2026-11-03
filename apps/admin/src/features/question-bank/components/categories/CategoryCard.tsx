@@ -17,7 +17,7 @@ export function CategoryCard({
 }: CategoryCardProps) {
   const navigate = useNavigate();
   const targetId = category.id || category._id;
-  const IconComp = getCategoryIcon(category.icon, category.name);
+  const iconComp = getCategoryIcon(category.icon, category.name);
 
   const handleCardClick = () => {
     if (targetId) {
@@ -36,7 +36,7 @@ export function CategoryCard({
       {/* Card Header */}
       <div className="flex items-center gap-3 min-w-0 pt-0.5">
         <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-sm shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
-          <IconComp size={20} className="stroke-[2.2]" />
+          {React.createElement(iconComp, { size: 20, className: "stroke-[2.2]" })}
         </div>
         <div className="min-w-0 flex-1">
           <h3

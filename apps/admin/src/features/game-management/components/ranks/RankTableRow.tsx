@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Edit2, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -20,7 +21,7 @@ export default function RankTableRow({
   onToggleRankActive,
   onInspectStudents,
 }: RankTableRowProps) {
-  const IconComp = getRankIcon(rank.icon);
+  const iconComp = getRankIcon(rank.icon);
   const studentCount = rank.studentCount ?? 0;
   const perksList = Array.isArray(rank.perks) ? rank.perks : [];
 
@@ -33,7 +34,7 @@ export default function RankTableRow({
             className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-2xs"
             style={{ backgroundColor: rank.color || "#3B82F6" }}
           >
-            <IconComp className="w-4 h-4" />
+            {createElement(iconComp, { className: "w-4 h-4" })}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">

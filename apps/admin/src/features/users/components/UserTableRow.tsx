@@ -1,16 +1,21 @@
 import { Link } from "react-router-dom";
 import { Eye, Shield, Power, Clock, Lock, Building2, UserCog } from "lucide-react";
 import type { UserMember, RoleType } from "../types/types";
-import { UserRole } from "@/types/question";
 import {
   getRoleBadgeColor,
   isUserOnline,
   canEditUserRole,
 } from "@/features/users/utils/userUtils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableRow, TableCell } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 interface UserTableRowProps {
   member: UserMember;
@@ -35,8 +40,9 @@ export default function UserTableRow({
   onEditRole,
   onToggleStatus,
 }: UserTableRowProps) {
-  const isAccountActive = member?.accountStatus === "ACTIVE" || member?.accountStatus !== "DEACTIVATED";
-  const isOnline = isUserOnline(member?.lastActiveAt);
+  const isAccountActive =
+    member?.accountStatus === "ACTIVE" || member?.accountStatus !== "DEACTIVATED";
+  const isOnline = isUserOnline(member?.lastActiveAt, member?.isActive);
   const isSuperAdminAccount =
     (member?.role as string) === "SUPERADMIN" || member?.employeeId === "SA-0001";
   const canEditRole =
@@ -58,158 +64,206 @@ export default function UserTableRow({
     return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
+  const formatRoleName = (role?: any) => {
+    const r = String(role || "").toUpperCase();
+    if (r === "SUPERADMIN") return "Super Admin";
+    if (r === "DEAN") return "Dean";
+    if (r === "TEAMLEAD") return "Team Lead";
+    if (r === "TEACHER") return "Teacher";
+    if (r === "REVIEWCENTER" || r === "EXTERNAL") return "Review Center";
+    return role ? String(role) : "User";
+  };
+
+  const isExternal =
+    String(member.role).toUpperCase() === "EXTERNAL" ||
+    String(member.role).toUpperCase() === "REVIEWCENTER" ||
+    Boolean(member.companyName);
+
   return (
-    <TableRow className="hover:bg-accent/40 transition-colors group border-b border-border">
-      {/* Profile */}
-      <TableCell className="py-2 px-4">
-        <div className="flex items-center gap-2.5">
+    <TableRow className="hover:bg-muted/40 transition-colors group border-b border-border">
+      {/* Profile Column */}
+      <TableCell className="py-3 px-4">
+        <div className="flex items-center gap-3">
           <div className="relative shrink-0">
-            <Avatar className="h-7 w-7 border border-border bg-muted">
-              <AvatarFallback className="font-bold text-foreground uppercase text-[10px] bg-muted">
-                {member.name.slice(0, 2)}
+            <Avatar className="size-9 rounded-full ring-1 ring-border/60 bg-muted/50">
+              {member.avatarUrl ? (
+                <AvatarImage src={member.avatarUrl} alt={member.name} />
+              ) : null}
+              <AvatarFallback className="text-xs font-semibold uppercase text-muted-foreground bg-muted/60">
+                {member.name ? member.name.slice(0, 2) : "U"}
               </AvatarFallback>
             </Avatar>
-            {/* Online/Offline Status Dot */}
             <span
-              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-card transition-colors ${
-                isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"
-              }`}
+              className={cn(
+                "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card transition-colors",
+                isOnline ? "bg-emerald-500" : "bg-muted-foreground/30"
+              )}
               title={isOnline ? "Online Now" : "Offline"}
             />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold text-foreground truncate max-w-[180px]">
+            <Link
+              to={`/faculty-management/view/${member.id}`}
+              className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[220px]"
+            >
               {member.name}
-            </span>
-            <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-muted-foreground">
-              <span className="uppercase tracking-tight font-mono">
-                ID: {member.employeeId}
-              </span>
+            </Link>
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-normal">
+              {member.email && (
+                <>
+                  <span className="truncate max-w-[160px] text-muted-foreground">
+                    {member.email}
+                  </span>
+                </>
+              )}
               {member.companyName && (
-                <span className="truncate max-w-[120px] text-purple-600 dark:text-purple-400 font-semibold">
-                  &bull; {member.companyName}
-                </span>
+                <>
+                  <span className="text-muted-foreground/40">•</span>
+                  <span className="truncate max-w-[130px] text-purple-600 dark:text-purple-400 font-medium">
+                    {member.companyName}
+                  </span>
+                </>
               )}
             </div>
           </div>
         </div>
       </TableCell>
 
-      {/* Authority Role */}
-      <TableCell className="hidden sm:table-cell py-2 px-3">
+      {/* Role Column */}
+      <TableCell className="hidden sm:table-cell py-3 px-4">
         <Badge
           variant="outline"
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wide uppercase ${getRoleBadgeColor(
-            member.role,
-          )}`}
-        >
-          {String(member.role).toUpperCase() === "EXTERNAL" || String(member.role).toUpperCase() === "REVIEWCENTER" ? (
-            <Building2 size={9} />
-          ) : (
-            <Shield size={9} />
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-normal",
+            getRoleBadgeColor(member.role)
           )}
-          {(() => {
-            const r = String(member.role).toUpperCase();
-            if (r === "SUPERADMIN") return "SUPERADMIN";
-            if (r === "DEAN") return "DEAN";
-            if (r === "TEAMLEAD") return "TEAM LEAD";
-            if (r === "TEACHER") return "TEACHER";
-            if (r === "REVIEWCENTER" || r === "EXTERNAL") return "REVIEW CENTER";
-            return member.role;
-          })()}
+        >
+          {isExternal ? (
+            <Building2 className="size-3" />
+          ) : (
+            <Shield className="size-3" />
+          )}
+          {formatRoleName(member.role)}
         </Badge>
       </TableCell>
 
       {/* Account Status Column */}
-      <TableCell className="hidden sm:table-cell py-2 px-3">
-        <div className="flex items-center gap-1 flex-wrap">
-          <Badge
-            variant="outline"
-            className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold tracking-wide uppercase ${
-              isAccountActive
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-            }`}
-          >
-            {isAccountActive ? "Active" : "Deactivated"}
-          </Badge>
-        </div>
+      <TableCell className="hidden sm:table-cell py-3 px-4">
+        <Badge
+          variant="outline"
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-normal",
+            isAccountActive
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+              : "bg-muted text-muted-foreground border-border"
+          )}
+        >
+          <span
+            className={cn(
+              "size-1.5 rounded-full",
+              isAccountActive ? "bg-emerald-500" : "bg-muted-foreground/60"
+            )}
+          />
+          {isAccountActive ? "Active" : "Inactive"}
+        </Badge>
       </TableCell>
 
       {/* Last Activity Column */}
-      <TableCell className="hidden sm:table-cell py-2 px-3">
-        <span className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
-          <Clock size={11} className="text-muted-foreground/70 shrink-0" />
+      <TableCell className="hidden sm:table-cell py-3 px-4">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground font-normal">
+          <Clock className="size-3.5 text-muted-foreground/70 shrink-0" />
           {formatLastActive(member.lastActiveAt)}
         </span>
       </TableCell>
 
-      {/* Actions */}
-      <TableCell className="py-2 px-4 text-right">
+      {/* Actions Column */}
+      <TableCell className="py-3 px-4 text-right">
         <div className="flex items-center justify-end gap-1">
-          <Button
-            asChild
-            variant="ghost"
-            size="icon-xs"
-            className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent cursor-pointer"
-            title="View User Details"
-          >
-            <Link to={`/faculty-management/view/${member.id}`}>
-              <Eye size={14} />
-            </Link>
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              >
+                <Link
+                  to={`/faculty-management/view/${member.id}`}
+                  aria-label="View user details"
+                >
+                  <Eye className="size-4" />
+                </Link>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">View details</TooltipContent>
+          </Tooltip>
 
           {canEditRole && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              type="button"
-              onClick={() => onEditRole?.(member)}
-              className="size-7 p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
-              title="Edit User Role"
-            >
-              <UserCog size={14} />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  onClick={() => onEditRole?.(member)}
+                  className="size-8 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                  aria-label="Edit user role"
+                >
+                  <UserCog className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">Edit role</TooltipContent>
+            </Tooltip>
           )}
 
           {canManage && !isSuperAdminAccount && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              type="button"
-              onClick={() =>
-                onToggleStatus(
-                  member.id,
-                  isAccountActive,
-                  member.name,
-                  member.role as string,
-                  member.email,
-                )
-              }
-              className={`size-7 p-1 rounded-md cursor-pointer ${
-                isAccountActive
-                  ? "text-muted-foreground hover:text-amber-600 hover:bg-amber-500/10"
-                  : "text-amber-600 hover:text-emerald-600 hover:bg-emerald-500/10"
-              }`}
-              title={
-                isAccountActive ? "Deactivate Account" : "Activate Account"
-              }
-            >
-              <Power size={14} />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  onClick={() =>
+                    onToggleStatus(
+                      member.id,
+                      isAccountActive,
+                      member.name,
+                      member.role as string,
+                      member.email,
+                    )
+                  }
+                  className={cn(
+                    "size-8 rounded-lg transition-colors cursor-pointer",
+                    isAccountActive
+                      ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      : "text-amber-600 hover:text-emerald-600 hover:bg-emerald-500/10"
+                  )}
+                  aria-label={
+                    isAccountActive ? "Deactivate user" : "Activate user"
+                  }
+                >
+                  <Power className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {isAccountActive ? "Deactivate user" : "Activate user"}
+              </TooltipContent>
+            </Tooltip>
           )}
 
           {canManage && isSuperAdminAccount && (
-            <span
-              className="size-7 p-1 text-muted-foreground/40 cursor-not-allowed flex items-center justify-center"
-              title="System Super Admin account is protected and cannot be deactivated or deleted."
-            >
-              <Lock size={14} />
-            </span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="size-8 rounded-lg text-muted-foreground/40 flex items-center justify-center cursor-not-allowed">
+                  <Lock className="size-4" />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top">Protected Super Admin</TooltipContent>
+            </Tooltip>
           )}
 
           {!canManage && (
-            <span className="text-[10px] text-muted-foreground/40 font-semibold italic ml-1">
+            <span className="text-[11px] text-muted-foreground/40 font-medium italic ml-1 select-none">
               Locked
             </span>
           )}

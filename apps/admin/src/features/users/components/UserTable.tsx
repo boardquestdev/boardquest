@@ -1,14 +1,17 @@
+import React from "react";
 import { Users, Building2 } from "lucide-react";
 import type { UserMember, RoleType } from "@/features/users";
 import UserTableRow from "./UserTableRow";
-import { Card } from "@/components/ui/card";
 import {
   Table,
   TableHeader,
   TableBody,
   TableHead,
   TableRow,
+  TableCell,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ColumnHeaderFilter } from "@/components/custom/table";
 import {
   isAllowedToManageRole,
@@ -37,6 +40,46 @@ interface UserTableProps {
   showRoleFilter?: boolean;
 }
 
+function UserTableSkeleton({ rowCount = 5 }: { rowCount?: number }) {
+  return (
+    <>
+      {Array.from({ length: rowCount }).map((_, index) => (
+        <TableRow key={index} className="border-b border-border hover:bg-transparent">
+          {/* User profile */}
+          <TableCell className="py-3 px-4">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-9 rounded-full shrink-0" />
+              <div className="space-y-1.5 min-w-0">
+                <Skeleton className="h-3.5 w-28 sm:w-36 rounded" />
+                <Skeleton className="h-2.5 w-36 sm:w-48 rounded" />
+              </div>
+            </div>
+          </TableCell>
+          {/* Role */}
+          <TableCell className="hidden sm:table-cell py-3 px-4">
+            <Skeleton className="h-5 w-24 rounded-full" />
+          </TableCell>
+          {/* Status */}
+          <TableCell className="hidden sm:table-cell py-3 px-4">
+            <Skeleton className="h-5 w-20 rounded-full" />
+          </TableCell>
+          {/* Last active */}
+          <TableCell className="hidden sm:table-cell py-3 px-4">
+            <Skeleton className="h-3.5 w-16 rounded" />
+          </TableCell>
+          {/* Actions */}
+          <TableCell className="py-3 px-4 text-right">
+            <div className="flex items-center justify-end gap-1">
+              <Skeleton className="size-8 rounded-lg" />
+              <Skeleton className="size-8 rounded-lg" />
+            </div>
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
 export default function UserTable({
   users,
   isLoading,
@@ -58,56 +101,39 @@ export default function UserTable({
     propShowRoleFilter !== undefined
       ? propShowRoleFilter
       : !isExternal && roleFilterOptions.length > 0;
-  const displayUsers =
-    isLoading && users.length === 0
-      ? (Array(5).fill({
-          id: "placeholder",
-          name: "Loading User Name",
-          email: "loading.user@university.edu",
-          role: "TEACHER",
-          accountStatus: "ACTIVE",
-          isActive: true,
-          handledSubjects: [{ id: "1", name: "Subject" }],
-        }) as UserMember[])
-      : users;
 
   return (
-    <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden w-full p-0 gap-0 py-0">
-      <phantom-ui loading={isLoading}>
+    <TooltipProvider delayDuration={150}>
+      <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden w-full">
         {!isLoading && users.length === 0 ? (
-          <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-2.5">
-            {isExternal ? (
-              <Building2
-                size={38}
-                className="text-muted-foreground/40 stroke-[1.5]"
-              />
-            ) : (
-              <Users
-                size={38}
-                className="text-muted-foreground/40 stroke-[1.5]"
-              />
-            )}
-            <p className="font-bold text-foreground text-sm">
-              {isExternal ? "No External Users Found" : "No Internal Users Found"}
-            </p>
-            <p className="text-xs max-w-xs text-muted-foreground">
-              {isExternal
-                ? "No review center partner accounts match the filter criteria."
-                : "No internal user accounts match the filter criteria."}
-            </p>
+          <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-3">
+            <div className="size-12 rounded-xl bg-muted/60 ring-1 ring-border/80 flex items-center justify-center text-muted-foreground/70">
+              {isExternal ? (
+                <Building2 className="size-6 stroke-[1.5]" />
+              ) : (
+                <Users className="size-6 stroke-[1.5]" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground text-sm">
+                {isExternal ? "No External Users Found" : "No Internal Users Found"}
+              </p>
+              <p className="text-xs max-w-xs text-muted-foreground">
+                {isExternal
+                  ? "No review center partner accounts match the filter criteria."
+                  : "No internal user accounts match the filter criteria."}
+              </p>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto w-full">
             <Table className="w-full text-left border-collapse">
-              <TableHeader
-                className="bg-muted/50 border-b border-border"
-                data-shimmer-ignore
-              >
+              <TableHeader className="bg-muted/40 border-b border-border">
                 <TableRow className="border-b border-border hover:bg-transparent">
-                  <TableHead className="py-2.5 px-4 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                  <TableHead className="h-10 py-2.5 px-4 text-xs font-semibold text-muted-foreground select-none">
                     User Profile
                   </TableHead>
-                  <TableHead className="hidden sm:table-cell py-2.5 px-3 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                  <TableHead className="hidden sm:table-cell h-10 py-2.5 px-4 text-xs font-semibold text-muted-foreground select-none">
                     {showRoleFilter && onRoleChange && selectedRole ? (
                       <ColumnHeaderFilter
                         title="Role"
@@ -123,7 +149,7 @@ export default function UserTable({
                       "Role"
                     )}
                   </TableHead>
-                  <TableHead className="hidden sm:table-cell py-2.5 px-3 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                  <TableHead className="hidden sm:table-cell h-10 py-2.5 px-4 text-xs font-semibold text-muted-foreground select-none">
                     {onStatusChange && selectedStatus ? (
                       <ColumnHeaderFilter
                         title="Account Status"
@@ -139,36 +165,40 @@ export default function UserTable({
                       "Account Status"
                     )}
                   </TableHead>
-                  <TableHead className="hidden sm:table-cell py-2.5 px-3 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                  <TableHead className="hidden sm:table-cell h-10 py-2.5 px-4 text-xs font-semibold text-muted-foreground select-none">
                     Last Login Activity
                   </TableHead>
-                  <TableHead className="py-2.5 px-4 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground text-right h-auto">
+                  <TableHead className="h-10 py-2.5 px-4 text-xs font-semibold text-muted-foreground text-right select-none">
                     Actions
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-border">
-                {displayUsers.map((user, idx) => (
-                  <UserTableRow
-                    key={user.id === "placeholder" ? `ph-${idx}` : user.id}
-                    member={user}
-                    canManage={
-                      user.id !== currentUserId &&
-                      isAllowedToManageRole(currentUserRole, user.role)
-                    }
-                    currentUserRole={currentUserRole}
-                    currentUserId={currentUserId}
-                    onToggleStatus={onToggleStatus}
-                    onEditRole={onEditRole}
-                  />
-                ))}
+                {isLoading ? (
+                  <UserTableSkeleton rowCount={5} />
+                ) : (
+                  users.map((user) => (
+                    <UserTableRow
+                      key={user.id}
+                      member={user}
+                      canManage={
+                        user.id !== currentUserId &&
+                        isAllowedToManageRole(currentUserRole, user.role)
+                      }
+                      currentUserRole={currentUserRole}
+                      currentUserId={currentUserId}
+                      onToggleStatus={onToggleStatus}
+                      onEditRole={onEditRole}
+                    />
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>
         )}
-      </phantom-ui>
-      {pagination}
-    </Card>
+        {pagination}
+      </div>
+    </TooltipProvider>
   );
 }
 
