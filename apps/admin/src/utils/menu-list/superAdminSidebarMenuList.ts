@@ -94,11 +94,11 @@ export const superAdminNavItem: NavItemProps[] = [
         path: "/logs-management",
         icon: "ScrollText",
       },
-      {
-        title: "System Settings",
-        path: "/system-settings",
-        icon: "Sliders",
-      },
+      // {
+      //   title: "System Settings",
+      //   path: "/system-settings",
+      //   icon: "Sliders",
+      // },
       {
         title: "Settings",
         path: "/settings",

@@ -8,7 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Trophy, Flame, Crown, Loader2, UserX } from "lucide-react";
-import { useStudents } from "@/features/students";
+import { useLeaderboard } from "@/features/leaderboard";
 
 interface LeaderboardUser {
   rank: number;
@@ -22,22 +22,19 @@ interface LeaderboardUser {
 }
 
 export function LeaderboardOverviewTab() {
-  const { data: studentsData, isLoading } = useStudents();
-  const rawStudents = studentsData?.students || [];
-
-  const leaderboardList: LeaderboardUser[] = rawStudents
-    .map((s: any) => ({
+  const { data: leaderboardData, isLoading } = useLeaderboard();
+  const leaderboardList: LeaderboardUser[] = (leaderboardData?.students || []).map(
+    (s: any) => ({
       id: s.id,
       name: s.name || "Aspirant Candidate",
       email: s.email || "",
       level: s.level || 1,
-      totalXP: s.xp || 0,
+      totalXP: s.totalXP ?? s.xp ?? 0,
       streak: s.streak || 0,
-      unlockedBadges: Array.isArray(s.achievements) ? s.achievements.length : 0,
-      rank: 0,
-    }))
-    .sort((a, b) => b.totalXP - a.totalXP)
-    .map((s, index) => ({ ...s, rank: index + 1 }));
+      unlockedBadges: s.unlockedBadges ?? s.unlockedBadgesCount ?? 0,
+      rank: s.rank || 0,
+    })
+  );
 
   if (isLoading) {
     return (

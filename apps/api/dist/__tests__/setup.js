@@ -8,6 +8,7 @@ jest.mock('../services/prisma', () => ({
             findMany: jest.fn().mockResolvedValue([]),
             update: jest.fn().mockResolvedValue({}),
             delete: jest.fn().mockResolvedValue({}),
+            count: jest.fn().mockResolvedValue(0),
         },
         question: {
             findUnique: jest.fn().mockResolvedValue(null),

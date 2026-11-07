@@ -81,12 +81,16 @@ export const getUserGameStats = asyncHandler(
  */
 export const getLeaderboard = asyncHandler(
   async (req: Request, res: Response) => {
-    const { limit = 10, subject } = req.query;
+    const { limit, skip, subject, category, search, timeHorizon } = req.query;
 
-    const leaderboard = await gameFacade.getLeaderboard(
-      parseInt(limit as string) || 10,
-      subject as string,
-    );
+    const leaderboard = await gameFacade.getLeaderboard({
+      limit: limit ? parseInt(limit as string) : undefined,
+      skip: skip ? parseInt(skip as string) : undefined,
+      subject: subject as string,
+      category: category as string,
+      search: search as string,
+      timeHorizon: timeHorizon as string,
+    });
 
     res
       .status(200)

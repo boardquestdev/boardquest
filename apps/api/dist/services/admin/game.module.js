@@ -183,21 +183,107 @@ class StreakManager {
 // LEADERBOARD MANAGER (Subsystem 5)
 // ============================================
 class LeaderboardManager {
-    async getLeaderboard(limit = 10, subject) {
+    async getLeaderboard(optionsOrLimit, subjectParam) {
         try {
+            const opts = typeof optionsOrLimit === "number"
+                ? { limit: optionsOrLimit, subject: subjectParam }
+                : optionsOrLimit || {};
+            const { limit, skip, subject, category, search } = opts;
+            const where = {};
+            if (search && search.trim()) {
+                const q = search.trim();
+                where.OR = [
+                    { name: { contains: q, mode: "insensitive" } },
+                    { email: { contains: q, mode: "insensitive" } },
+                ];
+            }
             const users = await prisma.user.findMany({
-                orderBy: [{ level: "desc" }, { xp: "desc" }],
-                take: limit,
-                select: { id: true, name: true, level: true, xp: true, streak: true },
+                where,
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    avatarUrl: true,
+                    level: true,
+                    xp: true,
+                    streak: true,
+                    examResults: {
+                        select: { accuracy: true, score: true },
+                        orderBy: { timestamp: "desc" },
+                        take: 20,
+                    },
+                    mastery: {
+                        select: { subject: true, proficiency: true },
+                    },
+                    achievements: {
+                        select: { id: true },
+                    },
+                },
+                orderBy: { xp: "desc" },
             });
-            return users.map((user, index) => ({
-                userId: user.id,
-                userName: user.name,
-                level: user.level,
-                totalXP: user.xp,
-                streak: user.streak,
-                rank: index + 1,
-            }));
+            const totalUsers = typeof prisma.user?.count === "function"
+                ? await prisma.user.count({ where })
+                : users.length;
+            const processedUsers = users.map((u) => {
+                const exams = Array.isArray(u.examResults) ? u.examResults : [];
+                const avgAccuracy = exams.length > 0
+                    ? Math.round(exams.reduce((acc, curr) => acc + (curr.accuracy || curr.score || 0), 0) / exams.length)
+                    : 0;
+                const masteryList = Array.isArray(u.mastery) ? u.mastery : [];
+                const masteredCount = masteryList.filter((m) => (m.proficiency || 0) >= 75).length;
+                const sortedMastery = [...masteryList].sort((a, b) => (b.proficiency || 0) - (a.proficiency || 0));
+                const topSubject = sortedMastery[0]?.subject || "General Review";
+                const badgesCount = Array.isArray(u.achievements)
+                    ? u.achievements.length
+                    : 0;
+                return {
+                    id: u.id,
+                    userId: u.id,
+                    name: u.name || "Aspirant Candidate",
+                    userName: u.name || "Aspirant Candidate",
+                    email: u.email || "",
+                    avatarUrl: u.avatarUrl || undefined,
+                    level: u.level || 1,
+                    totalXP: u.xp || 0,
+                    xp: u.xp || 0,
+                    accuracy: avgAccuracy,
+                    streak: u.streak || 0,
+                    masteredSubjectsCount: masteredCount,
+                    unlockedBadgesCount: badgesCount,
+                    unlockedBadges: badgesCount,
+                    topSubject,
+                    rank: 0,
+                    rankChange: 0,
+                };
+            });
+            if (category === "accuracy") {
+                processedUsers.sort((a, b) => b.accuracy - a.accuracy || b.totalXP - a.totalXP);
+            }
+            else if (category === "streak") {
+                processedUsers.sort((a, b) => b.streak - a.streak || b.totalXP - a.totalXP);
+            }
+            else if (category === "mastery") {
+                processedUsers.sort((a, b) => b.masteredSubjectsCount - a.masteredSubjectsCount ||
+                    b.totalXP - a.totalXP);
+            }
+            else {
+                // "overall"
+                processedUsers.sort((a, b) => b.totalXP - a.totalXP);
+            }
+            processedUsers.forEach((u, index) => {
+                u.rank = index + 1;
+            });
+            let paginated = processedUsers;
+            if (skip !== undefined || limit !== undefined) {
+                const s = skip || 0;
+                const l = limit !== undefined ? limit : processedUsers.length;
+                paginated = processedUsers.slice(s, s + l);
+            }
+            return {
+                leaderboard: paginated,
+                total: totalUsers,
+                entries: paginated,
+            };
         }
         catch (error) {
             throw new ApiError(500, "Failed to fetch leaderboard", [String(error)]);
@@ -400,8 +486,8 @@ class GameFacade {
     /**
      * Get leaderboard
      */
-    async getLeaderboard(limit = 10, subject) {
-        return this.leaderboardManager.getLeaderboard(limit, subject);
+    async getLeaderboard(optionsOrLimit, subject) {
+        return this.leaderboardManager.getLeaderboard(optionsOrLimit, subject);
     }
     /**
      * Get user's rank on leaderboard

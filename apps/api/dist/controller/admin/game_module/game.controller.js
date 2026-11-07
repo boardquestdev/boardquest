@@ -48,8 +48,15 @@ export const getUserGameStats = asyncHandler(async (req, res) => {
  * Get global leaderboard
  */
 export const getLeaderboard = asyncHandler(async (req, res) => {
-    const { limit = 10, subject } = req.query;
-    const leaderboard = await gameFacade.getLeaderboard(parseInt(limit) || 10, subject);
+    const { limit, skip, subject, category, search, timeHorizon } = req.query;
+    const leaderboard = await gameFacade.getLeaderboard({
+        limit: limit ? parseInt(limit) : undefined,
+        skip: skip ? parseInt(skip) : undefined,
+        subject: subject,
+        category: category,
+        search: search,
+        timeHorizon: timeHorizon,
+    });
     res
         .status(200)
         .json(new ApiResponse(200, leaderboard, "Leaderboard retrieved successfully"));

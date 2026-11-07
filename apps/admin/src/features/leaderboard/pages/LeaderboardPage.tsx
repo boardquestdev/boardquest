@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useStudents } from "@/features/students";
+import { useLeaderboard } from "../api/useLeaderboard";
 import { StandardNavTabs, type NavTabItem } from "@/components/custom/tabs";
 import { Trophy, Sparkles, Flame, ShieldCheck } from "lucide-react";
 import {
@@ -21,81 +21,32 @@ export function LeaderboardPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(5);
 
-  const { data: studentsData, isLoading } = useStudents({ search: searchTerm });
-
-
-  // Transform database students into leaderboard metrics
-  const filteredStudents = useMemo(() => {
-    const rawStudents = studentsData?.students || [];
-    const processedStudents: LeaderboardStudent[] = rawStudents.map((s: any) => {
-    const exams = Array.isArray(s.examResults) ? s.examResults : [];
-    const avgAccuracy =
-      exams.length > 0
-        ? Math.round(
-            exams.reduce(
-              (acc: number, curr: any) =>
-                acc + (curr.accuracy || curr.score || 0),
-              0
-            ) / exams.length
-          )
-        : 0;
-
-    const masteryList = Array.isArray(s.mastery) ? s.mastery : [];
-    const masteredCount = masteryList.filter(
-      (m: any) => (m.proficiency || 0) >= 75
-    ).length;
-
-    const sortedMastery = [...masteryList].sort(
-      (a: any, b: any) => (b.proficiency || 0) - (a.proficiency || 0)
-    );
-    const topSubject = sortedMastery[0]?.subject || "General Review";
-
-    const badgesCount = Array.isArray(s.achievements)
-      ? s.achievements.length
-      : 0;
-
-    return {
-      id: s.id,
-      name: s.name || "Aspirant Candidate",
-      email: s.email || "",
-      level: s.level || 1,
-      totalXP: s.xp || 0,
-      accuracy: avgAccuracy,
-      streak: s.streak || 0,
-      masteredSubjectsCount: masteredCount,
-      unlockedBadgesCount: badgesCount,
-      rankChange: 0,
-      topSubject,
-      rank: 0,
-    };
+  const { data: leaderboardData, isLoading } = useLeaderboard({
+    search: searchTerm,
+    category,
+    timeHorizon,
   });
 
-  // Sort students based on active category (search filtering performed on backend)
-    return [...processedStudents]
-    .sort((a, b) => {
-      if (category === "accuracy") return b.accuracy - a.accuracy;
-      if (category === "streak") return b.streak - a.streak;
-      if (category === "mastery")
-        return b.masteredSubjectsCount - a.masteredSubjectsCount;
-      return b.totalXP - a.totalXP;
-    })
-      .map((s, index) => ({ ...s, rank: index + 1 }));
-  }, [studentsData?.students, category]);
+  const students = useMemo(() => {
+    return leaderboardData?.students || [];
+  }, [leaderboardData?.students]);
 
-  const top1 = filteredStudents[0];
-  const top2 = filteredStudents[1];
-  const top3 = filteredStudents[2];
+  const totalCount = leaderboardData?.total ?? students.length;
+
+  const top1 = students[0];
+  const top2 = students[1];
+  const top3 = students[2];
 
   // Reset page to 1 when filters or page size change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, category, timeHorizon, pageSize]);
 
-  const totalPages = Math.ceil(filteredStudents.length / pageSize) || 1;
+  const totalPages = Math.ceil(totalCount / pageSize) || 1;
   const startIndex = (currentPage - 1) * pageSize;
   const paginatedStudents = useMemo(() => {
-    return filteredStudents.slice(startIndex, startIndex + pageSize);
-  }, [filteredStudents, startIndex, pageSize]);
+    return students.slice(startIndex, startIndex + pageSize);
+  }, [students, startIndex, pageSize]);
 
   const categoryTabs: NavTabItem<LeaderboardCategory>[] = [
     {
@@ -132,11 +83,11 @@ export function LeaderboardPage() {
         onTabChange={(newCat) => setCategory(newCat)}
         showScrollButtons="auto"
         rightContent={
-          filteredStudents.length > 0 ? (
+          totalCount > 0 ? (
             <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <span>Total Candidates:</span>
               <span className="text-foreground font-bold">
-                {filteredStudents.length}
+                {totalCount}
               </span>
             </div>
           ) : null
@@ -148,7 +99,7 @@ export function LeaderboardPage() {
       ) : (
         <>
           {/* ── Top 3 Podium Showcase (Only if 3+ candidates and no active search) ── */}
-          {filteredStudents.length >= 3 && !searchTerm && (
+          {students.length >= 3 && !searchTerm && (
             <LeaderboardPodium top1={top1} top2={top2} top3={top3} />
           )}
 
@@ -161,7 +112,7 @@ export function LeaderboardPage() {
           />
 
           {/* ── Main Rankings Table or Empty State ── */}
-          {filteredStudents.length === 0 ? (
+          {students.length === 0 ? (
             <LeaderboardEmptyState
               searchTerm={searchTerm}
               onResetSearch={() => setSearchTerm("")}
@@ -169,7 +120,7 @@ export function LeaderboardPage() {
           ) : (
             <LeaderboardTable
               students={paginatedStudents}
-              totalCount={filteredStudents.length}
+              totalCount={totalCount}
               startIndex={startIndex}
               pageSize={pageSize}
               currentPage={currentPage}
