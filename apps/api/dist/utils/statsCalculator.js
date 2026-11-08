@@ -19,27 +19,37 @@ export const MEDTECH_SUBJECTS = [
     "Histopathology and Medtech Laws",
 ];
 /**
- * Standardize subject name matching
+ * Standardize subject name matching while preserving custom institutional subjects.
  */
 export function normalizeMedTechSubject(subject) {
-    const s = subject.trim().toLowerCase();
-    if (s.includes("chem"))
+    if (!subject)
+        return "";
+    const trimmed = subject.trim();
+    const lower = trimmed.toLowerCase();
+    // 1. Exact match with standard MTLE board subjects
+    for (const std of MEDTECH_SUBJECTS) {
+        if (std.toLowerCase() === lower) {
+            return std;
+        }
+    }
+    // 2. Specific standard board exam acronyms and canonical abbreviations
+    if (lower === "cc" || lower === "clin chem")
         return "Clinical Chemistry";
-    if (s.includes("microscopy") || s.includes("urine") || s.includes("body fluid")) {
-        return "Clinical Microscopy & Parasitology";
-    }
-    if (s.includes("micro") || s.includes("parasit")) {
+    if (lower === "micro" || lower === "microbio" || lower === "microbiology")
         return "Microbiology & Parasitology";
-    }
-    if (s.includes("immuno") || s.includes("sero") || s.includes("blood bank")) {
+    if (lower === "hema")
+        return "Hematology";
+    if (lower === "is-ih" || lower === "is" || lower === "ih" || lower === "immuno-sero" || lower === "blood banking") {
         return "Immunology & Serology and Immunohematology";
     }
-    if (s.includes("hema"))
-        return "Hematology";
-    if (s.includes("histo") || s.includes("law") || s.includes("ethics")) {
+    if (lower === "cm" || lower === "clin micro" || lower === "urinalysis") {
+        return "Clinical Microscopy & Parasitology";
+    }
+    if (lower === "histo-law" || lower === "histopath" || lower === "medtech law" || lower === "medtech laws") {
         return "Histopathology and Medtech Laws";
     }
-    return subject.trim();
+    // 3. Fallback to existing subject as a custom / institutional subject
+    return trimmed;
 }
 /**
  * Compute the Mean of an array of numeric scores.

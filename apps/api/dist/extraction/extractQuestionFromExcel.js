@@ -19,6 +19,8 @@ export function extractQuestionsFromExcel(buffer) {
                 difficulty: (row.difficulty || row.Difficulty || row.level || row.Level || "").toString().trim(),
                 cognitiveLevel: (row.cognitiveLevel || row.CognitiveLevel || row.cognitive || row.Cognitive || "").toString().trim(),
                 type: (row.type || row.Type || row.questionType || row.question_type || "").toString().trim(),
+                feedback: (row.feedback || row.Feedback || row.rationale || row.Rationale || row.explanation || row.Explanation || "").toString().trim(),
+                isCaseStudy: row.isCaseStudy ?? row.is_case_study ?? row.caseStudy ?? row.case_study ?? row.CaseStudy ?? false,
             };
             if (!rawRow.question)
                 continue;

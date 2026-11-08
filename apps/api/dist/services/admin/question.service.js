@@ -31,6 +31,8 @@ export const CreateQuestionSchema = z.object({
     type: z.preprocess((val) => (val === "" || !val ? QuestionType.MCQ : val), z.nativeEnum(QuestionType).default(QuestionType.MCQ)),
     status: z.preprocess((val) => (val === "" || !val ? QuestionStatus.PENDING_REVIEW : val), z.nativeEnum(QuestionStatus).default(QuestionStatus.PENDING_REVIEW)),
     schoolYear: z.string().optional(),
+    isCaseStudy: z.preprocess((val) => val === true || val === "true" || val === 1 || val === "1", z.boolean().optional().default(false)),
+    feedback: z.string().optional().default(""),
 });
 export const UpdateQuestionSchema = z.object({
     id: z.string().min(1, "Question ID is required"),
@@ -52,6 +54,10 @@ export const UpdateQuestionSchema = z.object({
     }, z.nativeEnum(CognitiveLevel).optional()),
     type: z.preprocess((val) => (val === "" || !val ? QuestionType.MCQ : val), z.nativeEnum(QuestionType).default(QuestionType.MCQ)),
     status: z.nativeEnum(QuestionStatus).optional(),
+    isCaseStudy: z.preprocess((val) => val !== undefined
+        ? val === true || val === "true" || val === 1 || val === "1"
+        : undefined, z.boolean().optional()),
+    feedback: z.string().optional(),
 });
 // ============ Question Services ============
 export class QuestionService {
@@ -142,6 +148,8 @@ export class QuestionService {
                 cognitiveLevel: computedCognitiveLevel,
                 type,
                 status: computedStatus,
+                isCaseStudy: Boolean(parsed.data.isCaseStudy),
+                feedback: parsed.data.feedback || "",
                 ...(parsed.data.schoolYear
                     ? { schoolYear: parsed.data.schoolYear }
                     : {}),
@@ -187,18 +195,19 @@ export class QuestionService {
         return await questionSynthesizerService.synthesizeQuestion(input);
     }
     async createSynthesizedQuestion(data) {
+        const parsed = CreateQuestionSchema.parse(data);
         const synthesizedList = await questionSynthesizerService.synthesizeQuestion({
-            question: data.question,
-            choices: data.choices,
-            correctAnswer: data.correctAnswer,
-            topic: data.topic,
-            targetDifficulty: data.difficulty,
-            type: data.type,
+            question: parsed.question,
+            choices: parsed.choices,
+            correctAnswer: parsed.correctAnswer,
+            topic: parsed.topic,
+            targetDifficulty: parsed.difficulty,
+            type: parsed.type,
             count: 5,
         });
         const synthesized = synthesizedList[0];
         return await this.createNewQuestion({
-            ...data,
+            ...parsed,
             question: synthesized.question,
             choices: synthesized.choices,
             correctAnswer: synthesized.correctAnswer,
@@ -256,6 +265,12 @@ export class QuestionService {
                 cognitiveLevel: computedCognitiveLevel,
                 type,
                 ...(status && { status }),
+                ...(parsed.data.isCaseStudy !== undefined && {
+                    isCaseStudy: Boolean(parsed.data.isCaseStudy),
+                }),
+                ...(parsed.data.feedback !== undefined && {
+                    feedback: parsed.data.feedback.trim(),
+                }),
             },
         });
         await this.syncQuestionRevisionStatus(questionId);
@@ -320,7 +335,7 @@ export class QuestionService {
             return { questions, nextCursor, hasNextPage, total };
         }
     }
-    async getFilteredQuestions(search, difficulty, category, type, status, cursor, limit, authorId, isPublished, schoolYear, handledCategoryIds, userRole, topic) {
+    async getFilteredQuestions(search, difficulty, category, type, status, cursor, limit, authorId, isPublished, schoolYear, handledCategoryIds, userRole, topic, isCaseStudy) {
         let statusFilter = undefined;
         if (status) {
             if (typeof status === "string" && status.includes(",")) {
@@ -431,6 +446,13 @@ export class QuestionService {
             if (matchingSubjectIds.length > 0) {
                 orConditions.push({ subjectId: { in: matchingSubjectIds } });
             }
+            // 6. Case Study matching
+            if (upper.includes("CASE") ||
+                upper.includes("STUDY") ||
+                normalized === "CASE_STUDY" ||
+                normalized === "CASESTUDY") {
+                orConditions.push({ isCaseStudy: true });
+            }
             return orConditions;
         };
         const andConditions = [];
@@ -448,6 +470,12 @@ export class QuestionService {
         }
         if (statusFilter) {
             andConditions.push({ status: statusFilter });
+        }
+        if (isCaseStudy !== undefined && isCaseStudy !== "" && isCaseStudy !== "ALL") {
+            const boolVal = typeof isCaseStudy === "boolean"
+                ? isCaseStudy
+                : isCaseStudy === "true" || isCaseStudy === "1";
+            andConditions.push({ isCaseStudy: boolVal });
         }
         if (authorId) {
             andConditions.push({
@@ -789,6 +817,8 @@ export class QuestionService {
                     cognitiveLevel: computedCognitiveLevel,
                     type: q.type,
                     status: qStatus,
+                    isCaseStudy: Boolean(q.isCaseStudy),
+                    feedback: q.feedback ? q.feedback.trim() : "",
                 },
             });
         });

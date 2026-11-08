@@ -70,7 +70,7 @@ export const getQuestions = asyncHandler(async (req, res) => {
     if (!user) {
         throw new ApiError(401, "Authentication required");
     }
-    const { search, difficulty, category, type, status, cursor, limit, authorId, isPublished, topic, } = req.query;
+    const { search, difficulty, category, type, status, cursor, limit, authorId, isPublished, topic, isCaseStudy, } = req.query;
     const limitNum = limit === "all" || limit === "0"
         ? undefined
         : limit
@@ -99,11 +99,12 @@ export const getQuestions = asyncHandler(async (req, res) => {
         type ||
         status ||
         topic ||
+        isCaseStudy !== undefined ||
         isPublishedBool !== undefined ||
         authorIdFilter);
     let result;
     if (hasFilter) {
-        result = await QuestionService.getFilteredQuestions(search, difficulty, category, type, status, cursor, limitNum, authorIdFilter, isPublishedBool, undefined, user.handledCategoryIds, user.role, topic);
+        result = await QuestionService.getFilteredQuestions(search, difficulty, category, type, status, cursor, limitNum, authorIdFilter, isPublishedBool, undefined, user.handledCategoryIds, user.role, topic, isCaseStudy);
     }
     else {
         result = await QuestionService.getAllQuestions(cursor, limitNum, authorIdFilter);

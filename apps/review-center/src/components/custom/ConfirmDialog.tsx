@@ -17,7 +17,9 @@ export interface ConfirmDialogProps {
   title: string;
   description: React.ReactNode;
   confirmLabel?: string;
+  confirmText?: string;
   cancelLabel?: string;
+  cancelText?: string;
   variant?: "destructive" | "default";
   icon?: "danger" | "email" | "info";
   isLoading?: boolean;
@@ -29,13 +31,17 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  confirmText,
+  cancelLabel,
+  cancelText,
   variant = "default",
   icon = "info",
   isLoading = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const resolvedConfirmLabel = confirmLabel || confirmText || "Confirm";
+  const resolvedCancelLabel = cancelLabel || cancelText || "Cancel";
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="max-w-md p-6 font-sans">
@@ -72,7 +78,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             className="text-xs font-bold cursor-pointer"
           >
-            {cancelLabel}
+            {resolvedCancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction
             variant={variant === "destructive" ? "destructive" : "default"}
@@ -84,7 +90,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             className="text-xs font-bold gap-1.5 cursor-pointer"
           >
-            {isLoading ? "Processing..." : confirmLabel}
+            {isLoading ? "Processing..." : resolvedConfirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

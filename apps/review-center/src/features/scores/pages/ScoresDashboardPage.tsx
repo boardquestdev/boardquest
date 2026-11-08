@@ -84,8 +84,10 @@ export function ScoresDashboardPage() {
         onOpenChange={(open) => !open && setSubjectToDelete(null)}
         title="Delete Custom Subject"
         description={`Are you sure you want to delete "${subjectToDelete?.name}"? You can only delete custom subjects that have zero recorded assessments.`}
+        confirmLabel="Delete Subject"
         confirmText="Delete Subject"
         variant="destructive"
+        icon="danger"
         isLoading={deleteSubjectMutation.isPending}
         onConfirm={handleConfirmDeleteSubject}
       />
