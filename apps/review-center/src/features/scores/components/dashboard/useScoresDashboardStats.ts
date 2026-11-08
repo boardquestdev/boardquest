@@ -1,13 +1,17 @@
 import { useMemo } from "react";
-import type { Assessment } from "../../types";
+import type { Assessment, MedTechSubjectDetail } from "../../types";
 import { MEDTECH_SUBJECT_DETAILS } from "../../types";
 import type { DashboardAggregateStats, SubjectStatsMap } from "./types";
 
-export function useScoresDashboardStats(assessments: Assessment[]) {
+export function useScoresDashboardStats(
+  assessments: Assessment[],
+  subjects: MedTechSubjectDetail[] = MEDTECH_SUBJECT_DETAILS
+) {
   const subjectStatsMap = useMemo<SubjectStatsMap>(() => {
     const map: SubjectStatsMap = new Map();
 
-    for (const detail of MEDTECH_SUBJECT_DETAILS) {
+    const subjectList = subjects && subjects.length > 0 ? subjects : MEDTECH_SUBJECT_DETAILS;
+    for (const detail of subjectList) {
       map.set(detail.name, {
         count: 0,
         meanSum: 0,
@@ -36,7 +40,7 @@ export function useScoresDashboardStats(assessments: Assessment[]) {
     }
 
     return map;
-  }, [assessments]);
+  }, [assessments, subjects]);
 
   const aggregateStats = useMemo<DashboardAggregateStats>(() => {
     if (assessments.length === 0) {

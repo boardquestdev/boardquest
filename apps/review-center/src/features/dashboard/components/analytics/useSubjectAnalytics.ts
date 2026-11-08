@@ -11,10 +11,14 @@ import type {
   DonutData,
 } from "./analyticsTypes";
 
-export function useSubjectAnalytics(assessments: Assessment[]) {
+export function useSubjectAnalytics(
+  assessments: Assessment[],
+  subjects: MedTechSubjectDetail[] = MEDTECH_SUBJECT_DETAILS
+) {
   // Aggregate stats per MedTech subject
   const subjectStats = useMemo(() => {
-    return MEDTECH_SUBJECT_DETAILS.map((subject: MedTechSubjectDetail): SubjectStat => {
+    const subjectList = subjects && subjects.length > 0 ? subjects : MEDTECH_SUBJECT_DETAILS;
+    return subjectList.map((subject: MedTechSubjectDetail): SubjectStat => {
       const matching = assessments.filter(
         (a) => a.subject.trim().toLowerCase() === subject.name.trim().toLowerCase()
       );
@@ -57,7 +61,7 @@ export function useSubjectAnalytics(assessments: Assessment[]) {
         status,
       };
     });
-  }, [assessments]);
+  }, [assessments, subjects]);
 
   // Overall Cohort Metrics & MTLE Weighted Passing Index
   const overallMetrics = useMemo((): OverallMetrics => {

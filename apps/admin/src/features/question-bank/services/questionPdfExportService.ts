@@ -887,6 +887,11 @@ export function generateQuestionsPdfHtml(options: GenerateQuestionsPdfOptions): 
                 : ""
             }
             ${
+              includeMetadata && q.isCaseStudy
+                ? `<span class="cog-pill" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-weight:700;">CASE STUDY</span>`
+                : ""
+            }
+            ${
               includeMetadata && isMultiSubject
                 ? `<span class="sub-pill">${escapeHtml(subjectName)}</span>`
                 : ""

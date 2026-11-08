@@ -1,31 +1,51 @@
 $ jest
-PASS src/__tests__/rcNotification.test.ts (16.219 s)
-PASS src/__tests__/schedule.test.ts (16.434 s)
-PASS src/__tests__/systemSettings.test.ts (16.433 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts (16.445 s)
-PASS src/__tests__/reviewCenterAuth.test.ts (17.009 s)
-PASS src/__tests__/reviewCenter.test.ts (17.064 s)
-PASS src/__tests__/candidate.test.ts (17.148 s)
-PASS src/__tests__/auth.test.ts (17.249 s)
+PASS src/__tests__/rcNotification.test.ts (9.329 s)
+PASS src/__tests__/systemSettings.test.ts (9.546 s)
+PASS src/__tests__/encodingQuotaRestriction.test.ts (9.734 s)
+PASS src/__tests__/reviewCenter.test.ts (10.052 s)
+PASS src/__tests__/candidate.test.ts (10.008 s)
 PASS src/__tests__/game.test.ts
-PASS src/__tests__/question.test.ts (17.829 s)
-PASS src/__tests__/assessmentRoute.test.ts (17.798 s)
-PASS src/__tests__/assessment.test.ts
+PASS src/__tests__/schedule.test.ts (10.033 s)
 PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/analytics.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/notification.test.ts
+PASS src/__tests__/student.test.ts (10.196 s)
+PASS src/__tests__/auth.test.ts (10.197 s)
 PASS src/__tests__/questionCommentReview.test.ts
-PASS src/__tests__/upload.test.ts
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/student.test.ts (18.803 s)
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/calendar.test.ts
-PASS src/__tests__/user.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts (10.589 s)
+PASS src/__tests__/analytics.test.ts (10.406 s)
+PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/assessment.test.ts
+  ● Console
 
-Test Suites: 23 passed, 23 total
-Tests:       241 passed, 241 total
+    console.warn
+      Assessment notification error: 
+      Invalid `prisma.notification.create()` invocation:
+      
+      
+      Error validating datasource `db`: the URL must start with the protocol `prisma://` or `prisma+postgres://`
+
+    [0m [90m 175 |[39m         assessmentId[33m:[39m assessment[33m.[39mid[33m,[39m
+     [90m 176 |[39m       }[33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     })[33m.[39m[36mcatch[39m((err) [33m=>[39m console[33m.[39mwarn([32m"Assessment notification error:"[39m[33m,[39m err[33m?[39m[33m.[39mmessage))[33m;[39m
+     [90m     |[39m                               [31m[1m^[22m[39m
+     [90m 178 |[39m
+     [90m 179 |[39m     [36mreturn[39m assessment[33m;[39m
+     [90m 180 |[39m   }[0m
+
+      at src/services/review-center/assessment.service.ts:177:31
+
+PASS src/__tests__/calendar.test.ts
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/question.test.ts (10.818 s)
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/user.test.ts
+PASS src/__tests__/reviewCenterSubject.test.ts
+
+Test Suites: 24 passed, 24 total
+Tests:       248 passed, 248 total
 Snapshots:   0 total
-Time:        19.96 s, estimated 22 s
+Time:        13.222 s, estimated 25 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

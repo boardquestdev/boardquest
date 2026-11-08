@@ -1,6 +1,6 @@
 import React from "react";
 import { Label } from "@/components/ui/label";
-import { Check, KeyRound } from "lucide-react";
+import { Check, KeyRound, MessageSquareText } from "lucide-react";
 import { getInitials } from "@/utils/style";
 import type { Question } from "@/types/question";
 
@@ -122,6 +122,19 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">
               Key
             </span>
+          </div>
+        </div>
+      )}
+
+      {/* Question Feedback & Explanation (if provided) */}
+      {Boolean(question.feedback && question.feedback.trim()) && (
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <MessageSquareText size={13} className="text-primary" />
+            <span>Feedback & Rationale</span>
+          </Label>
+          <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 text-foreground text-xs leading-relaxed whitespace-pre-wrap">
+            {question.feedback}
           </div>
         </div>
       )}

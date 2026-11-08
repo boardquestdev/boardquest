@@ -8,6 +8,10 @@ import {
 import { QuestionAnswersSection } from "./QuestionAnswersSection";
 import { IndividualQuestionHeader } from "./IndividualQuestionHeader";
 import { QuestionStemSection } from "./QuestionStemSection";
+import {
+  QuestionCaseStudyToggle,
+  QuestionFeedbackInput,
+} from "./QuestionCaseStudyAndFeedbackSection";
 import { IndividualQuestionActionBar } from "./IndividualQuestionActionBar";
 import { useIndividualQuestionForm } from "./useIndividualQuestionForm";
 
@@ -39,6 +43,10 @@ export function IndividualQuestionForm({
     imageUrl,
     setImageUrl,
     status,
+    isCaseStudy,
+    setIsCaseStudy,
+    feedback,
+    setFeedback,
     mcqChoices,
     mcqChoiceImages,
     mcqCorrectIndex,
@@ -96,7 +104,13 @@ export function IndividualQuestionForm({
             onFormatChange={(fmt) => setFormat(fmt)}
           />
 
-          {/* Section 3: Question Text & Image */}
+          {/* Section 3: Case Study Question Designation & Tag Indicator */}
+          <QuestionCaseStudyToggle
+            isCaseStudy={isCaseStudy}
+            onCaseStudyChange={setIsCaseStudy}
+          />
+
+          {/* Section 4: Question Text & Image */}
           <QuestionStemSection
             questionWording={questionWording}
             setQuestionWording={setQuestionWording}
@@ -104,9 +118,14 @@ export function IndividualQuestionForm({
             setImageUrl={setImageUrl}
             isNotOriginalQuestion={isNotOriginalQuestion}
             onRestoreOriginal={handleRestoreOriginal}
+            placeholder={
+              isCaseStudy
+                ? "Formulate the case study scenario, patient history, clinical/lab findings, and question prompt."
+                : undefined
+            }
           />
 
-          {/* Section 4: Option Specifications & Correct Key Designation */}
+          {/* Section 5: Option Specifications & Correct Key Designation */}
           <QuestionAnswersSection
             format={(format as QuestionFormat) || "MCQ"}
             mcqChoices={mcqChoices}
@@ -122,9 +141,16 @@ export function IndividualQuestionForm({
             saCorrectAnswer={saCorrectAnswer}
             onSaCorrectAnswerChange={setSaCorrectAnswer}
           />
+
+          {/* Section 6: Feedback / Rationale Explanation (Optional) */}
+          <QuestionFeedbackInput
+            feedback={feedback}
+            onFeedbackChange={setFeedback}
+            isCaseStudy={isCaseStudy}
+          />
         </div>
 
-        {/* Section 5: Action Bar */}
+        {/* Section 7: Action Bar */}
         <IndividualQuestionActionBar
           isEditMode={isEditMode}
           status={status}

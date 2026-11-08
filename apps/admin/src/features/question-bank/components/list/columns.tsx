@@ -2,7 +2,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { type ColumnDef } from "@tanstack/react-table";
 import { UserRole, QuestionStatus, type Question } from "@/types/question";
-import { Eye, Trash2, Edit, Tag, Image as ImageIcon } from "lucide-react";
+import { Eye, Trash2, Edit, Tag, Image as ImageIcon, BookOpen } from "lucide-react";
 import { getDifficultyColor, getStatusColor } from "@/utils/style";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 
@@ -94,6 +94,12 @@ export const getQuestionColumns = ({
               <span className="rounded-md bg-muted border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground flex items-center gap-1 truncate max-w-[150px] shrink-0">
                 <Tag size={10} className="text-muted-foreground/60 shrink-0" />
                 <span className="truncate">{topicName}</span>
+              </span>
+            )}
+            {row.original.isCaseStudy && (
+              <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 shrink-0">
+                <BookOpen size={10} className="stroke-[2.5]" />
+                <span>Case Study</span>
               </span>
             )}
             {questionType && (

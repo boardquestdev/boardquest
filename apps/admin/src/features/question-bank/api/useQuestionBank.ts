@@ -9,6 +9,7 @@ export interface QuestionFilters {
     difficulty?: string;
     type?: string;
     status?: string;
+    isCaseStudy?: string | boolean;
     cursor?: string;
     limit?: number | string;
     authorId?: string;

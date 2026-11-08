@@ -9,6 +9,7 @@ interface FastReviewQuestionHeaderProps {
   topicName?: string;
   difficulty?: string;
   displayStatus: string;
+  isCaseStudy?: boolean;
   onBackToTable?: () => void;
 }
 
@@ -18,6 +19,7 @@ export default function FastReviewQuestionHeader({
   topicName,
   difficulty,
   displayStatus,
+  isCaseStudy = false,
   onBackToTable,
 }: FastReviewQuestionHeaderProps) {
   return (
@@ -47,6 +49,12 @@ export default function FastReviewQuestionHeader({
           <span className="rounded-md bg-muted border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground flex items-center gap-1">
             <Tag size={10} className="text-muted-foreground/60" />
             {topicName}
+          </span>
+        )}
+        {isCaseStudy && (
+          <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1">
+            <BookOpen size={11} className="stroke-[2.5]" />
+            <span>Case Study</span>
           </span>
         )}
       </div>

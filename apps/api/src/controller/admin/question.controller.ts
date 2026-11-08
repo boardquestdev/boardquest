@@ -137,6 +137,7 @@ export const getQuestions = asyncHandler(
       authorId,
       isPublished,
       topic,
+      isCaseStudy,
     } = req.query;
 
     const limitNum =
@@ -174,6 +175,7 @@ export const getQuestions = asyncHandler(
       type ||
       status ||
       topic ||
+      isCaseStudy !== undefined ||
       isPublishedBool !== undefined ||
       authorIdFilter
     );
@@ -194,6 +196,7 @@ export const getQuestions = asyncHandler(
         user.handledCategoryIds,
         user.role,
         topic as string,
+        isCaseStudy as string | undefined,
       );
     } else {
       result = await QuestionService.getAllQuestions(

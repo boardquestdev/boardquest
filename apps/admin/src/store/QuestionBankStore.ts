@@ -26,6 +26,8 @@ export interface QuestionBankFilter {
   setSelectedType: (type: string) => void;
   selectedStatus: string;
   setSelectedStatus: (status: string) => void;
+  selectedCaseStudy?: string;
+  setSelectedCaseStudy?: (caseStudy: string) => void;
 }
 
 export const useQuestionBankFilterStore = create<QuestionBankFilter>((set) => ({
@@ -36,6 +38,7 @@ export const useQuestionBankFilterStore = create<QuestionBankFilter>((set) => ({
   selectedDifficulty: "",
   selectedType: "",
   selectedStatus: "ALL",
+  selectedCaseStudy: "ALL",
   setSearch: (search: string) => set({ search }),
   setSelectedCategory: (selectedCategory: string) =>
     set({ selectedCategory, selectedSubject: selectedCategory, selectedTopic: "" }),
@@ -46,6 +49,7 @@ export const useQuestionBankFilterStore = create<QuestionBankFilter>((set) => ({
     set({ selectedDifficulty }),
   setSelectedType: (selectedType: string) => set({ selectedType }),
   setSelectedStatus: (selectedStatus: string) => set({ selectedStatus }),
+  setSelectedCaseStudy: (selectedCaseStudy: string) => set({ selectedCaseStudy }),
 }));
 
 export const useQuestionBankStore = create<QuestionBankStore>((set) => ({
@@ -76,6 +80,12 @@ interface QuestionFormStore {
 
   status: string;
   setStatus: (status: string) => void;
+
+  isCaseStudy: boolean;
+  setIsCaseStudy: (isCaseStudy: boolean) => void;
+
+  feedback: string;
+  setFeedback: (feedback: string) => void;
 }
 
 export const useQuestionFormStore = create<QuestionFormStore>((set) => ({
@@ -99,6 +109,10 @@ export const useQuestionFormStore = create<QuestionFormStore>((set) => ({
   setQuestionWording: (questionWording: string) => set({ questionWording }),
   status: "",
   setStatus: (status: string) => set({ status }),
+  isCaseStudy: false,
+  setIsCaseStudy: (isCaseStudy: boolean) => set({ isCaseStudy }),
+  feedback: "",
+  setFeedback: (feedback: string) => set({ feedback }),
 }));
 
 interface MCQFormStore {

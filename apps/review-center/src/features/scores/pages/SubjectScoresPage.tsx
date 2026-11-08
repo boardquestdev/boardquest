@@ -6,8 +6,9 @@ import {
   useDeleteAssessment,
   useEmailGradeReports,
 } from "../api/useAssessments";
+import { useReviewCenterSubjects } from "../api/useSubjects";
 import { useActiveSchoolYear } from "@/context/SchoolYearContext";
-import { getSubjectBySlug } from "../types";
+import { getSubjectBySlug, MEDTECH_SUBJECT_DETAILS } from "../types";
 import type { MedTechSubject, Assessment } from "../types";
 import {
   SubjectPageHeader,
@@ -22,7 +23,12 @@ export function SubjectScoresPage() {
   const { subjectSlug } = useParams<{ subjectSlug: string }>();
   const navigate = useNavigate();
 
-  const subjectDetail = getSubjectBySlug(subjectSlug);
+  const { data: subjectsData } = useReviewCenterSubjects();
+  const subjects = useMemo(() => {
+    return subjectsData?.subjects || MEDTECH_SUBJECT_DETAILS;
+  }, [subjectsData]);
+
+  const subjectDetail = getSubjectBySlug(subjectSlug, subjects);
   const currentSubjectName: MedTechSubject =
     subjectDetail?.name || "Clinical Chemistry";
 
@@ -141,6 +147,7 @@ export function SubjectScoresPage() {
         currentSubjectName={currentSubjectName}
         subjectDetail={subjectDetail}
         selectedSchoolYear={selectedSchoolYear}
+        subjects={subjects}
         onBack={() => navigate(`/scores?sy=${selectedSchoolYear}`)}
         onCreateOpen={() => setIsCreateOpen(true)}
         onSubjectChange={(slug) =>

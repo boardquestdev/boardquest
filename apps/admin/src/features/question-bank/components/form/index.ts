@@ -2,6 +2,7 @@ export * from "./AddQuestionHeader";
 export * from "./QuestionMetaFields";
 export * from "./QuestionFormatSelector";
 export * from "./QuestionAnswersSection";
+export * from "./QuestionCaseStudyAndFeedbackSection";
 export * from "./IndividualQuestionHeader";
 export * from "./QuestionStemSection";
 export * from "./IndividualQuestionActionBar";

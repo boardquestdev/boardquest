@@ -26,6 +26,7 @@ import {
   AlertTriangle,
   Eye,
   Edit,
+  BookOpen,
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
@@ -410,6 +411,12 @@ export default function ReviewQuestionsTable({
                               className="text-muted-foreground/60 shrink-0"
                             />
                             <span className="truncate">{topicName}</span>
+                          </span>
+                        )}
+                        {question.isCaseStudy && (
+                          <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 shrink-0">
+                            <BookOpen size={10} className="stroke-[2.5]" />
+                            <span>Case Study</span>
                           </span>
                         )}
                         {question.type && (

@@ -101,9 +101,11 @@ export default function ExtractedQuestionDetailPanel({
             type={currentType}
             difficulty={currentDifficulty}
             topic={currentTopic}
+            isCaseStudy={Boolean(question.isCaseStudy)}
             onTypeChange={onTypeChange}
             onDifficultyChange={(val) => onFieldChange("difficulty", val)}
             onTopicChange={(val) => onFieldChange("topic", val)}
+            onCaseStudyChange={(val) => onFieldChange("isCaseStudy", val)}
           />
 
           {/* 3. Choices & Answer Key Configuration */}

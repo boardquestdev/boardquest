@@ -49,6 +49,7 @@ export default function FastReviewQuestionCard({
         topicName={topicName}
         difficulty={question.difficulty}
         displayStatus={displayStatus}
+        isCaseStudy={question.isCaseStudy}
         onBackToTable={onBackToTable}
       />
 

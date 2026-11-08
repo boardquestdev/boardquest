@@ -30,6 +30,7 @@ export default function MyQuestions() {
     selectedType,
     selectedStatus,
     setSelectedStatus,
+    selectedCaseStudy,
   } = useQuestionBankFilterStore();
 
   const {
@@ -117,6 +118,12 @@ export default function MyQuestions() {
     type: selectedType,
     status:
       selectedStatus === "ALL" || !selectedStatus ? undefined : selectedStatus,
+    isCaseStudy:
+      selectedCaseStudy === "YES"
+        ? "true"
+        : selectedCaseStudy === "NO"
+          ? "false"
+          : undefined,
     authorId: currentUserId,
   };
 

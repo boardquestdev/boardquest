@@ -1,6 +1,10 @@
 import { AssessmentService } from "../services/review-center/assessment.service";
 import { ApiError } from "../utils/apiError";
 
+jest.mock("../services/admin/notification.service", () => ({
+  createNotification: jest.fn().mockResolvedValue({ id: "mock_notif" }),
+}));
+
 describe("AssessmentService unit & isolation tests", () => {
   let service: AssessmentService;
   let mockDb: any;

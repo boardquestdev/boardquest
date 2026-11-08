@@ -6,6 +6,7 @@ export interface ExtractedQuestionItem {
   difficulty?: "EASY" | "MEDIUM" | "HARD" | string;
   type?: "MCQ" | "TRUE_FALSE" | "SHORT_ANSWER" | string;
   feedback?: string;
+  isCaseStudy?: boolean;
   categoryId?: string;
 }
 

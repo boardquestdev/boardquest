@@ -23,7 +23,7 @@ export const reviewCenterNavItem: NavItemProps[] = [
         icon: "Users",
       },
       {
-        title: "Scores & Grades",
+        title: "Subjects",
         path: "/scores",
         icon: "Award",
       },

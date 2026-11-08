@@ -6,6 +6,7 @@ import { apiLimiter } from "./middleware/rateLimit.middleware";
 import { ensureSuperAdminExists } from "./services/admin/bootstrap.service";
 import { startQueue, stopQueue } from "./services/queue.service";
 
+// Initialize express application
 const app = express();
 
 // Trust reverse proxy (Render, Cloudflare, Heroku, etc.)

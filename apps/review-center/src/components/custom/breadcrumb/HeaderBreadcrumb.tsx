@@ -56,7 +56,10 @@ export function HeaderBreadcrumb() {
               ? "Scores & Roster"
               : /^\d{4}-\d{4}$/.test(value)
                 ? `S.Y. ${value}`
-                : decodeURIComponent(value));
+                : decodeURIComponent(value)
+                    .split("-")
+                    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                    .join(" "));
 
           return (
             <React.Fragment key={to}>

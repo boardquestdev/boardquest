@@ -1,5 +1,5 @@
 import React from "react";
-import { Brain, Tag } from "lucide-react";
+import { Brain, Tag, BookOpen } from "lucide-react";
 import { getDifficultyColor } from "@/utils/style";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 
@@ -8,6 +8,7 @@ interface QuestionMetaStripProps {
   difficulty: string;
   topic?: string | null;
   cognitiveLevel?: string | null;
+  isCaseStudy?: boolean;
 }
 
 export function QuestionMetaStrip({
@@ -15,6 +16,7 @@ export function QuestionMetaStrip({
   difficulty,
   topic,
   cognitiveLevel,
+  isCaseStudy = false,
 }: QuestionMetaStripProps) {
   const cognitiveInfo = getCognitiveLevelMapping(difficulty);
   const displayCognitiveLevel = cognitiveLevel || cognitiveInfo.label;
@@ -74,6 +76,18 @@ export function QuestionMetaStrip({
           {topic || "General"}
         </span>
       </div>
+
+      {isCaseStudy && (
+        <>
+          <div className="h-3 w-px bg-border" />
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 shrink-0">
+              <BookOpen size={11} className="stroke-[2.5]" />
+              <span>Case Study</span>
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

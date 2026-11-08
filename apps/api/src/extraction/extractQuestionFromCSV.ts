@@ -31,6 +31,11 @@ export const QuestionImportRowSchema = z.object({
     return s || "MCQ";
   }, z.nativeEnum(QuestionType)),
   feedback: z.string().optional().default(""),
+  isCaseStudy: z.preprocess((val) => {
+    if (typeof val === "boolean") return val;
+    const s = String(val).toLowerCase().trim();
+    return s === "true" || s === "yes" || s === "1";
+  }, z.boolean().optional().default(false)),
 });
 
 export function extractQuestionsFromCSV(csvText: string): any[] {
@@ -72,6 +77,8 @@ export function extractQuestionsFromCSV(csvText: string): any[] {
       difficulty: getColVal(parsedLine, ["difficulty", "level"]),
       cognitiveLevel: getColVal(parsedLine, ["cognitivelevel", "cognitive_level", "cognitive"]),
       type: getColVal(parsedLine, ["type", "questiontype"]),
+      feedback: getColVal(parsedLine, ["feedback", "rationale", "explanation"]),
+      isCaseStudy: getColVal(parsedLine, ["iscasestudy", "casestudy", "case_study", "case study", "scenario"]),
     };
 
     // If the question is completely empty, skip it quietly

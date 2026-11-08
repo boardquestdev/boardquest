@@ -10,6 +10,7 @@ import {
   Tag,
   Check,
   ChevronDown,
+  BookOpen,
 } from "lucide-react";
 import { useQuestionBankFilterStore } from "@/store/QuestionBankStore";
 import { useTopics } from "../api/useTopics";
@@ -58,6 +59,8 @@ export function QuestionFilter({
     setSelectedType,
     selectedStatus,
     setSelectedStatus,
+    selectedCaseStudy = "ALL",
+    setSelectedCaseStudy,
   } = useQuestionBankFilterStore();
 
   const { data: rawTopics = [], isLoading: isTopicsLoading } =
@@ -83,6 +86,7 @@ export function QuestionFilter({
   const [tempTopic, setTempTopic] = useState(selectedTopic);
   const [tempDifficulty, setTempDifficulty] = useState(selectedDifficulty);
   const [tempType, setTempType] = useState(selectedType);
+  const [tempCaseStudy, setTempCaseStudy] = useState(selectedCaseStudy || "ALL");
 
   // Search inside Topic dropdown
   const [isTopicOpen, setIsTopicOpen] = useState(false);
@@ -94,8 +98,9 @@ export function QuestionFilter({
       setTempTopic(selectedTopic);
       setTempDifficulty(selectedDifficulty);
       setTempType(selectedType);
+      setTempCaseStudy(selectedCaseStudy || "ALL");
     }
-  }, [isOpen, selectedTopic, selectedDifficulty, selectedType]);
+  }, [isOpen, selectedTopic, selectedDifficulty, selectedType, selectedCaseStudy]);
 
   // Reset topic search query when topic dropdown closes
   useEffect(() => {
@@ -121,12 +126,14 @@ export function QuestionFilter({
     selectedTopic,
     selectedDifficulty,
     selectedType,
+    selectedCaseStudy !== "ALL" ? selectedCaseStudy : "",
   ].filter(Boolean).length;
 
   const handleApply = () => {
     setSelectedTopic(tempTopic);
     setSelectedDifficulty(tempDifficulty);
     setSelectedType(tempType);
+    setSelectedCaseStudy?.(tempCaseStudy);
     setIsTopicOpen(false);
     setTopicSearch("");
     setIsOpen(false);
@@ -136,9 +143,11 @@ export function QuestionFilter({
     setTempTopic("");
     setTempDifficulty("");
     setTempType("");
+    setTempCaseStudy("ALL");
     setSelectedTopic("");
     setSelectedDifficulty("");
     setSelectedType("");
+    setSelectedCaseStudy?.("ALL");
     setIsTopicOpen(false);
     setTopicSearch("");
     setIsOpen(false);
@@ -149,10 +158,12 @@ export function QuestionFilter({
     setTempTopic("");
     setTempDifficulty("");
     setTempType("");
+    setTempCaseStudy("ALL");
     setSelectedTopic("");
     setSelectedDifficulty("");
     setSelectedType("");
     setSelectedStatus("ALL");
+    setSelectedCaseStudy?.("ALL");
     setIsTopicOpen(false);
     setTopicSearch("");
   };
@@ -458,6 +469,29 @@ export function QuestionFilter({
                     <SelectItem value="MCQ">Multiple Choice</SelectItem>
                     <SelectItem value="TRUE_FALSE">True / False</SelectItem>
                     <SelectItem value="SHORT_ANSWER">Short Answer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Case Study Tag Filter */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground block">
+                  Question Format / Style
+                </Label>
+                <Select
+                  value={tempCaseStudy || "ALL"}
+                  onValueChange={(val) => setTempCaseStudy(val)}
+                >
+                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <BookOpen className="size-3.5 text-muted-foreground shrink-0" />
+                      <SelectValue placeholder="All Questions" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent position="popper" className="z-70 rounded-xl">
+                    <SelectItem value="ALL">All Questions</SelectItem>
+                    <SelectItem value="YES">Case Study Questions Only</SelectItem>
+                    <SelectItem value="NO">Standard Questions Only</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

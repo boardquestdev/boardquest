@@ -89,7 +89,7 @@ export function CoreSubjectsTable({
     {
       key: "pending" as SubjectFilterType,
       label: "Pending Data",
-      count: 6 - overallMetrics.scoredCount,
+      count: Math.max(0, subjectStats.length - overallMetrics.scoredCount),
     },
   ];
 
@@ -100,10 +100,10 @@ export function CoreSubjectsTable({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <CardTitle className="text-base font-black text-foreground tracking-tight flex items-center gap-2">
-              <span>PRC MTLE Core Subjects Hub</span>
+              <span>Curriculum & Board Subjects Hub</span>
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
-              Overview of candidate passing rates, score distributions, and assessments across all 6 core disciplines
+              Overview of candidate passing rates, score distributions, and assessments across all {subjectStats.length} curriculum disciplines
             </CardDescription>
           </div>
 

@@ -5,10 +5,13 @@ import {
   CheckCircle2,
   AlertTriangle,
   Clock,
+  Sparkles,
+  Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableHeader,
@@ -18,7 +21,10 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { MEDTECH_SUBJECT_DETAILS } from "../../types";
+import {
+  MEDTECH_SUBJECT_DETAILS,
+  type MedTechSubjectDetail,
+} from "../../types";
 import {
   SUBJECT_ICONS,
   SUBJECT_THEMES,
@@ -30,11 +36,15 @@ import {
 interface SubjectListViewProps {
   subjectStatsMap: SubjectStatsMap;
   selectedSchoolYear?: string;
+  subjects?: MedTechSubjectDetail[];
+  onDeleteSubject?: (subjectId: string, subjectName: string) => void;
 }
 
 export function SubjectListView({
   subjectStatsMap,
   selectedSchoolYear,
+  subjects = MEDTECH_SUBJECT_DETAILS,
+  onDeleteSubject,
 }: SubjectListViewProps) {
   const navigate = useNavigate();
 
@@ -56,11 +66,16 @@ export function SubjectListView({
               <TableHead className="py-3.5 px-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 Status
               </TableHead>
+              {onDeleteSubject && (
+                <TableHead className="py-3.5 px-3 text-right text-xs font-bold text-muted-foreground uppercase tracking-wider w-16">
+                  Actions
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
 
           <TableBody className="divide-y divide-border/60">
-            {MEDTECH_SUBJECT_DETAILS.map((subject) => {
+            {subjects.map((subject) => {
               const Icon = SUBJECT_ICONS[subject.slug] || FlaskConical;
               const stats = subjectStatsMap.get(subject.name);
               const metrics = getSubjectMetrics(stats);
@@ -101,10 +116,42 @@ export function SubjectListView({
                           <span className="font-bold text-foreground group-hover:text-primary text-sm tracking-tight truncate transition-colors">
                             {subject.name}
                           </span>
-                        
-                          
+
+                          {subject.code && (
+                            <Badge
+                              variant="secondary"
+                              className="font-mono text-[10px] uppercase px-1.5 py-0"
+                            >
+                              {subject.code}
+                            </Badge>
+                          )}
+
+                          {subject.isCustom && (
+                            <Badge
+                              variant="outline"
+                              className="gap-1 text-[10px] font-bold bg-primary/10 text-primary border-primary/20 px-1.5 py-0"
+                            >
+                              <Sparkles className="size-2.5" />
+                              <span>Custom</span>
+                            </Badge>
+                          )}
+
+                          {subject.weightPercent > 0 ? (
+                            <span className="text-[10px] font-semibold text-muted-foreground">
+                              ({subject.weightPercent}% weight)
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-medium text-muted-foreground">
+                              (Refresher / Institutional)
+                            </span>
+                          )}
                         </div>
-                      
+
+                        {subject.description && (
+                          <p className="text-[11px] text-muted-foreground truncate max-w-sm sm:max-w-md">
+                            {subject.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </TableCell>
@@ -150,7 +197,7 @@ export function SubjectListView({
                     )}
                   </TableCell>
 
-                  {/* Column 4: Cohort Mean */}
+                  {/* Column 3: Cohort Mean */}
                   <TableCell className="py-4 px-4 hidden lg:table-cell">
                     <div className="space-y-0.5">
                       <span className="font-bold text-foreground block text-xs">
@@ -164,7 +211,7 @@ export function SubjectListView({
                     </div>
                   </TableCell>
 
-                  {/* Column 5: Status Badge */}
+                  {/* Column 4: Status Badge */}
                   <TableCell className="py-4 px-4">
                     {hasData ? (
                       isPassing ? (
@@ -194,6 +241,26 @@ export function SubjectListView({
                       </Badge>
                     )}
                   </TableCell>
+
+                  {/* Column 5: Optional Actions */}
+                  {onDeleteSubject && (
+                    <TableCell className="py-4 px-3 text-right">
+                      {subject.isCustom && subject.id && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteSubject(subject.id!, subject.name);
+                          }}
+                          title={`Delete ${subject.name}`}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}

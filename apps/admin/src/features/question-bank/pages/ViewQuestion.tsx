@@ -82,6 +82,7 @@ export default function ViewQuestion() {
             format={question.type}
             difficulty={question.difficulty}
             topic={question.topic}
+            isCaseStudy={question.isCaseStudy}
           />
 
           {/* Body Section */}

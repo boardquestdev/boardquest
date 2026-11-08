@@ -237,10 +237,7 @@ export default function BadgeIdentitySection({
             htmlFor="xp"
             className="text-xs font-bold text-foreground flex items-center justify-between"
           >
-            <span>XP Milestone Reward</span>
-            <span className="text-primary font-bold">
-              +{formData.xp || 100} XP
-            </span>
+            XP Milestone Reward
           </Label>
           <Input
             id="xp"

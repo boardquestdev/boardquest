@@ -20,6 +20,7 @@ export default function SharedLibrary() {
     selectedTopic,
     selectedDifficulty,
     selectedType,
+    selectedCaseStudy,
   } = useQuestionBankFilterStore();
 
   const {
@@ -42,6 +43,12 @@ export default function SharedLibrary() {
     difficulty: selectedDifficulty,
     type: selectedType,
     status: "APPROVED",
+    isCaseStudy:
+      selectedCaseStudy === "YES"
+        ? "true"
+        : selectedCaseStudy === "NO"
+          ? "false"
+          : undefined,
   };
 
   return (

@@ -24,6 +24,7 @@ interface QuestionInputProps {
   setQuestionWording: (value: string) => void;
   imageUrl?: string;
   setImageUrl?: (value: string) => void;
+  placeholder?: string;
 }
 
 function QuestionInput({
@@ -31,6 +32,7 @@ function QuestionInput({
   setQuestionWording,
   imageUrl = "",
   setImageUrl,
+  placeholder = "Formulate the complete problem statement or testing prompt.",
 }: QuestionInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -157,7 +159,7 @@ function QuestionInput({
       >
         <Textarea
           rows={2}
-          placeholder="Formulate the complete problem statement or testing prompt."
+          placeholder={placeholder}
           value={questionWording}
           onChange={(e) => setQuestionWording(e.target.value)}
           className="w-full p-2.5 px-3 text-xs bg-muted/40 border border-border rounded-lg focus:bg-background focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary text-foreground placeholder:text-muted-foreground transition-all duration-150 resize-y leading-normal min-h-[64px]"

@@ -63,4 +63,5 @@ export interface Question {
   status: QuestionStatus;
   createdAt: string;
   feedback?: string;
+  isCaseStudy?: boolean;
 }

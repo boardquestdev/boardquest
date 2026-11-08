@@ -1,5 +1,5 @@
 import React from "react";
-import { Tag, MessageSquare } from "lucide-react";
+import { Tag, MessageSquare, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getStatusColor } from "@/utils/style";
 import type { Question } from "@/types/question";
@@ -27,6 +27,12 @@ export function QuestionCardHeader({
           <Tag size={12} />
           {question.category?.name || "Subject Category"}
         </span>
+        {question.isCaseStudy && (
+          <span className="rounded-md bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 tracking-wide border border-amber-500/35 flex items-center gap-1">
+            <BookOpen size={12} className="stroke-[2.5]" />
+            Case Study
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-2">

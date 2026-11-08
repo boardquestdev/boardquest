@@ -1,5 +1,6 @@
 import React from "react";
 import { useAssessments } from "@/features/scores/api/useAssessments";
+import { useReviewCenterSubjects } from "@/features/scores/api/useSubjects";
 import { useActiveSchoolYear } from "@/context/SchoolYearContext";
 import {
   useSubjectAnalytics,
@@ -11,14 +12,16 @@ import {
 export function SubjectPassRateAnalytics() {
   const { activeSchoolYear } = useActiveSchoolYear();
 
+  const { data: subjectsData } = useReviewCenterSubjects();
   const { data: assessmentsData } = useAssessments({
     schoolYear: activeSchoolYear,
   });
 
   const assessments = assessmentsData?.assessments || [];
+  const subjects = subjectsData?.subjects;
 
   const { subjectStats, overallMetrics, chartData, donutData } =
-    useSubjectAnalytics(assessments);
+    useSubjectAnalytics(assessments, subjects);
 
   return (
     <div className="w-full space-y-6 font-sans">

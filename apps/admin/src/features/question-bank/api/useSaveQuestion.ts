@@ -14,6 +14,8 @@ export interface SaveQuestionPayload {
   correctAnswer: string;
   choices: string[];
   choiceImages?: string[];
+  isCaseStudy?: boolean;
+  feedback?: string;
 }
 
 export function useCreateQuestion() {

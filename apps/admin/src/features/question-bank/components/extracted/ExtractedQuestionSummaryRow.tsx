@@ -1,6 +1,6 @@
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, ChevronDown, ChevronUp, Tag } from "lucide-react";
+import { Pencil, Trash2, ChevronDown, ChevronUp, Tag, BookOpen } from "lucide-react";
 import { getDifficultyColor } from "@/utils/style";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 import type { ExtractedQuestionItem } from "./extractedTypes";
@@ -57,6 +57,12 @@ export default function ExtractedQuestionSummaryRow({
             >
               {question.question || "Untitled Question"}
             </span>
+            {question.isCaseStudy && (
+              <span className="shrink-0 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 bg-amber-500/15 border border-amber-500/35 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                <BookOpen size={10} className="stroke-[2.5]" />
+                Case Study
+              </span>
+            )}
             {isDuplicate && (
               <span className="shrink-0 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded-full inline-flex items-center gap-1">
                 Duplicate (Skipped)

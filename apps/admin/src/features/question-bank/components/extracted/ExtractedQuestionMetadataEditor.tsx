@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -7,25 +8,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Brain } from "lucide-react";
+import { Brain, BookOpen } from "lucide-react";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 
 interface ExtractedQuestionMetadataEditorProps {
   type: string;
   difficulty: string;
   topic: string;
+  isCaseStudy?: boolean;
   onTypeChange: (newType: string) => void;
   onDifficultyChange: (newDifficulty: string) => void;
   onTopicChange: (newTopic: string) => void;
+  onCaseStudyChange?: (val: boolean) => void;
 }
 
 export default function ExtractedQuestionMetadataEditor({
   type,
   difficulty,
   topic,
+  isCaseStudy = false,
   onTypeChange,
   onDifficultyChange,
   onTopicChange,
+  onCaseStudyChange,
 }: ExtractedQuestionMetadataEditorProps) {
   const cognitiveInfo = getCognitiveLevelMapping(difficulty || "EASY");
 
@@ -94,6 +99,40 @@ export default function ExtractedQuestionMetadataEditor({
           />
         </div>
       </div>
+
+      {/* Case Study Checkbox & Indicator */}
+      {onCaseStudyChange && (
+        <div
+          className={`flex items-center justify-between p-2.5 px-3 rounded-lg border transition-all ${
+            isCaseStudy
+              ? "bg-amber-500/10 border-amber-500/30"
+              : "bg-muted/20 border-border/70"
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <Checkbox
+              id={`extracted-case-study-${topic}`}
+              checked={isCaseStudy}
+              onCheckedChange={(checked) => onCaseStudyChange(Boolean(checked))}
+              className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+            />
+            <Label
+              htmlFor={`extracted-case-study-${topic}`}
+              className="text-xs font-bold text-foreground cursor-pointer select-none"
+            >
+              Case Study Question
+            </Label>
+          </div>
+          {isCaseStudy ? (
+            <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1">
+              <BookOpen size={10} className="stroke-[2.5]" />
+              <span>TAGGED AS CASE STUDY</span>
+            </span>
+          ) : (
+            <span className="text-[10px] text-muted-foreground">Standard Question</span>
+          )}
+        </div>
+      )}
 
       {/* Dynamic Cognitive Level & Focus Guidance Banner tied to Difficulty */}
       <div

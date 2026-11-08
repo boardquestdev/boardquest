@@ -20,9 +20,11 @@ import {
 import { toast } from "sonner";
 import { Loader2, Plus, Sparkles, Tag, BookOpen, Calendar, Award } from "lucide-react";
 import { useCreateAssessment } from "../api/useAssessments";
-import { MEDTECH_SUBJECTS } from "../types";
+import { useReviewCenterSubjects } from "../api/useSubjects";
+import { MEDTECH_SUBJECTS, MEDTECH_SUBJECT_DETAILS } from "../types";
 import type { MedTechSubject } from "../types";
 import { LabelCombobox } from "./LabelCombobox";
+import { AddSubjectModal } from "./AddSubjectModal";
 
 interface CreateAssessmentModalProps {
   open: boolean;
@@ -61,6 +63,12 @@ export function CreateAssessmentModal({
   const [assessmentDate, setAssessmentDate] = useState(
     new Date().toISOString().split("T")[0]
   );
+  const [isAddSubjectOpen, setIsAddSubjectOpen] = useState(false);
+
+  const { data: subjectsData } = useReviewCenterSubjects();
+  const availableSubjects = useMemo(() => {
+    return subjectsData?.subjects || MEDTECH_SUBJECT_DETAILS;
+  }, [subjectsData]);
 
   // Keep schoolYear & subject in sync with the active filter on open
   useEffect(() => {
@@ -125,6 +133,7 @@ export function CreateAssessmentModal({
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -159,20 +168,41 @@ export function CreateAssessmentModal({
             />
           </div>
 
-          {/* Subject (Strict MedTech) */}
+          {/* Subject (Standard MTLE + Custom Review Center Subjects) */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <BookOpen className="size-3.5" />
-              <span>Medical Technology Subject</span>
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <BookOpen className="size-3.5" />
+                <span>Subject / Discipline <span className="text-destructive">*</span></span>
+              </Label>
+              <button
+                type="button"
+                onClick={() => setIsAddSubjectOpen(true)}
+                className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="size-3" />
+                <span>Add Subject</span>
+              </button>
+            </div>
             <Select value={subject} onValueChange={(val) => setSubject(val as MedTechSubject)}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select MedTech Subject" />
+                <SelectValue placeholder="Select Subject" />
               </SelectTrigger>
               <SelectContent>
-                {MEDTECH_SUBJECTS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                {availableSubjects.map((s) => (
+                  <SelectItem key={s.slug || s.name} value={s.name}>
+                    <div className="flex items-center justify-between gap-3 w-full">
+                      <span>{s.name}</span>
+                      {s.isCustom ? (
+                        <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.2 rounded">
+                          Custom
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          {s.weightPercent}%
+                        </span>
+                      )}
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -287,5 +317,12 @@ export function CreateAssessmentModal({
         </form>
       </DialogContent>
     </Dialog>
+
+    <AddSubjectModal
+      open={isAddSubjectOpen}
+      onOpenChange={setIsAddSubjectOpen}
+      onCreated={(name) => setSubject(name)}
+    />
+    </>
   );
 }

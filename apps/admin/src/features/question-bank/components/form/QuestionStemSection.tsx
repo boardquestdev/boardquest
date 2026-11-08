@@ -9,6 +9,7 @@ interface QuestionStemSectionProps {
   setImageUrl: (val: string) => void;
   isNotOriginalQuestion: boolean;
   onRestoreOriginal: () => void;
+  placeholder?: string;
 }
 
 export function QuestionStemSection({
@@ -18,6 +19,7 @@ export function QuestionStemSection({
   setImageUrl,
   isNotOriginalQuestion,
   onRestoreOriginal,
+  placeholder,
 }: QuestionStemSectionProps) {
   return (
     <div className="flex flex-col gap-1">
@@ -43,6 +45,7 @@ export function QuestionStemSection({
         setQuestionWording={setQuestionWording}
         imageUrl={imageUrl}
         setImageUrl={setImageUrl}
+        placeholder={placeholder}
       />
     </div>
   );

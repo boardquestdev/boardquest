@@ -133,6 +133,7 @@ model Question {
   cognitiveLevel CognitiveLevel @default(LOTS)
 
   type QuestionType
+  isCaseStudy   Boolean  @default(false)
 
   author   AdminUser @relation("QuestionAuthor", fields: [authorId], references: [id])
   authorId String    @db.ObjectId
@@ -252,6 +253,7 @@ model ReviewCenter {
   schoolYears     ReviewCenterSchoolYear[]
   assessments     ReviewCenterAssessment[]
   scores          ReviewCenterScore[]
+  subjects        ReviewCenterSubject[]
 }
 
 model ReviewCenterRepresentativeUser {
@@ -374,6 +376,26 @@ model ReviewCenterScore {
   updatedAt      DateTime               @updatedAt
 
   @@unique([assessmentId, candidateId])
+}
+
+model ReviewCenterSubject {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  reviewCenterId String?       @db.ObjectId
+  reviewCenter   ReviewCenter? @relation(fields: [reviewCenterId], references: [id], onDelete: SetNull)
+  companyName    String
+  name           String
+  code           String?
+  slug           String
+  description    String?
+  weightPercent  Float?        @default(0)
+  themeColor     String?
+  isCustom       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([companyName, name])
+  @@index([companyName])
+  @@index([reviewCenterId])
 }
 
 // [ User Schema ]

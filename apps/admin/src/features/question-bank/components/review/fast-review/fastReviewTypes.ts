@@ -19,6 +19,7 @@ export interface QuestionDisplayData {
   choicesList: any[];
   correctAnswer: string;
   rationale: string;
+  isCaseStudy?: boolean;
   displayStatus: string;
   commentsCount: number;
 }
@@ -44,7 +45,8 @@ export function extractQuestionDisplayData(
       : [];
 
   const correctAnswer = qAny.correctAnswer || qAny.answer || "";
-  const rationale = qAny.explanation || qAny.rationale || "";
+  const rationale = qAny.explanation || qAny.rationale || qAny.feedback || "";
+  const isCaseStudy = Boolean(qAny.isCaseStudy);
 
   const commentsCount =
     qAny?._count?.comments ??
@@ -68,6 +70,7 @@ export function extractQuestionDisplayData(
     choicesList,
     correctAnswer,
     rationale,
+    isCaseStudy,
     displayStatus,
     commentsCount,
   };

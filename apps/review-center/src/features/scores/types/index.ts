@@ -7,9 +7,9 @@ export const MEDTECH_SUBJECTS = [
   "Histopathology and Medtech Laws",
 ] as const;
 
-export type MedTechSubject = (typeof MEDTECH_SUBJECTS)[number];
+export type MedTechSubject = (typeof MEDTECH_SUBJECTS)[number] | (string & {});
 
-export const MEDTECH_SUBJECT_WEIGHTS: Record<MedTechSubject, number> = {
+export const MEDTECH_SUBJECT_WEIGHTS: Record<string, number> = {
   "Clinical Chemistry": 0.20,
   "Microbiology & Parasitology": 0.20,
   "Hematology": 0.20,
@@ -19,12 +19,15 @@ export const MEDTECH_SUBJECT_WEIGHTS: Record<MedTechSubject, number> = {
 };
 
 export interface MedTechSubjectDetail {
-  name: MedTechSubject;
+  id?: string;
+  name: string;
   slug: string;
   weightPercent: number;
   description: string;
   code: string;
   themeColor: string;
+  isCustom?: boolean;
+  assessmentCount?: number;
 }
 
 export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
@@ -35,6 +38,7 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "Analytic methods, toxicology, organ function panels & clinical enzymology.",
     code: "CC",
     themeColor: "from-blue-500/10 to-indigo-500/10 text-blue-600 border-blue-200 dark:border-blue-800",
+    isCustom: false,
   },
   {
     name: "Microbiology & Parasitology",
@@ -43,6 +47,7 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "Bacteriology, virology, mycology, parasitology & antimicrobial susceptibility.",
     code: "MICRO",
     themeColor: "from-emerald-500/10 to-teal-500/10 text-emerald-600 border-emerald-200 dark:border-emerald-800",
+    isCustom: false,
   },
   {
     name: "Hematology",
@@ -51,6 +56,7 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "RBC & WBC morphology, coagulopathies, hemostasis, automated counters & bone marrow.",
     code: "HEMA",
     themeColor: "from-rose-500/10 to-red-500/10 text-rose-600 border-rose-200 dark:border-rose-800",
+    isCustom: false,
   },
   {
     name: "Immunology & Serology and Immunohematology",
@@ -59,6 +65,7 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "Serological assays, blood banking, ABO/Rh typing, compatibility testing & immunology.",
     code: "IS-IH",
     themeColor: "from-violet-500/10 to-purple-500/10 text-violet-600 border-violet-200 dark:border-violet-800",
+    isCustom: false,
   },
   {
     name: "Clinical Microscopy & Parasitology",
@@ -67,6 +74,7 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "Urinalysis, body fluids analysis, stool examination & microscopic sediments.",
     code: "CM",
     themeColor: "from-amber-500/10 to-orange-500/10 text-amber-600 border-amber-200 dark:border-amber-800",
+    isCustom: false,
   },
   {
     name: "Histopathology and Medtech Laws",
@@ -75,14 +83,46 @@ export const MEDTECH_SUBJECT_DETAILS: MedTechSubjectDetail[] = [
     description: "Tissue processing, staining techniques, Bioethics, RA 5527 & MedTech board jurisprudence.",
     code: "HISTO-LAW",
     themeColor: "from-cyan-500/10 to-sky-500/10 text-cyan-600 border-cyan-200 dark:border-cyan-800",
+    isCustom: false,
   },
 ];
 
-export function getSubjectBySlug(slug?: string): MedTechSubjectDetail | undefined {
+export function getSubjectBySlug(
+  slug?: string,
+  allSubjects?: MedTechSubjectDetail[]
+): MedTechSubjectDetail | undefined {
   if (!slug) return undefined;
-  return MEDTECH_SUBJECT_DETAILS.find(
-    (s) => s.slug === slug || s.name.toLowerCase().replace(/[^a-z0-9]/g, "-") === slug
+  const list = allSubjects && allSubjects.length > 0 ? allSubjects : MEDTECH_SUBJECT_DETAILS;
+  const found = list.find(
+    (s) =>
+      s.slug === slug ||
+      s.name.toLowerCase().replace(/[^a-z0-9]/g, "-") === slug
   );
+  if (found) return found;
+
+  const defaultFound = MEDTECH_SUBJECT_DETAILS.find(
+    (s) =>
+      s.slug === slug ||
+      s.name.toLowerCase().replace(/[^a-z0-9]/g, "-") === slug
+  );
+  if (defaultFound) return defaultFound;
+
+  // Format slug to readable title
+  const formattedName = slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+  return {
+    name: formattedName,
+    slug,
+    weightPercent: 0,
+    description: "Institutional Review Center Subject",
+    code: formattedName.slice(0, 4).toUpperCase(),
+    themeColor:
+      "from-indigo-500/10 to-purple-500/10 text-indigo-600 border-indigo-200 dark:border-indigo-800",
+    isCustom: true,
+  };
 }
 
 export interface ScoreRecord {

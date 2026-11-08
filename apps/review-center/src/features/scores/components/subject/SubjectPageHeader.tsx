@@ -15,6 +15,7 @@ interface SubjectPageHeaderProps {
   currentSubjectName: MedTechSubject;
   subjectDetail?: MedTechSubjectDetail;
   selectedSchoolYear: string;
+  subjects?: MedTechSubjectDetail[];
   onBack: () => void;
   onCreateOpen: () => void;
   onSubjectChange: (slug: string) => void;
@@ -24,6 +25,7 @@ export function SubjectPageHeader({
   currentSubjectName,
   subjectDetail,
   selectedSchoolYear,
+  subjects = MEDTECH_SUBJECT_DETAILS,
   onBack,
   onCreateOpen,
   onSubjectChange,
@@ -37,7 +39,7 @@ export function SubjectPageHeader({
             type="button"
             onClick={onBack}
             className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
-            title="Back to All 6 Subjects"
+            title="Back to All Subjects"
           >
             <ArrowLeft className="size-4" />
           </button>
@@ -50,21 +52,36 @@ export function SubjectPageHeader({
             {currentSubjectName}
           </h1>
 
-          <Badge
-            variant="outline"
-            className="font-bold text-xs bg-primary/10 text-primary border-primary/20"
-          >
-            {subjectDetail?.weightPercent}% PRC Board Weight
-          </Badge>
+          {subjectDetail?.isCustom ? (
+            <Badge
+              variant="outline"
+              className="font-bold text-xs bg-primary/10 text-primary border-primary/20"
+            >
+              {subjectDetail?.weightPercent && subjectDetail.weightPercent > 0
+                ? `${subjectDetail.weightPercent}% Weight • Custom`
+                : "Custom Subject"}
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              className="font-bold text-xs bg-primary/10 text-primary border-primary/20"
+            >
+              {subjectDetail?.weightPercent}% PRC Board Weight
+            </Badge>
+          )}
 
-          <Badge variant="secondary" className="font-mono text-xs uppercase">
-            {subjectDetail?.code}
-          </Badge>
+          {subjectDetail?.code && (
+            <Badge variant="secondary" className="font-mono text-xs uppercase">
+              {subjectDetail?.code}
+            </Badge>
+          )}
         </div>
 
-        <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
-          {subjectDetail?.description}
-        </p>
+        {subjectDetail?.description && (
+          <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
+            {subjectDetail.description}
+          </p>
+        )}
       </div>
 
       {/* Right: Stacked Top Actions */}
@@ -86,13 +103,13 @@ export function SubjectPageHeader({
             <SelectValue placeholder="Switch Subject" />
           </SelectTrigger>
           <SelectContent>
-            {MEDTECH_SUBJECT_DETAILS.map((s) => (
+            {subjects.map((s) => (
               <SelectItem
                 key={s.slug}
                 value={s.slug}
                 className="text-xs font-medium"
               >
-                {s.name} ({s.weightPercent}%)
+                {s.name} {s.isCustom ? "(Custom)" : `(${s.weightPercent}%)`}
               </SelectItem>
             ))}
           </SelectContent>

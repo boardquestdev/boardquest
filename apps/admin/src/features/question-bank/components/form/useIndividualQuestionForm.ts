@@ -37,6 +37,10 @@ export function useIndividualQuestionForm({
     setQuestionWording,
     status,
     setStatus,
+    isCaseStudy,
+    setIsCaseStudy,
+    feedback,
+    setFeedback,
   } = useQuestionFormStore();
 
   // MCQ States
@@ -64,6 +68,8 @@ export function useIndividualQuestionForm({
     correctAnswer: string;
     difficulty: "EASY" | "MEDIUM" | "HARD";
     format: QuestionFormat;
+    isCaseStudy: boolean;
+    feedback: string;
   } | null>(null);
 
   // Collocated Query & Mutations
@@ -91,6 +97,8 @@ export function useIndividualQuestionForm({
       setQuestionWording(existingQuestion.question || "");
       setImageUrl((existingQuestion as any).imageUrl || "");
       setStatus((existingQuestion as any).status || "");
+      setIsCaseStudy(Boolean(existingQuestion.isCaseStudy));
+      setFeedback(existingQuestion.feedback || "");
 
       if (existingQuestion.type === "MCQ") {
         setMcqChoices(
@@ -118,6 +126,8 @@ export function useIndividualQuestionForm({
     } else if (!isEditMode) {
       if (!difficulty) setDifficulty("MEDIUM");
       if (!format) setFormat("MCQ");
+      setIsCaseStudy(false);
+      setFeedback("");
     }
   }, [
     existingQuestion,
@@ -128,6 +138,8 @@ export function useIndividualQuestionForm({
     setFormat,
     setQuestionWording,
     setStatus,
+    setIsCaseStudy,
+    setFeedback,
   ]);
 
   // MCQ Handlers
@@ -188,6 +200,8 @@ export function useIndividualQuestionForm({
         correctAnswer: computedCorrectAnswer,
         difficulty: (difficulty as any) || "MEDIUM",
         format: (format as QuestionFormat) || "MCQ",
+        isCaseStudy: Boolean(isCaseStudy),
+        feedback: feedback || "",
       });
     }
   };
@@ -197,6 +211,8 @@ export function useIndividualQuestionForm({
     setQuestionWording(originalBackup.question);
     setDifficulty(originalBackup.difficulty);
     setFormat(originalBackup.format);
+    setIsCaseStudy(Boolean(originalBackup.isCaseStudy));
+    setFeedback(originalBackup.feedback || "");
 
     if (originalBackup.format === "MCQ") {
       setMcqChoices(originalBackup.choices);
@@ -293,6 +309,8 @@ export function useIndividualQuestionForm({
       correctAnswer: computedCorrectAnswer,
       choices: finalChoices,
       choiceImages: format === "MCQ" ? mcqChoiceImages : [],
+      isCaseStudy: Boolean(isCaseStudy),
+      feedback: feedback.trim(),
     };
 
     try {
@@ -322,6 +340,10 @@ export function useIndividualQuestionForm({
     imageUrl,
     setImageUrl,
     status,
+    isCaseStudy,
+    setIsCaseStudy,
+    feedback,
+    setFeedback,
     mcqChoices,
     mcqChoiceImages,
     mcqCorrectIndex,
