@@ -1,32 +1,32 @@
 $ jest
-PASS src/__tests__/rcNotification.test.ts (9.568 s)
-PASS src/__tests__/systemSettings.test.ts (9.81 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts (9.872 s)
-PASS src/__tests__/analytics.test.ts (9.861 s)
-PASS src/__tests__/candidate.test.ts (9.968 s)
-PASS src/__tests__/schedule.test.ts (10.027 s)
-PASS src/__tests__/reviewCenterAuth.test.ts (10.296 s)
-PASS src/__tests__/reviewCenter.test.ts (10.311 s)
-PASS src/__tests__/questionCommentReview.test.ts
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/auth.test.ts (10.62 s)
-PASS src/__tests__/student.test.ts (10.62 s)
+PASS src/__tests__/systemSettings.test.ts (11.853 s)
+PASS src/__tests__/rcNotification.test.ts (12 s)
+PASS src/__tests__/schedule.test.ts (12.019 s)
+PASS src/__tests__/encodingQuotaRestriction.test.ts (12.316 s)
+PASS src/__tests__/analytics.test.ts (12.395 s)
+PASS src/__tests__/candidate.test.ts (12.672 s)
+PASS src/__tests__/user.test.ts (12.793 s)
+PASS src/__tests__/reviewCenter.test.ts (12.889 s)
 PASS src/__tests__/game.test.ts
-PASS src/__tests__/user.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/calendar.test.ts
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/questionCommentReview.test.ts
+PASS src/__tests__/auth.test.ts (13.296 s)
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/student.test.ts (13.337 s)
 PASS src/__tests__/reviewCenterSubject.test.ts
 PASS src/__tests__/statsCalculator.test.ts
 PASS src/__tests__/logs.test.ts
-PASS src/__tests__/upload.test.ts
-PASS src/__tests__/notification.test.ts
-PASS src/__tests__/calendar.test.ts
-PASS src/__tests__/question.test.ts (10.924 s)
-PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
 PASS src/__tests__/assessment.test.ts
+PASS src/__tests__/question.test.ts (13.427 s)
+PASS src/__tests__/reviewCenterAuth.test.ts
 
 Test Suites: 24 passed, 24 total
 Tests:       248 passed, 248 total
 Snapshots:   0 total
-Time:        12.168 s, estimated 13 s
+Time:        14.866 s, estimated 27 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

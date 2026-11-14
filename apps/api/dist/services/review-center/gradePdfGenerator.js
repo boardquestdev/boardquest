@@ -49,7 +49,7 @@ export function generateStudentGradeReportHtml(data) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Official Grade Report - ${data.candidateName}</title>
+  <title>Official Grade Report - ${escapeHtml(data.candidateName)}</title>
   <style>
     @page { size: A4; margin: 20mm; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }

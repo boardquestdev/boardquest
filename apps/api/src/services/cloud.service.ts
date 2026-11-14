@@ -107,7 +107,12 @@ export const uploadImage = async (
       fileName,
     );
 
-    const cleanFolder = folder.replace(/^\/+|\/+$/g, "");
+    // Sanitize folder path against path traversal and disallowed characters
+    const cleanFolder = String(folder || "")
+      .replace(/\.\./g, "")
+      .replace(/[^a-zA-Z0-9_\-\/]/g, "")
+      .replace(/\/+/g, "/")
+      .replace(/^\/+|\/+$/g, "");
     const baseName = fileName
       ? String(fileName)
           .replace(/[^a-zA-Z0-9_-]/g, "_")

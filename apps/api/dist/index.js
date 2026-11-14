@@ -7,9 +7,22 @@ import { ensureSuperAdminExists } from "./services/admin/bootstrap.service";
 import { startQueue, stopQueue } from "./services/queue.service";
 // Initialize express application
 const app = express();
+// Security hardening: hide server framework header
+app.disable("x-powered-by");
 // Trust reverse proxy (Render, Cloudflare, Heroku, etc.)
 // Enable full reverse proxy trusting for multi-hop architectures (Cloudflare -> Render -> Node)
 app.set("trust proxy", true);
+// Standard HTTP Security Headers
+app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("X-XSS-Protection", "0");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (process.env.NODE_ENV === "production") {
+        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    next();
+});
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",
@@ -18,18 +31,31 @@ const allowedOrigins = [
     "http://localhost:8081",
     process.env.CLIENT_URL,
     process.env.ADMIN_URL,
+    process.env.REVIEW_CENTER_URL,
+    process.env.FRONTEND_URL,
 ].filter(Boolean);
+const isOriginAllowed = (origin) => {
+    if (allowedOrigins.includes(origin))
+        return true;
+    // Allow localhost during development/testing
+    if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+        return true;
+    }
+    // Allow authorized preview deployment domains
+    if (/^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.vercel\.app$/.test(origin) ||
+        /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.onrender\.com$/.test(origin)) {
+        return true;
+    }
+    return false;
+};
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin ||
-            allowedOrigins.includes(origin) ||
-            /^http:\/\/localhost:\d+$/.test(origin) ||
-            /\.vercel\.app$/.test(origin) ||
-            /\.onrender\.com$/.test(origin)) {
+        // Allow requests with no origin (mobile apps, server-to-server, health probes)
+        if (!origin || isOriginAllowed(origin)) {
             callback(null, true);
         }
         else {
-            callback(null, true);
+            callback(new Error(`Origin ${origin} not allowed by CORS`));
         }
     },
     credentials: true,
@@ -45,6 +71,22 @@ app.get(["/health", "/api/v1/health", "/ping", "/api/v1/ping"], (_req, res) => {
 app.use("/api/v1", apiLimiter, v1Router);
 // Backward-compatibility alias for unversioned /api calls
 app.use("/api", apiLimiter, apiRoutes);
+// Centralized error handling middleware - prevents stack trace leaks & standardizes error JSON
+app.use((err, _req, res, _next) => {
+    const statusCode = err?.statusCode || (typeof err?.status === "number" ? err.status : 500);
+    const isProd = process.env.NODE_ENV === "production";
+    if (!isProd && process.env.NODE_ENV !== "test") {
+        console.error("[API Error Handler]:", err);
+    }
+    res.status(statusCode).json({
+        success: false,
+        message: isProd && statusCode >= 500
+            ? "An internal server error occurred. Please try again."
+            : err?.message || "Internal Server Error",
+        errors: err?.errors || [],
+        data: null,
+    });
+});
 const PORT = process.env.PORT || 5000;
 export default app;
 // Only bind HTTP listener & background queues when running as standalone server (not on Vercel Serverless)

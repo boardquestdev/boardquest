@@ -7,11 +7,15 @@ export const uploadBadgeImage = asyncHandler(async (req, res) => {
     if (!image) {
         throw new ApiError(400, "Image payload is required (base64 string or image URI)");
     }
+    // Whitelist folder destinations
+    const safeFolder = ["badge_icon_image", "badges", "general"].includes(folder)
+        ? folder
+        : "badge_icon_image";
     // Generate clean public_id from fileName or timestamp
     const sanitizedFileName = fileName
         ? `badge_${String(fileName).replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase()}_${Date.now()}`
         : `badge_${Date.now()}`;
-    const result = await uploadImage(image, sanitizedFileName, folder);
+    const result = await uploadImage(image, sanitizedFileName, safeFolder);
     return new ApiResponse(200, {
         imageUrl: result.secure_url || result.url,
         publicId: result.public_id,
@@ -27,12 +31,16 @@ export const uploadModuleFile = asyncHandler(async (req, res) => {
     if (!payload) {
         throw new ApiError(400, "File payload is required (base64 data URL string)");
     }
+    // Whitelist folder destinations
+    const safeFolder = ["learning_modules", "modules", "documents", "general"].includes(folder)
+        ? folder
+        : "learning_modules";
     // Generate clean public_id from fileName or timestamp
     const cleanBase = fileName
         ? String(fileName).replace(/\.pdf$/i, "").replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase()
         : "module";
     const sanitizedFileName = `doc_${cleanBase}_${Date.now()}`;
-    const result = await uploadImage(payload, sanitizedFileName, folder);
+    const result = await uploadImage(payload, sanitizedFileName, safeFolder);
     return new ApiResponse(200, {
         fileUrl: result.secure_url || result.url,
         imageUrl: result.secure_url || result.url,

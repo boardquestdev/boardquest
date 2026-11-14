@@ -323,6 +323,10 @@ export class AuthService {
       name = `${firstName} ${lastName}`.trim();
     }
 
+    if (role === "SUPERADMIN") {
+      throw new ApiError(403, "Creating Super Admin accounts via public registration is not permitted");
+    }
+
     const existingUser = await this.db.adminUser.findFirst({
       where: { OR: [{ email }, { employeeId }] },
     });
@@ -342,7 +346,7 @@ export class AuthService {
         role,
         phoneNumber,
         password: hash,
-        mustChangePassword: role !== "SUPERADMIN",
+        mustChangePassword: true,
       },
       select: {
         id: true,

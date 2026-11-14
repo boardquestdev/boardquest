@@ -40,17 +40,20 @@ export interface SuperAdminProfile {
 }
 
 /**
- * Hardcoded Super Admin Credentials
+ * Standardized Super Admin & System Credentials Configuration
+ *
+ * Configurable credentials and defaults for the system Super Admin.
+ * Supports environment overrides (SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD, etc.).
  */
 export const superAdminCredentials: SuperAdminCredentialsConfig = {
-  id: "000000000000000000000001",
-  employeeId: "SA-0001",
-  email: "boardquest.swu@gmail.com",
-  password: "Berndt@123",
-  firstName: "Super",
-  lastName: "Admin",
+  id: process.env.SUPERADMIN_DEFAULT_ID || process.env.SUPERADMIN_ID || "000000000000000000000001",
+  employeeId: process.env.SUPERADMIN_EMPLOYEE_ID || "SA-0001",
+  email: process.env.SUPERADMIN_EMAIL || "boardquest.swu@gmail.com",
+  password: process.env.SUPERADMIN_PASSWORD || "Berndt@123",
+  firstName: process.env.SUPERADMIN_FIRSTNAME || "Super",
+  lastName: process.env.SUPERADMIN_LASTNAME || "Admin",
   name: "Super Admin",
-  phoneNumber: "00000000000",
+  phoneNumber: process.env.SUPERADMIN_PHONE_NUMBER || "00000000000",
   role: "SUPERADMIN",
   location: "Main HQ",
   avatarUrl: null,

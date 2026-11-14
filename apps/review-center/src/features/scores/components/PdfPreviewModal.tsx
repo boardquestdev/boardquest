@@ -148,9 +148,11 @@ export function PdfPreviewModal({
               <span className="text-xs">Rendering grade slip...</span>
             </div>
           ) : htmlContent ? (
-            <div
-              className="w-full bg-white shadow-md rounded-xl overflow-hidden"
-              dangerouslySetInnerHTML={{ __html: htmlContent }}
+            <iframe
+              srcDoc={htmlContent}
+              title="Official Grade Slip Preview"
+              sandbox="allow-same-origin allow-modals"
+              className="w-full h-full min-h-[640px] bg-white shadow-md rounded-xl border border-border"
             />
           ) : (
             <div className="p-12 text-center max-w-sm mx-auto space-y-2">

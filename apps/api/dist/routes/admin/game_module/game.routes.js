@@ -36,6 +36,6 @@ router.get("/stats", optionalAuth, getUserGameStats);
 router.get("/stats/:userId", optionalAuth, getUserGameStats);
 router.get("/rank", optionalAuth, getUserRank);
 router.get("/rank/:userId", optionalAuth, getUserRank);
-router.post("/session/complete", optionalAuth, completeGameSession);
+router.post("/session/complete", authenticateToken, completeGameSession);
 router.post("/streak/reset", authenticateToken, resetUserStreak);
 export default router;

@@ -12,14 +12,29 @@ const gameFacade = getGameFacade();
 export const completeGameSession = asyncHandler(
   async (req: Request, res: Response) => {
     const { score, total, subject, difficulty = "medium" } = req.body;
-    const userId =
-      req.params.userId ||
-      (req as any).user?.id ||
-      req.body?.user?.id ||
-      req.body?.userId;
+    const authenticatedUser = (req as any).user;
+    let targetUserId = authenticatedUser?.id;
 
-    if (!userId) {
-      throw new ApiError(401, "Unauthorized");
+    // If a different userId is specified, enforce administrative privileges
+    const requestedUserId =
+      req.params.userId || req.body?.user?.id || req.body?.userId;
+    if (requestedUserId && requestedUserId !== authenticatedUser?.id) {
+      const role = String(authenticatedUser?.role || "").toUpperCase();
+      if (role === "SUPERADMIN" || role === "DEAN" || role === "TEAMLEAD") {
+        targetUserId = requestedUserId;
+      } else {
+        throw new ApiError(
+          403,
+          "You can only submit game session results for your own account",
+        );
+      }
+    }
+
+    if (!targetUserId) {
+      throw new ApiError(
+        401,
+        "Authentication required to submit game session",
+      );
     }
 
     // Validate input
@@ -36,7 +51,7 @@ export const completeGameSession = asyncHandler(
 
     // Process game session
     const result = await gameFacade.processGameSession(
-      userId,
+      targetUserId,
       score,
       total,
       subject,
