@@ -1,32 +1,40 @@
 $ jest
-PASS src/__tests__/systemSettings.test.ts (11.853 s)
-PASS src/__tests__/rcNotification.test.ts (12 s)
-PASS src/__tests__/schedule.test.ts (12.019 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts (12.316 s)
-PASS src/__tests__/analytics.test.ts (12.395 s)
-PASS src/__tests__/candidate.test.ts (12.672 s)
-PASS src/__tests__/user.test.ts (12.793 s)
-PASS src/__tests__/reviewCenter.test.ts (12.889 s)
-PASS src/__tests__/game.test.ts
-PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/rcNotification.test.ts (9.392 s)
+PASS src/__tests__/systemSettings.test.ts (9.57 s)
+PASS src/__tests__/schedule.test.ts (9.819 s)
+PASS src/__tests__/encodingQuotaRestriction.test.ts (10.044 s)
+PASS src/__tests__/user.test.ts (10.172 s)
+PASS src/__tests__/candidate.test.ts (10.181 s)
+PASS src/__tests__/analytics.test.ts (10.171 s)
+PASS src/__tests__/reviewCenter.test.ts (10.246 s)
 PASS src/__tests__/upload.test.ts
-PASS src/__tests__/calendar.test.ts
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/questionCommentReview.test.ts
-PASS src/__tests__/auth.test.ts (13.296 s)
+PASS src/__tests__/game.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/auth.test.ts (10.643 s)
 PASS src/__tests__/notification.test.ts
-PASS src/__tests__/student.test.ts (13.337 s)
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/student.test.ts (10.766 s)
+PASS src/__tests__/assessment.test.ts
 PASS src/__tests__/reviewCenterSubject.test.ts
 PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/assessment.test.ts
-PASS src/__tests__/question.test.ts (13.427 s)
-PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/superAdminBootstrap.test.ts
+  ● Console
 
-Test Suites: 24 passed, 24 total
-Tests:       248 passed, 248 total
+    console.log
+      ⚡ [Bootstrap] Successfully created Super Admin account in database (Email: superadmin@domain.com )
+
+      at ensureSuperAdminExists (src/services/admin/bootstrap.service.ts:79:13)
+
+PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/questionCommentReview.test.ts
+PASS src/__tests__/question.test.ts (10.974 s)
+PASS src/__tests__/calendar.test.ts
+
+Test Suites: 25 passed, 25 total
+Tests:       253 passed, 253 total
 Snapshots:   0 total
-Time:        14.866 s, estimated 27 s
+Time:        12.091 s, estimated 27 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -69,7 +69,9 @@ export function useSystemThemeSync() {
         if (raw) {
           applySettings(JSON.parse(raw));
         }
-      } catch {}
+      } catch {
+        /* ignore invalid local storage cache */
+      }
     }
 
     // 2. Fetch ground-truth settings from database via backend API
@@ -81,7 +83,9 @@ export function useSystemThemeSync() {
           applySettings(dbSettings);
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dbSettings));
-          } catch {}
+          } catch {
+            /* ignore storage write failures */
+          }
         }
       } catch (err) {
         // Quiet fallback if offline or backend rebooting
@@ -96,7 +100,9 @@ export function useSystemThemeSync() {
       if (e.key === STORAGE_KEY && e.newValue) {
         try {
           applySettings(JSON.parse(e.newValue));
-        } catch {}
+        } catch {
+          /* ignore json parse error */
+        }
       }
     };
 

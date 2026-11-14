@@ -191,7 +191,9 @@ export const useCalendarStore = create<CalendarStoreState>((set) => ({
             height: r.height,
           };
         }
-      } catch {}
+      } catch {
+        /* ignore measurement error */
+      }
     }
 
     set({

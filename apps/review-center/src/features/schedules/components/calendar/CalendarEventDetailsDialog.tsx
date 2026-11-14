@@ -131,7 +131,9 @@ export function CalendarEventDetailsPopover({
             height: r.height,
           };
         }
-      } catch {}
+      } catch {
+        /* ignore measurement error */
+      }
     }
     if (typeof window !== "undefined") {
       return {

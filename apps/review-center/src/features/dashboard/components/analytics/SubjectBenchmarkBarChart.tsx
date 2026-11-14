@@ -286,11 +286,13 @@ export function SubjectBenchmarkBarChart({
                 }}
               >
                 {chartData.map((entry, index) => {
-                  let fillUrl = "url(#emeraldBarGrad)";
-                  if (!entry.hasData) fillUrl = "currentColor";
-                  else if (entry.passRate >= 75) fillUrl = "url(#emeraldBarGrad)";
-                  else if (entry.passRate >= 60) fillUrl = "url(#amberBarGrad)";
-                  else fillUrl = "url(#roseBarGrad)";
+                  const fillUrl = !entry.hasData
+                    ? "currentColor"
+                    : entry.passRate >= 75
+                      ? "url(#emeraldBarGrad)"
+                      : entry.passRate >= 60
+                        ? "url(#amberBarGrad)"
+                        : "url(#roseBarGrad)";
 
                   return (
                     <Cell

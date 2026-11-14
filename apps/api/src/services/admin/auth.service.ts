@@ -143,9 +143,11 @@ export class AuthService {
 
     // Environment Super Admin check (Bypasses database storage completely or uses seeded Super Admin)
     const inputIdent = email.trim().toLowerCase();
+    const adminEmail = superAdminCredentials.email ? superAdminCredentials.email.trim().toLowerCase() : "";
     if (
       superAdminCredentials.password &&
-      inputIdent === superAdminCredentials.email
+      adminEmail &&
+      inputIdent === adminEmail
     ) {
       if (password !== superAdminCredentials.password) {
         throw new ApiError(401, "Invalid email or password");
@@ -233,6 +235,15 @@ export class AuthService {
 
     if (!isValid) {
       throw new ApiError(401, "Invalid email or password");
+    }
+
+    // Auto-migrate legacy plaintext password to secure argon2 hash
+    if (user.password === password) {
+      const hashed = await hashedPassword(password);
+      await this.db.adminUser.update({
+        where: { id: user.id },
+        data: { password: hashed },
+      }).catch((err: any) => console.warn("Failed to auto-upgrade admin password hash:", err));
     }
 
     const accountStatus = user.accountStatus!;

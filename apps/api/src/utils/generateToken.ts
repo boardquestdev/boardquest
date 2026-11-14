@@ -21,6 +21,6 @@ export const generateRefreshToken = (userId: string) => {
   }
 
   return jwt.sign({ id: userId }, PRIVATE_KEY, {
-    expiresIn: "5s",
+    expiresIn: "7d",
   });
 };

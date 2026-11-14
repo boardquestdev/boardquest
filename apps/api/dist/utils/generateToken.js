@@ -15,6 +15,6 @@ export const generateRefreshToken = (userId) => {
         throw new Error("PUBLIC_KEY is not defined in environment variables");
     }
     return jwt.sign({ id: userId }, PRIVATE_KEY, {
-        expiresIn: "5s",
+        expiresIn: "7d",
     });
 };

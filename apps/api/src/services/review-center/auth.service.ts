@@ -89,6 +89,15 @@ export class ReviewCenterAuthService {
       throw new ApiError(401, "Invalid Review Center credentials");
     }
 
+    // Auto-migrate legacy plaintext password to secure argon2 hash
+    if (repUser.password === password) {
+      const hashed = await hashedPassword(password);
+      await this.db.reviewCenterRepresentativeUser.update({
+        where: { id: repUser.id },
+        data: { password: hashed },
+      }).catch((err: any) => console.warn("Failed to auto-upgrade rep password hash:", err));
+    }
+
     await this.db.reviewCenterRepresentativeUser.update({
       where: { id: repUser.id },
       data: {

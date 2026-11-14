@@ -53,6 +53,7 @@ jest.mock('../services/prisma', () => ({
         },
         adminUser: {
             findUnique: jest.fn().mockResolvedValue(null),
+            findFirst: jest.fn().mockResolvedValue(null),
             create: jest.fn().mockResolvedValue({}),
             findMany: jest.fn().mockResolvedValue([]),
             update: jest.fn().mockResolvedValue({}),

@@ -43,8 +43,14 @@ export const authenticateReviewCenterToken = async (req, res, next) => {
                 isActive: true,
             },
         });
-        const accountStatus = repUser?.accountStatus;
-        if (!repUser || accountStatus === "DEACTIVATED") {
+        if (!repUser) {
+            res.status(401).json({
+                message: "User not found",
+                error: "USER_NOT_FOUND",
+            });
+            return;
+        }
+        if (repUser.accountStatus === "DEACTIVATED") {
             res.status(403).json({
                 message: "Your account has been deactivated. Please contact your administrator for assistance.",
                 error: "ACCOUNT_DEACTIVATED",

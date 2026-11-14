@@ -1,8 +1,8 @@
 /**
  * Standardized Super Admin & System Credentials Configuration
  *
- * Dedicated hardcoded credentials and configuration for the system Super Admin.
- * Used across services, bootstrap routines, middleware, and controllers without environment variable dependency.
+ * Configurable credentials and defaults for the system Super Admin.
+ * Strictly driven by environment variables without hardcoded fallbacks.
  */
 
 export interface SuperAdminCredentialsConfig {
@@ -42,20 +42,47 @@ export interface SuperAdminProfile {
 /**
  * Standardized Super Admin & System Credentials Configuration
  *
- * Configurable credentials and defaults for the system Super Admin.
- * Supports environment overrides (SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD, etc.).
+ * Driven strictly by environment variables (SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD, etc.).
+ * No sensitive hardcoded fallback strings.
  */
 export const superAdminCredentials: SuperAdminCredentialsConfig = {
-  id: process.env.SUPERADMIN_DEFAULT_ID || process.env.SUPERADMIN_ID || "000000000000000000000001",
-  employeeId: process.env.SUPERADMIN_EMPLOYEE_ID || "SA-0001",
-  email: process.env.SUPERADMIN_EMAIL || "boardquest.swu@gmail.com",
-  password: process.env.SUPERADMIN_PASSWORD || "Berndt@123",
-  firstName: process.env.SUPERADMIN_FIRSTNAME || "Super",
-  lastName: process.env.SUPERADMIN_LASTNAME || "Admin",
-  name: "Super Admin",
-  phoneNumber: process.env.SUPERADMIN_PHONE_NUMBER || "00000000000",
+  get id(): string {
+    return (process.env.SUPERADMIN_DEFAULT_ID || process.env.SUPERADMIN_ID || "").trim();
+  },
+  get employeeId(): string {
+    return (process.env.SUPERADMIN_EMPLOYEE_ID || "").trim();
+  },
+  get email(): string {
+    return (process.env.SUPERADMIN_EMAIL || "").trim();
+  },
+  get password(): string {
+    return process.env.SUPERADMIN_PASSWORD || "";
+  },
+  get firstName(): string {
+    return (process.env.SUPERADMIN_FIRSTNAME || "").trim();
+  },
+  get lastName(): string {
+    return (process.env.SUPERADMIN_LASTNAME || "").trim();
+  },
+  get name(): string {
+    const fullName = [
+      process.env.SUPERADMIN_FIRSTNAME,
+      process.env.SUPERADMIN_LASTNAME,
+    ]
+      .filter(Boolean)
+      .map((s) => String(s).trim())
+      .filter(Boolean)
+      .join(" ");
+
+    return fullName || (process.env.SUPERADMIN_NAME || "").trim();
+  },
+  get phoneNumber(): string {
+    return (process.env.SUPERADMIN_PHONE_NUMBER || "").trim();
+  },
   role: "SUPERADMIN",
-  location: "Main HQ",
+  get location(): string {
+    return (process.env.SUPERADMIN_LOCATION || "").trim();
+  },
   avatarUrl: null,
   accountStatus: "ACTIVE",
   isActive: true,
@@ -90,11 +117,14 @@ export function getSuperAdminProfile(): SuperAdminProfile {
 export function isSuperAdmin(identifier?: string | null): boolean {
   if (!identifier) return false;
   const normalized = identifier.trim().toLowerCase();
+  const adminId = superAdminCredentials.id;
+  const adminEmail = superAdminCredentials.email
+    ? superAdminCredentials.email.trim().toLowerCase()
+    : "";
 
-  return (
-    identifier === superAdminCredentials.id ||
-    identifier === "superadmin-env-id" ||
-    normalized === superAdminCredentials.email
+  return Boolean(
+    (adminId && identifier.trim() === adminId) ||
+    (adminEmail && normalized === adminEmail)
   );
 }
 
