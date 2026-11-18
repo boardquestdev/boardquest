@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useAuth from "@/hooks/useAuth";
@@ -116,10 +116,26 @@ export function useQuestionListActions(filters?: QuestionFilters) {
         });
     };
 
+    const [searchParams, setSearchParams] = useSearchParams();
+    const urlQuestionId = searchParams.get("viewQuestion");
+    const [viewingQuestionId, setViewingQuestionId] = useState<string | null>(urlQuestionId);
+
+    useEffect(() => {
+        if (urlQuestionId && urlQuestionId !== viewingQuestionId) {
+            setViewingQuestionId(urlQuestionId);
+        }
+    }, [urlQuestionId]);
+
     const handleView = (id: string) => {
-        navigate(`/question-bank/view/${id}`, {
-            state: { from: window.location.pathname + window.location.search },
-        });
+        setViewingQuestionId(id);
+    };
+
+    const handleCloseView = () => {
+        setViewingQuestionId(null);
+        if (searchParams.has("viewQuestion")) {
+            searchParams.delete("viewQuestion");
+            setSearchParams(searchParams, { replace: true });
+        }
     };
 
     const handleItemsPerPageChange = (newLimit: number) => {
@@ -315,6 +331,9 @@ export function useQuestionListActions(filters?: QuestionFilters) {
         bulkApproveMutation,
         bulkDeleteMutation,
         handleView,
+        viewingQuestionId,
+        setViewingQuestionId,
+        handleCloseView,
         handleDelete,
         handleItemsPerPageChange,
         handleBulkApprove,

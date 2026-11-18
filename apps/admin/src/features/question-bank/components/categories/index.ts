@@ -7,4 +7,7 @@ export * from "./CategoriesHeader";
 export * from "./CategoriesEmptyState";
 export * from "./CreateCategoryDialog";
 export * from "./EditCategoryDialog";
-
+export * from "./SubjectHeader";
+export * from "./SubjectDirectoryKpis";
+export * from "./SubjectSearchFiltersBar";
+export * from "./BulkDeleteSubjectsDialog";

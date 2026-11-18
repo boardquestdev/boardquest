@@ -21,54 +21,44 @@ export default function Dashboard() {
   const [guidanceStudent, setGuidanceStudent] = useState<Student | null>(null);
 
   return (
-    <div className="flex flex-col gap-3.5 p-3 sm:p-4 md:p-5 w-full font-sans bg-background text-foreground">
-      {/* Banner Section (System Condition & Status) */}
-      <div className="w-full shrink-0">
-        <DashboardBanner />
-      </div>
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full font-sans bg-background text-foreground pb-12">
+      {/* Region 1: Welcome Banner & Quick Actions */}
+      <DashboardBanner />
 
-      {/* System Overview KPI Cards */}
-      <div className="w-full shrink-0">
+      {/* Region 2: Key Performance Indicators */}
+      <section className="space-y-3">
         <DashboardKpiCards />
-      </div>
+      </section>
 
-      {/* 6 Major Licensure Examination Subjects Overview */}
-      <div className="w-full shrink-0">
+      {/* Region 3: Licensure Exam Domain Performance Overview */}
+      <section className="space-y-3">
         <SubjectOverviewSection />
-      </div>
+      </section>
 
-      {/* Dean, SuperAdmin & TeamLead: Academic Oversight & Early Intervention */}
+      {/* Region 4: Academic Oversight & Early Intervention */}
       {canViewOversight && (
-        <div className="flex flex-col gap-2.5 w-full shrink-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <FacultyEncodingWatchCard
-              onNudgeClick={(item) => setNudgeItem(item)}
-            />
-            <InactiveStudentsWatchCard
-              onInterveneClick={(student) => setGuidanceStudent(student)}
-            />
-            <CalendarPaceLagCard
-              onInterveneClick={(student) => setGuidanceStudent(student)}
-            />
-          </div>
-        </div>
+        <section className="space-y-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FacultyEncodingWatchCard
+            onNudgeClick={(item) => setNudgeItem(item)}
+          />
+          <InactiveStudentsWatchCard
+            onInterveneClick={(student) => setGuidanceStudent(student)}
+          />
+          <CalendarPaceLagCard
+            onInterveneClick={(student) => setGuidanceStudent(student)}
+          />
+        </section>
       )}
 
-      {/* SuperAdmin View: Faculty Roster & System Audit Logs */}
-      {isSuperAdmin && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 shrink-0">
+      {/* Region 5: System Activity & Governance (SuperAdmin) */}
+      {/* {isSuperAdmin && (
+        <section className="space-y-3 grid grid-cols-1 lg:grid-cols-2 gap-4">
           <FacultyRosterCard />
           <SystemAuditLogsCard />
-        </div>
-      )}
+        </section>
+      )} */}
 
-      {/* Operational Grid: Recent Questions & Student Roster */}
-      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 shrink-0">
-        <RecentQuestionsCard />
-        <StudentRosterCard />
-      </div> */}
-
-      {/* Modals for Direct Action from Dashboard Cards */}
+      {/* Region 6: Direct Action Overlays */}
       <NudgeTeacherModal
         isOpen={Boolean(nudgeItem)}
         onClose={() => setNudgeItem(null)}
@@ -83,4 +73,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

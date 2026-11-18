@@ -501,3 +501,202 @@ export const parseUserSpreadsheetFile = async (
     return [];
   }
 };
+
+export interface ParsedInviteRow {
+  email: string;
+  role?: string;
+  companyName?: string;
+}
+
+export const downloadSampleInviteCSV = (
+  category: "internal" | "external" = "internal",
+) => {
+  if (category === "external") {
+    const csvContent =
+      "Email,CompanyName,Role\n" +
+      "roberto.cruz@toprankreview.edu.ph,TopRank Review Academy,REVIEWCENTER\n" +
+      "maria.santos@stjudereview.edu.ph,St. Jude Review Center,REVIEWCENTER\n" +
+      "jreyes@apexreview.com,Apex Review Services,REVIEWCENTER";
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "BoardQuest_External_Invites_Template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showFeedback.info("Sample External Invites template (.csv) downloaded.");
+  } else {
+    const csvContent =
+      "Email,Role\n" +
+      "jane.doe@boardquest.edu,TEACHER\n" +
+      "juan.delacruz@boardquest.edu,TEAMLEAD\n" +
+      "elena.reyes@boardquest.edu,DEAN";
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "BoardQuest_User_Invites_Template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showFeedback.info("Sample User Invites template (.csv) downloaded.");
+  }
+};
+
+export const downloadSampleInviteXLSX = (
+  category: "internal" | "external" = "internal",
+) => {
+  if (category === "external") {
+    const data = [
+      ["Email", "CompanyName", "Role"],
+      [
+        "roberto.cruz@toprankreview.edu.ph",
+        "TopRank Review Academy",
+        "REVIEWCENTER",
+      ],
+      [
+        "maria.santos@stjudereview.edu.ph",
+        "St. Jude Review Center",
+        "REVIEWCENTER",
+      ],
+      ["jreyes@apexreview.com", "Apex Review Services", "REVIEWCENTER"],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Invites");
+    XLSX.writeFile(wb, "BoardQuest_External_Invites_Template.xlsx");
+    showFeedback.info("Sample External Invites template (.xlsx) downloaded.");
+  } else {
+    const data = [
+      ["Email", "Role"],
+      ["jane.doe@boardquest.edu", "TEACHER"],
+      ["juan.delacruz@boardquest.edu", "TEAMLEAD"],
+      ["elena.reyes@boardquest.edu", "DEAN"],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Invites");
+    XLSX.writeFile(wb, "BoardQuest_User_Invites_Template.xlsx");
+    showFeedback.info("Sample User Invites template (.xlsx) downloaded.");
+  }
+};
+
+export const parseInviteSpreadsheet = async (
+  selectedFile: File,
+  fallbackRole: string = "TEACHER",
+): Promise<ParsedInviteRow[]> => {
+  if (!selectedFile) return [];
+  const fileName = selectedFile.name.toLowerCase();
+  const validExtensions = [".csv", ".xlsx", ".xls"];
+  const hasValidExt = validExtensions.some((ext) => fileName.endsWith(ext));
+  if (!hasValidExt) {
+    showFeedback.error(
+      "Invalid file format. Please upload a .csv, .xlsx, or .xls file.",
+    );
+    return [];
+  }
+
+  try {
+    const buffer = await selectedFile.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array" });
+    const firstSheetName = workbook.SheetNames[0];
+    if (!firstSheetName) {
+      showFeedback.error("Spreadsheet file contains no sheets.");
+      return [];
+    }
+    const worksheet = workbook.Sheets[firstSheetName];
+    const sheetData = XLSX.utils.sheet_to_json<(string | number)[]>(worksheet, {
+      header: 1,
+      defval: "",
+      blankrows: false,
+    });
+
+    if (!sheetData || sheetData.length <= 1) {
+      showFeedback.error("Spreadsheet contains no rows or header only.");
+      return [];
+    }
+
+    const rawHeaders = sheetData[0] || [];
+    const headers = rawHeaders.map((h) =>
+      String(h ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, ""),
+    );
+
+    const emailIdx = headers.findIndex(
+      (h) => h.includes("email") || h === "mail",
+    );
+    const roleIdx = headers.findIndex(
+      (h) => h.includes("role") || h.includes("position"),
+    );
+    const companyIdx = headers.findIndex(
+      (h) =>
+        h.includes("company") ||
+        h.includes("org") ||
+        h.includes("center") ||
+        h.includes("review"),
+    );
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const results: ParsedInviteRow[] = [];
+    const seenEmails = new Set<string>();
+
+    for (let i = 1; i < sheetData.length; i++) {
+      const row = sheetData[i];
+      if (!row || !Array.isArray(row)) continue;
+
+      let email = "";
+      if (emailIdx !== -1 && row[emailIdx] !== undefined) {
+        email = String(row[emailIdx]).trim().toLowerCase();
+      } else {
+        for (const cell of row) {
+          const str = String(cell ?? "")
+            .trim()
+            .toLowerCase();
+          if (emailRegex.test(str)) {
+            email = str;
+            break;
+          }
+        }
+      }
+
+      if (!email || !emailRegex.test(email) || seenEmails.has(email)) continue;
+      seenEmails.add(email);
+
+      let role = fallbackRole;
+      if (roleIdx !== -1 && row[roleIdx] !== undefined) {
+        const rawRole = String(row[roleIdx]).trim().toUpperCase();
+        if (
+          [
+            "TEACHER",
+            "TEAMLEAD",
+            "DEAN",
+            "REVIEWCENTER",
+            "EXTERNAL",
+          ].includes(rawRole)
+        ) {
+          role = rawRole === "EXTERNAL" ? "REVIEWCENTER" : rawRole;
+        }
+      }
+
+      const companyName =
+        companyIdx !== -1 && row[companyIdx] !== undefined
+          ? String(row[companyIdx]).trim()
+          : undefined;
+
+      results.push({
+        email,
+        role,
+        companyName,
+      });
+    }
+
+    return results;
+  } catch (err) {
+    console.error("Error parsing invite spreadsheet:", err);
+    showFeedback.error("Failed to parse invite spreadsheet.");
+    return [];
+  }
+};

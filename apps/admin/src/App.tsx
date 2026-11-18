@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes, Navigate, useParams } from "react-router-dom";
 import MainLayout from "./layout/MainLayout";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import {
@@ -20,13 +20,14 @@ const ForgotPasswordPage = lazy(
 const ResetPasswordPage = lazy(
   () => import("@/features/auth/pages/ResetPasswordPage"),
 );
+const OnboardingPage = lazy(
+  () => import("@/features/auth/pages/OnboardingPage"),
+);
 const Dashboard = lazy(() => import("@/features/dashboard/pages/Dashboard"));
 
 const FacultyManagement = lazy(
   () => import("@/features/users/pages/UserManagement"),
 );
-const AddFacultyMember = lazy(() => import("@/features/users/pages/AddUser"));
-const ViewFacultyMember = lazy(() => import("@/features/users/pages/ViewUser"));
 
 const StudentManagement = lazy(
   () => import("@/features/students/pages/StudentManagement"),
@@ -80,9 +81,15 @@ const SharedLibrary = lazy(
 const AddQuestion = lazy(
   () => import("@/features/question-bank/pages/AddQuestion"),
 );
-const ViewQuestion = lazy(
-  () => import("@/features/question-bank/pages/ViewQuestion"),
-);
+function QuestionViewRedirect() {
+  const { questionId } = useParams();
+  return (
+    <Navigate
+      to={`/question-bank?viewQuestion=${questionId}`}
+      replace
+    />
+  );
+}
 const AddedQuestionUsingCSV = lazy(
   () => import("@/features/question-bank/pages/AddedQuestionUsingCSV"),
 );
@@ -141,6 +148,7 @@ function App() {
 
             {/* private routes */}
             <Route element={<PersistentSession />}>
+              <Route path="onboarding" element={<OnboardingPage />} />
               <Route element={<DashboardLayout />}>
                 <Route
                   element={
@@ -180,15 +188,15 @@ function App() {
                   />
                   <Route
                     path="faculty-management/create"
-                    element={<AddFacultyMember />}
+                    element={<Navigate to="/faculty-management?create=true" replace />}
                   />
                   <Route
                     path="faculty-management/view/:facultyId"
-                    element={<ViewFacultyMember />}
+                    element={<Navigate to="/faculty-management" replace />}
                   />
                   <Route
                     path="faculty-management/import"
-                    element={<AddFacultyMember />}
+                    element={<Navigate to="/faculty-management?create=true" replace />}
                   />
                 </Route>
 
@@ -426,11 +434,11 @@ function App() {
                   />
                   <Route
                     path="question-bank/view/:questionId"
-                    element={<ViewQuestion />}
+                    element={<QuestionViewRedirect />}
                   />
                   <Route
                     path="question-bank/:questionId"
-                    element={<ViewQuestion />}
+                    element={<QuestionViewRedirect />}
                   />
                   <Route
                     path="question-bank/import"

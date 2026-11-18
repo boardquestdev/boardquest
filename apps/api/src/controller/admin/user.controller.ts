@@ -261,9 +261,17 @@ export const updateUserSubjects = asyncHandler(
       creatorRole,
     );
 
+    const formattedUser = {
+      ...user,
+      handledCategoryIds: (user as any).handledSubjectIds || ids,
+      handledCategories: (user as any).handledSubjects || [],
+      handledSubjectIds: (user as any).handledSubjectIds || ids,
+      handledSubjects: (user as any).handledSubjects || [],
+    };
+
     return new ApiResponse(
       200,
-      { user, faculty: user },
+      { user: formattedUser, faculty: formattedUser },
       "Handled subjects updated successfully",
     ).send(res);
   },
@@ -304,3 +312,45 @@ export const updateUserRole = asyncHandler(
   },
 );
 export const updateFacultyRole = updateUserRole;
+
+export const updateUser = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const creatorRole = req.user?.role;
+    const creatorId = req.user?.id;
+    if (!creatorRole) {
+      throw new ApiError(401, "Unauthorized");
+    }
+
+    const { id } = req.params;
+    const result = await userService.updateUser(
+      id as string,
+      req.body,
+      creatorRole,
+      creatorId,
+    );
+
+    const { password, ...user } = result as any;
+
+    return new ApiResponse(
+      200,
+      { user, faculty: user, replacedDean: (result as any).replacedDean },
+      "User updated successfully",
+    ).send(res);
+  },
+);
+export const updateFaculty = updateUser;
+
+export const getUserById = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const requesterRole = req.user?.role;
+    const { id } = req.params;
+    const user = await userService.getUserById(id as string, requesterRole);
+
+    return new ApiResponse(
+      200,
+      { user, faculty: user },
+      "User retrieved successfully",
+    ).send(res);
+  },
+);
+export const getFacultyById = getUserById;

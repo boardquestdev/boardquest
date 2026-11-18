@@ -90,6 +90,7 @@ const MANAGED_ROLES_MAP: Record<string, { value: string; label: string }[]> = {
     { value: "TEACHER", label: "Teacher" },
   ],
   DEAN: [
+    { value: "SUPERADMIN", label: "Super Admin" },
     { value: "TEAMLEAD", label: "Team Lead" },
     { value: "TEACHER", label: "Teacher" },
   ],

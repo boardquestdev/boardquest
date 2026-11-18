@@ -94,7 +94,7 @@ export function QuestionMetaFields({
                 type="button"
                 variant="outline"
                 disabled={!categoryId}
-                className="flex w-full h-8 items-center justify-between gap-1.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-muted/30 py-2 pr-2 pl-2.5 text-sm font-normal text-slate-700 dark:text-foreground transition-all duration-150 outline-none select-none focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-[#A70202]/10 focus:border-[#A70202] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-2xs"
+                className="flex w-full h-8 items-center justify-between gap-1.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-muted/30 py-2 pr-2 pl-2.5 text-sm font-normal text-slate-700 dark:text-foreground transition-colors duration-150 outline-none select-none focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-2xs"
                 title={topic ? `Selected Topic: ${topic}` : "Select Topic"}
               >
                 <div className="flex items-center gap-1.5 min-w-0 flex-1 text-left">
@@ -232,7 +232,7 @@ export function QuestionMetaFields({
 
       {/* Dynamic Cognitive Level & Focus Guidance Banner tied to Difficulty */}
       <div
-        className={`p-3 rounded-xl border text-xs flex items-start gap-3 transition-all duration-200 shadow-2xs ${cognitiveInfo.badgeClass}`}
+        className={`p-3 rounded-xl border text-xs flex items-start gap-3 transition-colors duration-200 shadow-2xs ${cognitiveInfo.badgeClass}`}
       >
         <div className="p-1.5 rounded-lg bg-background/80 shadow-2xs shrink-0 mt-0.5 border border-current/15">
           <Brain className="w-4 h-4 text-current" />

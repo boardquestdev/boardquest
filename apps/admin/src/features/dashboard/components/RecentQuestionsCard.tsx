@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FileQuestion, HelpCircle, ArrowRight, MessageSquare } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import appContent from "@/constants/appContent";
 import { getDifficultyColor, getStatusColor } from "@/utils/style";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { useDashboardQuestions } from "../api/useDashboardQuestions";
+import { ViewQuestionSheet } from "@/features/question-bank";
 
 interface RecentQuestionsCardProps {
   isTeacher?: boolean;
@@ -27,6 +29,7 @@ export function RecentQuestionsCard({
 
   const isTeacher = propIsTeacher ?? roleIsTeacher;
   const isTeamLead = propIsTeamLead ?? roleIsTeamLead;
+  const [viewingQuestionId, setViewingQuestionId] = useState<string | null>(null);
   const currentUserName =
     propUserName ??
     currentUser?.name ??
@@ -106,7 +109,7 @@ export function RecentQuestionsCard({
             return (
               <div
                 key={q.id}
-                onClick={() => navigate(`/question-bank/view/${q.id}`)}
+                onClick={() => setViewingQuestionId(q.id)}
                 className="py-2 flex items-start justify-between gap-3 hover:bg-accent/40 px-2 rounded-lg transition-colors cursor-pointer group"
               >
                 <div className="space-y-0.5 min-w-0 flex-1">
@@ -154,6 +157,13 @@ export function RecentQuestionsCard({
           })}
         </div>
       )}
+
+      {/* Slide-over Question Detail Sheet Drawer */}
+      <ViewQuestionSheet
+        questionId={viewingQuestionId}
+        open={Boolean(viewingQuestionId)}
+        onClose={() => setViewingQuestionId(null)}
+      />
     </Card>
   );
 }

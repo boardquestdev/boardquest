@@ -1,15 +1,23 @@
 import React from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, BookOpen, Bookmark, CheckCircle2, Layers, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Bookmark,
+  CheckCircle2,
+  FileQuestion,
+  Layers,
+  Pencil,
+} from "lucide-react";
 import { getCategoryIcon } from "@/features/question-bank/components/IconPicker";
 import { StandardNavTabs } from "@/components/custom/tabs";
 
 function SubjectCategoryIcon({
   icon,
   name,
-  size = 22,
+  size = 20,
   className = "",
 }: {
   icon?: string | null;
@@ -21,15 +29,18 @@ function SubjectCategoryIcon({
   return React.createElement(IconComp, { size, className });
 }
 
+export type SubjectDetailTab = "overview" | "questions" | "modules" | "topics";
+
 interface SubjectHeaderProps {
   category: any;
   categoryId?: string;
   isCategoryLoading: boolean;
   canManage: boolean;
-  activeTab: "overview" | "modules" | "topics";
+  activeTab: SubjectDetailTab;
+  totalQuestions?: number;
   modulesCount: number;
   topicsCount?: number;
-  onTabChange: (tab: "overview" | "modules" | "topics") => void;
+  onTabChange: (tab: SubjectDetailTab) => void;
   onOpenEditSubject: () => void;
   onBackNav: () => void;
 }
@@ -40,40 +51,43 @@ export default function SubjectHeader({
   isCategoryLoading,
   canManage,
   activeTab,
+  totalQuestions = 0,
   modulesCount,
-  topicsCount,
+  topicsCount = 0,
   onTabChange,
   onOpenEditSubject,
   onBackNav,
 }: SubjectHeaderProps) {
   return (
-    <div className="flex flex-col gap-2.5 sticky top-0 bg-background/95 backdrop-blur-md pb-0 pt-1 -mt-1 z-10 font-sans">
+    <div className="flex flex-col gap-3 sticky top-0 bg-background/95 backdrop-blur-md pb-0 pt-1 -mt-1 z-10 font-sans border-b border-border">
+      {/* Back Navigation Bar */}
       <div className="flex items-center gap-2">
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={onBackNav}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group h-auto p-0 hover:bg-transparent"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer group h-auto p-0 hover:bg-transparent"
         >
-          <ArrowLeft size={13} className="group-hover:-translate-x-0.5 transition-transform" />
-          Back
+          <ArrowLeft className="size-3.5 group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
+          <span>Back</span>
         </Button>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Subject Identity Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0 shadow-2xs">
+          <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <SubjectCategoryIcon
               icon={category?.icon}
               name={category?.name}
-              size={22}
+              size={20}
               className="stroke-[2.2]"
             />
           </div>
           <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-foreground tracking-tight truncate">
+              <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight truncate">
                 {isCategoryLoading ? (
                   <Skeleton className="h-6 w-48" />
                 ) : (
@@ -81,23 +95,33 @@ export default function SubjectHeader({
                 )}
               </h1>
               <Badge
-                variant="outline"
-                className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[11px] font-bold px-2 py-0 rounded-full shrink-0"
+                variant="success-light"
+                radius="full"
+                className="text-xs font-semibold px-2 py-0.5 gap-1 shrink-0"
               >
-                <CheckCircle2 size={11} className="mr-1 inline" /> Active
+                <CheckCircle2 className="size-3" aria-hidden="true" />
+                <span>Active</span>
               </Badge>
             </div>
+            {category?.description && (
+              <p className="text-xs text-muted-foreground font-normal line-clamp-1 max-w-xl">
+                {category.description}
+              </p>
+            )}
           </div>
         </div>
 
         {canManage && category && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Button
+              type="button"
               onClick={onOpenEditSubject}
               variant="outline"
-              className="rounded-lg border-border hover:bg-muted text-xs font-semibold px-3 h-8 flex items-center gap-1.5 cursor-pointer shrink-0"
+              size="sm"
+              className="gap-1.5 cursor-pointer font-medium text-xs h-8"
             >
-              <Pencil size={13} /> Edit Subject
+              <Pencil className="size-3.5" aria-hidden="true" />
+              <span>Edit Subject</span>
             </Button>
           </div>
         )}
@@ -106,7 +130,17 @@ export default function SubjectHeader({
       {/* Standard Horizontal Underline Navigation Tabs Bar */}
       <StandardNavTabs
         tabs={[
-          { id: "overview", label: "Overview", icon: BookOpen },
+          {
+            id: "overview",
+            label: "Overview",
+            icon: BookOpen,
+          },
+          {
+            id: "questions",
+            label: "Questions",
+            icon: FileQuestion,
+            badgeCount: totalQuestions,
+          },
           {
             id: "modules",
             label: "Learning Modules",

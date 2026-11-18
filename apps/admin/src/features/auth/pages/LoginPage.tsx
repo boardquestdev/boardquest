@@ -74,6 +74,12 @@ export function LoginPage() {
   }, [handleWarmup]);
 
   if (isAuthenticated) {
+    const currentUser = auth?.data?.user || auth?.user;
+    const userRole = String(currentUser?.role || "").toUpperCase();
+    const isFacultyRole = ["DEAN", "TEAMLEAD", "TEACHER"].includes(userRole);
+    if (isFacultyRole && currentUser?.mustChangePassword === true) {
+      return <Navigate to="/onboarding" replace />;
+    }
     return <Navigate to="/" replace />;
   }
 

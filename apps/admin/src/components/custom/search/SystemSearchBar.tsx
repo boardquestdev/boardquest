@@ -439,7 +439,7 @@ const SYSTEM_SEARCH_ITEMS: SearchItem[] = [
     description: "Bulk provision faculty and teacher accounts from spreadsheet",
     category: "action",
     pageName: "Faculty Management",
-    path: "/faculty-management/import",
+    path: "/faculty-management/create",
     icon: Upload,
     keywords: ["import faculty", "csv faculty", "bulk teachers", "batch users"],
     roles: ["SUPERADMIN", "DEAN", "TEAMLEAD"],

@@ -5,12 +5,14 @@ import {
 } from "../../middleware/auth.middleware";
 import {
   getUsers,
+  getUserById,
   createUser,
   toggleUserStatus,
   updateUserRole,
   updateUserCategories,
   bulkCreateUsers,
   getActiveDean,
+  updateUser,
 } from "../../controller/admin/user.controller";
 
 const router = Router();
@@ -28,6 +30,12 @@ router.get(
   authenticateToken,
   requireRoles(["SUPERADMIN", "DEAN", "TEAMLEAD"]),
   getUsers,
+);
+router.get(
+  "/:id",
+  authenticateToken,
+  requireRoles(["SUPERADMIN", "DEAN", "TEAMLEAD"]),
+  getUserById,
 );
 router.post(
   "/",
@@ -66,6 +74,18 @@ router.patch(
   authenticateToken,
   requireRoles(["SUPERADMIN", "DEAN"]),
   updateUserCategories,
+);
+router.patch(
+  "/:id",
+  authenticateToken,
+  requireRoles(["SUPERADMIN", "DEAN", "TEAMLEAD"]),
+  updateUser,
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  requireRoles(["SUPERADMIN", "DEAN", "TEAMLEAD"]),
+  updateUser,
 );
 
 export default router;

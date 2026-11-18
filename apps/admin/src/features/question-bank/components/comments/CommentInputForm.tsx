@@ -22,7 +22,7 @@ export default function CommentInputForm({
     try {
       await onSubmit(content.trim());
       setContent("");
-    } catch (err) {
+    } catch {
       // Handled upstream
     }
   };
@@ -34,13 +34,14 @@ export default function CommentInputForm({
         onChange={(e) => setContent(e.target.value)}
         placeholder="Type your comment or feedback here..."
         rows={2}
-        className="w-full rounded-xl text-xs resize-y min-h-[64px]"
+        className="w-full rounded-lg text-xs resize-y min-h-[64px] bg-background border-border"
       />
       <div className="flex items-center justify-end">
         <Button
           type="submit"
+          size="sm"
           disabled={!content.trim() || isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4 py-1.5 rounded-lg h-8 text-xs flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+          className="font-semibold px-3.5 h-8 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {isPending ? (
             <Spinner size="sm" variant="current" />

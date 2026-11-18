@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Search,
   RotateCcw,
@@ -37,10 +38,21 @@ export default function StudentManagement() {
     | "DORMANT"
     | "GUIDANCE";
 
-  const [activeTab, setActiveTab] = useState<StudentTab>("ALL");
+  const [searchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab")?.toUpperCase();
+  const initialTab: StudentTab =
+    urlTab && ["ALL", "MY_ADVISEES", "FAILING", "BEHIND", "DORMANT", "GUIDANCE"].includes(urlTab)
+      ? (urlTab as StudentTab)
+      : "ALL";
+
+  const [activeTab, setActiveTab] = useState<StudentTab>(initialTab);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedPaceStatus, setSelectedPaceStatus] = useState<string>("ALL");
-  const [selectedEngagement, setSelectedEngagement] = useState<string>("ALL");
+  const [selectedPaceStatus, setSelectedPaceStatus] = useState<string>(
+    initialTab === "BEHIND" ? "BEHIND" : "ALL"
+  );
+  const [selectedEngagement, setSelectedEngagement] = useState<string>(
+    initialTab === "DORMANT" ? "DORMANT" : "ALL"
+  );
   const [selectedAcademicStanding, setSelectedAcademicStanding] = useState<string>("ALL");
   const [filterMyAdviseesOnly, setFilterMyAdviseesOnly] = useState<boolean>(false);
   const [selectedStudentForGuidance, setSelectedStudentForGuidance] =

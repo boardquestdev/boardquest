@@ -11,8 +11,7 @@ import HeaderBreadcrumb from "../components/custom/breadcrumb/HeaderBreadcrumb";
 import { NotificationDropdown } from "@/features/notifications";
 import { SystemSearchBar } from "../components/custom/search/SystemSearchBar";
 import usePusherNotifications from "../hooks/usePusherNotifications";
-import { FirstLoginDialog } from "@/features/auth";
-import { useCalendarStore } from "@/features/review-center/components/calendar";
+import { cn } from "@/lib/utils";
 
 function DashboardContentFallback() {
   return (
@@ -41,8 +40,6 @@ function DashboardLayout() {
   const isCalendarRoute =
     location.pathname === "/calendar-management" ||
     location.pathname.startsWith("/calendar");
-  const { showCalendarSubSidebar } = useCalendarStore();
-  const isShowingCalendarSubSidebar = isCalendarRoute && showCalendarSubSidebar;
 
   const sidebarWidth = "250px";
 
@@ -67,14 +64,25 @@ function DashboardLayout() {
           </div>
         </div>
         <div className="md:border md:border-border h-full rounded-xl overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
-          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto flex flex-col">
+          <div
+            className={cn(
+              "flex-1 min-h-0 min-w-0 flex flex-col",
+              isCalendarRoute ? "overflow-hidden" : "overflow-y-auto"
+            )}
+          >
             <Suspense fallback={<DashboardContentFallback />}>
-              <Outlet />
+              <div
+                className={cn(
+                  "w-full max-w-7xl mx-auto flex-1 flex flex-col min-h-0 min-w-0",
+                  isCalendarRoute && "h-full overflow-hidden"
+                )}
+              >
+                <Outlet />
+              </div>
             </Suspense>
           </div>
         </div>
       </main>
-      <FirstLoginDialog />
     </SidebarProvider>
   );
 }

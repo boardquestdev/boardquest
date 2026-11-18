@@ -9,12 +9,14 @@ interface UseQuestionDetailActionsProps {
   question?: Question | null;
   questionId?: string;
   onOpenComments?: () => void;
+  onDeleted?: () => void;
 }
 
 export function useQuestionDetailActions({
   question,
   questionId,
   onOpenComments,
+  onDeleted,
 }: UseQuestionDetailActionsProps) {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
@@ -105,7 +107,11 @@ export function useQuestionDetailActions({
       return old;
     });
 
-    navigate("/question-bank");
+    if (onDeleted) {
+      onDeleted();
+    } else {
+      navigate("/question-bank");
+    }
 
     const timeoutId = setTimeout(async () => {
       try {

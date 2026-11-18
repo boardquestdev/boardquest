@@ -108,6 +108,11 @@ export const firstLoginSetupSchema = z
     acceptedPrivacyPolicy: z.boolean().refine((val) => val === true, {
       message: "You must acknowledge and consent to the Data Privacy Act of 2012 to proceed.",
     }),
+    firstName: z.string().trim().optional(),
+    middleName: z.string().trim().optional(),
+    lastName: z.string().trim().optional(),
+    phoneNumber: z.string().trim().optional(),
+    employeeId: z.string().trim().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -642,16 +647,26 @@ export class AuthService {
       throw new ApiError(400, firstErrorMessage, [JSON.stringify(errors)]);
     }
 
-    const user = await (this.db as any).adminUser.findUnique({
+    let user = await (this.db as any).adminUser.findUnique({
       where: { id: userId },
     });
+    let isExternal = false;
+
+    if (!user) {
+      user = await (this.db as any).reviewCenterRepresentativeUser.findUnique({
+        where: { id: userId },
+      });
+      if (user) {
+        isExternal = true;
+      }
+    }
 
     if (!user) {
       throw new ApiError(404, "User account not found");
     }
 
     const role = String(user.role).toUpperCase();
-    if (!["DEAN", "TEAMLEAD", "TEACHER"].includes(role)) {
+    if (!["DEAN", "TEAMLEAD", "TEACHER", "REVIEWCENTER", "EXTERNAL"].includes(role)) {
       throw new ApiError(403, "First-login setup is not required for this role");
     }
 
@@ -663,14 +678,80 @@ export class AuthService {
     const hash = await hashedPassword(parsed.data.password);
     const now = new Date();
 
-    const updatedUser = await (this.db as any).adminUser.update({
-      where: { id: userId },
-      data: {
-        password: hash,
+    const {
+      firstName,
+      middleName,
+      lastName,
+      phoneNumber,
+      employeeId,
+    } = parsed.data;
+
+    const dataToUpdate: any = {
+      password: hash,
+      mustChangePassword: false,
+      termsAcceptedAt: now,
+      lastActiveAt: now,
+    };
+
+    if (firstName || lastName) {
+      const parts = [firstName, middleName, lastName].filter(Boolean);
+      dataToUpdate.name = parts.join(" ").trim();
+      if (firstName) dataToUpdate.firstName = firstName;
+      if (lastName) dataToUpdate.lastName = lastName;
+    }
+
+    if (phoneNumber && phoneNumber.trim() && phoneNumber.trim() !== "N/A") {
+      if (isExternal) {
+        dataToUpdate.phonenumber = phoneNumber.trim();
+      } else {
+        dataToUpdate.phoneNumber = phoneNumber.trim();
+      }
+    }
+
+    if (employeeId && employeeId.trim()) {
+      const cleanEmpId = employeeId.trim();
+      if (!isExternal) {
+        const existingEmp = await (this.db as any).adminUser.findFirst({
+          where: {
+            employeeId: cleanEmpId,
+            id: { not: userId },
+          },
+        });
+        if (existingEmp) {
+          throw new ApiError(409, "Employee ID is already in use by another account");
+        }
+      } else {
+        const existingRep = await (this.db as any).reviewCenterRepresentativeUser.findFirst({
+          where: {
+            employeeId: cleanEmpId,
+            id: { not: userId },
+          },
+        });
+        if (existingRep) {
+          throw new ApiError(409, "Partner ID is already in use by another account");
+        }
+      }
+      dataToUpdate.employeeId = cleanEmpId;
+    }
+
+    if (isExternal) {
+      const updatedRep = await (this.db as any).reviewCenterRepresentativeUser.update({
+        where: { id: userId },
+        data: dataToUpdate,
+      });
+      const { password: _p, ...sanitized } = updatedRep;
+      return {
+        ...sanitized,
+        role: "EXTERNAL",
+        phoneNumber: updatedRep.phonenumber,
         mustChangePassword: false,
         termsAcceptedAt: now,
-        lastActiveAt: now,
-      },
+      };
+    }
+
+    const updatedUser = await (this.db as any).adminUser.update({
+      where: { id: userId },
+      data: dataToUpdate,
       select: {
         id: true,
         employeeId: true,

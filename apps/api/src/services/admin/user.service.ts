@@ -7,6 +7,8 @@ import {
   sendFacultyCredentialsEmail,
   sendReviewCenterCredentialsEmail,
 } from "../mail.service";
+import { ensureSuperAdminExists } from "./bootstrap.service";
+import { isSuperAdmin, getSuperAdminProfile } from "../../config/credentials";
 
 // ============ Validation Schemas ============
 
@@ -22,39 +24,22 @@ export const normalizeRole = (r?: any): Role => {
   return Role.TEACHER;
 };
 
-export const createUserSchema = z
-  .object({
-    employeeId: z.string().min(1, "Employee ID is required"),
-    name: z.string().optional(),
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
-    email: z.string().email("Invalid email address"),
-    role: z
-      .union([z.nativeEnum(Role), z.string()])
-      .transform((val) => normalizeRole(val)),
-    phoneNumber: z.string().min(7, "Phone number is required"),
-    companyName: z.string().optional(),
-    location: z.string().optional(),
-    password: z.string().optional().default(""),
-    handledCategoryIds: z.array(z.string()).optional().default([]),
-    handledSubjectIds: z.array(z.string()).optional().default([]),
-  })
-  .refine(
-    (data) =>
-      Boolean(
-        (data.name && data.name.trim().length > 0) ||
-        (data.firstName && data.firstName.trim().length > 0) ||
-        (data.lastName && data.lastName.trim().length > 0) ||
-        ((data.role === Role.EXTERNAL ||
-          (data.role as any) === Role.REVIEWCENTER) &&
-          data.companyName &&
-          data.companyName.trim().length > 0),
-      ),
-    {
-      message: "First name and last name, or full name, are required",
-      path: ["firstName"],
-    },
-  );
+export const createUserSchema = z.object({
+  employeeId: z.string().optional(),
+  name: z.string().optional(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
+  email: z.string().email("Invalid email address"),
+  role: z
+    .union([z.nativeEnum(Role), z.string()])
+    .transform((val) => normalizeRole(val)),
+  phoneNumber: z.string().optional().default("N/A"),
+  companyName: z.string().optional(),
+  location: z.string().optional(),
+  password: z.string().optional().default(""),
+  handledCategoryIds: z.array(z.string()).optional().default([]),
+  handledSubjectIds: z.array(z.string()).optional().default([]),
+});
 
 export const updateUserSchema = z.object({
   name: z.string().min(1, "Name is required").optional(),
@@ -72,6 +57,9 @@ export const updateUserSchema = z.object({
     .string()
     .min(6, "Password must be at least 6 characters")
     .optional(),
+  employeeId: z.string().min(1, "Employee ID is required").optional(),
+  accountStatus: z.enum(["ACTIVE", "DEACTIVATED"]).optional(),
+  isActive: z.boolean().optional(),
 });
 
 // Alias for backward compatibility
@@ -105,6 +93,7 @@ const userSelect = {
     select: {
       id: true,
       name: true,
+      icon: true,
     },
   },
 };
@@ -282,9 +271,12 @@ export class UserService {
       ];
     }
 
+    // Ensure Super Admin exists in database
+    await ensureSuperAdminExists();
+
     // Role-based account visibility scoping rules:
-    // 1. SUPERADMIN -> Returns DEAN, TEAMLEAD, and TEACHER accounts (or all internal admin roles if excludeExternal/advisors)
-    // 2. DEAN -> Returns both TEAMLEAD and TEACHER accounts
+    // 1. SUPERADMIN -> Returns SUPERADMIN, DEAN, TEAMLEAD, and TEACHER accounts
+    // 2. DEAN -> Returns SUPERADMIN, TEAMLEAD and TEACHER accounts (Superadmin info is viewable, Deans do not manage other Deans)
     // 3. TEAMLEAD -> Only returns TEACHER accounts
     const normReq = requesterRole
       ? String(requesterRole).toUpperCase().trim()
@@ -298,18 +290,16 @@ export class UserService {
         normRole !== Role.EXTERNAL
       ) {
         where.role = normRole;
-      } else if (excludeExternal) {
+      } else {
         where.role = {
           in: [Role.SUPERADMIN, Role.DEAN, Role.TEAMLEAD, Role.TEACHER],
         };
-      } else {
-        where.role = { in: [Role.DEAN, Role.TEAMLEAD, Role.TEACHER] };
       }
     } else if (normReq === "DEAN") {
-      if (normRole && [Role.TEAMLEAD, Role.TEACHER].includes(normRole)) {
+      if (normRole && [Role.SUPERADMIN, Role.TEAMLEAD, Role.TEACHER].includes(normRole)) {
         where.role = normRole;
       } else {
-        where.role = { in: [Role.TEAMLEAD, Role.TEACHER] };
+        where.role = { in: [Role.SUPERADMIN, Role.TEAMLEAD, Role.TEACHER] };
       }
     } else if (normReq === "TEAMLEAD") {
       where.role = Role.TEACHER;
@@ -363,12 +353,36 @@ export class UserService {
       });
     }
 
-    // Safety scoping: Deans should not see other deans or superadmins
+    // Safety scoping: Deans should not see other deans
     if (normReq === "DEAN") {
       combinedList = combinedList.filter((u: any) => {
         const r = String(u.role || "").toUpperCase().trim();
-        return r !== "DEAN" && r !== "SUPERADMIN";
+        return r !== "DEAN";
       });
+    }
+
+    // If Super Admin is not returned from DB query, inject fallback profile
+    const hasSuperAdminInList = combinedList.some(
+      (u) => u.role === "SUPERADMIN" || u.employeeId === "SA-0001",
+    );
+    if (
+      !hasSuperAdminInList &&
+      (normReq === "SUPERADMIN" || normReq === "DEAN") &&
+      (!normRole || normRole === Role.SUPERADMIN) &&
+      (!status || status === "ALL" || status === "ACTIVE")
+    ) {
+      const superProfile = getSuperAdminProfile();
+      if (superProfile) {
+        combinedList.unshift({
+          ...superProfile,
+          handledCategoryIds: [],
+          handledCategories: [],
+          accountStatus: "ACTIVE",
+          isActive: true,
+          lastActiveAt: superProfile.lastActiveAt.toISOString(),
+          createdAt: superProfile.createdAt.toISOString(),
+        });
+      }
     }
 
     // If role is "ALL" or REVIEWCENTER/EXTERNAL and requester is SUPERADMIN or DEAN, also fetch from ReviewCenterRepresentativeUser
@@ -515,11 +529,24 @@ export class UserService {
       handledSubjectIds,
     } = parsed.data;
 
-    const { name, firstName, lastName } = this.resolveNameParts(
+    const { name: resolvedName, firstName, lastName } = this.resolveNameParts(
       rawName,
       rawFirst,
       rawLast,
     );
+
+    const name =
+      resolvedName ||
+      (companyName && (role === Role.EXTERNAL || (role as any) === Role.REVIEWCENTER)
+        ? `${companyName.trim()} Representative`
+        : email.split("@")[0] || "User");
+    const finalPhone = phoneNumber?.trim() || "N/A";
+    const finalEmpId =
+      employeeId && employeeId.trim()
+        ? employeeId.trim()
+        : role === Role.EXTERNAL || (role as any) === Role.REVIEWCENTER
+          ? `RC-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`
+          : `EMP-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
 
     // Role hierarchy validation
     if (!this.isAllowedToManageRole(creatorRole, role)) {
@@ -531,18 +558,13 @@ export class UserService {
 
     // If role is EXTERNAL / REVIEWCENTER, save into ReviewCenterRepresentativeUser collection
     if (role === Role.EXTERNAL || (role as any) === Role.REVIEWCENTER) {
-      if (!companyName || !companyName.trim()) {
-        throw new ApiError(
-          400,
-          "Review Center / Company name is required for external accounts.",
-        );
-      }
+      const cleanCompany = companyName?.trim() || `${name}'s Review Center`;
 
       // Check unique constraints in ReviewCenterRepresentativeUser collection
       const existingRep =
         await this.db.reviewCenterRepresentativeUser.findFirst({
           where: {
-            OR: [{ email }, { employeeId }],
+            OR: [{ email }, { employeeId: finalEmpId }],
           },
         });
 
@@ -552,12 +574,11 @@ export class UserService {
             409,
             "Email is already registered for another review center account.",
           );
-        if (existingRep.employeeId === employeeId)
+        if (existingRep.employeeId === finalEmpId)
           throw new ApiError(409, "Partner / Employee ID is already in use.");
       }
 
       // Find or create ReviewCenter organization entity safely
-      const cleanCompany = companyName.trim();
       let reviewCenter = await this.db.reviewCenter.findFirst({
         where: { name: cleanCompany },
       });
@@ -577,7 +598,7 @@ export class UserService {
               code: centerCode,
               location: location?.trim() || "Philippines",
               contactEmail: email,
-              contactPhone: phoneNumber,
+              contactPhone: finalPhone,
               isActive: true,
             },
           });
@@ -597,13 +618,13 @@ export class UserService {
 
       const newRep = await this.db.reviewCenterRepresentativeUser.create({
         data: {
-          employeeId,
+          employeeId: finalEmpId,
           name: name || `${cleanCompany} Representative`,
           firstName: firstName || undefined,
           lastName: lastName || undefined,
           email,
           companyName: cleanCompany,
-          phonenumber: phoneNumber,
+          phonenumber: finalPhone,
           password: hash,
           location: location?.trim() || "Philippines",
           accountStatus: "ACTIVE",
@@ -619,7 +640,7 @@ export class UserService {
         name: newRep.name,
         password: tempPassword,
         companyName: cleanCompany,
-        employeeId,
+        employeeId: finalEmpId,
       }).catch((err) =>
         console.error("[createUser EXTERNAL] Email send error:", err),
       );
@@ -649,14 +670,14 @@ export class UserService {
     // Otherwise, internal user saved into AdminUser collection
     const existing = await this.db.adminUser.findFirst({
       where: {
-        OR: [{ email }, { employeeId }],
+        OR: [{ email }, { employeeId: finalEmpId }],
       },
     });
 
     if (existing) {
       if (existing.email === email)
         throw new ApiError(409, "Email is already in use");
-      if (existing.employeeId === employeeId)
+      if (existing.employeeId === finalEmpId)
         throw new ApiError(409, "Employee ID is already in use");
     }
 
@@ -684,13 +705,13 @@ export class UserService {
 
     const newUser = await this.db.adminUser.create({
       data: {
-        employeeId,
+        employeeId: finalEmpId,
         name: name || "User",
         firstName: firstName || undefined,
         lastName: lastName || undefined,
         email,
         role: role as any,
-        phoneNumber,
+        phoneNumber: finalPhone,
         password: hash,
         accountStatus: "ACTIVE",
         isActive: true,
@@ -1074,6 +1095,297 @@ export class UserService {
     return this.updateUserRole(id, newRoleInput, creatorRole, creatorId);
   }
 
+  async updateUser(
+    id: string,
+    data: UpdateUserInput,
+    creatorRole: string,
+    creatorId?: string,
+  ) {
+    const parsed = updateUserSchema.safeParse(data);
+    if (!parsed.success) {
+      const errors = parsed.error.issues.map((i) => ({
+        field: i.path.join("."),
+        message: i.message,
+      }));
+      throw new ApiError(400, "Validation failed", [JSON.stringify(errors)]);
+    }
+
+    const updatePayload = parsed.data;
+
+    // 1. Locate user in internal adminUser or external reviewCenterRepresentativeUser
+    let internalUser = await this.db.adminUser.findUnique({
+      where: { id },
+    });
+    let externalUser = null;
+    if (!internalUser) {
+      externalUser = await this.db.reviewCenterRepresentativeUser.findUnique({
+        where: { id },
+      });
+    }
+
+    if (!internalUser && !externalUser) {
+      throw new ApiError(404, "User account not found");
+    }
+
+    const currentRole = internalUser ? internalUser.role : ("EXTERNAL" as any);
+    const isSuperAdminAccount =
+      internalUser &&
+      (internalUser.role === "SUPERADMIN" || internalUser.employeeId === "SA-0001");
+
+    // 2. Permission checks
+    if (isSuperAdminAccount) {
+      if (creatorRole !== "SUPERADMIN") {
+        throw new ApiError(
+          403,
+          "The primary Super Admin account can only be updated by a Super Admin.",
+        );
+      }
+      if (
+        updatePayload.accountStatus === "DEACTIVATED" ||
+        updatePayload.isActive === false
+      ) {
+        throw new ApiError(
+          400,
+          "The primary Super Admin account is system-protected and cannot be deactivated.",
+        );
+      }
+      if (updatePayload.role && updatePayload.role !== "SUPERADMIN") {
+        throw new ApiError(
+          400,
+          "The primary Super Admin role cannot be modified.",
+        );
+      }
+    } else {
+      // General management permission check
+      if (!this.isAllowedToManageRole(creatorRole, currentRole)) {
+        throw new ApiError(
+          403,
+          `You are not authorized to update a user with role ${currentRole}`,
+        );
+      }
+    }
+
+    // 3. Handle role update if provided and different
+    let roleResult: any = null;
+    if (
+      updatePayload.role &&
+      internalUser &&
+      updatePayload.role !== internalUser.role
+    ) {
+      roleResult = await this.updateUserRole(
+        id,
+        updatePayload.role,
+        creatorRole,
+        creatorId,
+      );
+    }
+
+    // 4. Handle status toggle if provided and different
+    if (
+      updatePayload.accountStatus !== undefined ||
+      updatePayload.isActive !== undefined
+    ) {
+      const nextStatus =
+        updatePayload.accountStatus !== undefined
+          ? updatePayload.accountStatus
+          : updatePayload.isActive
+            ? "ACTIVE"
+            : "DEACTIVATED";
+      const currentStatus = internalUser
+        ? internalUser.accountStatus
+        : externalUser?.accountStatus;
+      if (nextStatus !== currentStatus) {
+        await this.toggleUserStatus(id, nextStatus, creatorRole);
+      }
+    }
+
+    // 5. Check employeeId uniqueness if changed
+    if (updatePayload.employeeId) {
+      const currentEmpId = internalUser
+        ? internalUser.employeeId
+        : externalUser?.employeeId;
+      if (updatePayload.employeeId !== currentEmpId) {
+        const [existingAdmin, existingRep] = await Promise.all([
+          this.db.adminUser.findFirst({
+            where: { employeeId: updatePayload.employeeId, id: { not: id } },
+          }),
+          this.db.reviewCenterRepresentativeUser.findFirst({
+            where: { employeeId: updatePayload.employeeId, id: { not: id } },
+          }),
+        ]);
+        if (existingAdmin || existingRep) {
+          throw new ApiError(409, "Employee / Partner ID is already in use.");
+        }
+      }
+    }
+
+    // 6. Check email uniqueness if changed
+    if (updatePayload.email) {
+      const currentEmail = internalUser
+        ? internalUser.email
+        : externalUser?.email;
+      if (updatePayload.email !== currentEmail) {
+        const [existingAdmin, existingRep] = await Promise.all([
+          this.db.adminUser.findFirst({
+            where: { email: updatePayload.email, id: { not: id } },
+          }),
+          this.db.reviewCenterRepresentativeUser.findFirst({
+            where: { email: updatePayload.email, id: { not: id } },
+          }),
+        ]);
+        if (existingAdmin || existingRep) {
+          throw new ApiError(409, "Email is already in use.");
+        }
+      }
+    }
+
+    // 7. Update internal adminUser
+    if (internalUser) {
+      const updateData: any = {};
+      if (updatePayload.name) {
+        updateData.name = updatePayload.name;
+        const { firstName, lastName } = this.resolveNameParts(
+          updatePayload.name,
+          updatePayload.firstName,
+          updatePayload.lastName,
+        );
+        updateData.firstName = firstName;
+        updateData.lastName = lastName;
+      }
+      if (updatePayload.phoneNumber) updateData.phoneNumber = updatePayload.phoneNumber;
+      if (updatePayload.employeeId) updateData.employeeId = updatePayload.employeeId;
+      if (updatePayload.location !== undefined) updateData.location = updatePayload.location;
+      if (updatePayload.email) updateData.email = updatePayload.email;
+
+      const updated = await this.db.adminUser.update({
+        where: { id },
+        data: updateData,
+        select: userSelect,
+      });
+
+      return {
+        ...updated,
+        replacedDean: roleResult?.replacedDean || null,
+      };
+    }
+
+    // 8. Update external reviewCenterRepresentativeUser
+    if (externalUser) {
+      const updateData: any = {};
+      if (updatePayload.name) {
+        updateData.name = updatePayload.name;
+        const { firstName, lastName } = this.resolveNameParts(
+          updatePayload.name,
+          updatePayload.firstName,
+          updatePayload.lastName,
+        );
+        updateData.firstName = firstName;
+        updateData.lastName = lastName;
+      }
+      if (updatePayload.phoneNumber) updateData.phonenumber = updatePayload.phoneNumber;
+      if (updatePayload.employeeId) updateData.employeeId = updatePayload.employeeId;
+      if (updatePayload.location !== undefined) updateData.location = updatePayload.location;
+      if (updatePayload.companyName) updateData.companyName = updatePayload.companyName;
+      if (updatePayload.email) updateData.email = updatePayload.email;
+
+      const updated = await this.db.reviewCenterRepresentativeUser.update({
+        where: { id },
+        data: updateData,
+      });
+
+      return {
+        ...updated,
+        phoneNumber: updated.phonenumber,
+        role: "EXTERNAL",
+        replacedDean: null,
+      };
+    }
+  }
+
+  async getUserById(id: string, _requesterRole?: string) {
+    if (isSuperAdmin(id) || id === "1" || id === "SA-0001") {
+      const dbSuperAdmin = await ensureSuperAdminExists();
+      const superUser = dbSuperAdmin || getSuperAdminProfile();
+      const { password, ...sanitized } = superUser as any;
+      return {
+        ...sanitized,
+        handledCategoryIds: [],
+        handledCategories: [],
+        accountStatus: "ACTIVE",
+        isActive: true,
+        lastActiveAt: sanitized.lastActiveAt
+          ? (sanitized.lastActiveAt instanceof Date
+            ? sanitized.lastActiveAt.toISOString()
+            : String(sanitized.lastActiveAt))
+          : undefined,
+        createdAt: sanitized.createdAt
+          ? (sanitized.createdAt instanceof Date
+            ? sanitized.createdAt.toISOString()
+            : String(sanitized.createdAt))
+          : new Date().toISOString(),
+      };
+    }
+
+    let user = await this.db.adminUser.findUnique({
+      where: { id },
+      select: userSelect as any,
+    });
+
+    if (!user) {
+      user = await this.db.adminUser.findFirst({
+        where: { employeeId: id },
+        select: userSelect as any,
+      });
+    }
+
+    if (user) {
+      const u = user as any;
+      return {
+        ...u,
+        handledCategoryIds: u.handledSubjectIds,
+        handledCategories: u.handledSubjects,
+        accountStatus: u.accountStatus || "ACTIVE",
+        isActive: u.isActive !== false,
+        lastActiveAt: u.lastActiveAt
+          ? (u.lastActiveAt instanceof Date
+            ? u.lastActiveAt.toISOString()
+            : String(u.lastActiveAt))
+          : undefined,
+        createdAt: u.createdAt
+          ? (u.createdAt instanceof Date
+            ? u.createdAt.toISOString()
+            : String(u.createdAt))
+          : new Date().toISOString(),
+      };
+    }
+
+    const rep = await this.db.reviewCenterRepresentativeUser.findUnique({
+      where: { id },
+    });
+
+    if (rep) {
+      return {
+        id: rep.id,
+        name: rep.name,
+        firstName: rep.firstName,
+        lastName: rep.lastName,
+        email: rep.email,
+        employeeId: rep.employeeId,
+        phoneNumber: rep.phonenumber,
+        companyName: rep.companyName,
+        location: rep.location,
+        avatarUrl: rep.avatarUrl,
+        accountStatus: rep.accountStatus || "ACTIVE",
+        isActive: rep.isActive !== false,
+        role: "EXTERNAL",
+        lastActiveAt: rep.lastActiveAt ? rep.lastActiveAt.toISOString() : undefined,
+        createdAt: rep.createdAt ? rep.createdAt.toISOString() : new Date().toISOString(),
+      };
+    }
+
+    throw new ApiError(404, "User account not found");
+  }
+
   async updateUserCategories(
     id: string,
     categoryIds: string[],
@@ -1229,26 +1541,32 @@ export class UserService {
         ? Role.REVIEWCENTER
         : rawRole || Role.TEACHER;
 
-      if (!name || !email) {
+      if (!email) {
         errors.push({
-          email: email || "unknown",
+          email: "unknown",
           name: name || "unknown",
-          error: "Name and Email are required fields.",
+          error: "Email is a required field.",
         });
         continue;
       }
 
+      const resolvedName =
+        name ||
+        (item.companyName && isExternal
+          ? `${item.companyName.trim()} Representative`
+          : email.split("@")[0] || "User");
+
       if (!this.isAllowedToManageRole(creatorRole, targetRole)) {
         errors.push({
           email,
-          name,
+          name: resolvedName,
           error: `Unauthorized to assign role: ${targetRole}`,
         });
         continue;
       }
 
       if (isExternal) {
-        const compName = item.companyName?.trim() || `${name}'s Review Center`;
+        const compName = item.companyName?.trim() || `${resolvedName}'s Review Center`;
         const partnerId =
           item.employeeId?.trim() ||
           `RC-${Date.now().toString().slice(-6)}${Math.floor(10 + Math.random() * 90)}`;
@@ -1263,7 +1581,7 @@ export class UserService {
         if (existingRep) {
           errors.push({
             email,
-            name,
+            name: resolvedName,
             error:
               "Review center account already exists (email or partner ID collision).",
           });
@@ -1310,7 +1628,7 @@ export class UserService {
           const newRep = await this.db.reviewCenterRepresentativeUser.create({
             data: {
               employeeId: partnerId,
-              name: name || `${compName} Representative`,
+              name: resolvedName,
               firstName: firstName || undefined,
               lastName: lastName || undefined,
               email,
@@ -1344,7 +1662,7 @@ export class UserService {
         } catch (err: any) {
           errors.push({
             email,
-            name,
+            name: resolvedName,
             error: err.message || "Failed to create review center account",
           });
         }
@@ -1362,7 +1680,7 @@ export class UserService {
         if (existing) {
           errors.push({
             email,
-            name,
+            name: resolvedName,
             error: "Account already exists (email or employee ID collision).",
           });
           continue;
@@ -1392,7 +1710,7 @@ export class UserService {
         const newUser = await this.db.adminUser.create({
             data: {
               employeeId: empId,
-              name,
+              name: resolvedName,
               firstName: firstName || undefined,
               lastName: lastName || undefined,
               email,
@@ -1408,7 +1726,7 @@ export class UserService {
 
           sendFacultyCredentialsEmail({
             toEmail: email,
-            name,
+            name: resolvedName,
             password: tempPassword,
             role: String(targetRole),
             employeeId: empId,
@@ -1424,7 +1742,7 @@ export class UserService {
         } catch (err: any) {
           errors.push({
             email,
-            name,
+            name: resolvedName,
             error: err.message || "Failed to create account",
           });
         }
@@ -1469,3 +1787,7 @@ export const updateFacultyCategories = updateUserCategories;
 export const updateFacultySubjects = updateUserSubjects;
 export const updateUserRole = userService.updateUserRole.bind(userService);
 export const updateFacultyRole = updateUserRole;
+export const updateUser = userService.updateUser.bind(userService);
+export const updateFaculty = updateUser;
+export const getUserById = userService.getUserById.bind(userService);
+export const getFacultyById = getUserById;

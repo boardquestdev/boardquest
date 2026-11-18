@@ -3,7 +3,7 @@ export { default as MyQuestions } from './pages/MyQuestions';
 export { default as ReviewQuestions } from './pages/ReviewQuestions';
 export { default as SharedLibrary } from './pages/SharedLibrary';
 export { default as AddQuestion } from './pages/AddQuestion';
-export { default as ViewQuestion } from './pages/ViewQuestion';
+export { default as ViewQuestionSheet } from './components/ViewQuestionSheet';
 export { default as AddedQuestionUsingCSV } from './pages/AddedQuestionUsingCSV';
 export { default as SubjectManagement } from './pages/SubjectManagement';
 export { default as SubjectDetailsPage } from './pages/SubjectDetailsPage';

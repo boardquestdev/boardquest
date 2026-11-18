@@ -53,6 +53,34 @@ export function useUsers(params?: {
 
 export const useFaculties = useUsers;
 
+export function useUser(
+  id?: string | null,
+  options?: { enabled?: boolean },
+) {
+  const axiosPrivate = useAxiosPrivate();
+
+  return useQuery<{
+    user: UserMember;
+    faculty: UserMember;
+  }>({
+    queryKey: ["user", id],
+    queryFn: async () => {
+      const response = await axiosPrivate.get(`/faculty/${id}`);
+      const data = response.data?.data;
+      const user = data?.user || data?.faculty || data;
+      return {
+        user,
+        faculty: user,
+      };
+    },
+    enabled: (options?.enabled ?? true) && Boolean(id),
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export const useFaculty = useUser;
+
 export function useCreateUser() {
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
@@ -123,12 +151,47 @@ export function useToggleUserStatus() {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["faculties"] });
       queryClient.invalidateQueries({ queryKey: ["faculty"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
       queryClient.invalidateQueries({ queryKey: ["active-dean"] });
     },
   });
 }
 
 export const useToggleFacultyStatus = useToggleUserStatus;
+
+export function useBulkToggleUserStatus() {
+  const axiosPrivate = useAxiosPrivate();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      ids,
+      accountStatus,
+      isActive,
+    }: {
+      ids: string[];
+      accountStatus: "ACTIVE" | "DEACTIVATED";
+      isActive: boolean;
+    }) => {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          axiosPrivate.patch(`/faculty/${id}/status`, {
+            accountStatus,
+            isActive,
+          })
+        )
+      );
+      return results;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["faculties"] });
+      queryClient.invalidateQueries({ queryKey: ["faculty"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["active-dean"] });
+    },
+  });
+}
 
 export function useUpdateUserRole() {
   const axiosPrivate = useAxiosPrivate();
@@ -148,6 +211,7 @@ export function useUpdateUserRole() {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["faculties"] });
       queryClient.invalidateQueries({ queryKey: ["faculty"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
       queryClient.invalidateQueries({ queryKey: ["active-dean"] });
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
@@ -156,6 +220,43 @@ export function useUpdateUserRole() {
 }
 
 export const useUpdateFacultyRole = useUpdateUserRole;
+
+export function useUpdateUser() {
+  const axiosPrivate = useAxiosPrivate();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      ...data
+    }: {
+      id: string;
+      name?: string;
+      employeeId?: string;
+      phoneNumber?: string;
+      location?: string;
+      companyName?: string;
+      role?: RoleType | string;
+      accountStatus?: "ACTIVE" | "DEACTIVATED" | string;
+      isActive?: boolean;
+    }) => {
+      return await axiosPrivate.patch(`/faculty/${id}`, data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["faculties"] });
+      queryClient.invalidateQueries({ queryKey: ["faculty"] });
+      queryClient.invalidateQueries({ queryKey: ["faculty", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["user", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["active-dean"] });
+      queryClient.invalidateQueries({ queryKey: ["subjects"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+    },
+  });
+}
+
+export const useUpdateFaculty = useUpdateUser;
 
 export function useActiveDean(enabled: boolean = true) {
   const axiosPrivate = useAxiosPrivate();
@@ -224,55 +325,84 @@ export function useUpdateUserSubjects() {
       subjectIds?: string[];
     }) => {
       const ids = subjectIds || categoryIds || [];
-      return await axiosPrivate.patch(`/faculty/${id}/categories`, {
+      const response = await axiosPrivate.patch(`/faculty/${id}/categories`, {
         categoryIds: ids,
         subjectIds: ids,
       });
+      return response.data?.data || response.data;
     },
     onMutate: async ({ id, categoryIds, subjectIds }) => {
       const ids = subjectIds || categoryIds || [];
+      await queryClient.cancelQueries({ queryKey: ["user", id] });
+      await queryClient.cancelQueries({ queryKey: ["faculty", id] });
       await queryClient.cancelQueries({ queryKey: ["users"] });
       await queryClient.cancelQueries({ queryKey: ["faculties"] });
-      await queryClient.cancelQueries({ queryKey: ["faculty", id] });
       await queryClient.cancelQueries({ queryKey: ["subjects"] });
       await queryClient.cancelQueries({ queryKey: ["categories"] });
 
-      const previousFaculties = queryClient.getQueryData(["faculties"]);
+      const previousUser = queryClient.getQueryData(["user", id]);
       const previousFaculty = queryClient.getQueryData(["faculty", id]);
 
-      queryClient.setQueryData(["faculties"], (old: any) => {
+      const updateUserEntry = (old: any) => {
         if (!old) return old;
-        const list = old.faculties || old.users || (Array.isArray(old) ? old : null);
+        const target = old.user || old.faculty || old.data || old;
+        const updated = {
+          ...target,
+          handledSubjectIds: ids,
+          handledCategoryIds: ids,
+        };
+        if (old.user || old.faculty) {
+          return {
+            ...old,
+            user: updated,
+            faculty: updated,
+          };
+        }
+        return old.data ? { ...old, data: updated } : updated;
+      };
+
+      queryClient.setQueryData(["user", id], updateUserEntry);
+      queryClient.setQueryData(["faculty", id], updateUserEntry);
+
+      const updateListQueries = (old: any) => {
+        if (!old) return old;
+        const list = old.users || old.faculties || (Array.isArray(old) ? old : null);
         if (!Array.isArray(list)) return old;
 
         const updatedList = list.map((f: any) =>
           f.id === id ? { ...f, handledCategoryIds: ids, handledSubjectIds: ids } : f
         );
 
-        return old.faculties ? { ...old, faculties: updatedList } : updatedList;
-      });
+        if (old.users || old.faculties) {
+          return {
+            ...old,
+            ...(old.users ? { users: updatedList } : {}),
+            ...(old.faculties ? { faculties: updatedList } : {}),
+          };
+        }
+        return updatedList;
+      };
 
-      queryClient.setQueryData(["faculty", id], (old: any) => {
-        if (!old) return old;
-        const data = old.data || old;
-        const updated = { ...data, handledCategoryIds: ids, handledSubjectIds: ids };
-        return old.data ? { ...old, data: updated } : updated;
-      });
+      queryClient.setQueriesData({ queryKey: ["users"] }, updateListQueries);
+      queryClient.setQueriesData({ queryKey: ["faculties"] }, updateListQueries);
 
-      return { previousFaculties, previousFaculty };
+      return { previousUser, previousFaculty };
     },
     onError: (_err, { id }, context) => {
-      if (context?.previousFaculties) {
-        queryClient.setQueryData(["faculties"], context.previousFaculties);
+      if (context?.previousUser) {
+        queryClient.setQueryData(["user", id], context.previousUser);
       }
       if (context?.previousFaculty) {
         queryClient.setQueryData(["faculty", id], context.previousFaculty);
       }
     },
     onSettled: (_data, _error, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ["user", id] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["faculty", id] });
+      queryClient.invalidateQueries({ queryKey: ["faculty"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["faculties"] });
-      queryClient.invalidateQueries({ queryKey: ["faculty", id] });
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },

@@ -33,7 +33,7 @@ export default function CommentFilterToolbar({
         <span className="text-[11px] font-semibold text-muted-foreground">Filter:</span>
         <Select
           value={filter}
-          onValueChange={(val: any) => onFilterChange(val)}
+          onValueChange={(val: "ALL" | "OPEN" | "RESOLVED") => onFilterChange(val)}
         >
           <SelectTrigger className="h-7 w-[135px] bg-muted/40 border-border rounded-md text-[11px] font-semibold text-foreground px-2">
             <SelectValue placeholder="Filter comments" />

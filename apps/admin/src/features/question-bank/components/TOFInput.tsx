@@ -1,51 +1,61 @@
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { CheckCircle2 } from "lucide-react";
 
 interface TrueOrFalseInputProps {
-    tfCorrect: "True" | "False";
-    setTfCorrect: (value: "True" | "False") => void;
+  tfCorrect: "True" | "False";
+  setTfCorrect: (value: "True" | "False") => void;
 }
 
 const TOFOptions = [
-    {
-        value: "True",
-        label: "True",
-    },
-    {
-        value: "False",
-        label: "False",
-    },
-] as const
+  {
+    value: "True",
+    label: "True",
+  },
+  {
+    value: "False",
+    label: "False",
+  },
+] as const;
 
 function TrueOrFalseInput({ tfCorrect, setTfCorrect }: TrueOrFalseInputProps) {
-    return (
-        <RadioGroup
-            value={tfCorrect}
-            onValueChange={(val) => setTfCorrect(val as "True" | "False")}
-            className="flex flex-col gap-3.5"
-        >
-            {TOFOptions.map((option) => {
-                const isSelected = tfCorrect === option.value;
-                return (
-                    <Label
-                        key={option.value}
-                        className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left cursor-pointer transition-all duration-150 ${
-                          isSelected
-                            ? "bg-[#A70202]/5 border-[#A70202] text-[#A70202] font-semibold"
-                            : "bg-card border-border text-muted-foreground hover:bg-accent hover:border-border hover:text-foreground"
-                        }`}
-                      >
-                        <RadioGroupItem
-                            value={option.value}
-                            id={`tof-${option.value}`}
-                            className="w-5 h-5 border-2 border-slate-300 hover:border-slate-400 bg-white data-[state=checked]:border-[#A70202] data-[state=checked]:bg-white data-checked:border-[#A70202] data-checked:bg-white [&>[data-slot=radio-group-indicator]>span]:bg-[#A70202] [&>[data-slot=radio-group-indicator]>span]:size-2.5 cursor-pointer shrink-0 focus-visible:ring-[#A70202]/30 flex items-center justify-center [&>[data-slot=radio-group-indicator]]:size-full"
-                        />
-                        <span className="text-sm">{option.label}</span>
-                    </Label>
-                );
-            })}
-        </RadioGroup>
-    )
+  return (
+    <RadioGroup
+      value={tfCorrect}
+      onValueChange={(val) => setTfCorrect(val as "True" | "False")}
+      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+    >
+      {TOFOptions.map((option) => {
+        const isSelected = tfCorrect === option.value;
+        return (
+          <Label
+            key={option.value}
+            htmlFor={`tof-${option.value}`}
+            className={`flex items-center justify-between p-3 px-4 rounded-lg border text-left cursor-pointer transition-colors ${
+              isSelected
+                ? "bg-primary/10 border-primary text-primary font-bold shadow-2xs"
+                : "bg-background border-border text-foreground hover:bg-muted font-medium"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <RadioGroupItem
+                value={option.value}
+                id={`tof-${option.value}`}
+                className="size-4 border-2 border-border data-[state=checked]:border-primary data-[state=checked]:bg-primary text-primary-foreground cursor-pointer shrink-0"
+              />
+              <span className="text-xs">{option.label}</span>
+            </div>
+            {isSelected && (
+              <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+                <CheckCircle2 size={12} className="stroke-[2.5]" />
+                Correct Key
+              </span>
+            )}
+          </Label>
+        );
+      })}
+    </RadioGroup>
+  );
 }
 
-export default TrueOrFalseInput
+export default TrueOrFalseInput;

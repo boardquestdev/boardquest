@@ -5,6 +5,7 @@ import QuestionTable from "./QuestionTable";
 import { DataTablePagination } from "@/components/custom/pagination";
 import { useQuestionListActions } from "@/features/question-bank";
 import BulkParaphraseDialog from "../dialog/BulkParaphraseDialog";
+import ViewQuestionSheet from "../ViewQuestionSheet";
 
 interface QuestionListProps {
   filters?: QuestionFilters;
@@ -34,7 +35,9 @@ export default function QuestionList({
     canManageBulk,
     bulkApproveMutation,
     bulkDeleteMutation,
+    viewingQuestionId,
     handleView,
+    handleCloseView,
     handleDelete,
     handleItemsPerPageChange,
     handleBulkApprove,
@@ -144,6 +147,13 @@ export default function QuestionList({
         onOpenChange={setIsParaphraseOpen}
         selectedQuestions={selectedQuestions}
         onSuccess={handleParaphraseSuccess}
+      />
+
+      {/* Slide-over Question Detail Sheet Drawer */}
+      <ViewQuestionSheet
+        questionId={viewingQuestionId}
+        open={Boolean(viewingQuestionId)}
+        onClose={handleCloseView}
       />
     </>
   );

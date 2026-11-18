@@ -10,6 +10,7 @@ import {
   PasswordStep,
   type FirstLoginStep,
 } from "./first-login";
+import type { PasswordAndProfileSubmitPayload } from "./first-login/PasswordStep";
 
 export const FirstLoginDialog: React.FC = () => {
   const { auth, setAuth, logout } = useAuth();
@@ -82,20 +83,22 @@ export const FirstLoginDialog: React.FC = () => {
     }
   };
 
-  // Handle password submission
-  const handlePasswordSubmit = async (
-    password: string,
-    confirmPassword: string
-  ) => {
+  // Handle password and profile submission
+  const handlePasswordSubmit = async (data: PasswordAndProfileSubmitPayload) => {
     setIsSubmittingPassword(true);
     setErrorMessage(null);
 
     try {
       const response = await AxiosInstance.post("/auth/first-login-setup", {
-        password,
-        confirmPassword,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
         acceptedTerms: true,
         acceptedPrivacyPolicy: true,
+        firstName: data.firstName,
+        middleName: data.middleName,
+        lastName: data.lastName,
+        phoneNumber: data.phoneNumber,
+        employeeId: data.employeeId,
       });
 
       const updatedUser = response.data?.data?.user;
@@ -120,11 +123,11 @@ export const FirstLoginDialog: React.FC = () => {
         }));
       }, 1200);
     } catch (err: any) {
-      console.error("Password change failed:", err);
+      console.error("Setup failed:", err);
       const apiMsg =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
-        "Failed to update password. Please ensure requirements are met.";
+        "Failed to update credentials and profile. Please ensure requirements are met.";
       setErrorMessage(apiMsg);
     } finally {
       setIsSubmittingPassword(false);
@@ -150,8 +153,8 @@ export const FirstLoginDialog: React.FC = () => {
         showCloseButton={false}
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
-        className={`w-[95vw] p-0 gap-0 overflow-hidden border-border/80 shadow-2xl bg-card transition-all duration-300 ${
-          step === "terms"
+        className={`w-[95vw] p-0 gap-0 overflow-hidden border-border/80 shadow-2xl bg-card transition-[max-width,max-height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          step === "terms" || step === "password"
             ? "sm:max-w-3xl md:max-w-4xl max-w-4xl max-h-[90vh]"
             : "sm:max-w-xl md:max-w-2xl max-w-2xl max-h-[88vh]"
         } flex flex-col`}
@@ -180,6 +183,7 @@ export const FirstLoginDialog: React.FC = () => {
 
         {step === "password" && (
           <PasswordStep
+            currentUser={currentUser}
             isSuccess={isSuccess}
             errorMessage={errorMessage}
             isSubmitting={isSubmittingPassword}

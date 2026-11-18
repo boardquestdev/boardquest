@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { uploadQuestionImage, fileToBase64 } from "../services/questionImageUploadService";
 import { showFeedback } from "@/components/modal";
+import { FormattedText } from "./FormattedText";
 
 interface MultipleChoiceInputProps {
   mcqChoices: string[];
@@ -95,6 +96,67 @@ export default function MultipleChoiceInput({
     }
   };
 
+  const handleChoiceKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      (e.key.toLowerCase() === "b" || e.key.toLowerCase() === "i")
+    ) {
+      e.preventDefault();
+      const input = e.currentTarget;
+      const type = e.key.toLowerCase() === "b" ? "bold" : "italic";
+      const marker = type === "bold" ? "**" : "*";
+      const start = input.selectionStart ?? 0;
+      const end = input.selectionEnd ?? 0;
+      const val = input.value;
+      const selected = val.substring(start, end);
+      const markerLen = marker.length;
+
+      let newText: string;
+      let newStart = start;
+      let newEnd = end;
+
+      if (
+        selected.length >= markerLen * 2 &&
+        selected.startsWith(marker) &&
+        selected.endsWith(marker)
+      ) {
+        const unwrapped = selected.slice(markerLen, -markerLen);
+        newText = val.substring(0, start) + unwrapped + val.substring(end);
+        newStart = start;
+        newEnd = start + unwrapped.length;
+      } else if (
+        start >= markerLen &&
+        val.substring(start - markerLen, start) === marker &&
+        val.substring(end, end + markerLen) === marker
+      ) {
+        newText =
+          val.substring(0, start - markerLen) +
+          selected +
+          val.substring(end + markerLen);
+        newStart = start - markerLen;
+        newEnd = end - markerLen;
+      } else if (selected.length > 0) {
+        newText = val.substring(0, start) + marker + selected + marker + val.substring(end);
+        newStart = start + markerLen;
+        newEnd = end + markerLen;
+      } else {
+        const placeholder = type === "bold" ? "bold text" : "italic text";
+        newText = val.substring(0, start) + marker + placeholder + marker + val.substring(end);
+        newStart = start + markerLen;
+        newEnd = start + markerLen + placeholder.length;
+      }
+
+      handleChange(index, newText);
+      setTimeout(() => {
+        input.focus();
+        input.setSelectionRange(newStart, newEnd);
+      }, 0);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-2.5">
       <RadioGroup
@@ -111,7 +173,7 @@ export default function MultipleChoiceInput({
           return (
             <div
               key={index}
-              className={`flex items-center gap-2.5 p-2 rounded-xl border transition-all ${
+              className={`flex items-center gap-2.5 p-2 rounded-xl border transition-colors ${
                 isSelected
                   ? "bg-primary/5 border-primary/40 shadow-2xs"
                   : "bg-card border-border hover:border-border/80"
@@ -138,17 +200,26 @@ export default function MultipleChoiceInput({
               </span>
 
               {/* Option Wording Input */}
-              <Input
-                type="text"
-                placeholder={
-                  choiceImage
-                    ? `Option ${label} caption (optional - image attached)`
-                    : `Wording for Option ${label}`
-                }
-                value={choice}
-                onChange={(e) => handleChange(index, e.target.value)}
-                className="bg-muted/30 border-border/80 rounded-lg focus:ring-2 focus:ring-ring/20 focus:border-primary text-foreground text-xs h-8 flex-1 placeholder:text-muted-foreground"
-              />
+              <div className="flex-1 flex flex-col gap-1 min-w-0">
+                <Input
+                  type="text"
+                  placeholder={
+                    choiceImage
+                      ? `Option ${label} caption (optional - image attached)`
+                      : `Wording for Option ${label} (Ctrl+B bold, Ctrl+I italic)`
+                  }
+                  value={choice}
+                  onChange={(e) => handleChange(index, e.target.value)}
+                  onKeyDown={(e) => handleChoiceKeyDown(index, e)}
+                  className="bg-muted/30 border-border/80 rounded-lg focus:ring-2 focus:ring-ring/20 focus:border-primary text-foreground text-xs h-8 w-full placeholder:text-muted-foreground"
+                />
+                {choice.includes("*") && (
+                  <div className="text-[10.5px] text-muted-foreground px-1 truncate flex items-center gap-1">
+                    <span className="font-semibold text-[9px] uppercase tracking-wider text-muted-foreground/70">Preview:</span>
+                    <FormattedText text={choice} className="text-foreground" />
+                  </div>
+                )}
+              </div>
 
               {/* Choice Image Attachment / Thumbnail */}
               {handleImageChange && (
@@ -167,7 +238,7 @@ export default function MultipleChoiceInput({
                     <div className="relative group flex items-center">
                       <div
                         onClick={() => setZoomImage({ url: choiceImage, label: `Option ${label}` })}
-                        className="h-8 w-12 rounded-lg border border-primary/40 bg-black/20 overflow-hidden cursor-pointer hover:opacity-85 transition-all flex items-center justify-center relative group"
+                        className="h-8 w-12 rounded-lg border border-primary/40 bg-black/20 overflow-hidden cursor-pointer hover:opacity-85 transition-opacity flex items-center justify-center relative group"
                         title={`Click to view Option ${label} image`}
                       >
                         <img
@@ -240,7 +311,7 @@ export default function MultipleChoiceInput({
           type="button"
           variant="outline"
           onClick={handleAddChoice}
-          className="w-full sm:w-auto h-8 border-dashed border-border bg-transparent hover:bg-accent text-foreground font-semibold px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs"
+          className="w-full sm:w-auto h-8 border-dashed border-border bg-transparent hover:bg-accent text-foreground font-semibold px-3 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs"
         >
           <Plus size={13} className="text-primary" />
           <span>Add Another Choice</span>

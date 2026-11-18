@@ -14,10 +14,14 @@ import {
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { useDashboardQuestionStats } from "../../api/useDashboardQuestions";
 import { useSubjects } from "@/features/users";
-import { useSubjectsTotalCount } from "@/features/question-bank";
 import { useStudents } from "@/features/students";
 import { useUsers } from "@/features/users";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export function DashboardKpiCards() {
@@ -32,7 +36,6 @@ export function DashboardKpiCards() {
   const { data: statsData, isLoading: isStatsLoading } =
     useDashboardQuestionStats(authorId);
   const { data: dbCategories = [] } = useSubjects();
-  const { data: categoriesTotalCount } = useSubjectsTotalCount();
   const { data: studentData, isLoading: isStudentsLoading } = useStudents({
     skip: 0,
     take: 1,
@@ -40,6 +43,7 @@ export function DashboardKpiCards() {
   const { data: facultyData, isLoading: isFacultiesLoading } = useUsers({
     limit: 1,
     status: "ACTIVE",
+    excludeExternal: true,
   });
 
   const teacherAuthoredCount = statsData?.teacherAuthoredCount ?? 0;
@@ -87,26 +91,27 @@ export function DashboardKpiCards() {
       );
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 font-sans">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-sans">
       {cards.map((card) => {
         const IconComponent = card.icon;
 
         return (
           <Card
             key={card.id}
+            size="sm"
             onClick={() => navigate(card.link)}
-            className="group relative bg-card border border-border/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs hover:border-border hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between min-w-0"
+            className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4"
           >
-            {/* Top Row: Icon + Title + More Options */}
-            <CardHeader className="flex justify-between p-0">
-              <CardTitle className="flex items-center gap-2 min-w-0">
-                <div className="size-6 sm:size-7 rounded-lg bg-muted/60 border border-border/40 flex items-center justify-center text-foreground/75 shrink-0">
-                  <IconComponent className="size-3.5 sm:size-4 stroke-[2]" />
+            {/* Top Row: Icon + Label + Quick Action Menu */}
+            <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+                  <IconComponent className="size-3.5 stroke-[2]" />
                 </div>
-                <p className="text-[10px] sm:text-[11px] font-bold text-foreground/80 tracking-wider uppercase truncate">
+                <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
                   {card.title}
-                </p>
-              </CardTitle>
+                </CardDescription>
+              </div>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -115,20 +120,19 @@ export function DashboardKpiCards() {
                     size="icon-xs"
                     type="button"
                     onClick={(e) => e.stopPropagation()}
-                    className="-mr-1 text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
+                    className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
                     title="Options"
                   >
-                    <MoreHorizontal className="size-3.5 sm:size-4" />
+                    <MoreHorizontal className="size-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-30 rounded-xl shadow-lg"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <DropdownMenuItem
                     onClick={() => navigate(card.link)}
-                    className="cursor-pointer flex items-center gap-2 text-[12px]"
+                    className="gap-2 text-xs cursor-pointer"
                   >
                     <ExternalLink className="size-3 text-muted-foreground" />
                     <span>View details</span>
@@ -137,20 +141,16 @@ export function DashboardKpiCards() {
               </DropdownMenu>
             </CardHeader>
 
-            {/* Middle Row: Large Value */}
-            <CardContent className="p-0">
+            {/* Middle & Bottom Rows: Large Value and Contextual Subtitle */}
+            <CardContent className="p-0 space-y-1">
               {isDataLoading ? (
-                <Skeleton className="h-8 w-16 rounded mt-1" />
+                <Skeleton className="h-8 w-20 rounded" />
               ) : (
-                <span className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground block truncate font-mono">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
                   {formatCount(card.count)}
-                </span>
+                </div>
               )}
-            </CardContent>
-
-            {/* Bottom Row: Context Subtitle */}
-            <CardContent className="p-0">
-              <p className="text-[10.5px] sm:text-[11.5px] text-muted-foreground truncate leading-tight">
+              <p className="text-xs text-muted-foreground truncate leading-tight">
                 {card.subtitle}
               </p>
             </CardContent>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Brain, Tag, BookOpen } from "lucide-react";
-import { getDifficultyColor } from "@/utils/style";
+import { Badge } from "@/components/ui/badge";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 
 interface QuestionMetaStripProps {
@@ -10,6 +10,19 @@ interface QuestionMetaStripProps {
   cognitiveLevel?: string | null;
   isCaseStudy?: boolean;
 }
+
+const getDifficultyBadgeVariant = (diff?: string) => {
+  switch ((diff || "").toUpperCase()) {
+    case "EASY":
+      return "success-light";
+    case "MEDIUM":
+      return "warning-light";
+    case "HARD":
+      return "destructive-light";
+    default:
+      return "outline";
+  }
+};
 
 export function QuestionMetaStrip({
   format,
@@ -22,71 +35,65 @@ export function QuestionMetaStrip({
   const displayCognitiveLevel = cognitiveLevel || cognitiveInfo.label;
 
   return (
-    <div className="p-3 px-5 border-b border-border bg-card flex flex-wrap items-center gap-4 text-xs">
-      <div className="flex items-center gap-1.5">
+    <div className="py-2.5 px-4 sm:px-5 border-b border-border/60 bg-muted/20 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs min-w-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           Format:
         </span>
-        <span className="font-semibold text-foreground bg-muted/60 px-2 py-0.5 rounded text-[11px] border border-border">
+        <Badge variant="outline" className="text-[11px] font-semibold py-0">
           {format}
-        </span>
+        </Badge>
       </div>
 
-      <div className="h-3 w-px bg-border" />
-
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 shrink-0">
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           Difficulty:
         </span>
-        <span
-          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getDifficultyColor(
-            difficulty,
-          )}`}
+        <Badge
+          variant={getDifficultyBadgeVariant(difficulty)}
+          className="text-[11px] font-semibold py-0 uppercase"
         >
           {difficulty}
-        </span>
+        </Badge>
       </div>
-
-      <div className="h-3 w-px bg-border" />
 
       {/* Primary Cognitive Level tied to Difficulty */}
       <div
-        className="flex items-center gap-1.5"
+        className="flex items-center gap-1.5 shrink-0"
         title={`Typical Focus: ${cognitiveInfo.typicalFocus} (${cognitiveInfo.fullTitle})`}
       >
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-          <Brain size={11} className="text-muted-foreground/80" />
+          <Brain size={11} className="text-muted-foreground/80 shrink-0" />
           Cognitive Level:
         </span>
-        <span
-          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${cognitiveInfo.badgeClass}`}
+        <Badge
+          variant="outline"
+          className={`text-[11px] font-semibold py-0 ${cognitiveInfo.badgeClass}`}
         >
           {displayCognitiveLevel}
-        </span>
+        </Badge>
       </div>
 
-      <div className="h-3 w-px bg-border" />
-
-      <div className="flex items-center gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
           Topic:
         </span>
-        <span className="font-semibold text-foreground flex items-center gap-1">
-          <Tag size={11} className="text-primary/70" />
-          {topic || "General"}
+        <span className="font-medium text-foreground flex items-center gap-1 text-[11px] min-w-0 truncate">
+          <Tag size={11} className="text-primary/70 shrink-0" />
+          <span className="truncate">{topic || "General"}</span>
         </span>
       </div>
 
       {isCaseStudy && (
-        <>
-          <div className="h-3 w-px bg-border" />
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 shrink-0">
-              <BookOpen size={11} className="stroke-[2.5]" />
-              <span>Case Study</span>
-            </span>
-          </div>
-        </>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Badge
+            variant="warning-light"
+            className="text-[11px] font-bold gap-1 py-0 shrink-0"
+          >
+            <BookOpen size={11} className="stroke-[2.5]" />
+            <span>Case Study</span>
+          </Badge>
+        </div>
       )}
     </div>
   );

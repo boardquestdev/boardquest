@@ -18,7 +18,17 @@ const RequireAuth = ({ allowedRoles }: { allowedRoles: (string | number)[] }) =>
     const currentUser = auth?.data?.user || auth?.user;
     const userRole = currentUser?.role;
 
-    const isSuperAdmin = normalizeRole(userRole) === 'SUPERADMIN';
+    if (!currentUser) {
+      return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    const normRole = normalizeRole(userRole);
+    const isFacultyRole = ["DEAN", "TEAMLEAD", "TEACHER"].includes(normRole);
+    if (isFacultyRole && currentUser?.mustChangePassword === true && location.pathname !== "/onboarding") {
+      return <Navigate to="/onboarding" replace />;
+    }
+
+    const isSuperAdmin = normRole === 'SUPERADMIN';
     const isAllowed = isSuperAdmin || Boolean(userRole && allowedRoles?.some((allowed) => {
       if (allowed === userRole || String(allowed) === String(userRole)) return true;
       return normalizeRole(allowed) === normalizeRole(userRole);
@@ -27,9 +37,7 @@ const RequireAuth = ({ allowedRoles }: { allowedRoles: (string | number)[] }) =>
     return (
       isAllowed
         ? <Outlet />
-        : currentUser
-          ? <Navigate to={"/unauthorized"} state={{ from: location }} replace />
-          : <Navigate to={"/login"} state={{ from: location }} replace />
+        : <Navigate to={"/unauthorized"} state={{ from: location }} replace />
     );
 }
 

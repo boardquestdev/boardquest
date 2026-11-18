@@ -120,6 +120,41 @@ describe("User & Faculty Management Routes", () => {
     });
   });
 
+  describe("GET /api/users/:id (and /api/faculty/:id)", () => {
+    it("should retrieve a user by ID successfully including Super Admin", async () => {
+      (userService.getUserById as jest.Mock).mockResolvedValue({
+        id: "sa-1",
+        name: "Super Admin",
+        email: "superadmin@example.com",
+        role: "SUPERADMIN",
+        employeeId: "SA-0001",
+        phoneNumber: "09990000000",
+        accountStatus: "ACTIVE",
+        isActive: true,
+      });
+
+      const response = await request(app).get("/api/users/sa-1");
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.user.name).toBe("Super Admin");
+      expect(response.body.data.user.role).toBe("SUPERADMIN");
+      expect(userService.getUserById).toHaveBeenCalledWith("sa-1", "DEAN");
+    });
+
+    it("should block request if role is unauthorized (e.g. TEACHER)", async () => {
+      (authenticateToken as jest.Mock).mockImplementation((req, res, next) => {
+        req.user = {
+          id: "teacher-1",
+          role: "TEACHER",
+        };
+        next();
+      });
+
+      const response = await request(app).get("/api/users/user-1");
+      expect(response.status).toBe(403);
+    });
+  });
+
   describe("POST /api/users (and /api/faculty)", () => {
     const createPayload = {
       employeeId: "EMP-001",
@@ -265,6 +300,39 @@ describe("User & Faculty Management Routes", () => {
 
       expect(response.status).toBe(400);
       expect(response.body.message).toBe("Role editing is only permitted for internal users.");
+    });
+  });
+
+  describe("PATCH /api/users/:id", () => {
+    it("should update user information successfully", async () => {
+      (userService.updateUser as jest.Mock).mockResolvedValue({
+        ...mockUserMember,
+        phoneNumber: "09998887777",
+        employeeId: "EMP-9999",
+        location: "Cebu, Philippines",
+      });
+
+      const response = await request(app)
+        .patch("/api/users/user-1")
+        .send({
+          phoneNumber: "09998887777",
+          employeeId: "EMP-9999",
+          location: "Cebu, Philippines",
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.user.phoneNumber).toBe("09998887777");
+      expect(response.body.data.user.employeeId).toBe("EMP-9999");
+      expect(userService.updateUser).toHaveBeenCalledWith(
+        "user-1",
+        {
+          phoneNumber: "09998887777",
+          employeeId: "EMP-9999",
+          location: "Cebu, Philippines",
+        },
+        "DEAN",
+        "1",
+      );
     });
   });
 });

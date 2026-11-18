@@ -6,7 +6,10 @@ interface QuestionLifecycleStepperProps {
   className?: string;
 }
 
-export default function QuestionLifecycleStepper({ status, className = "" }: QuestionLifecycleStepperProps) {
+export default function QuestionLifecycleStepper({
+  status,
+  className = "",
+}: QuestionLifecycleStepperProps) {
   const steps = [
     {
       id: "DRAFT",
@@ -56,37 +59,45 @@ export default function QuestionLifecycleStepper({ status, className = "" }: Que
   };
 
   return (
-    <div className={`w-full bg-card border border-border/80 rounded-xl p-3 px-4 shadow-2xs font-sans ${className}`}>
-      <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-none">
+    <div className={`w-full font-sans ${className}`}>
+      <div className="flex items-center justify-between gap-1 w-full min-w-0">
         {steps.map((step, idx) => {
           const stepState = getStepState(step.id);
           const Icon = step.icon;
 
-          let badgeStyles = "bg-muted/40 text-muted-foreground border-border";
-          let lineStyles = "bg-border";
+          let badgeStyles = "bg-muted text-muted-foreground border-border/70";
+          let textStyles = "text-muted-foreground";
+          let lineStyles = "bg-border/60";
 
           if (stepState === "completed") {
-            badgeStyles = "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
-            lineStyles = "bg-emerald-500/40";
+            badgeStyles = "bg-success/15 text-success border-success/30";
+            textStyles = "text-foreground font-semibold";
+            lineStyles = "bg-success/50";
           } else if (stepState === "active") {
-            badgeStyles = "bg-primary/10 text-primary border-primary/30 shadow-2xs ring-2 ring-primary/20";
+            badgeStyles = "bg-primary text-primary-foreground border-primary shadow-xs ring-2 ring-primary/20";
+            textStyles = "text-foreground font-bold";
           } else if (stepState === "active_warning") {
-            badgeStyles = "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-2xs ring-2 ring-amber-500/20";
+            badgeStyles = "bg-warning/20 text-warning border-warning/40 shadow-xs ring-2 ring-warning/20";
+            textStyles = "text-warning-foreground dark:text-warning font-bold";
           }
 
           return (
-            <div key={step.id} className="flex items-center flex-1 min-w-[120px] last:flex-initial">
-              <div className="flex items-center gap-2">
-                <div className={`p-1.5 rounded-lg border transition-all ${badgeStyles}`}>
-                  <Icon size={14} className="stroke-[2.5]" />
+            <div key={step.id} className="flex items-center flex-1 min-w-0 last:flex-initial">
+              <div className="flex items-center gap-1.5 min-w-0" title={step.description}>
+                <div
+                  className={`size-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${badgeStyles}`}
+                >
+                  <Icon size={12} className="stroke-[2.5]" />
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-bold text-foreground leading-none">{step.label}</span>
+                <div className="flex flex-col min-w-0">
+                  <span className={`text-[10px] sm:text-[11px] leading-tight truncate ${textStyles}`}>
+                    {step.label}
+                  </span>
                 </div>
               </div>
 
               {idx < steps.length - 1 && (
-                <div className={`hidden sm:block flex-1 h-0.5 mx-2 rounded-full ${lineStyles}`} />
+                <div className={`h-[2px] flex-1 min-w-1.5 mx-1.5 sm:mx-2 rounded-full shrink ${lineStyles}`} />
               )}
             </div>
           );

@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { BookOpen, MessageSquareText, HelpCircle, Stethoscope } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  BookOpen,
+  MessageSquareText,
+  Stethoscope,
+  Bold,
+  Italic,
+  Eye,
+  PenLine,
+} from "lucide-react";
+import { FormattedText } from "../FormattedText";
 
 interface QuestionCaseStudyToggleProps {
   isCaseStudy: boolean;
@@ -15,7 +25,7 @@ export function QuestionCaseStudyToggle({
 }: QuestionCaseStudyToggleProps) {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 px-4 rounded-xl border transition-all duration-200 gap-2.5 ${
+      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 px-4 rounded-xl border transition-colors duration-200 gap-2.5 ${
         isCaseStudy
           ? "bg-amber-500/10 border-amber-500/35 shadow-2xs"
           : "bg-muted/20 border-border/80 hover:bg-muted/30"
@@ -38,7 +48,7 @@ export function QuestionCaseStudyToggle({
             </Label>
             {/* Dynamic Tag Indicator */}
             {isCaseStudy ? (
-              <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150">
+              <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1 animate-in fade-in duration-150">
                 <BookOpen size={10} className="stroke-[2.5]" />
                 <span>TAGGED AS CASE STUDY</span>
               </span>
@@ -82,39 +92,188 @@ export function QuestionFeedbackInput({
   onFeedbackChange,
   isCaseStudy = false,
 }: QuestionFeedbackInputProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [editorMode, setEditorMode] = useState<"write" | "preview">("write");
+
+  const formatSelection = (type: "bold" | "italic") => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const marker = type === "bold" ? "**" : "*";
+    const defaultText = type === "bold" ? "bold text" : "italic text";
+    const start = textarea.selectionStart ?? 0;
+    const end = textarea.selectionEnd ?? 0;
+    const val = textarea.value;
+    const selected = val.substring(start, end);
+
+    let newText: string;
+    let newCursorStart = start;
+    let newCursorEnd = end;
+    const markerLen = marker.length;
+
+    if (
+      selected.length >= markerLen * 2 &&
+      selected.startsWith(marker) &&
+      selected.endsWith(marker)
+    ) {
+      const unwrapped = selected.slice(markerLen, -markerLen);
+      newText = val.substring(0, start) + unwrapped + val.substring(end);
+      newCursorStart = start;
+      newCursorEnd = start + unwrapped.length;
+    } else if (
+      start >= markerLen &&
+      val.substring(start - markerLen, start) === marker &&
+      val.substring(end, end + markerLen) === marker
+    ) {
+      newText =
+        val.substring(0, start - markerLen) +
+        selected +
+        val.substring(end + markerLen);
+      newCursorStart = start - markerLen;
+      newCursorEnd = end - markerLen;
+    } else if (selected.length > 0) {
+      newText =
+        val.substring(0, start) + marker + selected + marker + val.substring(end);
+      newCursorStart = start + markerLen;
+      newCursorEnd = end + markerLen;
+    } else {
+      newText =
+        val.substring(0, start) +
+        marker +
+        defaultText +
+        marker +
+        val.substring(end);
+      newCursorStart = start + markerLen;
+      newCursorEnd = start + markerLen + defaultText.length;
+    }
+
+    onFeedbackChange(newText);
+
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(newCursorStart, newCursorEnd);
+    }, 0);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+      e.preventDefault();
+      formatSelection("bold");
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") {
+      e.preventDefault();
+      formatSelection("italic");
+    }
+  };
+
   return (
-    <div className="border border-border/80 rounded-xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-2">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1">
-        <Label
-          htmlFor="question-feedback-input"
-          className="text-xs font-bold text-foreground flex items-center gap-1.5 cursor-pointer"
-        >
-          <MessageSquareText size={14} className="text-primary" />
-          <span>Feedback / Explanation</span>
-          <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded border border-border">
-            Optional
-          </span>
-        </Label>
-        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-          <HelpCircle size={11} className="text-muted-foreground/70" />
-          <span>Learners can view this rationale after answering</span>
-        </span>
+    <div className="border border-border/80 rounded-xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-2.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1 border-b border-border/50">
+        <div className="flex items-center gap-2">
+          <Label
+            htmlFor="question-feedback-input"
+            className="text-xs font-bold text-foreground flex items-center gap-1.5 cursor-pointer"
+          >
+            <MessageSquareText size={14} className="text-primary" />
+            <span>Diagnostic Feedback & Rationale</span>
+            <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded border border-border">
+              Optional
+            </span>
+          </Label>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Write / Preview segmented toggle */}
+          <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => setEditorMode("write")}
+              className={`px-2 py-0.5 text-xs font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                editorMode === "write"
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <PenLine size={11} />
+              <span>Write</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditorMode("preview")}
+              className={`px-2 py-0.5 text-xs font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                editorMode === "preview"
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Eye size={11} />
+              <span>Preview</span>
+            </button>
+          </div>
+
+          {/* Quick Bold & Italic buttons */}
+          {editorMode === "write" && (
+            <div className="flex items-center gap-0.5 pl-1.5 border-l border-border/80">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => formatSelection("bold")}
+                className="size-6 rounded text-foreground hover:bg-muted font-bold text-xs cursor-pointer"
+                title="Bold (**text**) - Ctrl+B"
+              >
+                <Bold size={12} className="stroke-[2.5]" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => formatSelection("italic")}
+                className="size-6 rounded text-foreground hover:bg-muted italic text-xs cursor-pointer"
+                title="Italic (*text*) - Ctrl+I"
+              >
+                <Italic size={12} className="stroke-[2.5]" />
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
-      <Textarea
-        id="question-feedback-input"
-        value={feedback}
-        onChange={(e) => onFeedbackChange(e.target.value)}
-        placeholder={
-          isCaseStudy
-            ? "Provide optional clinical rationale, diagnostic reasoning, or feedback explaining why the answer is correct for this case study..."
-            : "Optionally provide step-by-step explanation or feedback explaining why this answer is correct..."
-        }
-        rows={3}
-        className="text-xs resize-y bg-background font-normal leading-relaxed focus-visible:ring-1"
-      />
+      {editorMode === "write" ? (
+        <Textarea
+          ref={textareaRef}
+          id="question-feedback-input"
+          value={feedback}
+          onChange={(e) => onFeedbackChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={
+            isCaseStudy
+              ? "Provide optional clinical rationale, diagnostic reasoning, or feedback explaining why the answer is correct for this case study... (Supports **bold** and *italic*)"
+              : "Optionally provide step-by-step explanation or feedback explaining why this answer is correct... (Supports **bold** and *italic*)"
+          }
+          rows={3}
+          className="text-xs resize-y bg-background font-normal leading-relaxed focus-visible:ring-1"
+        />
+      ) : (
+        <div className="min-h-[72px] p-3 rounded-lg border border-border/80 bg-muted/15 text-foreground text-xs leading-relaxed whitespace-pre-wrap break-words">
+          {feedback.trim() ? (
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                Learner Rationale Preview:
+              </span>
+              <div className="pl-2.5 border-l-2 border-primary/50 text-foreground font-medium text-xs">
+                <FormattedText text={feedback} />
+              </div>
+            </div>
+          ) : (
+            <span className="text-muted-foreground italic text-xs">
+              No rationale entered yet. Switch to Write mode to type an explanation.
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
-        <span>Leave blank if you do not wish to attach rationale.</span>
+        <span>Learners can view this rationale after answering assessments.</span>
         {feedback.trim().length > 0 && (
           <span className="font-medium text-foreground">
             {feedback.trim().length} character{feedback.trim().length !== 1 ? "s" : ""}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MessageSquare, X, AlertCircle, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import useAuth from "@/hooks/useAuth";
 import { 
@@ -21,6 +22,7 @@ interface QuestionCommentsPanelProps {
   onClose?: () => void;
   onOpenShortcuts?: () => void;
   headerRight?: React.ReactNode;
+  className?: string;
 }
 
 export default function QuestionCommentsPanel({
@@ -29,11 +31,12 @@ export default function QuestionCommentsPanel({
   onClose,
   onOpenShortcuts,
   headerRight,
+  className = "",
 }: QuestionCommentsPanelProps) {
   const { auth } = useAuth();
-  const currentUser = (auth as any)?.data?.user || (auth as any)?.user;
-  const currentUserId = currentUser?.id || (auth as any)?.data?.id || (auth as any)?.id;
-  const currentUserRole = currentUser?.role || (auth as any)?.data?.user?.role;
+  const currentUser = auth?.data?.user || auth?.user;
+  const currentUserId = currentUser?.id;
+  const currentUserRole = currentUser?.role;
   const normRole = String(currentUserRole || "").toUpperCase();
   const isReviewer = ["SUPERADMIN", "DEAN", "TEAMLEAD"].includes(normRole);
 
@@ -62,18 +65,18 @@ export default function QuestionCommentsPanel({
   const remainingCommentsCount = filteredComments.length - visibleCount;
 
   return (
-    <div className="flex flex-col bg-card border border-border rounded-2xl shadow-sm overflow-hidden font-sans">
+    <div className={`flex flex-col gap-4 font-sans ${className}`}>
       {/* Header */}
-      <div className="p-3 px-4 border-b border-border bg-muted/40 flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
-            <MessageSquare size={15} />
+          <div className="size-7 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <MessageSquare size={14} />
           </div>
-          <h3 className="text-xs font-extrabold text-foreground flex items-center gap-1.5 tracking-tight truncate">
-            Question Discussion & Comments
-            <span className="rounded-full bg-primary/10 text-primary px-2 py-0.2 text-[10px] font-extrabold border border-primary/20 shrink-0">
+          <h3 className="text-xs font-bold text-foreground flex items-center gap-2 tracking-tight truncate">
+            <span>Discussion & Comments</span>
+            <Badge variant="outline" className="text-[10px] font-bold py-0">
               {comments.length}
-            </span>
+            </Badge>
           </h3>
         </div>
 
@@ -86,12 +89,12 @@ export default function QuestionCommentsPanel({
               variant="outline"
               size="sm"
               onClick={onOpenShortcuts}
-              className="h-7 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground border-border bg-card rounded-lg gap-1.5 cursor-pointer shadow-2xs"
+              className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
               title="View keyboard shortcuts"
             >
-              <Keyboard size={13} className="text-primary" />
+              <Keyboard size={12} className="text-primary" />
               <span>Shortcuts</span>
-              <kbd className="px-1.5 py-0.2 bg-muted text-[9px] font-mono rounded border border-border">
+              <kbd className="px-1 py-0.2 bg-muted text-[9px] font-mono rounded border border-border">
                 ?
               </kbd>
             </Button>
@@ -103,7 +106,7 @@ export default function QuestionCommentsPanel({
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="h-7 w-7 rounded-full hover:bg-muted text-muted-foreground"
+              className="size-7 rounded-full hover:bg-muted text-muted-foreground cursor-pointer"
             >
               <X size={14} />
             </Button>
@@ -111,16 +114,15 @@ export default function QuestionCommentsPanel({
         </div>
       </div>
 
-      {/* Main Container */}
-      <div className="p-4 flex flex-col gap-3.5">
-        
+      {/* Main Content */}
+      <div className="flex flex-col gap-4">
         {/* Unresolved Comments Warning Banner */}
         <UnresolvedCommentsWarningBanner unresolvedCount={unresolvedCount} />
 
         {/* Reopen notice for approved questions commented by a reviewer */}
         {isApproved && isReviewer && (
-          <div className="p-2.5 px-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2 text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
-            <AlertCircle size={14} className="shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <div className="p-2.5 px-3 rounded-lg bg-warning/10 border border-warning/30 flex items-start gap-2 text-xs text-foreground leading-snug">
+            <AlertCircle size={14} className="shrink-0 text-warning mt-0.5" />
             <span>
               Posting a reviewer comment will reopen this approved question and return it to the <strong>Review Questions</strong> desk for revision.
             </span>
@@ -135,10 +137,7 @@ export default function QuestionCommentsPanel({
           isPending={addCommentMutation.isPending}
         />
 
-        {/* Divider */}
-        <div className="border-t border-border" />
-
-        {/* Comments Filter Dropdown */}
+        {/* Comments Filter Dropdown & Meta */}
         <CommentFilterToolbar
           filter={commentFilter}
           onFilterChange={(newFilter) => {
@@ -152,23 +151,23 @@ export default function QuestionCommentsPanel({
           filteredCount={filteredComments.length}
         />
 
-        {/* Comments Stream */}
-        <div className="flex flex-col gap-4">
+        {/* Comments Stream / Feed */}
+        <div className="flex flex-col divide-y divide-border/50">
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <Spinner size="md" variant="default" />
             </div>
           ) : filteredComments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/20 border border-dashed border-border rounded-xl">
-              <MessageSquare size={32} className="text-muted-foreground/50 mb-2" />
-              <h4 className="text-sm font-bold text-foreground">
+            <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/10 rounded-lg p-6">
+              <MessageSquare size={28} className="text-muted-foreground/40 mb-2" />
+              <h4 className="text-xs font-semibold text-foreground">
                 {commentFilter === "OPEN"
                   ? "No open comments"
                   : commentFilter === "RESOLVED"
                   ? "No resolved comments"
                   : "No comments yet"}
               </h4>
-              <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+              <p className="text-[11px] text-muted-foreground mt-1 max-w-sm">
                 {commentFilter === "OPEN"
                   ? "All comments for this question have been resolved!"
                   : commentFilter === "RESOLVED"
@@ -195,13 +194,13 @@ export default function QuestionCommentsPanel({
 
               {/* View More Comments Button */}
               {hasMoreComments && (
-                <div className="pt-2 flex justify-center">
+                <div className="pt-3 flex justify-center">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setVisibleCount((prev) => prev + 5)}
-                    className="w-full h-8 px-4 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground flex items-center justify-center gap-2 cursor-pointer shadow-2xs transition-all"
+                    className="w-full h-8 text-xs font-medium cursor-pointer"
                   >
                     View More Comments ({remainingCommentsCount} remaining)
                   </Button>
@@ -210,7 +209,6 @@ export default function QuestionCommentsPanel({
             </>
           )}
         </div>
-
       </div>
     </div>
   );

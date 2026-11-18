@@ -18,25 +18,41 @@ export function CategoryCardGrid({
 }: CategoryCardGridProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="bg-card border border-border rounded-xl p-4 space-y-4"
+            className="bg-card border border-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4"
           >
+            {/* Header skeleton */}
             <div className="flex items-center gap-3">
-              <Skeleton className="size-10 rounded-xl bg-muted" />
-              <div className="space-y-1.5 flex-1">
-                <Skeleton className="h-4 w-32 bg-muted rounded-md" />
-                <Skeleton className="h-3 w-20 bg-muted rounded-md" />
+              <Skeleton className="size-11 rounded-full" />
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-24" />
               </div>
             </div>
-            <div className="pt-2.5 flex justify-between items-center border-t border-border/50">
-              <Skeleton className="h-6 w-20 bg-muted rounded-md" />
-              <div className="flex items-center gap-1">
-                <Skeleton className="size-7 bg-muted rounded-md" />
-                <Skeleton className="size-7 bg-muted rounded-md" />
+
+            {/* Metrics row skeleton */}
+            <div className="grid grid-cols-3 gap-2 py-1">
+              <div className="space-y-1">
+                <Skeleton className="h-5 w-12" />
+                <Skeleton className="h-3 w-14" />
               </div>
+              <div className="space-y-1">
+                <Skeleton className="h-5 w-12" />
+                <Skeleton className="h-3 w-14" />
+              </div>
+              <div className="space-y-1">
+                <Skeleton className="h-5 w-12" />
+                <Skeleton className="h-3 w-14" />
+              </div>
+            </div>
+
+            {/* Action icons skeleton */}
+            <div className="flex items-center justify-end gap-1 pt-1">
+              <Skeleton className="size-7 rounded-full" />
+              <Skeleton className="size-7 rounded-full" />
             </div>
           </div>
         ))}
@@ -45,7 +61,7 @@ export function CategoryCardGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {categories.map((cat) => (
         <CategoryCard
           key={cat.id || cat._id}
@@ -58,4 +74,5 @@ export function CategoryCardGrid({
   );
 }
 
+export { CategoryCardGrid as SubjectCardGrid };
 export default CategoryCardGrid;

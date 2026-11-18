@@ -22,6 +22,9 @@ interface QuestionDetailActionsBarProps {
   canDelete: boolean;
   canApprove: boolean;
   onOpenComments?: () => void;
+  onDeleted?: () => void;
+  onClose?: () => void;
+  className?: string;
 }
 
 export function QuestionDetailActionsBar({
@@ -34,6 +37,9 @@ export function QuestionDetailActionsBar({
   canDelete,
   canApprove,
   onOpenComments,
+  onDeleted,
+  onClose,
+  className,
 }: QuestionDetailActionsBarProps) {
   const navigate = useNavigate();
   const hasUnresolvedComments = unresolvedCommentsCount > 0;
@@ -47,10 +53,16 @@ export function QuestionDetailActionsBar({
     question,
     questionId: question.id,
     onOpenComments,
+    onDeleted,
   });
 
   return (
-    <div className="p-3 px-5 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2.5 rounded-b-xl">
+    <div
+      className={
+        className ??
+        "p-3 px-5 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2.5 rounded-b-xl"
+      }
+    >
       <Button
         type="button"
         variant="outline"
@@ -91,7 +103,10 @@ export function QuestionDetailActionsBar({
           <Button
             type="button"
             variant="default"
-            onClick={() => navigate(`/question-bank/edit/${question.id}`)}
+            onClick={() => {
+              onClose?.();
+              navigate(`/question-bank/edit/${question.id}`);
+            }}
             className="cursor-pointer font-semibold px-4 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5"
           >
             <Edit size={13} />

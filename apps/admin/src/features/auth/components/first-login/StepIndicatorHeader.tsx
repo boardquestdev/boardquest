@@ -49,7 +49,7 @@ export const StepIndicatorHeader: React.FC<StepIndicatorHeaderProps> = ({
               ? "1. Welcome"
               : step === "terms"
                 ? "2. Terms & Privacy"
-                : "3. Password Setup"}
+                : "3. Password & Profile Setup"}
           </span>
         </div>
       </div>

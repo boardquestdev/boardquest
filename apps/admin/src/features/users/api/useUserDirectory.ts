@@ -87,7 +87,7 @@ export function useUserDirectory() {
   const users = isDean
     ? rawUsers.filter((u) => {
         const r = String(u.role || "").toUpperCase().trim();
-        return r === "TEACHER" || r === "TEAMLEAD" || isExternalTab;
+        return r === "TEACHER" || r === "TEAMLEAD" || r === "SUPERADMIN" || isExternalTab;
       })
     : rawUsers;
   const nextCursor = userResponse?.nextCursor || null;

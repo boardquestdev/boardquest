@@ -13,7 +13,7 @@ function CardButton({ title, description, selected, onClick }: CardButtonProps) 
         type="button"
         onClick={onClick}
         variant="outline"
-        className={`flex flex-col items-center justify-center p-2 rounded-lg cursor-pointer text-center transition-all duration-150 h-auto whitespace-normal select-none ${
+        className={`flex flex-col items-center justify-center p-2 rounded-lg cursor-pointer text-center transition-colors duration-150 h-auto whitespace-normal select-none ${
             selected
                 ? "bg-primary/10 border-primary text-primary shadow-2xs font-bold"
                 : "bg-card border-border/80 text-muted-foreground hover:bg-accent hover:border-border hover:text-foreground"

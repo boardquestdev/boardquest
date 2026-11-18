@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import {
   AddQuestionHeader,
@@ -61,9 +60,9 @@ export default function AddQuestion() {
 
   return (
     <div
-      className={`flex flex-col gap-3.5 p-4 md:p-5 w-full ${
-        activeTab === "bulk" ? "max-w-7xl" : "max-w-4xl"
-      } mx-auto font-sans bg-background text-foreground animate-in fade-in duration-300`}
+      className={`flex flex-col gap-3 p-4 md:p-5 w-full ${
+        activeTab === "bulk" ? "max-w-7xl" : "max-w-5xl"
+      } mx-auto font-sans bg-background text-foreground flex-1 min-h-0 animate-in fade-in duration-300`}
     >
       {/* Header & Back Navigation with Segmented Pill Tabs */}
       <AddQuestionHeader
@@ -75,7 +74,7 @@ export default function AddQuestion() {
 
       {/* Teacher Quota Completed Announcement */}
       {isTeacher && isOverallQuotaMet && !isEditMode && (
-        <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100 flex items-start gap-3 shadow-2xs animate-in fade-in duration-200">
+        <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100 flex items-start gap-3 shadow-2xs shrink-0 animate-in fade-in duration-200">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
           <div className="flex-1">
             <h3 className="text-sm font-bold flex items-center gap-2">
@@ -84,24 +83,26 @@ export default function AddQuestion() {
                 Goal Met
               </span>
             </h3>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-0.5">
               You have authored all required questions ({progress?.overall.totalEncoded} of {progress?.overall.totalTarget}) across your assigned subjects. You cannot add additional questions.
             </p>
           </div>
         </div>
       )}
 
-      {/* Tab Content */}
-      {activeTab === "individual" ? (
-        <IndividualQuestionForm
-          questionId={questionId}
-          isEditMode={isEditMode}
-          onSuccessNavigate={handleBackNav}
-          onCancel={handleBackNav}
-        />
-      ) : (
-        <BulkImportQuestionsTab />
-      )}
+      {/* Tab Content: fills remaining viewport height */}
+      <div className="flex-1 min-h-0 flex flex-col">
+        {activeTab === "individual" ? (
+          <IndividualQuestionForm
+            questionId={questionId}
+            isEditMode={isEditMode}
+            onSuccessNavigate={handleBackNav}
+            onCancel={handleBackNav}
+          />
+        ) : (
+          <BulkImportQuestionsTab />
+        )}
+      </div>
     </div>
   );
 }
