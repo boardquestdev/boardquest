@@ -63,7 +63,7 @@ export default function UserSearchFiltersBar({
       role="toolbar"
       aria-label="User directory toolbar"
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-border min-h-[53px] transition-colors",
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] transition-colors",
         isSelectionMode ? "bg-muted/30" : "bg-card"
       )}
     >
@@ -72,7 +72,7 @@ export default function UserSearchFiltersBar({
         <div className="flex flex-1 flex-wrap items-center justify-between gap-2.5 w-full">
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="flex items-center gap-1.5">
-              <Badge variant="secondary" size="xs">
+              <Badge variant="secondary">
                 {selectedCount}
               </Badge>
               <span className="text-xs font-semibold text-foreground select-none">
@@ -88,7 +88,7 @@ export default function UserSearchFiltersBar({
                 variant="outline"
                 size="sm"
                 onClick={onBulkActivate}
-                className="h-8 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 border-emerald-500/30 gap-1.5 cursor-pointer rounded-lg"
+                className="h-8 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 border-emerald-500/30 gap-1.5 cursor-pointer rounded-md"
               >
                 <Power className="size-3.5 text-emerald-500" aria-hidden="true" />
                 Activate
@@ -98,7 +98,7 @@ export default function UserSearchFiltersBar({
                 variant="outline"
                 size="sm"
                 onClick={onBulkDeactivate}
-                className="h-8 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300 border-amber-500/30 gap-1.5 cursor-pointer rounded-lg"
+                className="h-8 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300 border-amber-500/30 gap-1.5 cursor-pointer rounded-md"
               >
                 <PowerOff className="size-3.5 text-amber-500" aria-hidden="true" />
                 Deactivate
@@ -111,7 +111,7 @@ export default function UserSearchFiltersBar({
             variant="ghost"
             size="sm"
             onClick={onClearSelection}
-            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-lg"
+            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-md"
           >
             <X className="size-3.5" aria-hidden="true" />
             Cancel selection
@@ -138,7 +138,7 @@ export default function UserSearchFiltersBar({
                 }
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="text-xs"
+                className="text-xs md:text-xs"
               />
               {searchTerm && (
                 <InputGroupAddon align="inline-end">

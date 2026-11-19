@@ -55,7 +55,7 @@ export default function BulkParaphraseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[94vw] sm:max-w-4xl lg:max-w-5xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden font-sans border-border bg-card shadow-2xl rounded-2xl">
+      <DialogContent className="w-[94vw] sm:max-w-4xl lg:max-w-5xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden font-sans border-border bg-card shadow-2xl rounded-md">
         {/* Compact Header */}
         <ParaphraseHeader
           itemsCount={items.length}

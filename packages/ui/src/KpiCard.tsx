@@ -95,7 +95,7 @@ export function KpiCard({
     <Card
       onClick={onClick}
       className={cn(
-        "group relative bg-card border border-border/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs hover:border-border hover:shadow-xs transition-all flex flex-col justify-between min-w-0",
+        "group relative bg-card border border-border/80 rounded-md p-3.5 sm:p-4 shadow-2xs hover:border-border hover:shadow-xs transition-all flex flex-col justify-between min-w-0",
         onClick && "cursor-pointer",
         className
       )}
@@ -105,7 +105,7 @@ export function KpiCard({
         <CardTitle className="flex items-center gap-2 min-w-0">
           <div
             className={cn(
-              "size-6 sm:size-7 rounded-lg border flex items-center justify-center shrink-0",
+              "size-6 sm:size-7 rounded-md border flex items-center justify-center shrink-0",
               accent ? accent.bg : "bg-muted/60",
               accent ? accent.border : "border-border/40",
               accent ? accent.text : "text-foreground/75"

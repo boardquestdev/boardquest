@@ -325,7 +325,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
       {/* Card Header following shadcn Card composition */}
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-border/70">
         <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
+          <div className="size-8 rounded-md bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
             <CalendarIcon className="size-4" />
           </div>
           <div className="flex flex-col">
@@ -341,7 +341,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
         {/* Month Switcher (visible when targets exist) */}
         {activeTarget && (
           <CardAction className="self-center">
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-0.5">
+            <div className="flex items-center gap-1 rounded-md border border-border bg-muted/40 p-0.5">
               <Button
                 variant="ghost"
                 size="icon-xs"
@@ -373,8 +373,8 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
       <CardContent className="flex flex-col gap-3 pt-3 flex-1 justify-between">
         {subjectTargets.length === 0 ? (
           /* Empty state following shadcn Empty primitive */
-          <Empty className="py-10 border border-dashed border-border/80 rounded-xl bg-muted/10 my-auto">
-            <EmptyMedia variant="icon" className="size-10 rounded-xl bg-muted/60 text-muted-foreground">
+          <Empty className="py-10 border border-dashed border-border/80 rounded-md bg-muted/10 my-auto">
+            <EmptyMedia variant="icon" className="size-10 rounded-md bg-muted/60 text-muted-foreground">
               <CalendarIcon className="size-5" />
             </EmptyMedia>
             <EmptyHeader className="max-w-sm gap-1">
@@ -391,7 +391,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
             {/* Target Period Badge Strip */}
             <div
               className={cn(
-                "flex items-center justify-between p-2.5 rounded-xl border transition-colors",
+                "flex items-center justify-between p-2.5 rounded-md border transition-colors",
                 activeTarget.status === "Active"
                   ? activeTargetPace?.status === "BEHIND"
                     ? "bg-amber-500/5 border-amber-500/30"
@@ -404,7 +404,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className={cn(
-                    "size-7 rounded-lg flex items-center justify-center shrink-0",
+                    "size-7 rounded-md flex items-center justify-center shrink-0",
                     activeTarget.status === "Active"
                       ? activeTargetPace?.status === "BEHIND"
                         ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
@@ -480,7 +480,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
 
             {/* Milestone Targets & Goal Callout */}
             {(activeTarget.priority || activeTarget.goal || activeTarget.notes || activeTarget.targetQuestions || activeTarget.targetAccuracy) && (
-              <div className="p-2.5 rounded-xl bg-muted/40 border border-border/70 flex flex-col gap-1 text-xs">
+              <div className="p-2.5 rounded-md bg-muted/40 border border-border/70 flex flex-col gap-1 text-xs">
                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {activeTarget.priority && (

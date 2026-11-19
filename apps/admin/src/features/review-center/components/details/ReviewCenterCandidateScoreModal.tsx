@@ -56,7 +56,7 @@ export default function ReviewCenterCandidateScoreModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto p-5 rounded-2xl bg-card border-border font-sans">
+        <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto p-5 rounded-md bg-card border-border font-sans">
           {/* Header */}
           <CandidateScoreModalHeader
             displayName={displayName}
@@ -72,7 +72,7 @@ export default function ReviewCenterCandidateScoreModal({
               <span className="text-xs">Loading candidate grade history...</span>
             </div>
           ) : error ? (
-            <div className="p-8 flex flex-col items-center justify-center gap-3 text-center bg-destructive/10 border border-destructive/20 rounded-xl my-4">
+            <div className="p-8 flex flex-col items-center justify-center gap-3 text-center bg-destructive/10 border border-destructive/20 rounded-md my-4">
               <AlertCircle className="size-8 text-destructive" />
               <div>
                 <p className="text-sm font-bold text-foreground">
@@ -102,7 +102,7 @@ export default function ReviewCenterCandidateScoreModal({
 
               {/* Notice when candidate has 0 scores recorded */}
               {!hasScores && (
-                <div className="p-4 rounded-xl border border-border/70 bg-muted/30 flex items-start gap-3 my-2">
+                <div className="p-4 rounded-md border border-border/70 bg-muted/30 flex items-start gap-3 my-2">
                   <AlertCircle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="text-xs text-muted-foreground space-y-1">
                     <p className="font-semibold text-foreground">

@@ -163,12 +163,12 @@ export function TopicCMSModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl w-[95vw] p-0 overflow-hidden bg-card border border-border shadow-2xl rounded-2xl">
+      <DialogContent className="max-w-xl w-[95vw] p-0 overflow-hidden bg-card border border-border shadow-2xl rounded-md">
         {/* Modal Header */}
         <div className="p-5 pb-4 border-b border-border/80 bg-muted/20">
           <DialogHeader className="gap-1.5 text-left">
             <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                 <Layers className="size-4" />
               </div>
               <div>
@@ -226,7 +226,7 @@ export function TopicCMSModal({
               placeholder="Search topics..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-7.5 pl-8 text-[11px] bg-background/50 border-border rounded-lg"
+              className="h-7.5 pl-8 text-[11px] bg-background/50 border-border rounded-md"
             />
             {searchQuery && (
               <Button
@@ -253,7 +253,7 @@ export function TopicCMSModal({
               <p className="text-xs font-medium">Loading topics...</p>
             </div>
           ) : filteredTopics.length === 0 ? (
-            <div className="py-12 text-center flex flex-col items-center justify-center gap-2 border border-dashed border-border/80 rounded-xl bg-muted/10">
+            <div className="py-12 text-center flex flex-col items-center justify-center gap-2 border border-dashed border-border/80 rounded-md bg-muted/10">
               <div className="size-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground/60">
                 <BookOpen className="size-4" />
               </div>
@@ -275,7 +275,7 @@ export function TopicCMSModal({
               return (
                 <div
                   key={topic.id}
-                  className={`p-2.5 px-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                  className={`p-2.5 px-3 rounded-md border transition-all flex items-center justify-between gap-3 ${
                     isSelected
                       ? "border-primary/40 bg-primary/5 shadow-2xs"
                       : "border-border/70 bg-card hover:bg-muted/30"
@@ -347,7 +347,7 @@ export function TopicCMSModal({
                   {!isEditing && (
                     <div className="flex items-center gap-1 shrink-0">
                       {isDeleting ? (
-                        <div className="flex items-center gap-1 bg-destructive/10 border border-destructive/20 p-1 rounded-lg">
+                        <div className="flex items-center gap-1 bg-destructive/10 border border-destructive/20 p-1 rounded-md">
                           <span className="text-[10px] font-bold text-destructive px-1">
                             Delete?
                           </span>
@@ -378,7 +378,7 @@ export function TopicCMSModal({
                             size="sm"
                             variant={isSelected ? "secondary" : "outline"}
                             onClick={() => handleSelectAndClose(topic.name)}
-                            className="h-7 px-2.5 text-[11px] font-semibold gap-1 rounded-lg"
+                            className="h-7 px-2.5 text-[11px] font-semibold gap-1 rounded-md"
                           >
                             {isSelected ? (
                               <>
@@ -394,7 +394,7 @@ export function TopicCMSModal({
                             size="icon"
                             variant="ghost"
                             onClick={() => handleStartEdit(topic)}
-                            className="size-7 text-muted-foreground hover:text-foreground rounded-lg"
+                            className="size-7 text-muted-foreground hover:text-foreground rounded-md"
                             title="Rename topic"
                           >
                             <Pencil className="size-3" />
@@ -404,7 +404,7 @@ export function TopicCMSModal({
                             size="icon"
                             variant="ghost"
                             onClick={() => setDeletingTopicId(topic.id)}
-                            className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg"
+                            className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md"
                             title="Delete topic"
                           >
                             <Trash2 className="size-3" />

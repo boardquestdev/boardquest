@@ -20,7 +20,7 @@ export default function ReviewCenterFilters({
   onViewModeChange,
 }: ReviewCenterFiltersProps) {
   return (
-    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3.5 rounded-xl shadow-2xs font-sans">
+    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3.5 rounded-md shadow-2xs font-sans">
       {/* Search Input */}
       <div className="relative flex-1 max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
@@ -29,7 +29,7 @@ export default function ReviewCenterFilters({
           placeholder="Search review center, representative, email..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 pr-8 h-8 bg-muted/30 border border-border rounded-lg text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
+          className="pl-9 pr-8 h-8 bg-muted/30 border border-border rounded-md text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
         />
         {searchTerm && (
           <Button
@@ -48,7 +48,7 @@ export default function ReviewCenterFilters({
       <div className="flex flex-wrap items-center gap-2">
         {/* View Mode Toggle */}
         {onViewModeChange && (
-          <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shadow-2xs">
+          <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40 shadow-2xs">
             <Button
               variant="ghost"
               size="icon-xs"
@@ -88,7 +88,7 @@ export default function ReviewCenterFilters({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg gap-1 cursor-pointer px-2.5"
+            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5"
           >
             <RotateCcw size={12} />
             Reset

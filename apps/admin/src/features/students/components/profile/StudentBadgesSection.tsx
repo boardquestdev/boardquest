@@ -21,7 +21,7 @@ export function StudentBadgesSection({ badges = [] }: StudentBadgesSectionProps)
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3">
           Earned Gamification Badges
         </h3>
-        <div className="p-6 text-center rounded-2xl border border-dashed border-border bg-muted/20">
+        <div className="p-6 text-center rounded-md border border-dashed border-border bg-muted/20">
           <p className="text-xs text-muted-foreground font-semibold">
             No gamification badges earned yet by this student.
           </p>
@@ -54,25 +54,25 @@ export function StudentBadgesSection({ badges = [] }: StudentBadgesSectionProps)
           return (
             <div
               key={badge.id || badge.badgeId}
-              className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 transition-all ${badge.bgColor} ${badge.borderColor} shadow-xs hover:-translate-y-0.5`}
+              className={`p-4 rounded-md border flex flex-col justify-between gap-3 transition-all ${badge.bgColor} ${badge.borderColor} shadow-xs hover:-translate-y-0.5`}
             >
               <div className="flex items-start justify-between gap-2">
                 {/* Artwork / Icon */}
                 <div className="relative shrink-0">
                   {hasCustomPhoto ? (
                     <div
-                      className={`w-10 h-10 rounded-xl overflow-hidden border bg-card shadow-2xs flex items-center justify-center p-0.5 ${badge.borderColor}`}
+                      className={`w-10 h-10 rounded-md overflow-hidden border bg-card shadow-2xs flex items-center justify-center p-0.5 ${badge.borderColor}`}
                     >
                       <img
                         src={badge.spriteUrl!}
                         alt={badge.title}
-                        className="w-full h-full object-cover rounded-lg"
+                        className="w-full h-full object-cover rounded-md"
                         onError={() => handleImageError(badge.spriteUrl)}
                       />
                     </div>
                   ) : (
                     <div
-                      className={`p-2.5 rounded-xl border bg-card shadow-2xs ${badge.color} ${badge.borderColor}`}
+                      className={`p-2.5 rounded-md border bg-card shadow-2xs ${badge.color} ${badge.borderColor}`}
                     >
                       <IconComp size={18} className="stroke-[2.2]" />
                     </div>

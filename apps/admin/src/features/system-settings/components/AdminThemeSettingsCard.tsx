@@ -30,7 +30,7 @@ export default function AdminThemeSettingsCard() {
   };
 
   return (
-    <Card id="admin-theme" className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden scroll-mt-6 font-sans">
+    <Card id="admin-theme" className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden scroll-mt-6 font-sans">
       <CardHeader className="border-b border-border/70 py-3.5 px-4 md:px-5 bg-card flex flex-row items-center justify-between gap-2">
         <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
           <Palette size={16} className="text-primary" />
@@ -64,7 +64,7 @@ export default function AdminThemeSettingsCard() {
                     setAdminTheme(preset.id);
                     showFeedback.success(`Admin theme updated to ${preset.name}`);
                   }}
-                  className={`relative flex flex-col items-start justify-start h-auto p-3.5 rounded-xl border text-left transition-all cursor-pointer whitespace-normal ${
+                  className={`relative flex flex-col items-start justify-start h-auto p-3.5 rounded-md border text-left transition-all cursor-pointer whitespace-normal ${
                     isSelected
                       ? "bg-primary/10 border-primary ring-1 ring-primary/25 shadow-2xs hover:bg-primary/15"
                       : "bg-muted/30 border-border hover:bg-muted/50 hover:border-muted-foreground/30 text-muted-foreground hover:text-foreground"
@@ -125,7 +125,7 @@ export default function AdminThemeSettingsCard() {
         </div>
 
         {/* ── Custom Color Picker Section ── */}
-        <div className={`p-4 rounded-2xl border transition-all ${
+        <div className={`p-4 rounded-md border transition-all ${
           isCustomSelected
             ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
             : "bg-muted/30 border-border/80"
@@ -153,7 +153,7 @@ export default function AdminThemeSettingsCard() {
             {/* Interactive native color picker swatch */}
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <label
-                className="relative size-9 rounded-xl border border-border/80 shadow-2xs flex items-center justify-center p-1 cursor-pointer hover:scale-105 transition-transform overflow-hidden ring-1 ring-border/50"
+                className="relative size-9 rounded-md border border-border/80 shadow-2xs flex items-center justify-center p-1 cursor-pointer hover:scale-105 transition-transform overflow-hidden ring-1 ring-border/50"
                 style={{ backgroundColor: toValidColorPickerHex(customHex, "#800000") }}
                 title="Click to open system color picker"
               >
@@ -183,7 +183,7 @@ export default function AdminThemeSettingsCard() {
                 size="icon-xs"
                 type="button"
                 onClick={() => handleApplyCustom(swatch.hex)}
-                className={`size-6 rounded-lg transition-transform hover:scale-110 cursor-pointer shadow-2xs border p-0 ${
+                className={`size-6 rounded-md transition-transform hover:scale-110 cursor-pointer shadow-2xs border p-0 ${
                   customHex.toLowerCase() === swatch.hex.toLowerCase() && isCustomSelected
                     ? "ring-2 ring-primary ring-offset-1 ring-offset-background scale-110"
                     : "border-border/60"
@@ -196,7 +196,7 @@ export default function AdminThemeSettingsCard() {
 
           {/* Input & Apply Row */}
           <div className="flex flex-col sm:flex-row items-center gap-2.5">
-            <InputGroup className="flex-1 w-full h-9 rounded-xl bg-background border-border">
+            <InputGroup className="flex-1 w-full h-9 rounded-md bg-background border-border">
               <InputGroupAddon align="inline-start">
                 <span className="text-xs font-mono text-muted-foreground font-bold">
                   HEX

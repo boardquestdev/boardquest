@@ -15,7 +15,7 @@ export function StudentPerformanceCard({
   unlockedBadgesCount,
 }: StudentPerformanceCardProps) {
   return (
-    <Card className="bg-card border border-border rounded-3xl p-6 shadow-xs flex flex-col gap-4">
+    <Card className="bg-card border border-border rounded-md p-6 shadow-xs flex flex-col gap-4">
       <CardHeader className="p-0 border-b border-border pb-3">
         <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
           <Award className="text-primary" size={18} />
@@ -24,11 +24,11 @@ export function StudentPerformanceCard({
       </CardHeader>
       <CardContent className="p-0 space-y-4 text-xs">
         <div className="grid grid-cols-2 gap-4 text-center">
-          <div className="p-4 bg-muted/40 border border-border rounded-2xl">
+          <div className="p-4 bg-muted/40 border border-border rounded-md">
             <span className="text-2xl font-extrabold text-primary">{student.level || 1}</span>
             <p className="text-[11px] font-bold text-muted-foreground uppercase mt-0.5">Current Level</p>
           </div>
-          <div className="p-4 bg-muted/40 border border-border rounded-2xl">
+          <div className="p-4 bg-muted/40 border border-border rounded-md">
             <span className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">{student.xp || 0}</span>
             <p className="text-[11px] font-bold text-muted-foreground uppercase mt-0.5">Accumulated XP</p>
           </div>

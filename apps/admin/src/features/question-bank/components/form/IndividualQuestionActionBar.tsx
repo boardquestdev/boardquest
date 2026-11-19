@@ -58,7 +58,7 @@ export function IndividualQuestionActionBar({
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-3.5 h-8 rounded-lg text-xs"
+          className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-3.5 h-8 rounded-md text-xs"
         >
           Cancel Draft
         </Button>
@@ -68,7 +68,7 @@ export function IndividualQuestionActionBar({
             type="button"
             variant="outline"
             onClick={onRestoreOriginal}
-            className="border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-bold px-3.5 h-8 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs animate-in fade-in duration-200"
+            className="border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-bold px-3.5 h-8 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs animate-in fade-in duration-200"
           >
             <RotateCcw size={13} />
             Use Original Question
@@ -80,7 +80,7 @@ export function IndividualQuestionActionBar({
           variant="outline"
           onClick={onOpenParaphraser}
           disabled={isSubmitting || isQuotaLocked}
-          className="border-primary/40 text-primary hover:bg-primary/10 font-bold px-3.5 h-8 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="border-primary/40 text-primary hover:bg-primary/10 font-bold px-3.5 h-8 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
         >
           <Sparkles size={13} className="text-primary" />
           AI Paraphrase
@@ -89,7 +89,7 @@ export function IndividualQuestionActionBar({
         <Button
           type="submit"
           disabled={isSubmitting || isQuotaLocked}
-          className={`cursor-pointer font-semibold px-4 h-8 rounded-lg text-xs flex items-center gap-1.5 shadow-xs ${
+          className={`cursor-pointer font-semibold px-4 h-8 rounded-md text-xs flex items-center gap-1.5 shadow-xs ${
             isQuotaLocked
               ? "bg-muted text-muted-foreground cursor-not-allowed opacity-80"
               : "bg-primary text-primary-foreground hover:bg-primary/90"

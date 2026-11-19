@@ -165,7 +165,7 @@ export default function Unauthorized() {
 
           {/* Inline info tag */}
           <div
-            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-destructive/10 border border-destructive/20 text-xs font-semibold text-destructive"
+            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-md bg-destructive/10 border border-destructive/20 text-xs font-semibold text-destructive"
             style={{ animation: 'slideUp 0.6s 0.72s both' }}
           >
             <ShieldOff size={14} />
@@ -180,7 +180,7 @@ export default function Unauthorized() {
             <Button
               variant="outline"
               onClick={() => navigate(-1)}
-              className="h-11 px-5 rounded-xl text-sm font-semibold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
+              className="h-11 px-5 rounded-md text-sm font-semibold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
             >
               <ArrowLeft size={16} />
               Go Back
@@ -188,7 +188,7 @@ export default function Unauthorized() {
 
             <Button
               onClick={() => navigate('/')}
-              className="h-11 px-5 rounded-xl text-sm font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2 cursor-pointer shadow-md transition-all"
+              className="h-11 px-5 rounded-md text-sm font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2 cursor-pointer shadow-md transition-all"
             >
               <Home size={16} />
               Back to Home

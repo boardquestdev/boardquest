@@ -80,7 +80,7 @@ export function CategoryActionButtons({
               variant="ghost"
               size="icon"
               onClick={handleEdit}
-              className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
+              className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors cursor-pointer"
               title="Edit Subject"
             >
               <Pencil size={13} />
@@ -91,7 +91,7 @@ export function CategoryActionButtons({
             size="icon"
             onClick={handleDelete}
             disabled={deleteCategoryMutation.isPending}
-            className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
+            className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors cursor-pointer"
             title="Delete Subject"
           >
             <Trash2 size={13} />

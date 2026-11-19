@@ -49,7 +49,7 @@ export function SubjectListView({
   const navigate = useNavigate();
 
   return (
-    <Card className="rounded-2xl bg-card py-0 border border-border shadow-2xs overflow-hidden w-full">
+    <Card className="rounded-md bg-card py-0 border border-border shadow-2xs overflow-hidden w-full">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted/30">
@@ -103,7 +103,7 @@ export function SubjectListView({
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={cn(
-                          "size-10 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-300 group-hover:scale-105 shadow-2xs",
+                          "size-10 rounded-md flex items-center justify-center shrink-0 border transition-all duration-300 group-hover:scale-105 shadow-2xs",
                           theme.iconBg,
                           theme.iconBorder,
                           theme.iconText

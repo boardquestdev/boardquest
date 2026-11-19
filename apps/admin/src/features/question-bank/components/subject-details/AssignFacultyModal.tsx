@@ -207,7 +207,7 @@ export function AssignFacultyModal({
           </div>
 
           {/* User list container */}
-          <div className="max-h-60 overflow-y-auto border border-border rounded-xl divide-y divide-border/60 bg-muted/20">
+          <div className="max-h-60 overflow-y-auto border border-border rounded-md divide-y divide-border/60 bg-muted/20">
             {isLoading ? (
               <div className="p-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin text-primary" />{" "}

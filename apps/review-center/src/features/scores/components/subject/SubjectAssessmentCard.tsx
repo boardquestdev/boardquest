@@ -66,7 +66,7 @@ export function SubjectAssessmentCard({
 
       <CardContent className="p-4 pt-0 space-y-3">
         {/* Cohort Stats Mini Box */}
-        <div className="bg-muted/40 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center text-xs">
+        <div className="bg-muted/40 rounded-md p-2.5 grid grid-cols-3 gap-2 text-center text-xs">
           <div>
             <span className="text-[10px] uppercase font-bold text-muted-foreground">
               Mean

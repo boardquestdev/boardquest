@@ -47,7 +47,7 @@ export default function BadgeArtworkSection({
   onDrop,
 }: BadgeArtworkSectionProps) {
   return (
-    <div className="p-4 rounded-2xl border border-border/80 bg-accent/15 space-y-4">
+    <div className="p-4 rounded-md border border-border/80 bg-accent/15 space-y-4">
       <div className="flex items-center justify-between border-b border-border/60 pb-2">
         <div className="flex items-center gap-2">
           <ImageIcon className="w-4 h-4 text-primary" />
@@ -86,10 +86,10 @@ export default function BadgeArtworkSection({
 
         {imagePreviewUrl ? (
           /* Attached Image Preview Box */
-          <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 space-y-3">
+          <div className="p-3.5 rounded-md border border-primary/30 bg-primary/5 space-y-3">
             <div className="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="relative w-14 h-14 rounded-xl overflow-hidden border-2 border-primary/40 bg-background shadow-xs flex items-center justify-center shrink-0">
+                <div className="relative w-14 h-14 rounded-md overflow-hidden border-2 border-primary/40 bg-background shadow-xs flex items-center justify-center shrink-0">
                   {uploadingImage ? (
                     <Loader2 className="w-6 h-6 text-primary animate-spin" />
                   ) : (
@@ -151,7 +151,7 @@ export default function BadgeArtworkSection({
             </div>
 
             {selectedFile && !isCloudUploaded && (
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]">
+              <div className="flex items-center gap-2 p-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]">
                 <HelpCircle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
                 <span>
                   Previewing local file. It will be automatically uploaded to
@@ -167,13 +167,13 @@ export default function BadgeArtworkSection({
             onDragLeave={onDragLeave}
             onDrop={onDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-4 flex items-center gap-4 cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-md p-4 flex items-center gap-4 cursor-pointer transition-all ${
               dragOver
                 ? "border-primary bg-primary/10 scale-[1.01]"
                 : "border-border/80 hover:border-primary/50 hover:bg-accent/40 bg-card/60"
             }`}
           >
-            <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0 shadow-xs">
+            <div className="p-3 rounded-md bg-primary/10 text-primary shrink-0 shadow-xs">
               {uploadingImage ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
               ) : (
@@ -219,7 +219,7 @@ export default function BadgeArtworkSection({
                 type="button"
                 onClick={() => onSelectIcon(name)}
                 title={`${label} Icon`}
-                className={`h-auto p-2.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-1 group cursor-pointer ${
+                className={`h-auto p-2.5 rounded-md border transition-all flex flex-col items-center justify-center gap-1 group cursor-pointer ${
                   isSelected
                     ? "border-primary bg-primary/20 text-primary ring-2 ring-primary/40 shadow-xs scale-105 hover:bg-primary/25"
                     : "border-border/70 bg-card hover:bg-accent hover:border-primary/40 text-muted-foreground hover:text-foreground"

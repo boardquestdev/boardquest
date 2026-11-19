@@ -33,7 +33,7 @@ export function UserProfileWidget() {
     <div className="flex items-center gap-3 font-sans">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-3 p-1.5 px-2.5 rounded-2xl hover:bg-accent transition-all duration-150 outline-hidden group cursor-pointer border border-transparent hover:border-border font-sans">
+          <button className="flex items-center gap-3 p-1.5 px-2.5 rounded-md hover:bg-accent transition-all duration-150 outline-hidden group cursor-pointer border border-transparent hover:border-border font-sans">
             <div className="flex flex-col items-end hidden sm:flex text-right">
               <span className="text-xs font-bold text-foreground leading-tight group-hover:text-primary transition-colors">
                 {userName}
@@ -51,7 +51,7 @@ export function UserProfileWidget() {
           </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="w-64 p-2 shadow-xl rounded-2xl" align="end">
+        <DropdownMenuContent className="w-64 p-2 shadow-xl rounded-md" align="end">
           <DropdownMenuLabel className="p-2">
             <div className="flex flex-col space-y-1">
               <div className="flex items-center justify-between">
@@ -75,7 +75,7 @@ export function UserProfileWidget() {
 
           <DropdownMenuItem
             onClick={() => navigate("/settings")}
-            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-xl cursor-pointer"
+            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-md cursor-pointer"
           >
             <User className="size-3.5 text-muted-foreground" />
             <span>Profile & Organization</span>
@@ -83,7 +83,7 @@ export function UserProfileWidget() {
 
           <DropdownMenuItem
             onClick={() => navigate("/settings")}
-            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-xl cursor-pointer"
+            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-md cursor-pointer"
           >
             <Settings className="size-3.5 text-muted-foreground" />
             <span>Portal Settings</span>
@@ -93,7 +93,7 @@ export function UserProfileWidget() {
 
           <DropdownMenuItem
             onClick={logout}
-            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-xl text-destructive hover:bg-destructive/10 cursor-pointer font-bold"
+            className="flex items-center gap-2.5 text-xs py-2 px-2.5 rounded-md text-destructive hover:bg-destructive/10 cursor-pointer font-bold"
           >
             <LogOut className="size-3.5 text-destructive" />
             <span>Sign Out</span>

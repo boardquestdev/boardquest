@@ -72,10 +72,10 @@ export function PasswordForm({
   const isMismatch = Boolean(confirmPassword && confirmPassword !== newPassword);
 
   return (
-    <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
+    <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden flex flex-col">
       <CardHeader className="border-b border-border pb-4 pt-5 px-5 sm:px-6 bg-card">
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <Lock size={15} />
           </div>
           <div>
@@ -107,7 +107,7 @@ export function PasswordForm({
                 value={currentPassword}
                 onChange={(e) => onCurrentPasswordChange(e.target.value)}
                 placeholder="Enter your existing password"
-                className="h-10 px-3.5 pr-10 rounded-xl text-xs sm:text-sm font-medium"
+                className="h-10 px-3.5 pr-10 rounded-md text-xs sm:text-sm font-medium"
                 required
               />
               <Button
@@ -146,7 +146,7 @@ export function PasswordForm({
                 value={newPassword}
                 onChange={(e) => onNewPasswordChange(e.target.value)}
                 placeholder="Minimum 6 characters with mixed characters"
-                className="h-10 px-3.5 pr-10 rounded-xl text-xs sm:text-sm font-medium"
+                className="h-10 px-3.5 pr-10 rounded-md text-xs sm:text-sm font-medium"
                 required
               />
               <Button
@@ -187,7 +187,7 @@ export function PasswordForm({
                 value={confirmPassword}
                 onChange={(e) => onConfirmPasswordChange(e.target.value)}
                 placeholder="Re-enter your new password to verify"
-                className={`h-10 px-3.5 pr-10 rounded-xl text-xs sm:text-sm font-medium ${
+                className={`h-10 px-3.5 pr-10 rounded-md text-xs sm:text-sm font-medium ${
                   isMismatch
                     ? "border-rose-500 focus-visible:border-rose-500 focus-visible:ring-rose-500/20"
                     : ""
@@ -220,7 +220,7 @@ export function PasswordForm({
             <Button
               type="submit"
               disabled={isSaving || isMismatch}
-              className="h-10 px-5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs shrink-0"
+              className="h-10 px-5 rounded-md text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs shrink-0"
             >
               {isSaving ? (
                 <>

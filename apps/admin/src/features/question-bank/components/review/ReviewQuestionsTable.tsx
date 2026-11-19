@@ -166,7 +166,7 @@ export default function ReviewQuestionsTable({
 
   if (isLoading) {
     return (
-      <div className="w-full bg-card border border-border rounded-2xl shadow-2xs overflow-hidden">
+      <div className="w-full bg-card border border-border rounded-md shadow-2xs overflow-hidden">
         <div className="p-2.5 px-3 border-b border-border bg-muted/40 flex items-center justify-between">
           <Skeleton className="h-3.5 w-24 bg-muted" />
           <Skeleton className="h-3.5 w-16 bg-muted" />
@@ -202,8 +202,8 @@ export default function ReviewQuestionsTable({
 
   if (!questions || questions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-card border border-border rounded-2xl font-sans shadow-2xs">
-        <div className="p-3.5 rounded-3xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-3 animate-in zoom-in-50">
+      <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-card border border-border rounded-md font-sans shadow-2xs">
+        <div className="p-3.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-3 animate-in zoom-in-50">
           <FileCheck2 size={32} />
         </div>
         <h3 className="text-base font-bold text-foreground">
@@ -221,7 +221,7 @@ export default function ReviewQuestionsTable({
   const deleteCount = singleDeleteId ? 1 : selectedIds.length;
 
   return (
-    <div className="w-full bg-card border border-border rounded-2xl shadow-2xs overflow-hidden flex flex-col font-sans animate-in fade-in duration-150">
+    <div className="w-full bg-card border border-border rounded-md shadow-2xs overflow-hidden flex flex-col font-sans animate-in fade-in duration-150">
       {/* Bulk Actions Bar — shown when items are selected */}
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between w-full border-b border-border bg-muted/40 px-4 py-3 gap-3 transition-all duration-200 font-sans">
@@ -260,7 +260,7 @@ export default function ReviewQuestionsTable({
               disabled={
                 bulkApproveMutation.isPending || bulkDeleteMutation.isPending
               }
-              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
+              className="h-auto inline-flex items-center gap-1.5 rounded-md border border-emerald-600/30 bg-emerald-600/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               {bulkApproveMutation.isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -281,7 +281,7 @@ export default function ReviewQuestionsTable({
               disabled={
                 bulkApproveMutation.isPending || bulkDeleteMutation.isPending
               }
-              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
+              className="h-auto inline-flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               {bulkDeleteMutation.isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -534,10 +534,10 @@ export default function ReviewQuestionsTable({
           if (!open) setSingleDeleteId(null);
         }}
       >
-        <AlertDialogContent className="bg-card rounded-3xl p-6 border border-border shadow-2xl max-w-md text-foreground font-sans">
+        <AlertDialogContent className="bg-card rounded-md p-6 border border-border shadow-2xl max-w-md text-foreground font-sans">
           <AlertDialogHeader className="text-left space-y-2">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 shrink-0">
+              <div className="p-2.5 rounded-md bg-destructive/10 text-destructive border border-destructive/20 shrink-0">
                 <AlertTriangle size={20} />
               </div>
               <div>
@@ -558,14 +558,14 @@ export default function ReviewQuestionsTable({
           <AlertDialogFooter className="flex items-center justify-end gap-2.5 border-t border-border pt-4 mt-2">
             <AlertDialogCancel
               disabled={bulkDeleteMutation.isPending}
-              className="rounded-xl text-xs font-semibold h-9 px-4 border-border hover:bg-muted cursor-pointer"
+              className="rounded-md text-xs font-semibold h-9 px-4 border-border hover:bg-muted cursor-pointer"
             >
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={bulkDeleteMutation.isPending}
-              className="rounded-xl text-xs font-semibold h-9 px-4 bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs"
+              className="rounded-md text-xs font-semibold h-9 px-4 bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs"
             >
               {bulkDeleteMutation.isPending ? (
                 <span className="flex items-center gap-1.5">

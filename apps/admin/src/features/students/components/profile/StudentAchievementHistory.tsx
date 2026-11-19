@@ -50,11 +50,11 @@ export function StudentAchievementHistory({
             {paginatedAchievements.map((ach) => (
               <div
                 key={ach.id || ach.timestamp}
-                className="p-4 rounded-2xl border border-border bg-muted/30 hover:bg-muted/60 transition-all flex flex-col justify-between gap-3 shadow-2xs"
+                className="p-4 rounded-md border border-border bg-muted/30 hover:bg-muted/60 transition-all flex flex-col justify-between gap-3 shadow-2xs"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+                    <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
                       <Award size={18} />
                     </div>
                     <div>
@@ -137,7 +137,7 @@ export function StudentAchievementHistory({
           )}
         </>
       ) : (
-        <div className="p-6 text-center rounded-2xl border border-dashed border-border bg-muted/20">
+        <div className="p-6 text-center rounded-md border border-dashed border-border bg-muted/20">
           <p className="text-xs text-muted-foreground font-semibold">
             No individual achievement records logged yet for this student.
           </p>

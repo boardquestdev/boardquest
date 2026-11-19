@@ -94,7 +94,7 @@ export function ExtendDeadlineModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-md bg-primary/10 text-primary">
               <CalendarPlus className="w-4 h-4" />
             </div>
             <div>
@@ -110,7 +110,7 @@ export function ExtendDeadlineModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* Current Status banner */}
-          <div className="p-3 rounded-lg border border-border/70 bg-muted/30 text-xs flex items-center justify-between">
+          <div className="p-3 rounded-md border border-border/70 bg-muted/30 text-xs flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-muted-foreground block text-[11px]">
                 Current Deadline

@@ -175,7 +175,7 @@ export function StudentsPage() {
                 setSelectedSchoolYear("2026-2027");
                 handleOpenAddSingle();
               }}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-md shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
             >
               <Plus size={15} />
               <span>Add Student</span>
@@ -209,7 +209,7 @@ export function StudentsPage() {
                   <Card
                     key={sy}
                     onClick={() => setSelectedSchoolYear(sy)}
-                    className="rounded-2xl border-border bg-card shadow-2xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                    className="rounded-md border-border bg-card shadow-2xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
                   >
                     <CardContent className="p-5 space-y-3.5">
                       <div className="flex items-start justify-between">
@@ -231,7 +231,7 @@ export function StudentsPage() {
                           </p>
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-muted/60 text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                        <div className="p-2.5 rounded-md bg-muted/60 text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                           <ChevronRight className="size-4" />
                         </div>
                       </div>
@@ -254,7 +254,7 @@ export function StudentsPage() {
                     setSelectedSchoolYear(null);
                     resetDrilldownFilters();
                   }}
-                  className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
+                  className="p-2 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
                   title="Back to School Years"
                 >
                   <ArrowLeft className="size-4" />
@@ -277,7 +277,7 @@ export function StudentsPage() {
               <Button
                 variant="outline"
                 onClick={handleOpenBulk}
-                className="h-9 px-3.5 text-xs font-bold rounded-xl border-border hover:bg-accent flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 text-xs font-bold rounded-md border-border hover:bg-accent flex items-center gap-1.5 cursor-pointer"
               >
                 <FileSpreadsheet size={14} className="text-primary" />
                 <span>Bulk Add Students</span>
@@ -285,7 +285,7 @@ export function StudentsPage() {
 
               <Button
                 onClick={handleOpenAddSingle}
-                className="h-9 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Add Student</span>

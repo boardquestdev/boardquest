@@ -102,7 +102,7 @@ export default function NotificationSettingsCard() {
   return (
     <Card
       id="notifications"
-      className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden scroll-mt-6 font-sans"
+      className="bg-card border border-border rounded-md shadow-xs overflow-hidden scroll-mt-6 font-sans"
     >
       <CardHeader className="border-b border-border py-3.5 px-4 md:px-5 bg-card flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
@@ -122,9 +122,9 @@ export default function NotificationSettingsCard() {
 
       <CardContent className="p-4 md:p-5 flex flex-col gap-3">
         {/* Email Notifications Toggle */}
-        <div className="flex items-center justify-between p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl transition-colors">
+        <div className="flex items-center justify-between p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-md transition-colors">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
+            <div className="p-2 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
               <Bell size={16} />
             </div>
             <div>
@@ -156,9 +156,9 @@ export default function NotificationSettingsCard() {
         </div>
 
         {/* Security & Login Alerts Toggle */}
-        <div className="flex items-center justify-between p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl transition-colors">
+        <div className="flex items-center justify-between p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-md transition-colors">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
+            <div className="p-2 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
               <ShieldCheck size={16} />
             </div>
             <div>
@@ -190,10 +190,10 @@ export default function NotificationSettingsCard() {
         </div>
 
         {/* Weekly Performance Digest Toggle */}
-        <div className="flex flex-col gap-2 p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl transition-colors">
+        <div className="flex flex-col gap-2 p-3.5 px-4 bg-muted/20 hover:bg-muted/30 border border-border rounded-md transition-colors">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
+              <div className="p-2 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
                 <Globe size={16} />
               </div>
               <div>
@@ -236,7 +236,7 @@ export default function NotificationSettingsCard() {
               id="btn-send-test-digest"
               onClick={handleSendTestDigest}
               disabled={isSendingTestDigest}
-              className="h-7 px-2.5 text-[11px] font-medium gap-1.5 rounded-lg border-border cursor-pointer"
+              className="h-7 px-2.5 text-[11px] font-medium gap-1.5 rounded-md border-border cursor-pointer"
             >
               {isSendingTestDigest ? (
                 <>

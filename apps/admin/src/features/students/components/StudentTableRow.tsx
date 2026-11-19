@@ -307,8 +307,8 @@ export default function StudentTableRow({
               onClick={() => onAssignGuidance(student)}
               className={
                 student.isFailing
-                  ? "hidden sm:inline-flex h-7 px-2.5 text-[10.5px] font-bold rounded-lg border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition-all cursor-pointer items-center gap-1 shadow-xs"
-                  : "hidden sm:inline-flex h-7 px-2 text-[10.5px] font-bold rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-all cursor-pointer items-center gap-1"
+                  ? "hidden sm:inline-flex h-7 px-2.5 text-[10.5px] font-bold rounded-md border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition-all cursor-pointer items-center gap-1 shadow-xs"
+                  : "hidden sm:inline-flex h-7 px-2 text-[10.5px] font-bold rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-all cursor-pointer items-center gap-1"
               }
               title={student.isFailing ? "Assign Immediate Academic Intervention" : "Assign Guidance Advisor"}
             >

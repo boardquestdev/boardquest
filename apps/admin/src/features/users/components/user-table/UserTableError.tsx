@@ -10,7 +10,7 @@ export function UserTableError({ onRetry }: UserTableErrorProps) {
         <AlertCircle className="size-5" aria-hidden="true" />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-foreground">
+        <p className="text-xs font-semibold text-foreground">
           Failed to load users
         </p>
         <p className="text-xs text-muted-foreground max-w-sm">

@@ -151,7 +151,7 @@ export default function UserManagement() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground pb-12">
       {/* Page Header */}
       <UserHeader
         canAddUser={canAddUser}
@@ -186,7 +186,7 @@ export default function UserManagement() {
               >
                 <Shield className="size-3.5 stroke-[2]" aria-hidden="true" />
                 <span>Internal Staff</span>
-                <Badge variant="secondary" size="xs">
+                <Badge variant="secondary">
                   {internalCount}
                 </Badge>
               </TabsTrigger>
@@ -196,7 +196,7 @@ export default function UserManagement() {
               >
                 <Building2 className="size-3.5 stroke-[2]" aria-hidden="true" />
                 <span>External Partners</span>
-                <Badge variant="secondary" size="xs">
+                <Badge variant="secondary">
                   {externalCount}
                 </Badge>
               </TabsTrigger>
@@ -205,7 +205,7 @@ export default function UserManagement() {
         </div>
 
         {/* Directory Frame: Dynamic Search/Filters Toolbar + Table + Pagination */}
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
           {/* Dynamic Toolbar: Swaps to bulk action controls when items are selected */}
           <UserSearchFiltersBar
             currentUserRole={currentUserRole}

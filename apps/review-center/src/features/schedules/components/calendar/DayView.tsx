@@ -123,7 +123,7 @@ export function DayView({
                             height: rect.height,
                           });
                         }}
-                        className={`w-full p-2.5 sm:p-3 rounded-xl border-l-4 flex items-center justify-between gap-3 shadow-2xs transition-all cursor-pointer select-none ${color.borderLeft} ${color.bg} hover:shadow-xs hover:scale-[1.005]`}
+                        className={`w-full p-2.5 sm:p-3 rounded-md border-l-4 flex items-center justify-between gap-3 shadow-2xs transition-all cursor-pointer select-none ${color.borderLeft} ${color.bg} hover:shadow-xs hover:scale-[1.005]`}
                       >
                         <div className="min-w-0 flex-1">
                           <h4

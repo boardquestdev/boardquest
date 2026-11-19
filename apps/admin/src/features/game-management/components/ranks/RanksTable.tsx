@@ -42,7 +42,7 @@ export default function RanksTable({
   pagination,
 }: RanksTableProps) {
   return (
-    <div className="w-full rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs">
+    <div className="w-full rounded-md border border-border/80 bg-card overflow-hidden shadow-xs">
       <Table>
         <TableHeader className="bg-muted/40 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           <TableRow>
@@ -75,7 +75,7 @@ export default function RanksTable({
               <TableRow key={idx} className="animate-pulse">
                 <TableCell className="py-3 px-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-muted shrink-0" />
+                    <div className="w-9 h-9 rounded-md bg-muted shrink-0" />
                     <div className="space-y-1.5 flex-1">
                       <div className="h-3.5 bg-muted rounded w-28" />
                       <div className="h-2.5 bg-muted rounded w-44" />
@@ -106,7 +106,7 @@ export default function RanksTable({
             <TableRow>
               <TableCell colSpan={7} className="py-12 px-4 text-center">
                 <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-2.5">
-                  <div className="w-12 h-12 rounded-2xl bg-muted/60 text-muted-foreground border border-border flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-md bg-muted/60 text-muted-foreground border border-border flex items-center justify-center">
                     <Crown className="w-6 h-6" />
                   </div>
                   <h3 className="text-sm font-bold text-foreground">

@@ -87,10 +87,10 @@ export default function ViewQuestionSheet({
       >
         {!question && isLoading ? (
           <div className="p-6 space-y-4">
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-28 w-full rounded-md" />
+            <Skeleton className="h-48 w-full rounded-md" />
+            <Skeleton className="h-24 w-full rounded-md" />
           </div>
         ) : !question ? (
           <div className="p-8">

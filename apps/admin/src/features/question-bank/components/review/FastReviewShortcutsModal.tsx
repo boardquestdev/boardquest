@@ -70,10 +70,10 @@ export default function FastReviewShortcutsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px] p-6 rounded-2xl bg-card border border-border shadow-2xl text-foreground font-sans">
+      <DialogContent className="sm:max-w-[480px] p-6 rounded-md bg-card border border-border shadow-2xl text-foreground font-sans">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
-            <div className="p-2 rounded-xl bg-primary/10 border border-primary/20">
+            <div className="p-2 rounded-md bg-primary/10 border border-primary/20">
               <Keyboard size={18} />
             </div>
             <span className="text-xs font-bold uppercase tracking-wider">Fast Review Desk</span>
@@ -92,10 +92,10 @@ export default function FastReviewShortcutsModal({
             return (
               <div
                 key={item.key}
-                className="flex items-center justify-between p-2.5 px-3 rounded-xl bg-muted/40 border border-border/70 hover:bg-muted/70 transition-colors"
+                className="flex items-center justify-between p-2.5 px-3 rounded-md bg-muted/40 border border-border/70 hover:bg-muted/70 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`p-1.5 rounded-lg bg-card border border-border shrink-0 ${item.color}`}>
+                  <div className={`p-1.5 rounded-md bg-card border border-border shrink-0 ${item.color}`}>
                     <Icon size={14} />
                   </div>
                   <div className="min-w-0">
@@ -108,7 +108,7 @@ export default function FastReviewShortcutsModal({
                   </div>
                 </div>
 
-                <kbd className="px-2.5 py-1 text-[11px] font-mono font-bold bg-card text-foreground border border-border rounded-lg shadow-2xs shrink-0 ml-2">
+                <kbd className="px-2.5 py-1 text-[11px] font-mono font-bold bg-card text-foreground border border-border rounded-md shadow-2xs shrink-0 ml-2">
                   {item.key}
                 </kbd>
               </div>

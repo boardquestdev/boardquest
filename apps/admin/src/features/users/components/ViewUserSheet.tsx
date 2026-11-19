@@ -140,13 +140,13 @@ export default function ViewUserSheet({
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <SheetContent
         side="right"
-        className="w-full data-[side=right]:w-full data-[side=right]:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:md:max-w-xl data-[side=right]:lg:max-w-xl sm:max-w-xl md:max-w-xl lg:max-w-xl flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground"
+        className="w-full data-[side=right]:w-full data-[side=right]:max-w-md data-[side=right]:sm:max-w-md sm:max-w-md flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground"
       >
         {!member && (isUsersQueryLoading || isUserDetailLoading) ? (
           <div className="p-6 space-y-4">
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-44 w-full rounded-xl" />
-            <Skeleton className="h-44 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-md" />
+            <Skeleton className="h-44 w-full rounded-md" />
+            <Skeleton className="h-44 w-full rounded-md" />
           </div>
         ) : !member ? (
           <div className="p-8">
@@ -190,7 +190,7 @@ export default function ViewUserSheet({
 
             {/* Scrollable Single-Column Body */}
             <ScrollArea className="flex-1 min-h-0 bg-background">
-              <div className="p-5 sm:p-6 space-y-6">
+              <div className="p-4 sm:p-5 space-y-4">
                 {/* Section 1: Account & Identity */}
                 <UserSheetIdentitySection
                   member={member}

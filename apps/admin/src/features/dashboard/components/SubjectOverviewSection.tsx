@@ -1,19 +1,62 @@
-import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, BookOpen, Target } from "lucide-react";
+import { useTheme } from "next-themes";
+import {
+  TrendingDown,
+  TrendingUp,
+  BookOpen,
+  RotateCcw,
+} from "lucide-react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
+  CardAction,
   CardContent,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertTitle, AlertDescription } from "@/components/reui/alert";
+import {
+  ChartContainer,
+  ChartTooltip,
+  BarChart,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useSubjects } from "@/features/users";
+import { cn } from "@/lib/utils";
 import { useDashboardAnalyticsSummary } from "../api/useDashboardAnalytics";
 
 const PASSING_THRESHOLD = 75;
+
+// Color sequence pairing light and dark tones for dynamic theme adaptability
+interface PaletteItem {
+  light: string;
+  dark: string;
+}
+
+const PALETTE: PaletteItem[] = [
+  { light: "#64748b", dark: "#94a3b8" }, // Slate / Silver (Bar 1 in photo)
+  { light: "#e11d48", dark: "#fb7185" }, // Rose / Magenta (Bar 2 in photo)
+  { light: "#4f46e5", dark: "#818cf8" }, // Indigo / Purple (Bar 3 in photo)
+  { light: "#0284c7", dark: "#38bdf8" }, // Sky / Cyan (Bar 4 in photo)
+  { light: "#059669", dark: "#34d399" }, // Emerald / Mint (Bar 5 in photo)
+  { light: "#d97706", dark: "#fbbf24" }, // Amber (Subject 6)
+  { light: "#7c3aed", dark: "#a78bfa" }, // Violet (Subject 7)
+  { light: "#0d9488", dark: "#2dd4bf" }, // Teal (Subject 8)
+];
+
+const chartConfig = {
+  proficiency: {
+    label: "Proficiency",
+  },
+} satisfies ChartConfig;
 
 function getSubjectShortName(name: string): string {
   const lower = (name || "").toLowerCase().trim();
@@ -75,63 +118,110 @@ function getSubjectCompactName(name: string): string {
   return name;
 }
 
+interface TooltipPayloadItem {
+  payload: {
+    id: string;
+    name: string;
+    shortName: string;
+    displayName: string;
+    code: string;
+    proficiency: number;
+    questionCount: number;
+    color: string;
+  };
+}
+
+function ChartCustomTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: TooltipPayloadItem[];
+}) {
+  if (!active || !payload || !payload.length) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+
+  return (
+    <div className="rounded-md border border-border/70 bg-popover/95 p-3 text-popover-foreground shadow-xl backdrop-blur-md min-w-[140px] text-xs transition-opacity duration-150">
+      <div className="font-semibold text-xs text-foreground tracking-tight">
+        {data.name || data.displayName}
+      </div>
+      <div className="my-1.5 h-px w-full bg-border/60" />
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          <span
+            className="size-2 rounded-full shrink-0"
+            style={{ backgroundColor: data.color }}
+          />
+          <span>Proficiency</span>
+        </div>
+        <span className="font-mono font-semibold text-foreground tabular-nums">
+          {data.proficiency}%
+        </span>
+      </div>
+      {typeof data.questionCount === "number" && (
+        <div className="flex items-center justify-between gap-4 mt-1.5 text-muted-foreground">
+          <span>Questions</span>
+          <span className="font-mono font-medium text-foreground/80 tabular-nums">
+            {data.questionCount}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface SubjectCategory {
+  id?: string;
+  name?: string;
+  questionCount?: number;
+  proficiency?: number;
+  _count?: { questions?: number };
+  questions?: unknown[];
+}
+
+interface AnalyticsSubject {
+  id: string;
+  name: string;
+  questionCount: number;
+  proficiency: number;
+}
+
 export function SubjectOverviewSection() {
   const navigate = useNavigate();
-  const { data: dbCategories = [], isLoading: isSubjectsLoading } = useSubjects({
+  const isMobile = useIsMobile();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+
+  const {
+    data: dbCategories = [],
+    isLoading: isSubjectsLoading,
+    isError: isSubjectsError,
+    refetch: refetchSubjects,
+  } = useSubjects({
     all: true,
   });
-  const { data: analytics, isLoading: isAnalyticsLoading } =
-    useDashboardAnalyticsSummary();
+  const {
+    data: analytics,
+    isLoading: isAnalyticsLoading,
+    isError: isAnalyticsError,
+    refetch: refetchAnalytics,
+  } = useDashboardAnalyticsSummary();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState<number>(960);
-  const [hoveredBarIndex, setHoveredBarIndex] = useState<number | null>(null);
+  const analyticsSubjects = (analytics?.subjects || []) as AnalyticsSubject[];
+  const categoriesList = (Array.isArray(dbCategories)
+    ? dbCategories
+    : []) as SubjectCategory[];
 
-  // Measure container width dynamically to eliminate letterboxing
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-
-    const measure = () => {
-      if (node.clientWidth > 0) {
-        setContainerWidth(node.clientWidth);
-      }
-    };
-
-    measure();
-
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = entry.contentRect.width;
-        if (w > 0) {
-          setContainerWidth(Math.round(w));
-        }
-      }
-    });
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  const analyticsSubjects = analytics?.subjects || [];
-  const categoriesList = Array.isArray(dbCategories) ? dbCategories : [];
-
-  const subjectCount = categoriesList.length;
-
-  const description =
-    subjectCount > 0
-      ? `Current evaluation performance benchmark across the registered board examination domains.`
-      : "Current evaluation performance benchmark across board examination domains.";
-
-  // Use all categories from DB or analytics
   const sourceSubjects =
     categoriesList.length > 0 ? categoriesList : analyticsSubjects;
 
-  const subjectsToDisplay = sourceSubjects.map((cat: any, index: number) => {
+  const subjectsToDisplay = sourceSubjects.map((cat, index) => {
     const catName = (cat.name || "").toLowerCase();
 
     const matchedDbCat = categoriesList.find(
-      (c: any) => c.id === cat.id || (c.name || "").toLowerCase() === catName,
+      (c) => c.id === cat.id || (c.name || "").toLowerCase() === catName,
     );
 
     const questionCount =
@@ -146,7 +236,7 @@ export function SubjectOverviewSection() {
               : 0;
 
     const matchedAnalytics = analyticsSubjects.find(
-      (s: any) => s.id === cat.id || (s.name || "").toLowerCase() === catName,
+      (s) => s.id === cat.id || (s.name || "").toLowerCase() === catName,
     );
 
     const proficiency =
@@ -168,329 +258,240 @@ export function SubjectOverviewSection() {
           .slice(0, 4) + `-${301 + index}`
       : `SBJ-${index + 1}`;
 
+    const paletteEntry = PALETTE[index % PALETTE.length];
+    const color = isDark ? paletteEntry.dark : paletteEntry.light;
+    const name = cat.name || matchedDbCat?.name || `Subject ${index + 1}`;
+    const shortName = getSubjectShortName(name);
+    const compactName = getSubjectCompactName(name);
+
     return {
-      id: cat.id || matchedDbCat?.id,
-      name: cat.name || matchedDbCat?.name || `Subject ${index + 1}`,
+      id: cat.id || matchedDbCat?.id || String(index + 1),
+      name,
       code: defaultCode,
-      shortName: getSubjectShortName(
-        cat.name || matchedDbCat?.name || `Subject ${index + 1}`,
-      ),
+      shortName,
+      compactName,
+      displayName: isMobile ? compactName : shortName,
       proficiency,
       questionCount,
+      color,
     };
   });
 
   const isLoading =
-    isSubjectsLoading && isAnalyticsLoading && sourceSubjects.length === 0;
+    (isSubjectsLoading || isAnalyticsLoading) && sourceSubjects.length === 0;
+  const isError = isSubjectsError || isAnalyticsError;
 
-  // Responsive layout scaling across screen sizes
-  const isSmallMobile = containerWidth < 480;
-  const isMobile = containerWidth < 680;
-  const isTablet = containerWidth >= 680 && containerWidth < 1024;
+  const avgProficiency =
+    subjectsToDisplay.length > 0
+      ? Math.round(
+          subjectsToDisplay.reduce((acc, s) => acc + s.proficiency, 0) /
+            subjectsToDisplay.length,
+        )
+      : 0;
 
-  const numBars = subjectsToDisplay.length;
-  const minWidthNeeded = Math.max(
-    300,
-    numBars * (isSmallMobile ? 46 : isMobile ? 54 : 64),
-  );
-  const svgWidth = Math.max(minWidthNeeded, containerWidth);
-  const svgHeight = isSmallMobile ? 260 : isMobile ? 300 : isTablet ? 340 : 380;
+  const benchmarkRate =
+    typeof analytics?.overallPassRate === "number"
+      ? analytics.overallPassRate
+      : avgProficiency;
 
-  const chartTop = isMobile ? 22 : 28;
-  const chartBottom = isSmallMobile ? 208 : isMobile ? 240 : isTablet ? 275 : 320;
-  const plotHeight = chartBottom - chartTop;
+  const isPassing = benchmarkRate >= PASSING_THRESHOLD;
 
-  const leftMargin = isSmallMobile ? 34 : isMobile ? 40 : 46;
-  const rightMargin = isSmallMobile ? 10 : isMobile ? 12 : 16;
-  const plotWidth = svgWidth - leftMargin - rightMargin;
+  const handleBarClick = (entry: unknown) => {
+    const item = entry as { id?: string; payload?: { id?: string } } | undefined;
+    const subjectId = item?.id || item?.payload?.id;
+    if (subjectId) {
+      navigate(`/subject-management/${subjectId}`);
+    }
+  };
 
-  const colWidth = numBars > 0 ? plotWidth / numBars : 100;
-  const barWidth = Math.max(
-    isSmallMobile ? 18 : isMobile ? 24 : 34,
-    Math.min(
-      isSmallMobile ? 32 : isMobile ? 48 : 68,
-      Math.round(colWidth * (isMobile ? 0.44 : 0.36)),
-    ),
-  );
-
-  const benchmarkY = chartBottom - (PASSING_THRESHOLD / 100) * plotHeight;
-  const totalQuestions = subjectsToDisplay.reduce(
-    (acc, s) => acc + s.questionCount,
-    0,
-  );
+  const handleRetry = () => {
+    refetchSubjects();
+    refetchAnalytics();
+  };
 
   return (
-    <Card size="sm" className="w-full shrink-0 min-h-fit font-sans flex flex-col gap-4">
-      {/* Header */}
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3 p-0 px-4">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight text-foreground flex items-center">
-            <span>Licensure Subjects Overview</span>
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground mt-0.5">
-            {description}
-          </CardDescription>
-        </div>
-
+    <Card size="sm" className="w-full shrink-0 min-h-fit flex flex-col font-sans">
+      <CardHeader className="text-xs">
+        <CardTitle>Licensure Subjects Overview</CardTitle>
+        <CardDescription>
+          Average student proficiency across board examination domains
+        </CardDescription>
+        <CardAction>
+          <Badge
+            variant={isPassing ? "success-light" : "destructive-light"}
+            radius="full"
+            className="font-mono font-medium text-xs gap-1 py-0.5 px-2.5 shrink-0"
+          >
+            {isPassing ? (
+              <TrendingUp className="size-3.5 stroke-[2]" aria-hidden="true" />
+            ) : (
+              <TrendingDown className="size-3.5 stroke-[2]" aria-hidden="true" />
+            )}
+            <span>{benchmarkRate.toFixed(1)}%</span>
+          </Badge>
+        </CardAction>
       </CardHeader>
 
-      <CardContent className="p-0">
-        {sourceSubjects.length === 0 && !isLoading ? (
-          <div className="py-8 px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
-            <BookOpen className="size-8 text-muted-foreground/50 stroke-[1.5]" />
-            <p className="text-xs font-semibold text-foreground">
-              No Licensure Subjects Registered
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Add subjects in Curriculum Management to begin tracking board exam
-              domain performance.
-            </p>
+      <CardContent>
+        {isLoading ? (
+          <div className="space-y-4">
+            <Skeleton className="h-[280px] sm:h-[320px] w-full rounded-md" />
           </div>
-        ) : isLoading ? (
-          <div className="p-4 space-y-4">
-            <Skeleton className="h-6 w-48 bg-muted rounded-md" />
-            <Skeleton className="h-[210px] w-full bg-muted rounded-xl" />
+        ) : isError ? (
+          <div className="py-8 px-4 flex flex-col items-center justify-center gap-3 text-center">
+            <Alert variant="destructive" className="max-w-md">
+              <AlertTitle>Failed to load performance metrics</AlertTitle>
+              <AlertDescription className="text-xs">
+                Unable to fetch licensure examination subjects and evaluation data.
+              </AlertDescription>
+            </Alert>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleRetry}
+              className="gap-1.5"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <span>Retry</span>
+            </Button>
+          </div>
+        ) : sourceSubjects.length === 0 ? (
+          <div className="py-10 px-4 text-center flex flex-col items-center justify-center gap-3">
+            <div className="size-10 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground">
+              <BookOpen className="size-5 stroke-[1.5]" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-foreground">
+                No Licensure Subjects Registered
+              </p>
+              <p className="text-xs text-muted-foreground max-w-sm">
+                Add subjects in Curriculum Management to begin tracking board exam domain performance.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/subject-management")}
+              className="mt-1"
+            >
+              Manage Subjects
+            </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            {/* Responsive SVG Bar Graph */}
+          <div className="relative w-full rounded-md border border-border/70 bg-muted/30 dark:bg-zinc-950/40 p-4 sm:p-6 overflow-hidden">
+            {/* Dotted Grid Background Matrix (Dynamic opacity & color matching theme) */}
             <div
-              ref={containerRef}
-              className="w-full overflow-x-auto scrollbar-none pb-1"
-            >
-              <div className="w-full">
-                <svg
-                  viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-                  style={{ width: "100%", height: svgHeight }}
-                  className="w-full block overflow-visible select-none font-sans"
+              className="absolute inset-0 pointer-events-none text-muted-foreground/35 dark:text-muted-foreground/20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle, currentColor 1.25px, transparent 1.25px)",
+                backgroundSize: "16px 16px",
+              }}
+              aria-hidden="true"
+            />
+
+            {/* Responsive Chart Container */}
+            <div className="relative w-full overflow-x-auto scrollbar-none">
+              <div className="min-w-[620px] lg:min-w-full">
+                <ChartContainer
+                  config={chartConfig}
+                  className="w-full h-[280px] sm:h-[320px] aspect-auto"
                 >
-                  <defs>
-                    {/* Passing Bar Gradient (>= 75%) */}
-                    <linearGradient
-                      id="subjEmeraldGrad"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#059669" />
-                    </linearGradient>
-
-                    {/* Moderate Bar Gradient (55% - 74%) */}
-                    <linearGradient
-                      id="subjAmberGrad"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#f59e0b" />
-                      <stop offset="100%" stopColor="#d97706" />
-                    </linearGradient>
-
-                    {/* Critical / Review Bar Gradient (< 55%) */}
-                    <linearGradient
-                      id="subjRoseGrad"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#f43f5e" />
-                      <stop offset="100%" stopColor="#e11d48" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Horizontal Gridlines & Y-Axis Scale */}
-                  {[0, 25, 50, 75, 100].map((val) => {
-                    const yPos = chartBottom - (val / 100) * plotHeight;
-                    const is75 = val === 75;
-
-                    return (
-                      <g key={val}>
-                        <line
-                          x1={leftMargin}
-                          y1={yPos}
-                          x2={svgWidth - rightMargin}
-                          y2={yPos}
-                          stroke={is75 ? "#10b981" : "currentColor"}
-                          strokeOpacity={is75 ? 0.6 : 0.1}
-                          strokeWidth={is75 ? 1.5 : 1}
-                          strokeDasharray={is75 ? "5 4" : "2 4"}
-                        />
-                        <text
-                          x={leftMargin - (isSmallMobile ? 4 : 8)}
-                          y={yPos + 3.5}
-                          textAnchor="end"
-                          className={`font-mono text-xs ${
-                            is75
-                              ? "fill-emerald-600 dark:fill-emerald-400 font-bold"
-                              : "fill-muted-foreground font-medium"
-                          }`}
-                        >
-                          {val}%
-                        </text>
-                      </g>
-                    );
-                  })}
-
-                  {/* 75% PRC Licensure Target Line Pill */}
-                  <g
-                    transform={`translate(${
-                      svgWidth -
-                      rightMargin -
-                      (isSmallMobile ? 64 : isMobile ? 80 : 110)
-                    }, ${benchmarkY - (isMobile ? 8 : 10)})`}
+                  <BarChart
+                    data={subjectsToDisplay}
+                    margin={{ top: 24, right: 16, left: 16, bottom: 8 }}
                   >
-                    <rect
-                      width={isSmallMobile ? 64 : isMobile ? 80 : 110}
-                      height={isMobile ? 16 : 20}
-                      rx={4}
-                      className="fill-emerald-500/15 stroke-emerald-500/40"
-                      strokeWidth={1}
+                    <defs>
+                      {subjectsToDisplay.map((subj, idx) => {
+                        const color = subj.color;
+                        return (
+                          <pattern
+                            key={`pattern-${subj.id || idx}`}
+                            id={`diagonal-stripe-${subj.id || idx}`}
+                            width="10"
+                            height="10"
+                            patternUnits="userSpaceOnUse"
+                            patternTransform="rotate(45)"
+                          >
+                            {/* Faint tint background dynamically tuned for light vs dark */}
+                            <rect
+                              width="10"
+                              height="10"
+                              fill={color}
+                              fillOpacity={isDark ? "0.18" : "0.12"}
+                            />
+                            {/* Diagonal line */}
+                            <line
+                              x1="0"
+                              y1="0"
+                              x2="0"
+                              y2="10"
+                              stroke={color}
+                              strokeWidth="1.5"
+                              strokeOpacity={isDark ? "0.85" : "0.95"}
+                            />
+                          </pattern>
+                        );
+                      })}
+                    </defs>
+
+                    <YAxis domain={[0, 100]} hide={true} />
+
+                    <XAxis
+                      dataKey="displayName"
+                      tickLine={false}
+                      axisLine={false}
+                      interval={0}
+                      tick={({ x, y, payload }) => {
+                        const datum = subjectsToDisplay.find(
+                          (s) => s.displayName === payload.value,
+                        );
+                        return (
+                          <text
+                            x={x}
+                            y={Number(y) + 14}
+                            textAnchor="middle"
+                            onClick={() =>
+                              datum?.id &&
+                              navigate(`/subject-management/${datum.id}`)
+                            }
+                            className="fill-muted-foreground hover:fill-foreground text-xs font-medium cursor-pointer transition-colors select-none"
+                          >
+                            {payload.value}
+                          </text>
+                        );
+                      }}
                     />
-                    <text
-                      x={(isSmallMobile ? 64 : isMobile ? 80 : 110) / 2}
-                      y={isMobile ? 11.5 : 14}
-                      textAnchor="middle"
-                      className="font-bold text-xs uppercase tracking-wider fill-emerald-600 dark:fill-emerald-400"
+
+                    <ChartTooltip
+                      cursor={false}
+                      content={<ChartCustomTooltip />}
+                    />
+
+                    <Bar
+                      dataKey="proficiency"
+                      minPointSize={6}
+                      barSize={isMobile ? 48 : 82}
+                      radius={[8, 8, 0, 0]}
+                      onClick={handleBarClick}
+                      className="cursor-pointer"
                     >
-                      {isSmallMobile
-                        ? "75% PRC"
-                        : isMobile
-                          ? "PRC 75%"
-                          : "PRC 75% Target"}
-                    </text>
-                  </g>
-
-                  {/* Vertical Bars for Each Subject */}
-                  {subjectsToDisplay.map((subj, idx) => {
-                    const barX =
-                      leftMargin + idx * colWidth + (colWidth - barWidth) / 2;
-                    const isHovered = hoveredBarIndex === idx;
-
-                    const barH = Math.max(
-                      6,
-                      (subj.proficiency / 100) * plotHeight,
-                    );
-                    const barY = chartBottom - barH;
-                    const isPassing = subj.proficiency >= PASSING_THRESHOLD;
-                    const isModerate = subj.proficiency >= 55 && !isPassing;
-
-                    const fillGradient = isPassing
-                      ? "url(#subjEmeraldGrad)"
-                      : isModerate
-                        ? "url(#subjAmberGrad)"
-                        : "url(#subjRoseGrad)";
-
-                    const textValueColor = isPassing
-                      ? "fill-emerald-600 dark:fill-emerald-400"
-                      : isModerate
-                        ? "fill-amber-600 dark:fill-amber-400"
-                        : "fill-rose-600 dark:fill-rose-400";
-
-                    return (
-                      <g
-                        key={subj.id || subj.code || idx}
-                        onMouseEnter={() => setHoveredBarIndex(idx)}
-                        onMouseLeave={() => setHoveredBarIndex(null)}
-                        onTouchStart={() => setHoveredBarIndex(idx)}
-                        onClick={() => {
-                          if (subj.id) {
-                            navigate(`/subject-management/${subj.id}`);
-                          }
-                        }}
-                        className="cursor-pointer"
-                      >
-                        {/* Column Hover Background Highlight */}
-                        <rect
-                          x={leftMargin + idx * colWidth + 2}
-                          y={chartTop}
-                          width={colWidth - 4}
-                          height={plotHeight}
-                          rx={6}
-                          className={`transition-colors ${
-                            isHovered
-                              ? "fill-primary/5 stroke-primary/20"
-                              : "fill-transparent stroke-transparent"
-                          }`}
-                          strokeWidth={1}
+                      {subjectsToDisplay.map((subj, idx) => (
+                        <Cell
+                          key={`cell-${subj.id || idx}`}
+                          fill={`url(#diagonal-stripe-${subj.id || idx})`}
+                          stroke={subj.color}
+                          strokeWidth={1.5}
+                          className="cursor-pointer transition-opacity hover:opacity-90"
                         />
-
-                        {/* The Data Bar */}
-                        <rect
-                          x={barX}
-                          y={barY}
-                          width={barWidth}
-                          height={barH}
-                          rx={isMobile ? 3 : 5}
-                          fill={fillGradient}
-                          className={`transition-opacity ${
-                            isHovered ? "opacity-100" : "opacity-90"
-                          }`}
-                        />
-
-                        {/* Percentage Value Label above Bar */}
-                        <text
-                          x={barX + barWidth / 2}
-                          y={barY - (isMobile ? 5 : 8)}
-                          textAnchor="middle"
-                          className={`font-bold font-mono text-xs tabular-nums ${textValueColor}`}
-                        >
-                          {subj.proficiency}%
-                        </text>
-
-                        {/* Subject Code (X-Axis) */}
-                        <text
-                          x={barX + barWidth / 2}
-                          y={chartBottom + (isMobile ? 14 : 18)}
-                          textAnchor="middle"
-                          className={`font-mono font-semibold uppercase tracking-wider text-xs ${
-                            isHovered
-                              ? "fill-primary font-bold"
-                              : "fill-muted-foreground"
-                          }`}
-                        >
-                          {isSmallMobile
-                            ? subj.code.split("-")[0] || subj.code
-                            : subj.code}
-                        </text>
-
-                        {/* Subject Name (X-Axis) */}
-                        <text
-                          x={barX + barWidth / 2}
-                          y={chartBottom + (isMobile ? 26 : 32)}
-                          textAnchor="middle"
-                          className={`text-xs font-medium ${
-                            isHovered
-                              ? "fill-primary font-bold"
-                              : "fill-foreground"
-                          }`}
-                        >
-                          {isSmallMobile
-                            ? getSubjectCompactName(subj.name)
-                            : isMobile
-                              ? getSubjectShortName(subj.name)
-                              : subj.shortName}
-                        </text>
-
-                        {/* Question Count (X-Axis) */}
-                        <text
-                          x={barX + barWidth / 2}
-                          y={chartBottom + (isMobile ? 38 : 46)}
-                          textAnchor="middle"
-                          className="font-medium fill-muted-foreground text-xs"
-                        >
-                          {subj.questionCount} Qs
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ChartContainer>
               </div>
             </div>
-
           </div>
         )}
       </CardContent>

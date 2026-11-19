@@ -44,7 +44,7 @@ export function SubjectTopicsSearchFiltersBar({
       role="toolbar"
       aria-label="Topics table toolbar"
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-border min-h-[53px] transition-colors",
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] transition-colors",
         isSelectionMode ? "bg-muted/30" : "bg-card"
       )}
     >
@@ -53,7 +53,7 @@ export function SubjectTopicsSearchFiltersBar({
         <div className="flex flex-1 flex-wrap items-center justify-between gap-2.5 w-full">
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="flex items-center gap-1.5">
-              <Badge variant="secondary" size="xs">
+              <Badge variant="secondary">
                 {selectedCount}
               </Badge>
               <span className="text-xs font-semibold text-foreground select-none">
@@ -71,7 +71,7 @@ export function SubjectTopicsSearchFiltersBar({
                   size="sm"
                   onClick={onBulkDelete}
                   disabled={isDeletePending}
-                  className="h-8 text-xs font-medium text-destructive hover:bg-destructive/10 border-destructive/30 gap-1.5 cursor-pointer rounded-lg"
+                  className="h-8 text-xs font-medium text-destructive hover:bg-destructive/10 border-destructive/30 gap-1.5 cursor-pointer rounded-md"
                 >
                   <Trash2 className="size-3.5 text-destructive" aria-hidden="true" />
                   <span>Delete selected</span>
@@ -169,7 +169,7 @@ export function SubjectTopicsSearchFiltersBar({
           {/* View Mode Toggle & Add Topic */}
           <div className="flex items-center gap-2 shrink-0">
             {/* View Mode Toggle */}
-            <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40">
+            <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40">
               <Button
                 type="button"
                 variant="ghost"

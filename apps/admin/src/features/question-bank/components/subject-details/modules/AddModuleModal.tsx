@@ -109,11 +109,11 @@ export function AddModuleModal({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-xl md:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6 bg-card border border-border shadow-2xl rounded-3xl text-foreground font-sans min-w-0">
+        <DialogContent className="sm:max-w-xl md:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6 bg-card border border-border shadow-2xl rounded-md text-foreground font-sans min-w-0">
           <form onSubmit={handleFormSubmit} className="space-y-4 w-full min-w-0">
             <DialogHeader className="text-left space-y-2 pb-1 border-b border-border/60 min-w-0">
               <div className="flex flex-row items-center gap-3 min-w-0">
-                <div className="size-10 bg-primary/10 text-primary rounded-2xl border border-primary/15 flex items-center justify-center shrink-0">
+                <div className="size-10 bg-primary/10 text-primary rounded-md border border-primary/15 flex items-center justify-center shrink-0">
                   <Plus size={20} className="stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export function AddModuleModal({
                   placeholder="e.g. Module 1: Clinical Chemistry Fundamentals"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="h-10 bg-muted/30 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
+                  className="h-10 bg-muted/30 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
                 />
               </div>
 
@@ -153,7 +153,7 @@ export function AddModuleModal({
                   placeholder="Brief summary of topics covered in this module..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="min-h-[70px] resize-none bg-muted/30 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
+                  className="min-h-[70px] resize-none bg-muted/30 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export function AddModuleModal({
                     + Or attach an external PDF link
                   </Button>
                 ) : (
-                  <div className="space-y-1.5 p-3 bg-muted/20 border border-border rounded-xl min-w-0">
+                  <div className="space-y-1.5 p-3 bg-muted/20 border border-border rounded-md min-w-0">
                     <div className="flex items-center justify-between">
                       <Label className="text-[11px] font-semibold text-foreground">
                         External PDF URL
@@ -223,7 +223,7 @@ export function AddModuleModal({
                       placeholder="https://example.com/curriculum-handbook.pdf"
                       value={manualUrl}
                       onChange={(e) => setManualUrl(e.target.value)}
-                      className="h-9 bg-background border border-border rounded-lg text-xs text-foreground placeholder:text-muted-foreground w-full"
+                      className="h-9 bg-background border border-border rounded-md text-xs text-foreground placeholder:text-muted-foreground w-full"
                     />
                   </div>
                 )}
@@ -236,14 +236,14 @@ export function AddModuleModal({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
-                className="rounded-xl bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer shrink-0"
+                className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer shrink-0"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting || !title.trim()}
-                className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-5 h-9 cursor-pointer shadow-xs gap-1.5 shrink-0"
+                className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-5 h-9 cursor-pointer shadow-xs gap-1.5 shrink-0"
               >
                 {isSubmitting ? (
                   <>

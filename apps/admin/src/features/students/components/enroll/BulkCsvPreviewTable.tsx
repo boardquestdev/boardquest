@@ -37,7 +37,7 @@ export function BulkCsvPreviewTable({
   return (
     <div className="space-y-4">
       {/* File summary bar */}
-      <div className="flex items-center justify-between p-3 bg-muted/30 border border-border/80 rounded-xl text-xs">
+      <div className="flex items-center justify-between p-3 bg-muted/30 border border-border/80 rounded-md text-xs">
         <div className="flex items-center gap-2.5">
           <FileSpreadsheet size={18} className="text-primary" />
           <div>
@@ -56,7 +56,7 @@ export function BulkCsvPreviewTable({
           variant="outline"
           size="sm"
           onClick={onClearFile}
-          className="text-xs font-semibold border-border hover:bg-accent rounded-lg h-7 px-2.5 cursor-pointer"
+          className="text-xs font-semibold border-border hover:bg-accent rounded-md h-7 px-2.5 cursor-pointer"
         >
           Change File
         </Button>
@@ -73,7 +73,7 @@ export function BulkCsvPreviewTable({
           No valid student rows found in file.
         </div>
       ) : (
-        <div className="border border-border/80 rounded-xl overflow-hidden shadow-2xs bg-card">
+        <div className="border border-border/80 rounded-md overflow-hidden shadow-2xs bg-card">
           <div className="max-h-64 overflow-y-auto">
             <Table className="w-full text-left text-xs">
               <TableHeader className="bg-muted/80 text-muted-foreground font-bold border-b border-border/80 sticky top-0 backdrop-blur-xs">
@@ -143,7 +143,7 @@ export function BulkCsvPreviewTable({
             variant="outline"
             onClick={onCancel}
             disabled={isPending}
-            className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-4 py-2 rounded-lg h-9 text-xs"
+            className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-4 py-2 rounded-md h-9 text-xs"
           >
             Cancel
           </Button>
@@ -151,7 +151,7 @@ export function BulkCsvPreviewTable({
             type="button"
             onClick={onSubmit}
             disabled={validCount === 0 || isPending}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-lg h-9 text-xs shadow-xs transition-all flex items-center gap-1.5 disabled:opacity-50"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-md h-9 text-xs shadow-xs transition-all flex items-center gap-1.5 disabled:opacity-50"
           >
             {isPending ? (
               <span className="inline-block animate-spin border-2 border-primary-foreground border-t-transparent rounded-full w-3.5 h-3.5" />

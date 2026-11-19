@@ -33,7 +33,7 @@ export function FacultyRosterCard({ faculties: propFaculties }: FacultyRosterCar
   return (
     <Card size="sm" className="font-sans hover:border-foreground/20 transition-colors flex flex-col justify-between">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-2.5 p-0">
-        <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <CardTitle className="text-xs font-semibold text-foreground flex items-center gap-2">
           <Users className="text-primary size-4" />
           <span>Active Faculty Roster</span>
         </CardTitle>
@@ -74,7 +74,7 @@ export function FacultyRosterCard({ faculties: propFaculties }: FacultyRosterCar
               return (
                 <div
                   key={f.id || f.email}
-                  className="flex items-center justify-between p-2 bg-muted/20 hover:bg-muted/50 rounded-lg border border-border/70 transition-colors"
+                  className="flex items-center justify-between p-2 bg-muted/20 hover:bg-muted/50 rounded-md border border-border/70 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Avatar className="size-7 border border-primary/20 bg-primary/10 text-primary shrink-0">

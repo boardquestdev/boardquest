@@ -26,7 +26,7 @@ export default function DeleteReviewCenterDialog({
 }: DeleteReviewCenterDialogProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="bg-card rounded-3xl p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
             <Trash2 className="text-destructive" size={20} />
@@ -41,12 +41,12 @@ export default function DeleteReviewCenterDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-6 flex items-center justify-end gap-3">
-          <AlertDialogCancel className="rounded-xl bg-muted text-foreground border-border hover:bg-accent text-xs font-semibold px-4 py-2 cursor-pointer">
+          <AlertDialogCancel className="rounded-md bg-muted text-foreground border-border hover:bg-accent text-xs font-semibold px-4 py-2 cursor-pointer">
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className="rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-semibold px-4 py-2 cursor-pointer"
+            className="rounded-md bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-semibold px-4 py-2 cursor-pointer"
           >
             Confirm Removal
           </AlertDialogAction>

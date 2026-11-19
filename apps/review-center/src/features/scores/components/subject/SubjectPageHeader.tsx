@@ -38,13 +38,13 @@ export function SubjectPageHeader({
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
+            className="p-2 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
             title="Back to All Subjects"
           >
             <ArrowLeft className="size-4" />
           </button>
 
-          <div className="p-1.5 rounded-xl bg-primary/10 text-primary shrink-0">
+          <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
             <BookOpen className="size-5" />
           </div>
 

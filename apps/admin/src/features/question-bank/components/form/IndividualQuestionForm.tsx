@@ -75,11 +75,11 @@ export function IndividualQuestionForm({
     <>
       <form onSubmit={handleSubmit} className="w-full flex-1 min-h-0 flex flex-col font-sans">
         {/* Single Master Card - fills remaining space without empty white void below */}
-        <div className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden flex flex-col flex-1 min-h-0">
+        <div className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden flex flex-col flex-1 min-h-0">
           {/* Card Header Strip */}
           <div className="p-4 sm:p-5 border-b border-border/70 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+              <div className="p-2 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
                 <BookOpen size={16} className="stroke-[2.5]" />
               </div>
               <div>
@@ -95,7 +95,7 @@ export function IndividualQuestionForm({
             </div>
 
             {isEditMode && status && (
-              <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 self-start sm:self-center">
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20 self-start sm:self-center">
                 {status}
               </span>
             )}

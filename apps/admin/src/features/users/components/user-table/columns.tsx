@@ -113,7 +113,7 @@ export function getUserTableColumns({
                 {member.avatarUrl ? (
                   <AvatarImage src={member.avatarUrl} alt={member.name} />
                 ) : null}
-                <AvatarFallback className="text-[11px] font-semibold uppercase text-muted-foreground bg-muted/60">
+                <AvatarFallback className="text-xs font-semibold uppercase text-muted-foreground bg-muted/60">
                   {member.name ? member.name.slice(0, 2) : "U"}
                 </AvatarFallback>
               </Avatar>
@@ -129,11 +129,11 @@ export function getUserTableColumns({
               <button
                 type="button"
                 onClick={() => onViewUser?.(member)}
-                className="text-left text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[220px] cursor-pointer"
+                className="text-left text-xs font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[220px] cursor-pointer"
               >
                 {member.name}
               </button>
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-normal">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-normal">
                 {member.email && (
                   <span className="truncate max-w-[160px] text-muted-foreground">
                     {member.email}
@@ -236,7 +236,11 @@ export function getUserTableColumns({
     {
       id: "actions",
       enableSorting: false,
-      header: () => <div className="text-right">Actions</div>,
+      header: () => (
+        <div className="text-right text-xs font-semibold text-muted-foreground">
+          Actions
+        </div>
+      ),
       cell: ({ row }) => (
         <UserTableActionsDropdown
           member={row.original}

@@ -30,14 +30,14 @@ export function SidebarBrand({
             className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
           >
             <Link to="/">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 ring-1 ring-primary/20">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-primary/10 text-primary shrink-0 ring-1 ring-primary/20">
                 <img
                   src={currentLogo}
                   alt={systemName}
                   className="size-5 object-contain"
                 />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+              <div className="grid flex-1 text-left text-xs leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate font-bold tracking-tight text-foreground">
                   {systemName}
                 </span>

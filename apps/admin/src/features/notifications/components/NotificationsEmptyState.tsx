@@ -12,7 +12,7 @@ export function NotificationsEmptyState({
 }: NotificationsEmptyStateProps) {
   return (
     <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2">
-      <div className="p-3 rounded-2xl bg-muted/60 text-muted-foreground border border-border">
+      <div className="p-3 rounded-md bg-muted/60 text-muted-foreground border border-border">
         <Inbox size={26} />
       </div>
       <h3 className="text-xs font-bold text-foreground">{title}</h3>

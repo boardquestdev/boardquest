@@ -47,7 +47,7 @@ export function AddUserDialog({
       <DialogContent
         overlayClassName="bg-black/40 backdrop-blur-sm dark:bg-black/60"
         showCloseButton={false}
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-w-3xl lg:max-w-[840px] w-[95vw] rounded-2xl bg-card text-card-foreground border border-border shadow-2xl gap-0 outline-none max-h-[90vh] overflow-y-auto"
+        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-w-3xl lg:max-w-[840px] w-[95vw] rounded-md bg-card text-card-foreground border border-border shadow-2xl gap-0 outline-none max-h-[90vh] overflow-y-auto"
       >
         <AddUserDialogHeader
           showFileImport={showFileImport}

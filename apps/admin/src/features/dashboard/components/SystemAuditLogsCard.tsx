@@ -49,7 +49,7 @@ export function SystemAuditLogsCard() {
   return (
     <Card size="sm" className="font-sans hover:border-foreground/20 transition-colors flex flex-col justify-between">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-2.5 p-0">
-        <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <CardTitle className="text-xs font-semibold text-foreground flex items-center gap-2">
           <Activity className="text-primary size-4" />
           <span>System Audit Logs</span>
         </CardTitle>
@@ -76,7 +76,7 @@ export function SystemAuditLogsCard() {
             {displayLogs.map((log: LogItem) => (
               <div
                 key={log.id}
-                className="flex items-center justify-between p-2 bg-muted/20 hover:bg-muted/50 rounded-lg border border-border/70 transition-colors gap-2"
+                className="flex items-center justify-between p-2 bg-muted/20 hover:bg-muted/50 rounded-md border border-border/70 transition-colors gap-2"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {getLevelBadge(log.level)}

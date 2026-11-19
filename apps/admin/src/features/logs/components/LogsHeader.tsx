@@ -36,7 +36,7 @@ export default function LogsHeader({
         <Button
           variant="outline"
           onClick={onRefresh}
-          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-lg px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
         >
           <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
           Refresh
@@ -45,7 +45,7 @@ export default function LogsHeader({
         <Button
           variant="outline"
           onClick={onExportCSV}
-          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-lg px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
         >
           <Download size={13} />
           Export CSV
@@ -53,7 +53,7 @@ export default function LogsHeader({
 
         <Button
           onClick={onOpenClearDialog}
-          className="h-8 text-xs font-semibold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+          className="h-8 text-xs font-semibold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
         >
           <Trash2 size={13} />
           Clear Logs

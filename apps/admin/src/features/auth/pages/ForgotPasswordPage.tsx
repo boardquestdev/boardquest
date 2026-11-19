@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
           {isSubmitted ? (
             <>
               <CardHeader className="flex flex-col items-center text-center gap-2 pb-2">
-                <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+                <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
                   <img
                     src={boardQuestLogo}
                     alt="BoardQuest Logo"
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <>
               <CardHeader className="flex flex-col items-center text-center gap-2 pb-2">
-                <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+                <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
                   <img
                     src={boardQuestLogo}
                     alt="BoardQuest Logo"

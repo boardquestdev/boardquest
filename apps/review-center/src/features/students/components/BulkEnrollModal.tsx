@@ -111,12 +111,12 @@ export default function BulkEnrollModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[560px] p-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl font-sans">
+      <DialogContent className="max-w-[560px] p-0 overflow-hidden bg-card border-border rounded-md shadow-2xl font-sans">
         {/* Header */}
         <div className="px-5 pt-5 pb-3 border-b border-border/80 bg-muted/20">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                 <FileSpreadsheet className="size-4.5" />
               </div>
               <div>
@@ -129,7 +129,7 @@ export default function BulkEnrollModal({
               </div>
             </div>
 
-            <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20">
+            <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-md border border-primary/20">
               S.Y. {schoolYear}
             </span>
           </div>
@@ -162,14 +162,14 @@ export default function BulkEnrollModal({
               onChange={(e) => setRawText(e.target.value)}
               placeholder={"Maria Santos, maria.santos@school.edu.ph, 2023-0101\nJuan Dela Cruz, juan.delacruz@school.edu.ph, 2023-0102"}
               rows={5}
-              className="w-full text-xs font-mono p-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none leading-relaxed"
+              className="w-full text-xs font-mono p-3 rounded-md bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none leading-relaxed"
               disabled={isPending}
             />
           </div>
 
           {/* Live Parsing Preview Summary */}
           {parsedStudents.length > 0 && (
-            <div className="p-3 rounded-xl bg-muted/40 border border-border/80 flex items-center justify-between text-xs">
+            <div className="p-3 rounded-md bg-muted/40 border border-border/80 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
                 <CheckCircle2 size={15} />
                 <span>{parsedStudents.length} student(s) ready to add</span>
@@ -186,7 +186,7 @@ export default function BulkEnrollModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="h-8.5 px-3.5 text-xs rounded-xl border-border"
+              className="h-8.5 px-3.5 text-xs rounded-md border-border"
               disabled={isPending}
             >
               Cancel
@@ -194,7 +194,7 @@ export default function BulkEnrollModal({
             <Button
               type="submit"
               disabled={isPending || parsedStudents.length === 0}
-              className="h-8.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
+              className="h-8.5 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
             >
               {isPending ? (
                 <>

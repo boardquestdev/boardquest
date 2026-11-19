@@ -150,7 +150,7 @@ export function GradeMatrixTable({
 
   if (assessments.length === 0) {
     return (
-      <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card">
+      <div className="p-12 text-center border border-dashed border-border rounded-md bg-card">
         <div className="p-3 bg-muted w-fit mx-auto rounded-full text-muted-foreground mb-3">
           <BarChart2 className="size-6" />
         </div>
@@ -166,7 +166,7 @@ export function GradeMatrixTable({
     <div className="space-y-3">
       {/* Sticky Save Bar if dirty */}
       {isAnyDirty && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-md flex items-center justify-between animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-300">
             <AlertCircle className="size-4 text-amber-500" />
             <span>You have unsaved changes in the spreadsheet matrix.</span>
@@ -188,7 +188,7 @@ export function GradeMatrixTable({
       )}
 
       {/* Spreadsheet Matrix Table */}
-      <div className="border border-border rounded-xl bg-card overflow-hidden shadow-sm">
+      <div className="border border-border rounded-md bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto max-h-[70vh]">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-muted/70 sticky top-0 z-20 border-b border-border text-[11px] font-bold text-muted-foreground">

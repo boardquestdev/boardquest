@@ -20,7 +20,7 @@ export function AddUserDialogFooter({
             type="button"
             variant="outline"
             onClick={onClose}
-            className="rounded-lg bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
+            className="rounded-md bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
           >
             Cancel
           </Button>
@@ -28,7 +28,7 @@ export function AddUserDialogFooter({
             type="button"
             variant="secondary"
             onClick={onManualEntry}
-            className="rounded-lg border border-border text-sm font-medium cursor-pointer transition-colors"
+            className="rounded-md border border-border text-sm font-medium cursor-pointer transition-colors"
           >
             Manual Entry
           </Button>
@@ -40,7 +40,7 @@ export function AddUserDialogFooter({
             variant="outline"
             onClick={onClose}
             disabled={isPending}
-            className="px-4 rounded-lg bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
+            className="px-4 rounded-md bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
           >
             Cancel
           </Button>
@@ -50,7 +50,7 @@ export function AddUserDialogFooter({
             type="button"
             onClick={onSendInvitations}
             disabled={!hasAtLeastOneEmail || isPending}
-            className="px-4 rounded-lg text-sm font-medium gap-2 transition-colors cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none shadow-xs"
+            className="px-4 rounded-md text-sm font-medium gap-2 transition-colors cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none shadow-xs"
           >
             {isPending ? (
               <Loader2 className="size-[15px] animate-spin" />

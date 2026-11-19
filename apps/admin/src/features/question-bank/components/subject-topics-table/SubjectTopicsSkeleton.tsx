@@ -17,7 +17,7 @@ export function SubjectTopicsSkeleton({
           {/* Topic Name */}
           <TableCell className="py-2.5 px-4">
             <div className="flex items-center gap-3">
-              <Skeleton className="size-8 rounded-lg shrink-0" />
+              <Skeleton className="size-8 rounded-md shrink-0" />
               <Skeleton className="h-4 w-32 sm:w-44 rounded" />
             </div>
           </TableCell>

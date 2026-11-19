@@ -61,7 +61,7 @@ export default function QuestionList({
     <>
       {/* ── Error state ── */}
       {error && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-destructive/20 bg-destructive/10 py-16 text-center text-foreground font-sans">
+        <div className="flex flex-col items-center justify-center gap-4 rounded-md border border-destructive/20 bg-destructive/10 py-16 text-center text-foreground font-sans">
           <AlertCircle size={36} className="text-destructive" />
           <div>
             <p className="font-semibold text-foreground">
@@ -76,7 +76,7 @@ export default function QuestionList({
           <Button
             type="button"
             onClick={() => fetchQuestions()}
-            className="mt-2 rounded-xl bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer shadow-xs"
+            className="mt-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer shadow-xs"
           >
             Try again
           </Button>
@@ -88,7 +88,7 @@ export default function QuestionList({
         <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300 font-sans">
           {/* ── Empty state ── */}
           {questions.length === 0 && !loading && !error && (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card py-16 text-center shadow-xs">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-md border border-border bg-card py-16 text-center shadow-xs">
               <FileQuestion size={36} className="text-muted-foreground/40" />
               <p className="font-semibold text-foreground">No questions yet</p>
               <p className="text-sm text-muted-foreground">

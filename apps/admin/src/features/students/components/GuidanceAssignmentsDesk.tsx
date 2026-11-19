@@ -97,14 +97,14 @@ export function GuidanceAssignmentsDesk() {
   return (
     <div className="space-y-4 font-sans text-foreground">
       {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card border border-border p-3.5 rounded-2xl shadow-xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card border border-border p-3.5 rounded-md shadow-xs">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
           <Input
             placeholder="Search student, advisor, or referral reason..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-xs bg-muted/30 border-border rounded-xl"
+            className="pl-8 h-8 text-xs bg-muted/30 border-border rounded-md"
           />
         </div>
 
@@ -121,7 +121,7 @@ export function GuidanceAssignmentsDesk() {
       </div>
 
       {/* Table */}
-      <div className="border border-border rounded-2xl bg-card overflow-hidden shadow-xs">
+      <div className="border border-border rounded-md bg-card overflow-hidden shadow-xs">
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
@@ -166,8 +166,8 @@ export function GuidanceAssignmentsDesk() {
                   </TableCell>
                   <TableCell className="py-2.5 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
-                      <Skeleton className="h-7 w-16 rounded-lg" />
-                      <Skeleton className="size-7 rounded-lg" />
+                      <Skeleton className="h-7 w-16 rounded-md" />
+                      <Skeleton className="size-7 rounded-md" />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -275,7 +275,7 @@ export function GuidanceAssignmentsDesk() {
                         variant="outline"
                         size="sm"
                         onClick={() => setSelectedAssignmentForEmail(item)}
-                        className="h-7 px-2.5 text-[11px] font-bold rounded-lg cursor-pointer text-primary border-primary/30 hover:bg-primary/10 flex items-center gap-1"
+                        className="h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer text-primary border-primary/30 hover:bg-primary/10 flex items-center gap-1"
                         title={`Reach out to ${item.student?.name || "student"} via email`}
                       >
                         <Mail size={12} />
@@ -287,7 +287,7 @@ export function GuidanceAssignmentsDesk() {
                           size="sm"
                           onClick={() => updateMutation.mutate({ id: item.id, status: "RESOLVED", resolutionNotes: "Guidance completed successfully." })}
                           disabled={updateMutation.isPending}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-7 px-2.5 text-[11px] font-bold rounded-lg cursor-pointer"
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer"
                         >
                           <CheckCircle2 size={12} className="mr-1 inline" />
                           Mark Resolved
@@ -300,7 +300,7 @@ export function GuidanceAssignmentsDesk() {
                           size="sm"
                           onClick={() => updateMutation.mutate({ id: item.id, status: "IN_PROGRESS" })}
                           disabled={updateMutation.isPending}
-                          className="h-7 px-2.5 text-[11px] font-bold rounded-lg cursor-pointer"
+                          className="h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer"
                         >
                           Start Progress
                         </Button>

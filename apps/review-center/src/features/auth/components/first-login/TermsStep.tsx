@@ -45,14 +45,14 @@ export const TermsStep: React.FC<TermsStepProps> = ({
       {/* Scrollable Document Container */}
       <div
         tabIndex={0}
-        className="h-[280px] sm:h-[320px] overflow-y-auto rounded-xl border border-border/70 bg-muted/20 p-4 sm:p-5 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring text-xs text-foreground/90 leading-relaxed [scrollbar-width:thin]"
+        className="h-[280px] sm:h-[320px] overflow-y-auto rounded-md border border-border/70 bg-muted/20 p-4 sm:p-5 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring text-xs text-foreground/90 leading-relaxed [scrollbar-width:thin]"
       >
         <TermsAndPrivacyContent />
       </div>
 
       {/* Checkboxes */}
       <div className="space-y-1">
-        <label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
+        <label className="flex items-start gap-2.5 p-2 rounded-md hover:bg-muted/30 cursor-pointer transition-colors">
           <Checkbox
             id="accept-terms-check"
             checked={acceptedTerms}
@@ -65,7 +65,7 @@ export const TermsStep: React.FC<TermsStepProps> = ({
           </div>
         </label>
 
-        <label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors">
+        <label className="flex items-start gap-2.5 p-2 rounded-md hover:bg-muted/30 cursor-pointer transition-colors">
           <Checkbox
             id="accept-privacy-check"
             checked={acceptedPrivacy}

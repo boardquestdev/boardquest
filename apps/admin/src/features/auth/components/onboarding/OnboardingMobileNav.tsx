@@ -59,7 +59,7 @@ export const OnboardingMobileNav: React.FC<OnboardingMobileNavProps> = ({
       {/* Mobile Top Row: Brand & Sign Out Action */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+          <div className="size-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
             <GraduationCap className="size-3.5 stroke-[2.2]" />
           </div>
           <span className="text-sm font-semibold tracking-tight text-foreground">

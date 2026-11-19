@@ -84,7 +84,7 @@ export default function BulkToggleStatusDialog({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent className="bg-card rounded-2xl p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
             {hasActiveDeanConflict ? (
@@ -101,7 +101,7 @@ export default function BulkToggleStatusDialog({
 
           {hasActiveDeanConflict && activeDean ? (
             <div className="flex flex-col gap-2 mt-2">
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-1">
+              <div className="p-3 rounded-md border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-1">
                 <span className="font-bold text-amber-900 dark:text-amber-200">
                   Sole Active Dean Policy Notice:
                 </span>
@@ -132,7 +132,7 @@ export default function BulkToggleStatusDialog({
         <AlertDialogFooter className="mt-5 flex items-center justify-end gap-2">
           <AlertDialogCancel
             disabled={bulkToggleMutation.isPending || isLoadingDean}
-            className="rounded-lg bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+            className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
           >
             Cancel
           </AlertDialogCancel>
@@ -142,7 +142,7 @@ export default function BulkToggleStatusDialog({
               handleConfirmAction();
             }}
             disabled={bulkToggleMutation.isPending || isLoadingDean}
-            className={`rounded-lg text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer ${
+            className={`rounded-md text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer ${
               isActivating
                 ? "bg-emerald-600 hover:bg-emerald-700"
                 : "bg-amber-600 hover:bg-amber-700"

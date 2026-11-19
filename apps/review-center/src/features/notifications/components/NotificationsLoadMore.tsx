@@ -23,7 +23,7 @@ export function NotificationsLoadMore({
           size="sm"
           disabled={isFetchingNextPage}
           onClick={onFetchNextPage}
-          className="h-8.5 px-5 rounded-xl border-border bg-card hover:bg-accent text-foreground text-xs font-semibold shadow-2xs gap-2 transition-all cursor-pointer"
+          className="h-8.5 px-5 rounded-md border-border bg-card hover:bg-accent text-foreground text-xs font-semibold shadow-2xs gap-2 transition-all cursor-pointer"
         >
           {isFetchingNextPage ? (
             <>

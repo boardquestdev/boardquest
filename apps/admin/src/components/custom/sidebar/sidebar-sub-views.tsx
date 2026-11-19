@@ -26,7 +26,7 @@ export function CalendarSubView({
           size="icon-sm"
           type="button"
           onClick={onOpen}
-          className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
+          className="rounded-md bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
           title="Academic Calendar"
         >
           <LucideIcons.Calendar className="size-4" />
@@ -56,7 +56,7 @@ export function SystemSettingsSubView({
           size="icon-sm"
           type="button"
           onClick={onOpen}
-          className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
+          className="rounded-md bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
           title="System Settings"
         >
           <LucideIcons.Sliders className="size-4" />

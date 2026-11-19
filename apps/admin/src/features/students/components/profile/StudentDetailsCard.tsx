@@ -12,7 +12,7 @@ export function StudentDetailsCard({ student, formatDate }: StudentDetailsCardPr
   const userSettings = student.userSettings;
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col gap-3">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col gap-3">
       <CardHeader className="p-0 border-b border-border pb-2.5 flex flex-row items-center justify-between">
         <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
           <GraduationCap className="text-primary" size={16} />

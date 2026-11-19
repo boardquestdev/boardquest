@@ -43,12 +43,12 @@ export function UserTableActionsDropdown({
             <MoreHorizontal className="size-4" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-44 text-xs">
           <DropdownMenuItem
             onClick={() => onViewUser?.(member)}
-            className="cursor-pointer gap-2"
+            className="cursor-pointer gap-2 text-xs"
           >
-            <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+            <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
             <span>View details</span>
           </DropdownMenuItem>
 
@@ -66,13 +66,13 @@ export function UserTableActionsDropdown({
                   )
                 }
                 className={cn(
-                  "cursor-pointer gap-2",
+                  "cursor-pointer gap-2 text-xs",
                   isAccountActive
                     ? "text-destructive focus:text-destructive"
                     : "text-success focus:text-success"
                 )}
               >
-                <Power className="size-4" aria-hidden="true" />
+                <Power className="size-3.5" aria-hidden="true" />
                 <span>
                   {isAccountActive
                     ? "Deactivate account"
@@ -87,9 +87,9 @@ export function UserTableActionsDropdown({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled
-                className="gap-2 text-muted-foreground/60 cursor-not-allowed"
+                className="gap-2 text-xs text-muted-foreground/60 cursor-not-allowed"
               >
-                <Lock className="size-4" aria-hidden="true" />
+                <Lock className="size-3.5" aria-hidden="true" />
                 <span>Protected account</span>
               </DropdownMenuItem>
             </>

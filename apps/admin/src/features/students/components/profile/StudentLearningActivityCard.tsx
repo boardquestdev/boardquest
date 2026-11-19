@@ -91,11 +91,11 @@ export function StudentLearningActivityCard({ student }: StudentLearningActivity
   const activeDay = weekData[activeDayIndex];
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between relative overflow-visible">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col justify-between relative overflow-visible">
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <div className="size-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
             <BarChart3 size={14} />
           </div>
           <h3 className="text-sm font-bold text-foreground">Learning Activity</h3>
@@ -115,7 +115,7 @@ export function StudentLearningActivityCard({ student }: StudentLearningActivity
               transform: "translateX(-50%)",
             }}
           >
-            <div className="bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-3 py-2 rounded-xl shadow-xl border border-neutral-800 dark:border-neutral-200 text-[11px] min-w-[125px] flex flex-col gap-1">
+            <div className="bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-3 py-2 rounded-md shadow-xl border border-neutral-800 dark:border-neutral-200 text-[11px] min-w-[125px] flex flex-col gap-1">
               <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                 {activeDay.fullName}
               </span>

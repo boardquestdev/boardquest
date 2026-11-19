@@ -177,7 +177,7 @@ export function ReviewCenterResetPasswordPage() {
               <Button
                 type="button"
                 onClick={() => navigate("/forgot-password")}
-                className="w-full bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
+                className="w-full bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
               >
                 REQUEST NEW LINK
               </Button>
@@ -185,7 +185,7 @@ export function ReviewCenterResetPasswordPage() {
                 type="button"
                 variant="outline"
                 onClick={() => navigate("/login")}
-                className="w-full rounded-xl font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer"
+                className="w-full rounded-md font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer"
               >
                 BACK TO LOG IN
               </Button>
@@ -207,7 +207,7 @@ export function ReviewCenterResetPasswordPage() {
             <Button
               type="button"
               onClick={() => navigate("/login")}
-              className="w-full mt-4 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
+              className="w-full mt-4 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 cursor-pointer shadow-xs"
             >
               PROCEED TO LOG IN
             </Button>
@@ -302,7 +302,7 @@ export function ReviewCenterResetPasswordPage() {
                   )}
 
                   <Button
-                    className="w-full bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 transition-all mt-2 cursor-pointer shadow-xs"
+                    className="w-full bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 transition-all mt-2 cursor-pointer shadow-xs"
                     type="submit"
                     disabled={loading}
                   >

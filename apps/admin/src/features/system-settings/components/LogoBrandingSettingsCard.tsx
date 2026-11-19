@@ -39,7 +39,7 @@ export default function LogoBrandingSettingsCard() {
   };
 
   return (
-    <Card id="branding" className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden scroll-mt-6 font-sans">
+    <Card id="branding" className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden scroll-mt-6 font-sans">
       <CardHeader className="border-b border-border/70 py-3.5 px-4 md:px-5 bg-card flex flex-row items-center justify-between gap-2">
         <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
           <Image size={16} className="text-primary" />
@@ -52,12 +52,12 @@ export default function LogoBrandingSettingsCard() {
 
       <CardContent className="p-4 md:p-5 space-y-5">
         {/* Live Logo Preview Box */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-muted/30 border border-border/70">
-          <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-card border border-border shadow-2xs text-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-md bg-muted/30 border border-border/70">
+          <div className="flex flex-col items-center justify-center p-3 rounded-md bg-card border border-border shadow-2xs text-center">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
               Current Active Logo
             </span>
-            <div className="size-16 rounded-xl bg-muted/40 border border-border/80 flex items-center justify-center p-2 mb-2 overflow-hidden">
+            <div className="size-16 rounded-md bg-muted/40 border border-border/80 flex items-center justify-center p-2 mb-2 overflow-hidden">
               <img
                 src={settings.logoUrl}
                 alt="Active Logo"
@@ -73,11 +73,11 @@ export default function LogoBrandingSettingsCard() {
           </div>
 
           {/* Sidebar Header Simulation */}
-          <div className="md:col-span-2 flex flex-col justify-center p-4 rounded-xl bg-sidebar border border-sidebar-border shadow-2xs">
+          <div className="md:col-span-2 flex flex-col justify-center p-4 rounded-md bg-sidebar border border-sidebar-border shadow-2xs">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
               Sidebar Dynamic Header Preview
             </span>
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-card/60 border border-border/60 max-w-sm">
+            <div className="flex items-center gap-3 p-2.5 rounded-md bg-card/60 border border-border/60 max-w-sm">
               <img
                 src={settings.logoUrl}
                 alt="Logo Preview"
@@ -115,13 +115,13 @@ export default function LogoBrandingSettingsCard() {
                     setLogoUrl(preset.url);
                     showFeedback.success(`Applied ${preset.name}`);
                   }}
-                  className={`relative flex flex-col items-center h-auto p-3 rounded-xl border text-center transition-all cursor-pointer whitespace-normal ${
+                  className={`relative flex flex-col items-center h-auto p-3 rounded-md border text-center transition-all cursor-pointer whitespace-normal ${
                     isSelected
                       ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-2xs hover:bg-primary/15"
                       : "bg-card border-border hover:bg-muted/40 hover:border-muted-foreground/30"
                   }`}
                 >
-                  <div className="size-12 rounded-lg bg-muted/40 border border-border/80 flex items-center justify-center p-1.5 mb-2 overflow-hidden">
+                  <div className="size-12 rounded-md bg-muted/40 border border-border/80 flex items-center justify-center p-1.5 mb-2 overflow-hidden">
                     <img
                       src={preset.url}
                       alt={preset.name}

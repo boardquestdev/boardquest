@@ -7,9 +7,9 @@ export function SecurityStandardsCard() {
   return (
     <div className="flex flex-col gap-4">
       {/* Password Standards Policy */}
-      <Card className="bg-card border border-border rounded-2xl p-5 shadow-2xs flex flex-col gap-3">
+      <Card className="bg-card border border-border rounded-md p-5 shadow-2xs flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
             <Shield size={15} />
           </div>
           <div>
@@ -37,15 +37,15 @@ export function SecurityStandardsCard() {
           </div>
         </div>
 
-        <div className="p-3 bg-muted/40 rounded-xl border border-border text-[11px] text-muted-foreground leading-relaxed mt-1">
+        <div className="p-3 bg-muted/40 rounded-md border border-border text-[11px] text-muted-foreground leading-relaxed mt-1">
           Password changes take effect immediately across all active internal review center candidate sessions and API endpoints.
         </div>
       </Card>
 
       {/* Authentication Integrity Standard */}
-      <Card className="bg-card border border-border rounded-2xl p-5 shadow-2xs flex flex-col gap-3">
+      <Card className="bg-card border border-border rounded-md p-5 shadow-2xs flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <KeyRound size={15} />
           </div>
           <div>

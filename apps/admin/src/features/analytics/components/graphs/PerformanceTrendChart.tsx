@@ -96,7 +96,7 @@ export default function PerformanceTrendChart({
   );
 
   return (
-    <Card className="border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+    <Card className="border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
       {/* Chart Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-border/50 pb-3 min-w-0">
         <div className="min-w-0">
@@ -342,7 +342,7 @@ export default function PerformanceTrendChart({
 
         {/* Active Hover / Current Result Details Banner */}
         {activeTrendPoint && (
-          <div className="mt-2.5 p-2.5 sm:p-3 bg-muted/20 border border-border/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-2xs">
+          <div className="mt-2.5 p-2.5 sm:p-3 bg-muted/20 border border-border/80 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-2xs">
             <div className="flex items-center gap-2 min-w-0">
               <Badge
                 variant="outline"
@@ -358,10 +358,10 @@ export default function PerformanceTrendChart({
               </span>
             </div>
             <div className="flex items-center gap-3 font-bold text-xs shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-lg">
+              <span className="inline-flex items-center gap-1.5 text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md">
                 Score: {activeTrendPoint.score}%
               </span>
-              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-lg">
+              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
                 Accuracy: {activeTrendPoint.accuracy}%
               </span>
             </div>

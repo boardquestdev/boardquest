@@ -48,7 +48,7 @@ export function SubjectSearchFiltersBar({
       role="toolbar"
       aria-label="Subject directory toolbar"
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-border min-h-[53px] transition-colors",
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] transition-colors",
         isSelectionMode ? "bg-muted/30" : "bg-card"
       )}
     >
@@ -57,7 +57,7 @@ export function SubjectSearchFiltersBar({
         <div className="flex flex-1 flex-wrap items-center justify-between gap-2.5 w-full">
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="flex items-center gap-1.5">
-              <Badge variant="secondary" size="xs">
+              <Badge variant="secondary">
                 {selectedCount}
               </Badge>
               <span className="text-xs font-semibold text-foreground select-none">
@@ -73,7 +73,7 @@ export function SubjectSearchFiltersBar({
                 variant="outline"
                 size="sm"
                 onClick={onBulkDelete}
-                className="h-8 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 gap-1.5 cursor-pointer rounded-lg"
+                className="h-8 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 gap-1.5 cursor-pointer rounded-md"
               >
                 <Trash2 className="size-3.5 text-destructive" aria-hidden="true" />
                 <span>Delete Selected</span>
@@ -86,7 +86,7 @@ export function SubjectSearchFiltersBar({
             variant="ghost"
             size="sm"
             onClick={onClearSelection}
-            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-lg"
+            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-md"
           >
             <X className="size-3.5" aria-hidden="true" />
             <span>Cancel selection</span>
@@ -167,7 +167,7 @@ export function SubjectSearchFiltersBar({
 
           {/* View Mode Toggle Switcher */}
           {onViewModeChange && (
-            <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shrink-0">
+            <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40 shrink-0">
               <Button
                 type="button"
                 variant="ghost"

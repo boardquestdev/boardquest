@@ -55,7 +55,7 @@ export function PersonalDetailsTab({
     <div className="flex flex-col gap-4 w-full animate-in fade-in duration-200">
       {!isEditingProfile ? (
         /* VIEW MODE: EXACT RECREATION OF USER'S REFERENCE COMPONENT STYLE */
-        <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+        <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden">
           <div className="p-6 md:p-8 flex flex-col gap-6">
             {/* Header with Title and Pencil Edit Icon */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -67,7 +67,7 @@ export function PersonalDetailsTab({
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsEditingProfile(true)}
-                className="size-8 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+                className="size-8 rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Edit personal information"
               >
                 <Pencil size={16} />
@@ -140,7 +140,7 @@ export function PersonalDetailsTab({
         </Card>
       ) : (
         /* EDIT MODE: CLEAN FORM TO UPDATE DATA */
-        <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
+        <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden flex flex-col">
           <CardHeader className="border-b border-border pb-4 pt-5 px-5 sm:px-6 bg-card flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-bold text-foreground">
@@ -175,7 +175,7 @@ export function PersonalDetailsTab({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Jane Doe"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-md text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
                       required
                     />
                   </div>
@@ -195,7 +195,7 @@ export function PersonalDetailsTab({
                       value={employeeId}
                       onChange={(e) => setEmployeeId(e.target.value)}
                       placeholder="e.g. a-123-324"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-md text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
                     />
                   </div>
                   <span className="text-[10.5px] text-muted-foreground">
@@ -216,7 +216,7 @@ export function PersonalDetailsTab({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@university.edu"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-md text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium"
                       required
                     />
                   </div>
@@ -236,7 +236,7 @@ export function PersonalDetailsTab({
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="e.g. +63 917 123 4567"
-                      className="w-full h-10 px-3.5 bg-background border border-border rounded-xl text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
+                      className="w-full h-10 px-3.5 bg-background border border-border rounded-md text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/20 font-medium font-mono"
                     />
                   </div>
                   <span className="text-[10.5px] text-muted-foreground">
@@ -251,14 +251,14 @@ export function PersonalDetailsTab({
                   type="button"
                   variant="outline"
                   onClick={handleCancelEdit}
-                  className="h-10 px-4 rounded-xl text-xs font-bold border-border cursor-pointer"
+                  className="h-10 px-4 rounded-md text-xs font-bold border-border cursor-pointer"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 rounded-md text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Save size={14} />
                   {isSaving ? "Saving..." : "Save Changes"}

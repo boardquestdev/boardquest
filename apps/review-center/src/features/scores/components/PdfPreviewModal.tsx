@@ -98,7 +98,7 @@ export function PdfPreviewModal({
         <DialogHeader className="p-4 border-b border-border bg-card">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <div className="p-2 rounded-md bg-primary/10 text-primary">
                 <FileText className="size-5" />
               </div>
               <div>
@@ -152,7 +152,7 @@ export function PdfPreviewModal({
               srcDoc={htmlContent}
               title="Official Grade Slip Preview"
               sandbox="allow-same-origin allow-modals"
-              className="w-full h-full min-h-[640px] bg-white shadow-md rounded-xl border border-border"
+              className="w-full h-full min-h-[640px] bg-white shadow-md rounded-md border border-border"
             />
           ) : (
             <div className="p-12 text-center max-w-sm mx-auto space-y-2">

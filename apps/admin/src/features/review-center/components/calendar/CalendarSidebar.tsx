@@ -59,7 +59,7 @@ export function CalendarSidebar({
           type="button"
           variant="ghost"
           onClick={onBack}
-          className="flex items-center justify-start gap-2 w-full h-auto px-2 py-1.5 -mx-0.5 rounded-lg border-0 border-none bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer group select-none text-left font-normal"
+          className="flex items-center justify-start gap-2 w-full h-auto px-2 py-1.5 -mx-0.5 rounded-md border-0 border-none bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer group select-none text-left font-normal"
           title="Back to Navigation Menu"
           aria-label="Back to Navigation Menu"
         >
@@ -79,7 +79,7 @@ export function CalendarSidebar({
         <Button
           type="button"
           onClick={onCreateEvent}
-          className="w-full h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-[11.5px] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.99]"
+          className="w-full h-9 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-[11.5px] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.99]"
         >
           <Plus size={15} strokeWidth={2.5} />
           <span>Create Event</span>

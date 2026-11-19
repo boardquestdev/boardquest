@@ -68,7 +68,7 @@ export function ExportPdfButton({
   const hasSpecificCategory = Boolean(currentCategory && currentCategory !== "ALL");
 
   return (
-    <div className={`inline-flex items-center rounded-xl shadow-xs ${className}`}>
+    <div className={`inline-flex items-center rounded-md shadow-xs ${className}`}>
       {/* Main Action Button - Navigates to Dedicated Full Export Page */}
       <Button
         type="button"
@@ -95,7 +95,7 @@ export function ExportPdfButton({
             <ChevronDown size={13} />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64 rounded-xl font-sans text-xs">
+        <DropdownMenuContent align="end" className="w-64 rounded-md font-sans text-xs">
           <DropdownMenuLabel className="text-[11px] font-bold text-muted-foreground">
             Export Page Presets
           </DropdownMenuLabel>

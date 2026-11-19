@@ -100,7 +100,7 @@ export function DashboardKpiCards() {
             key={card.id}
             size="sm"
             onClick={() => navigate(card.link)}
-            className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4"
+            className="group relative hover:border-foreground/20 transition-colors cursor-pointer rounded-md flex flex-col justify-between p-4"
           >
             {/* Top Row: Icon + Label + Quick Action Menu */}
             <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">

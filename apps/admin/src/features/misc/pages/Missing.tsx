@@ -143,7 +143,7 @@ export default function Missing() {
             <Button
               variant="outline"
               onClick={() => navigate(-1)}
-              className="h-11 px-5 rounded-xl text-sm font-semibold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
+              className="h-11 px-5 rounded-md text-sm font-semibold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
             >
               <ArrowLeft size={16} />
               Go Back
@@ -151,7 +151,7 @@ export default function Missing() {
 
             <Button
               onClick={() => navigate('/')}
-              className="h-11 px-5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 gap-2 cursor-pointer shadow-md transition-all"
+              className="h-11 px-5 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 gap-2 cursor-pointer shadow-md transition-all"
             >
               <Home size={16} />
               Back to Home

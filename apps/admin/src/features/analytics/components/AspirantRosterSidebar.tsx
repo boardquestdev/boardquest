@@ -61,7 +61,7 @@ export function AspirantRosterSidebar({
 
         {/* Teacher Handled Toggle */}
         {isTeacher && (
-          <div className="flex items-center gap-1 bg-muted/40 p-0.5 border border-border rounded-lg">
+          <div className="flex items-center gap-1 bg-muted/40 p-0.5 border border-border rounded-md">
             <Button
               type="button"
               variant="ghost"
@@ -100,7 +100,7 @@ export function AspirantRosterSidebar({
             placeholder="Search by name or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 pr-7 h-8 text-xs bg-muted/30 border-border/70 rounded-lg focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/70"
+            className="pl-8 pr-7 h-8 text-xs bg-muted/30 border-border/70 rounded-md focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/70"
           />
           {searchQuery && (
             <Button
@@ -131,7 +131,7 @@ export function AspirantRosterSidebar({
                 variant="ghost"
                 size="xs"
                 onClick={() => setFilterMode("ALL")}
-                className="text-[11px] font-bold text-primary hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer h-auto"
+                className="text-[11px] font-bold text-primary hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-md transition-colors cursor-pointer h-auto"
               >
                 View All Enrolled Students ({filteredStudents.length})
               </Button>

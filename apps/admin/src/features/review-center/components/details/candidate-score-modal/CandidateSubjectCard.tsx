@@ -28,7 +28,7 @@ export default function CandidateSubjectCard({
   const weightPct = (weight * 100).toFixed(0);
 
   return (
-    <div className="border border-border rounded-xl p-3.5 bg-card/60 space-y-2.5">
+    <div className="border border-border rounded-md p-3.5 bg-card/60 space-y-2.5">
       {/* Subject Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -58,7 +58,7 @@ export default function CandidateSubjectCard({
 
       {/* Itemized Assessment History List */}
       {subj.scores && subj.scores.length > 0 ? (
-        <div className="border border-border/70 rounded-lg overflow-hidden divide-y divide-border/60">
+        <div className="border border-border/70 rounded-md overflow-hidden divide-y divide-border/60">
           {subj.scores.map((s: any) => {
             const hasScore = s.score !== null && s.score !== undefined;
 

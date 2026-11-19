@@ -31,7 +31,7 @@ function TrueOrFalseInput({ tfCorrect, setTfCorrect }: TrueOrFalseInputProps) {
           <Label
             key={option.value}
             htmlFor={`tof-${option.value}`}
-            className={`flex items-center justify-between p-3 px-4 rounded-lg border text-left cursor-pointer transition-colors ${
+            className={`flex items-center justify-between p-3 px-4 rounded-md border text-left cursor-pointer transition-colors ${
               isSelected
                 ? "bg-primary/10 border-primary text-primary font-bold shadow-2xs"
                 : "bg-background border-border text-foreground hover:bg-muted font-medium"

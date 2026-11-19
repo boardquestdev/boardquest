@@ -78,7 +78,7 @@
   --accent: color-mix(in oklab, var(--primary) 8%, oklch(0.965 0 0));
   --accent-foreground: var(--primary);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive-foreground: var(--color-red-800);
   --border: oklch(0.88 0 0);
   --input: oklch(0.88 0 0);
   --ring: oklch(0.425 0.215 25);
@@ -121,7 +121,7 @@
   --accent: color-mix(in oklab, var(--primary) 12%, oklch(0.22 0 0));
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive-foreground: var(--color-red-600);
   --border: oklch(1 0 0 / 18%);
   --input: oklch(1 0 0 / 20%);
   --ring: oklch(0.55 0.22 25);
@@ -200,5 +200,10 @@
     -webkit-text-fill-color: var(--foreground) !important;
     caret-color: var(--foreground) !important;
     transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Ensure uniform content width across all views whether vertical scrollbar is needed or not */
+  .overflow-y-auto {
+    scrollbar-gutter: stable;
   }
 }

@@ -20,7 +20,7 @@ export function NotificationsEmptyState({
     <Empty className="py-12 px-4 font-sans border-0">
       <EmptyMedia
         variant="icon"
-        className="size-12 rounded-2xl bg-muted/60 text-muted-foreground border border-border"
+        className="size-12 rounded-md bg-muted/60 text-muted-foreground border border-border"
       >
         <Inbox size={22} />
       </EmptyMedia>

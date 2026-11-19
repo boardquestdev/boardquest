@@ -213,7 +213,7 @@ export default function SubjectManagement() {
       {/* Directory Management Surface */}
       <div className="flex flex-col gap-3">
         {/* Directory Frame: Search/Filters Toolbar + DataGrid + Pagination */}
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
           {/* Dynamic Toolbar: Swaps to bulk controls when items are selected */}
           <SubjectSearchFiltersBar
             searchTerm={searchTerm}

@@ -27,7 +27,7 @@ export default function ModulePdfDropzone({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1.5 ${
+        className={`border-2 border-dashed rounded-md p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1.5 ${
           isDragging
             ? "border-primary bg-primary/10"
             : "border-border hover:border-primary/50 hover:bg-muted/30 bg-muted/10"
@@ -59,7 +59,7 @@ export default function ModulePdfDropzone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={() => fileInputRef.current?.click()}
-      className={`border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
+      className={`border-2 border-dashed rounded-md p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
         isDragging
           ? "border-primary bg-primary/10 scale-[0.99]"
           : "border-border hover:border-primary/50 hover:bg-muted/30 bg-muted/10"
@@ -77,7 +77,7 @@ export default function ModulePdfDropzone({
           }
         }}
       />
-      <div className="size-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center">
+      <div className="size-10 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center">
         <UploadCloud size={20} />
       </div>
       <div>

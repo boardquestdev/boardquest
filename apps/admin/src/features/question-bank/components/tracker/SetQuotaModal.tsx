@@ -71,7 +71,7 @@ export function SetQuotaModal({ isOpen, onClose, item }: SetQuotaModalProps) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-md bg-primary/10 text-primary">
               <Sliders className="w-4 h-4" />
             </div>
             <div>

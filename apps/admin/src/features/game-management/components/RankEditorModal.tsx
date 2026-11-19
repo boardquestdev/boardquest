@@ -64,7 +64,7 @@ export function RankEditorModal({
         <DialogHeader className="p-6 pb-4 border-b border-border/60 bg-muted/20">
           <div className="flex items-center gap-3">
             <div
-              className="p-2.5 rounded-xl text-white shadow-md flex items-center justify-center"
+              className="p-2.5 rounded-md text-white shadow-md flex items-center justify-center"
               style={{ backgroundColor: color }}
             >
               {React.createElement(selectedIconComp, { className: "w-6 h-6" })}
@@ -147,7 +147,7 @@ export function RankEditorModal({
             />
 
             {/* Active Status Switch */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-background">
+            <div className="flex items-center justify-between p-3.5 rounded-md border border-border/80 bg-background">
               <div>
                 <Label htmlFor="rank-status-toggle" className="text-xs font-bold text-foreground cursor-pointer">
                   Active Status

@@ -71,9 +71,9 @@ export function StudentOutreachHistoryTab({
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* Top Summary Banner */}
-      <div className="bg-card border border-border rounded-2xl p-4.5 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card border border-border rounded-md p-4.5 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+          <div className="size-11 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
             <Mail size={20} />
           </div>
           <div className="space-y-1">
@@ -96,7 +96,7 @@ export function StudentOutreachHistoryTab({
           <Button
             size="sm"
             onClick={onReachOut}
-            className="h-8.5 px-3.5 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5 shrink-0 self-start md:self-auto"
+            className="h-8.5 px-3.5 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5 shrink-0 self-start md:self-auto"
           >
             <Send size={13} />
             <span>Send New Outreach Email</span>
@@ -106,8 +106,8 @@ export function StudentOutreachHistoryTab({
 
       {/* Communication Timeline List */}
       {outreachLogs.length === 0 ? (
-        <div className="border border-border/80 rounded-2xl bg-card p-10 text-center flex flex-col items-center justify-center gap-3">
-          <div className="size-12 rounded-2xl bg-muted/60 border border-border text-muted-foreground flex items-center justify-center">
+        <div className="border border-border/80 rounded-md bg-card p-10 text-center flex flex-col items-center justify-center gap-3">
+          <div className="size-12 rounded-md bg-muted/60 border border-border text-muted-foreground flex items-center justify-center">
             <Mail size={22} className="stroke-[1.5]" />
           </div>
           <div className="space-y-1 max-w-sm">
@@ -121,7 +121,7 @@ export function StudentOutreachHistoryTab({
               variant="outline"
               size="sm"
               onClick={onReachOut}
-              className="mt-2 h-8 px-3.5 text-xs font-semibold rounded-xl border-primary/30 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1.5"
+              className="mt-2 h-8 px-3.5 text-xs font-semibold rounded-md border-primary/30 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1.5"
             >
               <Send size={13} />
               <span>Reach Out Now</span>
@@ -145,7 +145,7 @@ export function StudentOutreachHistoryTab({
             return (
               <div
                 key={log.id || idx}
-                className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 transition-all hover:border-border/80"
+                className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-xs space-y-3.5 transition-all hover:border-border/80"
               >
                 {/* Header: Sender & Meta */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-border/60 pb-3">
@@ -189,14 +189,14 @@ export function StudentOutreachHistoryTab({
                   </div>
 
                   {/* Message Body */}
-                  <div className="p-3.5 rounded-xl bg-muted/30 border border-border/60 text-xs text-foreground/90 leading-relaxed whitespace-pre-line font-sans">
+                  <div className="p-3.5 rounded-md bg-muted/30 border border-border/60 text-xs text-foreground/90 leading-relaxed whitespace-pre-line font-sans">
                     {log.message}
                   </div>
                 </div>
 
                 {/* Meeting Link Callout (if present) */}
                 {log.meetingLink && (
-                  <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="p-3 rounded-md bg-blue-500/10 border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Video size={14} className="text-blue-500 shrink-0" />
                       <div className="flex flex-col min-w-0">

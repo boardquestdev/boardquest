@@ -118,7 +118,7 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
   return (
     <div className="p-6 sm:p-7 flex flex-col space-y-5 animate-in fade-in zoom-in-95 duration-200">
       <div className="flex items-center gap-3">
-        <div className="size-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-xs">
+        <div className="size-11 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-xs">
           <KeyRound className="size-6 stroke-[2.2]" />
         </div>
         <div>
@@ -134,7 +134,7 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
       </div>
 
       {/* Encouragement / Security Notice Box */}
-      <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300 space-y-1.5 leading-relaxed">
+      <div className="p-4 rounded-md border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300 space-y-1.5 leading-relaxed">
         <div className="flex items-center gap-1.5 font-bold text-foreground">
           <AlertCircle className="size-4 text-amber-600 dark:text-amber-400" />
           <span>First-Time Sign-In Requirement</span>
@@ -145,7 +145,7 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-destructive flex items-start gap-2.5 text-xs animate-in fade-in duration-150">
+        <div className="p-3 rounded-md bg-destructive/10 border border-destructive/25 text-destructive flex items-start gap-2.5 text-xs animate-in fade-in duration-150">
           <AlertCircle className="size-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
         </div>
@@ -242,7 +242,7 @@ export const PasswordStep: React.FC<PasswordStepProps> = ({
         )}
 
         {/* Requirements */}
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-1 text-[11px]">
+        <div className="rounded-md border border-border/70 bg-muted/20 p-3 space-y-1 text-[11px]">
           <div className="grid grid-cols-2 gap-1 text-muted-foreground">
             <div
               className={`flex items-center gap-1.5 ${

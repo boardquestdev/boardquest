@@ -158,7 +158,7 @@ export default function SubjectModulesTab({
 
   return (
     <div className="space-y-4 max-w-5xl animate-in fade-in duration-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-4 rounded-2xl shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-4 rounded-md shadow-2xs">
         <div>
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
             <BookOpen size={18} className="text-primary" /> Learning Curriculum Modules
@@ -171,32 +171,13 @@ export default function SubjectModulesTab({
         <div className="flex flex-wrap items-center gap-2">
           {modules.length > 0 && (
             <div className="flex items-center gap-1.5">
-              {/* Sort Dropdown */}
-              {/* <Select
-                value={sortOption}
-                onValueChange={(val: ModuleSortOptionKey) => setSortOption(val)}
-              >
-                <SelectTrigger className="h-9 w-[185px] bg-background border-border rounded-xl text-xs font-semibold cursor-pointer">
-                  <ArrowUpDown size={13} className="text-muted-foreground mr-1.5 shrink-0" />
-                  <SelectValue placeholder="Sort modules" />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  <SelectItem value="order-asc">Order: Ascending (1 → 9)</SelectItem>
-                  <SelectItem value="order-desc">Order: Descending (9 → 1)</SelectItem>
-                  <SelectItem value="title-asc">Title: A → Z</SelectItem>
-                  <SelectItem value="title-desc">Title: Z → A</SelectItem>
-                  <SelectItem value="date-desc">Date: Newest First</SelectItem>
-                  <SelectItem value="date-asc">Date: Oldest First</SelectItem>
-                </SelectContent>
-              </Select> */}
-
               {/* Quick Ascending / Descending Toggle Button */}
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={toggleSortDirection}
-                className="h-9 px-3 rounded-xl border-border bg-background hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer shadow-2xs transition-all"
+                className="h-9 px-3 rounded-md border-border bg-background hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer shadow-2xs transition-all"
                 title={`Currently sorted ${sortDirection === "asc" ? "Ascending" : "Descending"}. Click to sort ${sortDirection === "asc" ? "Descending" : "Ascending"}.`}
               >
                 {sortDirection === "asc" ? (
@@ -217,7 +198,7 @@ export default function SubjectModulesTab({
           {canManage && (
             <Button
               onClick={onAddModule}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-4 h-9 text-xs font-bold flex items-center gap-2 cursor-pointer shrink-0 shadow-xs"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 h-9 text-xs font-bold flex items-center gap-2 cursor-pointer shrink-0 shadow-xs"
             >
               <Plus size={16} /> Add Learning Module
             </Button>
@@ -229,11 +210,11 @@ export default function SubjectModulesTab({
       {isModulesLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-24 w-full rounded-md" />
           ))}
         </div>
       ) : modules.length === 0 ? (
-        <Card className="py-16 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-border rounded-3xl p-8 bg-card">
+        <Card className="py-16 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-border rounded-md p-8 bg-card">
           <Layers size={44} className="text-muted-foreground/40 stroke-[1.5]" />
           <p className="font-bold text-foreground text-sm">No Learning Modules Added</p>
           <p className="text-xs text-muted-foreground max-w-sm">
@@ -243,7 +224,7 @@ export default function SubjectModulesTab({
             <Button
               onClick={onAddModule}
               variant="outline"
-              className="rounded-xl text-xs font-semibold h-9 mt-1 border-border cursor-pointer"
+              className="rounded-md text-xs font-semibold h-9 mt-1 border-border cursor-pointer"
             >
               <Plus size={14} className="mr-1.5" /> Create First Module
             </Button>
@@ -263,7 +244,7 @@ export default function SubjectModulesTab({
                 placeholder="Search modules by title or description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pl-9 pr-8 text-xs bg-card border-border rounded-xl placeholder:text-muted-foreground/60 shadow-2xs"
+                className="h-9 pl-9 pr-8 text-xs bg-card border-border rounded-md placeholder:text-muted-foreground/60 shadow-2xs"
               />
               {searchQuery && (
                 <Button
@@ -281,7 +262,7 @@ export default function SubjectModulesTab({
           )}
 
           {sortedModules.length === 0 ? (
-            <Card className="py-12 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-border rounded-2xl p-6 bg-card">
+            <Card className="py-12 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-border rounded-md p-6 bg-card">
               <Search size={32} className="text-muted-foreground/40 stroke-[1.5]" />
               <p className="font-bold text-foreground text-xs">
                 No matching modules found
@@ -293,7 +274,7 @@ export default function SubjectModulesTab({
                 variant="outline"
                 size="sm"
                 onClick={() => setSearchQuery("")}
-                className="rounded-xl text-xs font-semibold h-8 mt-1 border-border cursor-pointer"
+                className="rounded-md text-xs font-semibold h-8 mt-1 border-border cursor-pointer"
               >
                 Clear Search
               </Button>
@@ -305,10 +286,10 @@ export default function SubjectModulesTab({
               return (
                 <Card
                   key={mod.id}
-                  className="p-5 bg-card hover:bg-muted/30 border border-border rounded-2xl flex flex-col sm:flex-row items-start justify-between gap-4 transition-all group shadow-2xs"
+                  className="p-5 bg-card hover:bg-muted/30 border border-border rounded-md flex flex-col sm:flex-row items-start justify-between gap-4 transition-all group shadow-2xs"
                 >
                   <div className="flex items-start gap-4 min-w-0 flex-1">
-                    <div className="size-9 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center text-sm font-extrabold shrink-0 mt-0.5">
+                    <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center text-sm font-extrabold shrink-0 mt-0.5">
                       {displayNum}
                     </div>
                   <div className="space-y-2 min-w-0 flex-1">
@@ -400,7 +381,7 @@ export default function SubjectModulesTab({
                             return (
                               <div
                                 key={`${url}-${uIdx}`}
-                                className="flex items-center justify-between p-2 rounded-xl bg-muted/40 border border-border/80 text-xs gap-2 hover:border-primary/40 transition-colors"
+                                className="flex items-center justify-between p-2 rounded-md bg-muted/40 border border-border/80 text-xs gap-2 hover:border-primary/40 transition-colors"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   <div className="size-6 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -460,7 +441,7 @@ export default function SubjectModulesTab({
                       variant="ghost"
                       size="icon"
                       onClick={() => onEditModule(mod)}
-                      className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
+                      className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors cursor-pointer"
                       title="Edit Module"
                     >
                       <Pencil size={14} />
@@ -469,7 +450,7 @@ export default function SubjectModulesTab({
                       variant="ghost"
                       size="icon"
                       onClick={() => onDeleteModule(mod)}
-                      className="size-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
+                      className="size-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors cursor-pointer"
                       title="Delete Module"
                     >
                       <Trash2 size={14} />

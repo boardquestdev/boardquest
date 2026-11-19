@@ -11,8 +11,8 @@ export default function ReviewCenterEmptyState({
   onResetFilters,
 }: ReviewCenterEmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-12 bg-card border border-border rounded-2xl md:rounded-3xl text-center space-y-3 min-h-[300px] shadow-2xs font-sans">
-      <div className="size-16 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground">
+    <div className="flex flex-col items-center justify-center p-12 bg-card border border-border rounded-md md:rounded-md text-center space-y-3 min-h-[300px] shadow-2xs font-sans">
+      <div className="size-16 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground">
         <Building2 size={30} />
       </div>
       <div className="max-w-sm space-y-1">
@@ -28,7 +28,7 @@ export default function ReviewCenterEmptyState({
           variant="outline"
           size="sm"
           onClick={onResetFilters}
-          className="mt-2 text-xs font-semibold text-foreground border-border rounded-xl px-4 cursor-pointer hover:bg-accent"
+          className="mt-2 text-xs font-semibold text-foreground border-border rounded-md px-4 cursor-pointer hover:bg-accent"
         >
           Clear Filters
         </Button>

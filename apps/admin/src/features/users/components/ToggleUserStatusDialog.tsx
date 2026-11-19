@@ -86,7 +86,7 @@ export default function ToggleUserStatusDialog({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent className="bg-card rounded-2xl p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
             {hasActiveDeanConflict ? (
@@ -108,18 +108,18 @@ export default function ToggleUserStatusDialog({
 
           {hasActiveDeanConflict && activeDean ? (
             <div className="flex flex-col gap-2.5 mt-2">
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex flex-col gap-1.5">
+              <div className="p-3 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex flex-col gap-1.5">
                 <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
                   <AlertTriangle size={15} className="shrink-0 text-amber-600" />
                   <span>Currently Active Dean:</span>
                 </div>
-                <p className="font-semibold text-[13px] text-foreground">
+                <p className="font-semibold text-xs text-foreground">
                   {activeDean.name}{" "}
                   <span className="font-normal text-muted-foreground text-xs">
                     ({activeDean.email})
                   </span>
                 </p>
-                <p className="leading-relaxed text-[11px] text-muted-foreground">
+                <p className="leading-relaxed text-xs text-muted-foreground">
                   The institution permits only <strong>one active Dean</strong> at a time.
                 </p>
               </div>
@@ -148,7 +148,7 @@ export default function ToggleUserStatusDialog({
         <AlertDialogFooter className="mt-5 flex items-center justify-end gap-2">
           <AlertDialogCancel
             disabled={toggleStatusMutation.isPending || isLoadingDean}
-            className="rounded-lg bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+            className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
           >
             Cancel
           </AlertDialogCancel>
@@ -158,7 +158,7 @@ export default function ToggleUserStatusDialog({
               handleConfirmAction();
             }}
             disabled={toggleStatusMutation.isPending || isLoadingDean}
-            className={`rounded-lg text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer ${
+            className={`rounded-md text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer ${
               hasActiveDeanConflict
                 ? "bg-amber-600 hover:bg-amber-700"
                 : isTogglingActive

@@ -11,9 +11,9 @@ export function LLMOptimizationBar({ cacheStats }: LLMOptimizationBarProps) {
   const hashString = cacheStats?.hash ? cacheStats.hash.slice(0, 8) : "DIRECT";
 
   return (
-    <div className="p-2.5 px-3.5 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+    <div className="p-2.5 px-3.5 rounded-md bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
       <div className="flex items-center gap-2.5">
-        <div className="p-1.5 bg-white/10 text-emerald-400 rounded-lg border border-white/10 backdrop-blur-md">
+        <div className="p-1.5 bg-white/10 text-emerald-400 rounded-md border border-white/10 backdrop-blur-md">
           <Cpu size={16} className="stroke-[2.5]" />
         </div>
         <div className="flex items-center gap-2">

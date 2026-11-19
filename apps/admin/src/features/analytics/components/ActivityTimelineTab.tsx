@@ -112,7 +112,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
   return (
     <div className="flex flex-col gap-4 animate-in fade-in duration-150 min-w-0">
       {/* 1. STUDENT WARNING SUMMARY (BOARDQUESTERS INTEGRITY TELEMETRY) */}
-      <Card className="border border-border/80 rounded-2xl bg-card shadow-xs overflow-hidden p-0">
+      <Card className="border border-border/80 rounded-md bg-card shadow-xs overflow-hidden p-0">
         {/* Header Strip */}
         <div className={`p-4 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b ${
           isHighRisk
@@ -122,7 +122,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
             : "border-border/60 bg-muted/20"
         }`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`h-8.5 w-8.5 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
+            <div className={`h-8.5 w-8.5 rounded-md flex items-center justify-center shrink-0 shadow-2xs ${
               isHighRisk
                 ? "bg-rose-500/15 text-rose-600 border border-rose-500/30"
                 : isMediumRisk
@@ -172,7 +172,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
                 setTimelineFilter("cheating_incident");
                 setVisibleCount(PAGE_SIZE);
               }}
-              className={`h-8 px-3 rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-all ${
+              className={`h-8 px-3 rounded-md text-xs font-semibold shrink-0 cursor-pointer transition-all ${
                 timelineFilter === "cheating_incident"
                   ? "bg-rose-600 text-white border-rose-600 hover:bg-rose-700"
                   : "border-rose-500/30 text-rose-600 bg-rose-500/10 hover:bg-rose-500/20"
@@ -187,7 +187,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
         {/* Metric Cards Grid */}
         <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Total Warnings */}
-          <div className={`p-3 rounded-xl border flex flex-col gap-1 transition-all ${
+          <div className={`p-3 rounded-md border flex flex-col gap-1 transition-all ${
             totalWarnings > 0
               ? "bg-rose-500/5 border-rose-500/20 text-rose-950 dark:text-rose-100"
               : "bg-muted/30 border-border/60"
@@ -205,7 +205,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Weekly Window */}
-          <div className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col gap-1">
+          <div className="p-3 rounded-md border border-border/60 bg-muted/20 flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Weekly Active</span>
               <Calendar size={13} className="text-primary" />
@@ -219,7 +219,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Tab Switches */}
-          <div className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col gap-1">
+          <div className="p-3 rounded-md border border-border/60 bg-muted/20 flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Tab Switches</span>
               <ExternalLink size={13} className="text-amber-500" />
@@ -233,7 +233,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Fullscreen Exits */}
-          <div className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col gap-1">
+          <div className="p-3 rounded-md border border-border/60 bg-muted/20 flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Fullscreen Exits</span>
               <Maximize2 size={13} className="text-indigo-500" />
@@ -247,7 +247,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Screenshots */}
-          <div className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col gap-1">
+          <div className="p-3 rounded-md border border-border/60 bg-muted/20 flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Screenshots</span>
               <Camera size={13} className="text-purple-500" />
@@ -261,7 +261,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Copy Attempts */}
-          <div className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col gap-1">
+          <div className="p-3 rounded-md border border-border/60 bg-muted/20 flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Copy Attempts</span>
               <Copy size={13} className="text-rose-500" />
@@ -308,7 +308,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
       </Card>
 
       {/* 2. CHRONOLOGICAL LEARNING ACTIVITY & INTEGRITY LOG */}
-      <Card className="border border-border/70 rounded-2xl bg-card shadow-2xs overflow-hidden flex flex-col min-w-0 p-0">
+      <Card className="border border-border/70 rounded-md bg-card shadow-2xs overflow-hidden flex flex-col min-w-0 p-0">
         <div className="p-3.5 sm:p-4 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/50 min-w-0">
           <div className="min-w-0">
             <h3 className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5 uppercase truncate">
@@ -321,7 +321,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg border border-border/60 overflow-x-auto scrollbar-none max-w-full shrink-0">
+          <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-md border border-border/60 overflow-x-auto scrollbar-none max-w-full shrink-0">
             {[
               { id: "all", label: "All" },
               { id: "exam", label: "Exams" },
@@ -411,7 +411,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
 
                     {/* Event Card */}
                     <div
-                      className={`flex-1 border rounded-xl p-3 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0 ${
+                      className={`flex-1 border rounded-md p-3 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0 ${
                         isCheating
                           ? "bg-rose-500/[0.04] border-rose-500/30 hover:border-rose-500/50"
                           : "bg-muted/20 border-border/60 hover:border-primary/40"
@@ -495,7 +495,7 @@ export function ActivityTimelineTab({ report }: ActivityTimelineTabProps) {
               variant="outline"
               size="sm"
               onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              className="h-8.5 px-5 rounded-xl border-border bg-card hover:bg-accent text-foreground text-xs font-semibold shadow-2xs gap-2 transition-all cursor-pointer"
+              className="h-8.5 px-5 rounded-md border-border bg-card hover:bg-accent text-foreground text-xs font-semibold shadow-2xs gap-2 transition-all cursor-pointer"
             >
               <ChevronDown size={14} className="text-muted-foreground" />
               <span>View More Activities</span>

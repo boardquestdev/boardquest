@@ -55,7 +55,7 @@ export function ProfileEditForm({
   onSubmit,
 }: ProfileEditFormProps) {
   return (
-    <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col animate-in fade-in duration-200">
+    <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden flex flex-col animate-in fade-in duration-200">
       <CardHeader className="border-b border-border pb-4 pt-5 px-5 sm:px-6 bg-card flex flex-row items-center justify-between">
         <div>
           <CardTitle className="text-base font-bold text-foreground">
@@ -94,7 +94,7 @@ export function ProfileEditForm({
                 value={name}
                 onChange={(e) => onNameChange(e.target.value)}
                 placeholder="e.g. Dennis Fabian"
-                className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium"
+                className="h-10 px-3.5 rounded-md text-xs sm:text-sm font-medium"
                 required
               />
               <span className="text-[10.5px] text-muted-foreground">
@@ -116,7 +116,7 @@ export function ProfileEditForm({
                 value={employeeId}
                 onChange={(e) => onEmployeeIdChange(e.target.value)}
                 placeholder="e.g. RC-8454"
-                className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium font-mono"
+                className="h-10 px-3.5 rounded-md text-xs sm:text-sm font-medium font-mono"
               />
               <span className="text-[10.5px] text-muted-foreground">
                 Institutional partner identification reference.
@@ -138,7 +138,7 @@ export function ProfileEditForm({
                 type="email"
                 value={email || ""}
                 disabled
-                className="h-10 px-3.5 bg-muted/60 border border-border/80 rounded-xl text-xs sm:text-sm text-muted-foreground cursor-not-allowed font-medium"
+                className="h-10 px-3.5 bg-muted/60 border border-border/80 rounded-md text-xs sm:text-sm text-muted-foreground cursor-not-allowed font-medium"
               />
               <span className="text-[10.5px] text-muted-foreground">
                 Contact administration to update your primary institutional login email.
@@ -159,7 +159,7 @@ export function ProfileEditForm({
                 value={phonenumber}
                 onChange={(e) => onPhonenumberChange(e.target.value)}
                 placeholder="e.g. 09345593456"
-                className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium font-mono"
+                className="h-10 px-3.5 rounded-md text-xs sm:text-sm font-medium font-mono"
               />
               <span className="text-[10.5px] text-muted-foreground">
                 Direct contact phone for candidate moderation inquiries.
@@ -182,7 +182,7 @@ export function ProfileEditForm({
                 value={companyName}
                 onChange={(e) => onCompanyNameChange(e.target.value)}
                 placeholder="e.g. Apex Medical Review Center"
-                className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium"
+                className="h-10 px-3.5 rounded-md text-xs sm:text-sm font-medium"
               />
               <span className="text-[10.5px] text-muted-foreground">
                 Official review center brand name linked to candidate rosters.
@@ -203,7 +203,7 @@ export function ProfileEditForm({
                 value={location}
                 onChange={(e) => onLocationChange(e.target.value)}
                 placeholder="e.g. Cebu City, Philippines"
-                className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium"
+                className="h-10 px-3.5 rounded-md text-xs sm:text-sm font-medium"
               />
               <span className="text-[10.5px] text-muted-foreground">
                 Headquarters city or branch address.
@@ -217,14 +217,14 @@ export function ProfileEditForm({
               type="button"
               variant="outline"
               onClick={onCancel}
-              className="h-10 px-4 rounded-xl text-xs font-bold border-border cursor-pointer"
+              className="h-10 px-4 rounded-md text-xs font-bold border-border cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSaving}
-              className="h-10 px-5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+              className="h-10 px-5 rounded-md text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
             >
               {isSaving ? (
                 <>

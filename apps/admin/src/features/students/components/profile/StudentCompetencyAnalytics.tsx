@@ -90,18 +90,18 @@ export function StudentCompetencyAnalytics({
   );
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
       {/* Card Header with Tab Switcher */}
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-2">
-          <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <div className="size-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
             <Activity size={14} />
           </div>
           <h3 className="text-sm font-bold text-foreground">Competency Analytics</h3>
         </div>
 
         {/* Tab Selection Buttons */}
-        <StandardNavTabs
+        <StandardNavTabs<"radar" | "history">
           variant="pills"
           size="sm"
           tabs={[
@@ -109,7 +109,7 @@ export function StudentCompetencyAnalytics({
             { id: "history", label: "History" },
           ]}
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={(tab) => setActiveTab(tab as "radar" | "history")}
         />
       </div>
 
@@ -312,7 +312,7 @@ export function StudentCompetencyAnalytics({
 
             {/* Hover Tooltip */}
             {activeHistoryHover && (
-              <div className="absolute top-1 right-2 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-xl px-2.5 py-1.5 shadow-lg text-[10.5px] pointer-events-none z-20 space-y-0.5 min-w-[130px]">
+              <div className="absolute top-1 right-2 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-md px-2.5 py-1.5 shadow-lg text-[10.5px] pointer-events-none z-20 space-y-0.5 min-w-[130px]">
                 <p className="font-extrabold truncate">
                   {activeHistoryHover.fullSubjectName || activeHistoryHover.subject}
                 </p>

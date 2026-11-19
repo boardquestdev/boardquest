@@ -17,7 +17,7 @@ export default function ParaphraseHeader({
     <DialogHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border/80 bg-card shrink-0">
       <div className="flex items-center justify-between pr-6">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
+          <div className="p-1.5 rounded-md bg-primary/10 text-primary border border-primary/20">
             <Sparkles size={16} />
           </div>
           <div className="flex items-center gap-2">

@@ -18,7 +18,7 @@ class MarronButtonInner extends React.Component<MarronButtonProps & { forwardedR
                 ref={forwardedRef}
                 variant="outline"
                 onClick={onClick}
-                className={`bg-[#A70202] text-white hover:bg-white hover:text-[#A70202] hover:border-[#A70202] cursor-pointer flex items-center gap-1.5 px-3.5 h-9 text-xs font-semibold rounded-xl transition-all duration-150 shadow-xs ${className || ""}`}
+                className={`bg-[#A70202] text-white hover:bg-white hover:text-[#A70202] hover:border-[#A70202] cursor-pointer flex items-center gap-1.5 px-3.5 h-9 text-xs font-semibold rounded-md transition-all duration-150 shadow-xs ${className || ""}`}
                 {...rest}
             >
                 {children ? children : (

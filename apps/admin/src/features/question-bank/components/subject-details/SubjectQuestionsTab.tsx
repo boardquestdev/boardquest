@@ -8,6 +8,7 @@ import {
 } from "@/features/question-bank";
 import type { Question } from "@/types/question";
 import BulkParaphraseDialog from "../dialog/BulkParaphraseDialog";
+import CreateQuestionModal from "../dialog/CreateQuestionModal";
 import ViewQuestionSheet from "../ViewQuestionSheet";
 import {
   SubjectQuestionsTable,
@@ -38,6 +39,7 @@ export default function SubjectQuestionsTab({
   const [selectedDifficulty, setSelectedDifficulty] = useState("ALL");
   const [selectedType, setSelectedType] = useState("ALL");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const filters: QuestionFilters = useMemo(() => {
     return {
@@ -126,7 +128,7 @@ export default function SubjectQuestionsTab({
   return (
     <div className="flex flex-col gap-4 w-full font-sans">
       {/* Directory Frame: Integrated Search/Filters Toolbar + Table + Pagination */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
         {/* Dynamic Toolbar: Swaps to bulk actions when items are selected */}
         <SubjectQuestionsSearchFiltersBar
           categoryId={categoryId}
@@ -162,7 +164,7 @@ export default function SubjectQuestionsTab({
           canManageBulk={canManageBulk}
           isApprovePending={bulkApproveMutation.isPending}
           isDeletePending={bulkDeleteMutation.isPending}
-          onAddQuestion={() => navigate("/add-question")}
+          onAddQuestion={() => setIsCreateModalOpen(true)}
         />
 
         {/* Datagrid Table */}
@@ -182,7 +184,7 @@ export default function SubjectQuestionsTab({
           currentUserId={currentUserId}
           currentUserRole={currentUserRole}
           onResetFilters={handleResetFilters}
-          onAddQuestion={() => navigate("/add-question")}
+          onAddQuestion={() => setIsCreateModalOpen(true)}
           pagination={
             (total !== undefined ? total > 0 : questions.length > 0) && (
               <DataTablePagination
@@ -222,6 +224,17 @@ export default function SubjectQuestionsTab({
         questionId={viewingQuestionId}
         open={Boolean(viewingQuestionId)}
         onClose={handleCloseView}
+      />
+
+      {/* Create New Question Modal */}
+      <CreateQuestionModal
+        isOpen={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+        defaultCategoryId={categoryId}
+        defaultCategoryName={categoryName}
+        onQuestionCreated={() => {
+          fetchQuestions();
+        }}
       />
     </div>
   );

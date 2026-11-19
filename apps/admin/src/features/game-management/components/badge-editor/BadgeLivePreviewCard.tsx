@@ -47,7 +47,7 @@ export default function BadgeLivePreviewCard({
 
       {/* Live Preview Card */}
       <div
-        className={`p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center text-center gap-4 relative overflow-hidden bg-card/95 ${activeTierMeta.borderColor} ${activeTierMeta.bgColor} shadow-xl ${activeTierMeta.glowColor}`}
+        className={`p-5 rounded-md border transition-all duration-300 flex flex-col items-center text-center gap-4 relative overflow-hidden bg-card/95 ${activeTierMeta.borderColor} ${activeTierMeta.bgColor} shadow-xl ${activeTierMeta.glowColor}`}
       >
         {/* Background Ambient Glow */}
         <div
@@ -68,12 +68,12 @@ export default function BadgeLivePreviewCard({
         <div className="my-2 relative z-10">
           {imagePreviewUrl ? (
             <div
-              className={`w-20 h-20 rounded-2xl overflow-hidden border-2 shadow-lg bg-background flex items-center justify-center p-1 relative ${activeTierMeta.borderColor}`}
+              className={`w-20 h-20 rounded-md overflow-hidden border-2 shadow-lg bg-background flex items-center justify-center p-1 relative ${activeTierMeta.borderColor}`}
             >
               <img
                 src={imagePreviewUrl}
                 alt="Badge Icon Preview"
-                className="w-full h-full object-cover rounded-xl"
+                className="w-full h-full object-cover rounded-md"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = "none";
                 }}
@@ -81,7 +81,7 @@ export default function BadgeLivePreviewCard({
             </div>
           ) : (
             <div
-              className={`p-4 rounded-2xl border-2 bg-background/90 shadow-lg ${activeTierMeta.color} ${activeTierMeta.borderColor}`}
+              className={`p-4 rounded-md border-2 bg-background/90 shadow-lg ${activeTierMeta.color} ${activeTierMeta.borderColor}`}
             >
               <SelectedIconComp className="w-9 h-9" />
             </div>
@@ -128,7 +128,7 @@ export default function BadgeLivePreviewCard({
       </div>
 
       {/* Quick Explanation Card */}
-      <div className="p-3.5 rounded-xl border border-border/80 bg-accent/20 text-muted-foreground text-[11px] leading-relaxed space-y-1.5">
+      <div className="p-3.5 rounded-md border border-border/80 bg-accent/20 text-muted-foreground text-[11px] leading-relaxed space-y-1.5">
         <p className="font-semibold text-foreground flex items-center gap-1">
           <Sparkle className="w-3.5 h-3.5 text-primary" /> Live Dynamic Rendering
         </p>

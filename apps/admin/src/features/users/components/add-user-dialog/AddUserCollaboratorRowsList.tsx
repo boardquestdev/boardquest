@@ -39,7 +39,7 @@ export function AddUserCollaboratorRowsList({
           type="button"
           variant="outline"
           onClick={onAddMember}
-          className="rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-sm font-medium text-secondary-foreground gap-2 cursor-pointer transition-colors"
+          className="rounded-md bg-secondary hover:bg-secondary/80 border border-border text-sm font-medium text-secondary-foreground gap-2 cursor-pointer transition-colors"
         >
           <Plus className="size-[16px]" />
           <span>Add new member</span>

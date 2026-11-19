@@ -94,7 +94,7 @@ export function CoreSubjectsTable({
   ];
 
   return (
-    <Card className="w-full rounded-2xl border border-border bg-card gap-0 shadow-2xs overflow-hidden">
+    <Card className="w-full rounded-md border border-border bg-card gap-0 shadow-2xs overflow-hidden">
       {/* Card Header matching reference */}
       <CardHeader className=" pb-4 border-b border-border/80">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -112,7 +112,7 @@ export function CoreSubjectsTable({
               asChild
               variant="outline"
               size="sm"
-              className="h-8 text-xs font-bold gap-1.5 rounded-xl cursor-pointer"
+              className="h-8 text-xs font-bold gap-1.5 rounded-md cursor-pointer"
             >
               <Link to={`/scores?sy=${encodeURIComponent(activeSchoolYear)}`}>
                 <FileSpreadsheet className="size-3.5 text-primary" />
@@ -133,7 +133,7 @@ export function CoreSubjectsTable({
               type="button"
               onClick={() => setSubjectFilter(tab.key)}
               className={cn(
-                "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap",
+                "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap",
                 isActive
                   ? "bg-background text-foreground font-bold shadow-xs border border-border"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent/60 hover:border-border/60 border border-transparent"
@@ -181,7 +181,7 @@ export function CoreSubjectsTable({
                 <Empty className="py-12 border-0">
                   <EmptyMedia
                     variant="icon"
-                    className="size-12 rounded-2xl bg-muted/80 text-muted-foreground border border-border/80"
+                    className="size-12 rounded-md bg-muted/80 text-muted-foreground border border-border/80"
                   >
                     <BookOpen className="size-6" />
                   </EmptyMedia>
@@ -208,7 +208,7 @@ export function CoreSubjectsTable({
                       variant="outline"
                       size="sm"
                       onClick={() => setSubjectFilter("all")}
-                      className="h-8 text-xs font-bold rounded-xl mt-1 border-border cursor-pointer shadow-2xs hover:bg-accent"
+                      className="h-8 text-xs font-bold rounded-md mt-1 border-border cursor-pointer shadow-2xs hover:bg-accent"
                     >
                       View All Subjects
                     </Button>
@@ -239,7 +239,7 @@ export function CoreSubjectsTable({
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          "size-10 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-300 group-hover:scale-105 shadow-2xs",
+                          "size-10 rounded-md flex items-center justify-center shrink-0 border transition-all duration-300 group-hover:scale-105 shadow-2xs",
                           theme.iconBg,
                           theme.iconBorder,
                           theme.iconText

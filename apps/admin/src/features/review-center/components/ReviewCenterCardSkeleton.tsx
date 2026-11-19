@@ -6,11 +6,11 @@ export default function ReviewCenterCardSkeleton() {
       {Array.from({ length: 8 }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-card border border-border rounded-xl p-3.5 shadow-2xs flex flex-col justify-between space-y-3"
+          className="bg-card border border-border rounded-md p-3.5 shadow-2xs flex flex-col justify-between space-y-3"
         >
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <Skeleton className="size-9 rounded-lg" />
+              <Skeleton className="size-9 rounded-md" />
               <div className="space-y-1.5">
                 <Skeleton className="h-3.5 w-28" />
                 <Skeleton className="h-3 w-16" />
@@ -26,10 +26,10 @@ export default function ReviewCenterCardSkeleton() {
           </div>
 
           <div className="flex items-center justify-between pt-2.5 border-t border-border">
-            <Skeleton className="h-7 w-20 rounded-lg" />
+            <Skeleton className="h-7 w-20 rounded-md" />
             <div className="flex gap-1">
-              <Skeleton className="size-7 rounded-lg" />
-              <Skeleton className="size-7 rounded-lg" />
+              <Skeleton className="size-7 rounded-md" />
+              <Skeleton className="size-7 rounded-md" />
             </div>
           </div>
         </div>

@@ -28,7 +28,7 @@ export function LicensureReadinessGauge({
   predictedBoardPassRate,
 }: LicensureReadinessGaugeProps) {
   return (
-    <Card className="lg:col-span-5 rounded-3xl border-border bg-card shadow-2xs flex flex-col justify-between">
+    <Card className="lg:col-span-5 rounded-md border-border bg-card shadow-2xs flex flex-col justify-between">
       <CardHeader className="border-b border-border/80">
         <div className="flex items-center justify-between">
           <div>
@@ -115,7 +115,7 @@ export function LicensureReadinessGauge({
                   if (active && payload && payload.length > 0) {
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-popover/95 backdrop-blur-md border border-border rounded-xl p-3 shadow-xl text-xs space-y-1.5 z-50 min-w-[190px]">
+                      <div className="bg-popover/95 backdrop-blur-md border border-border rounded-md p-3 shadow-xl text-xs space-y-1.5 z-50 min-w-[190px]">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                           <span
                             className="size-2.5 rounded-[3px] shrink-0"

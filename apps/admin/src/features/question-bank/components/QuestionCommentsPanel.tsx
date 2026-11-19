@@ -121,7 +121,7 @@ export default function QuestionCommentsPanel({
 
         {/* Reopen notice for approved questions commented by a reviewer */}
         {isApproved && isReviewer && (
-          <div className="p-2.5 px-3 rounded-lg bg-warning/10 border border-warning/30 flex items-start gap-2 text-xs text-foreground leading-snug">
+          <div className="p-2.5 px-3 rounded-md bg-warning/10 border border-warning/30 flex items-start gap-2 text-xs text-foreground leading-snug">
             <AlertCircle size={14} className="shrink-0 text-warning mt-0.5" />
             <span>
               Posting a reviewer comment will reopen this approved question and return it to the <strong>Review Questions</strong> desk for revision.
@@ -158,7 +158,7 @@ export default function QuestionCommentsPanel({
               <Spinner size="md" variant="default" />
             </div>
           ) : filteredComments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/10 rounded-lg p-6">
+            <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/10 rounded-md p-6">
               <MessageSquare size={28} className="text-muted-foreground/40 mb-2" />
               <h4 className="text-xs font-semibold text-foreground">
                 {commentFilter === "OPEN"

@@ -57,7 +57,7 @@ export function ReviewCenterDetailsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6 w-full max-w-5xl mx-auto min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
       {/* Top Header & Navigation Bar */}
       <ReviewCenterDetailsHeader
         reviewCenter={reviewCenter}

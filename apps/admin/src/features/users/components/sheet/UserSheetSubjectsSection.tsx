@@ -194,16 +194,16 @@ export function UserSheetSubjectsSection({
 
   if (!isTeacher) {
     return (
-      <div className="p-4 sm:p-5 rounded-xl bg-primary/5 border border-primary/20 flex items-start gap-3.5">
-        <div className="p-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
+      <div className="p-4 sm:p-5 rounded-md bg-primary/5 border border-primary/20 flex items-start gap-3.5">
+        <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="text-xs font-bold text-foreground">
               All Subjects & Categories (Global Oversight)
             </h4>
-            <Badge variant="outline" size="xs">
+            <Badge variant="outline">
               Auto-Handled
             </Badge>
           </div>
@@ -217,15 +217,15 @@ export function UserSheetSubjectsSection({
 
   return (
     <>
-      <Frame className="border border-border rounded-xl bg-card overflow-hidden p-0 gap-0">
+      <Frame className="border border-border rounded-md bg-card overflow-hidden p-0 gap-0">
         <FrameHeader className="border-b border-border/60 pb-3 flex flex-row items-center justify-between">
           <div className="flex items-center gap-2">
-            <FrameTitle className="text-sm font-semibold flex items-center gap-2">
+            <FrameTitle className="text-xs font-semibold flex items-center gap-2">
               <BookOpen className="size-4 text-primary" aria-hidden="true" />
               <span>Handled Subjects</span>
             </FrameTitle>
             {handledCategories.length > 0 && (
-              <Badge variant="outline" size="xs">
+              <Badge variant="outline">
                 {handledCategories.length}
               </Badge>
             )}
@@ -247,8 +247,8 @@ export function UserSheetSubjectsSection({
         <FramePanel className="p-0">
           {isSubjectsLoading ? (
             <div className="p-4 space-y-2">
-              <Skeleton className="h-12 w-full rounded-lg" />
-              <Skeleton className="h-12 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-md" />
+              <Skeleton className="h-12 w-full rounded-md" />
             </div>
           ) : handledCategories.length > 0 ? (
             <div className="divide-y divide-border">
@@ -281,11 +281,11 @@ export function UserSheetSubjectsSection({
                     className="flex items-center justify-between p-3.5 sm:p-4 hover:bg-muted/40 transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-9 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                      <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
                         <IconComp className="size-4" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                        <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                           {detailedCat.name}
                         </p>
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
@@ -309,7 +309,6 @@ export function UserSheetSubjectsSection({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <Badge
                         variant="success-light"
-                        size="xs"
                         className="hidden sm:inline-flex"
                       >
                         Assigned
@@ -382,7 +381,7 @@ export function UserSheetSubjectsSection({
           <AlertDialogHeader>
             <div className="flex items-center justify-between">
               <AlertDialogTitle>Assign Handled Subjects</AlertDialogTitle>
-              <Badge variant="outline" size="xs">
+              <Badge variant="outline">
                 {selectedSubjectIds.length} of {allSubjects.length} selected
               </Badge>
             </div>
@@ -431,7 +430,7 @@ export function UserSheetSubjectsSection({
               </div>
             </div>
 
-            <ScrollArea className="max-h-60 border border-border rounded-lg p-2">
+            <ScrollArea className="max-h-60 border border-border rounded-md p-2">
               <div className="space-y-1">
                 {filteredSubjects.length > 0 ? (
                   filteredSubjects.map((subject: any) => {

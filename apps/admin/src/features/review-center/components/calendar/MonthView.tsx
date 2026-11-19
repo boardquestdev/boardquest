@@ -249,7 +249,7 @@ function DayOverflowPopover({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-64 p-2.5 rounded-xl shadow-lg border border-border bg-card font-sans space-y-1.5 z-40"
+        className="w-64 p-2.5 rounded-md shadow-lg border border-border bg-card font-sans space-y-1.5 z-40"
         align="start"
         onClick={(e) => e.stopPropagation()}
       >

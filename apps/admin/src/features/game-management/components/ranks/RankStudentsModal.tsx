@@ -44,7 +44,7 @@ export default function RankStudentsModal({
         <DialogHeader className="p-5 pb-3 border-b border-border/60 bg-muted/20">
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md"
+              className="w-10 h-10 rounded-md flex items-center justify-center text-white shrink-0 shadow-md"
               style={{ backgroundColor: rank?.color || "#3B82F6" }}
             >
               {React.createElement(iconComp, { className: "w-5 h-5" })}
@@ -78,7 +78,7 @@ export default function RankStudentsModal({
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-12 rounded-xl bg-muted/30 animate-pulse"
+                  className="h-12 rounded-md bg-muted/30 animate-pulse"
                 />
               ))}
             </div>
@@ -104,7 +104,7 @@ export default function RankStudentsModal({
               {rankStudentsData.students.map((st) => (
                 <div
                   key={st.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/30 transition-colors"
+                  className="flex items-center justify-between p-3 rounded-md border border-border/70 bg-card hover:bg-muted/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">

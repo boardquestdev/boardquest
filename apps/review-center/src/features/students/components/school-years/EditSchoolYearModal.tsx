@@ -72,10 +72,10 @@ export function EditSchoolYearModal({
 
   return (
     <Dialog open={Boolean(schoolYear)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[420px] p-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl font-sans">
+      <DialogContent className="max-w-[420px] p-0 overflow-hidden bg-card border-border rounded-md shadow-2xl font-sans">
         <div className="px-5 pt-5 pb-3 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <Pencil className="size-4.5" />
             </div>
             <div>
@@ -106,7 +106,7 @@ export function EditSchoolYearModal({
               }
               placeholder="2026-2027"
               maxLength={9}
-              className="h-9.5 text-xs font-mono rounded-xl bg-background border-border"
+              className="h-9.5 text-xs font-mono rounded-md bg-background border-border"
               autoFocus
               disabled={updateSchoolYearMutation.isPending}
             />
@@ -117,7 +117,7 @@ export function EditSchoolYearModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="h-8.5 px-3.5 text-xs rounded-xl border-border cursor-pointer"
+              className="h-8.5 px-3.5 text-xs rounded-md border-border cursor-pointer"
               disabled={updateSchoolYearMutation.isPending}
             >
               Cancel
@@ -129,7 +129,7 @@ export function EditSchoolYearModal({
                 editSchoolYearInput === schoolYear ||
                 updateSchoolYearMutation.isPending
               }
-              className="h-8.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer"
+              className="h-8.5 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer"
             >
               {updateSchoolYearMutation.isPending ? (
                 <>

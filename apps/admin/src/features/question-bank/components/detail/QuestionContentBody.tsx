@@ -34,7 +34,7 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Question Image Attachment
           </div>
-          <div className="p-2 rounded-lg border border-border/70 bg-muted/20 flex items-center justify-center max-h-[300px] overflow-hidden">
+          <div className="p-2 rounded-md border border-border/70 bg-muted/20 flex items-center justify-center max-h-[300px] overflow-hidden">
             <img
               src={question.imageUrl}
               alt="Question visual"
@@ -54,7 +54,7 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
             </span>
           </div>
 
-          <div className="rounded-lg border border-border/70 divide-y divide-border/60 overflow-hidden bg-background">
+          <div className="rounded-md border border-border/70 divide-y divide-border/60 overflow-hidden bg-background">
             {question.choices.map((choice: string, idx: number) => {
               const isCorrect =
                 choice.toLowerCase().trim() ===
@@ -123,7 +123,7 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Expected Correct Answer
           </div>
-          <div className="p-3 px-3.5 rounded-lg border border-success/30 bg-success/10 flex items-center justify-between">
+          <div className="p-3 px-3.5 rounded-md border border-success/30 bg-success/10 flex items-center justify-between">
             <div className="flex items-center gap-2 text-foreground text-xs font-semibold">
               <KeyRound size={14} className="text-success" />
               <span>{question.correctAnswer}</span>
@@ -142,7 +142,7 @@ export function QuestionContentBody({ question }: QuestionContentBodyProps) {
             <MessageSquareText size={13} className="text-primary" />
             <span>Feedback & Rationale</span>
           </div>
-          <div className="p-3.5 rounded-lg border border-primary/20 bg-primary/5 text-foreground text-xs leading-relaxed whitespace-pre-wrap">
+          <div className="p-3.5 rounded-md border border-primary/20 bg-primary/5 text-foreground text-xs leading-relaxed whitespace-pre-wrap">
             <FormattedText text={question.feedback} />
           </div>
         </div>

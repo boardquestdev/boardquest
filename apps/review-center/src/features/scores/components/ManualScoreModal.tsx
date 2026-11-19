@@ -89,7 +89,7 @@ export function ManualScoreModal({
       <DialogContent className="sm:max-w-[460px] p-6 font-sans">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary/10 text-primary">
+            <div className="p-2 rounded-md bg-primary/10 text-primary">
               <PenLine className="size-5" />
             </div>
             <div>
@@ -105,7 +105,7 @@ export function ManualScoreModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* Candidate Info Card */}
-          <div className="p-3.5 rounded-xl border border-border bg-muted/40 flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-md border border-border bg-muted/40 flex items-center justify-between gap-3">
             <div className="space-y-0.5">
               <p className="text-xs font-black text-foreground">{student.name}</p>
               <p className="text-[11px] text-muted-foreground">{student.email}</p>
@@ -146,7 +146,7 @@ export function ManualScoreModal({
 
           {/* Live Score Preview */}
           {isValidNumber && (
-            <div className="p-3 rounded-xl border border-border bg-card flex items-center justify-between">
+            <div className="p-3 rounded-md border border-border bg-card flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">
                   Percentage & Result

@@ -98,7 +98,7 @@ export function CategoryCard({
   return (
     <div
       onClick={handleCardClick}
-      className="bg-card border border-border hover:border-primary/40 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-colors duration-200 flex flex-col justify-between group font-sans cursor-pointer gap-4 text-left"
+      className="bg-card border border-border hover:border-primary/40 rounded-md p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-colors duration-200 flex flex-col justify-between group font-sans cursor-pointer gap-4 text-left"
     >
       {/* Top Header Section (Circular Avatar + Title) */}
       <div className="flex items-center gap-3 min-w-0">
@@ -110,7 +110,7 @@ export function CategoryCard({
         </div>
         <div className="min-w-0 flex-1">
           <h3
-            className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors"
+            className="text-xs font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors"
             title={category.name}
           >
             {category.name}

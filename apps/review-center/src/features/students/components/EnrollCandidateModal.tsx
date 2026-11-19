@@ -174,11 +174,11 @@ export default function EnrollCandidateModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[480px] p-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl font-sans">
+      <DialogContent className="max-w-[480px] p-0 overflow-hidden bg-card border-border rounded-md shadow-2xl font-sans">
         {/* Header */}
         <div className="px-5 pt-5 pb-3 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <UserPlus className="size-4.5" />
             </div>
             <div>
@@ -207,7 +207,7 @@ export default function EnrollCandidateModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Maria Clara Santos"
-              className="h-9 text-xs rounded-xl bg-background border-border"
+              className="h-9 text-xs rounded-md bg-background border-border"
               disabled={isPending}
             />
           </div>
@@ -225,7 +225,7 @@ export default function EnrollCandidateModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@school.edu.ph"
-                className="h-9 text-xs rounded-xl bg-background border-border"
+                className="h-9 text-xs rounded-md bg-background border-border"
                 disabled={isPending}
               />
             </div>
@@ -238,7 +238,7 @@ export default function EnrollCandidateModal({
                 value={schoolId}
                 onChange={(e) => setSchoolId(e.target.value)}
                 placeholder="e.g. 2023-01984"
-                className="h-9 text-xs rounded-xl bg-background border-border"
+                className="h-9 text-xs rounded-md bg-background border-border"
                 disabled={isPending}
               />
             </div>
@@ -263,7 +263,7 @@ export default function EnrollCandidateModal({
               }}
               disabled={isPending}
             >
-              <SelectTrigger className="h-9 text-xs rounded-xl bg-background border-border">
+              <SelectTrigger className="h-9 text-xs rounded-md bg-background border-border">
                 <SelectValue placeholder="Select School Year" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border">
@@ -285,7 +285,7 @@ export default function EnrollCandidateModal({
                 onBlur={() => setCustomSchoolYear(normalizeSchoolYear(customSchoolYear))}
                 placeholder="2026-2027"
                 maxLength={9}
-                className="h-8.5 text-xs font-mono rounded-xl bg-background border-border mt-1.5"
+                className="h-8.5 text-xs font-mono rounded-md bg-background border-border mt-1.5"
                 disabled={isPending}
               />
             )}
@@ -298,7 +298,7 @@ export default function EnrollCandidateModal({
               <span>Status</span>
             </label>
             <Select value={status} onValueChange={setStatus} disabled={isPending}>
-              <SelectTrigger className="h-9 text-xs rounded-xl bg-background border-border">
+              <SelectTrigger className="h-9 text-xs rounded-md bg-background border-border">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border">
@@ -318,7 +318,7 @@ export default function EnrollCandidateModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="h-8.5 px-3.5 text-xs rounded-xl border-border"
+              className="h-8.5 px-3.5 text-xs rounded-md border-border"
               disabled={isPending}
             >
               Cancel
@@ -326,7 +326,7 @@ export default function EnrollCandidateModal({
             <Button
               type="submit"
               disabled={isPending}
-              className="h-8.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
+              className="h-8.5 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
             >
               {isPending ? (
                 <>

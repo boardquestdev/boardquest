@@ -9,10 +9,10 @@ export function SubjectTopicsError({ onRetry }: SubjectTopicsErrorProps) {
       <div className="size-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mb-3">
         <AlertCircle className="size-6" aria-hidden="true" />
       </div>
-      <h3 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
+      <h3 className="text-xs font-semibold text-foreground tracking-tight">
         Failed to load topics
       </h3>
-      <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mt-1 mb-4">
+      <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-4">
         An error occurred while fetching the topics catalog. Please try again.
       </p>
       {onRetry && (

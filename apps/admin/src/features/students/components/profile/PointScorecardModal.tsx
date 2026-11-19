@@ -216,7 +216,7 @@ export function PointScorecardModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-[95vw] sm:max-w-3xl md:max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-0 gap-0 rounded-2xl border border-border bg-card shadow-xl">
+      <DialogContent className="w-[95vw] max-w-[95vw] sm:max-w-3xl md:max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-0 gap-0 rounded-md border border-border bg-card shadow-xl">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-muted/40 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-12">
           <div className="space-y-0.5">
@@ -238,7 +238,7 @@ export function PointScorecardModal({
 
           <Button
             onClick={handlePrint}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs h-8 px-3.5 flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer w-fit self-start sm:self-auto"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-md text-xs h-8 px-3.5 flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer w-fit self-start sm:self-auto"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Official Scorecard</span>
@@ -249,25 +249,25 @@ export function PointScorecardModal({
         <div ref={scorecardRef} className="p-4 sm:p-5 space-y-4">
           {/* Summary Metric Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-            <div className="p-3 rounded-xl bg-muted/30 border border-border text-center space-y-0.5">
+            <div className="p-3 rounded-md bg-muted/30 border border-border text-center space-y-0.5">
               <span className="text-[9.5px] font-bold text-muted-foreground uppercase">Total Points</span>
               <p className="text-lg sm:text-xl font-black text-primary font-mono truncate">
                 {totalPoints.toLocaleString()} <span className="text-xs font-normal">Pts</span>
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-muted/30 border border-border text-center space-y-0.5">
+            <div className="p-3 rounded-md bg-muted/30 border border-border text-center space-y-0.5">
               <span className="text-[9.5px] font-bold text-muted-foreground uppercase">Average Proficiency</span>
               <p className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono truncate">
                 {avgAccuracy}%
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-muted/30 border border-border text-center space-y-0.5">
+            <div className="p-3 rounded-md bg-muted/30 border border-border text-center space-y-0.5">
               <span className="text-[9.5px] font-bold text-muted-foreground uppercase">Mastered Subjects</span>
               <p className="text-lg sm:text-xl font-black text-foreground font-mono truncate">
                 {completedCount} / {subjects.length}
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-muted/30 border border-border text-center space-y-0.5">
+            <div className="p-3 rounded-md bg-muted/30 border border-border text-center space-y-0.5">
               <span className="text-[9.5px] font-bold text-muted-foreground uppercase">Exam Questions</span>
               <p className="text-lg sm:text-xl font-black text-indigo-600 dark:text-indigo-400 font-mono truncate">
                 {totalQuestions.toLocaleString()} Qs
@@ -276,7 +276,7 @@ export function PointScorecardModal({
           </div>
 
           {/* Subjects Table */}
-          <div className="rounded-xl border border-border overflow-hidden">
+          <div className="rounded-md border border-border overflow-hidden">
             <Table className="w-full text-xs text-left">
             <TableHeader className="bg-muted/50 text-[10.5px] font-bold text-muted-foreground uppercase border-b border-border">
               <TableRow className="hover:bg-transparent border-border">

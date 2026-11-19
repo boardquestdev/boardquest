@@ -16,7 +16,7 @@ export function AiStrengthsSection({
   academicStrengthRationale,
 }: AiStrengthsSectionProps) {
   return (
-    <div className="border border-emerald-500/25 bg-emerald-500/[0.04] rounded-xl p-3.5 space-y-2.5 transition-all">
+    <div className="border border-emerald-500/25 bg-emerald-500/[0.04] rounded-md p-3.5 space-y-2.5 transition-all">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
           <span className="p-1 rounded-md bg-emerald-500/15">
@@ -36,7 +36,7 @@ export function AiStrengthsSection({
 
       {/* Primary Academic Strength or Dynamic Baseline Card */}
       {hasAcademicStrength && primaryStrength ? (
-        <div className="bg-card/80 border border-emerald-500/20 rounded-lg p-2.5 space-y-1.5">
+        <div className="bg-card/80 border border-emerald-500/20 rounded-md p-2.5 space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <CheckCircle2
@@ -72,7 +72,7 @@ export function AiStrengthsSection({
           </div>
         </div>
       ) : (
-        <div className="bg-card/80 border border-emerald-500/20 rounded-lg p-2.5 space-y-1.5">
+        <div className="bg-card/80 border border-emerald-500/20 rounded-md p-2.5 space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Sparkles
@@ -106,7 +106,7 @@ export function AiStrengthsSection({
       )}
 
       {/* Secondary Habit Strength / Consistency */}
-      <div className="flex items-center justify-between text-[11px] bg-card/50 border border-border/60 rounded-lg px-2.5 py-2">
+      <div className="flex items-center justify-between text-[11px] bg-card/50 border border-border/60 rounded-md px-2.5 py-2">
         <div className="flex items-center gap-2">
           <Flame size={13} className="text-amber-500 shrink-0" />
           <span className="font-semibold text-foreground">

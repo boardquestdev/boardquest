@@ -63,7 +63,7 @@ export const OnboardingSidebar: React.FC<OnboardingSidebarProps> = ({
         {/* ReUI Sidebar Header: Brand Emblem */}
         <SidebarHeader className="p-0">
           <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+            <div className="size-8 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
               <GraduationCap className="size-4 stroke-[2.2]" />
             </div>
             <span className="text-base font-semibold tracking-tight text-foreground">

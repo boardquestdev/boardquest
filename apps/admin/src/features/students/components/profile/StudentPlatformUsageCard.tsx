@@ -6,10 +6,10 @@ export function StudentPlatformUsageCard() {
   const mobilePercent = 22;
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
       {/* Card Header */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+        <div className="size-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
           <Laptop size={14} />
         </div>
         <h3 className="text-sm font-bold text-foreground">Device Usage</h3>

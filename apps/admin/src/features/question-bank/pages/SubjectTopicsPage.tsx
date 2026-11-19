@@ -1,8 +1,19 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +50,7 @@ import {
   Trash2,
   X,
   SlidersHorizontal,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   Table,
@@ -112,11 +124,11 @@ function CreateTopicDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="bg-card rounded-3xl p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
         <form onSubmit={handleSubmit}>
           <AlertDialogHeader className="text-left space-y-2">
             <div className="flex flex-row items-center gap-3">
-              <div className="p-2.5 bg-primary/10 text-primary rounded-2xl border border-primary/15 shrink-0">
+              <div className="p-2.5 bg-primary/10 text-primary rounded-md border border-primary/15 shrink-0">
                 <Plus size={20} className="stroke-[2.5]" />
               </div>
               <AlertDialogTitle className="text-base font-bold text-foreground">
@@ -142,7 +154,7 @@ function CreateTopicDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={isPending}
-                className="h-10 bg-muted/40 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -152,14 +164,14 @@ function CreateTopicDialog({
               type="button"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
-              className="rounded-xl bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer"
+              className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer"
             >
               Cancel
             </AlertDialogCancel>
             <Button
               type="submit"
               disabled={!name.trim() || isPending}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 shadow-2xs cursor-pointer flex items-center gap-1.5"
+              className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 shadow-2xs cursor-pointer flex items-center gap-1.5"
             >
               {isPending ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -210,11 +222,11 @@ function EditTopicDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="bg-card rounded-3xl p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-6 border border-border shadow-xl max-w-md text-foreground font-sans">
         <form onSubmit={handleSubmit}>
           <AlertDialogHeader className="text-left space-y-2">
             <div className="flex flex-row items-center gap-3">
-              <div className="p-2.5 bg-primary/10 text-primary rounded-2xl border border-primary/15 shrink-0">
+              <div className="p-2.5 bg-primary/10 text-primary rounded-md border border-primary/15 shrink-0">
                 <Pencil size={20} className="stroke-[2.5]" />
               </div>
               <AlertDialogTitle className="text-base font-bold text-foreground">
@@ -239,7 +251,7 @@ function EditTopicDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={isPending}
-                className="h-10 bg-muted/40 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -249,14 +261,14 @@ function EditTopicDialog({
               type="button"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
-              className="rounded-xl bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer"
+              className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer"
             >
               Cancel
             </AlertDialogCancel>
             <Button
               type="submit"
               disabled={!name.trim() || isPending || name.trim() === topic?.name}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 shadow-2xs cursor-pointer flex items-center gap-1.5"
+              className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 shadow-2xs cursor-pointer flex items-center gap-1.5"
             >
               {isPending ? (
                 <>
@@ -569,7 +581,7 @@ export default function SubjectTopicsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6 w-full max-w-5xl mx-auto min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
       {/* Top Header & Standard Navigation Bar */}
       <SubjectHeader
         category={category}
@@ -600,73 +612,165 @@ export default function SubjectTopicsPage() {
       {/* Main Content Area */}
       {isCategoryLoading ? (
         <div className="space-y-3">
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-md" />
+          <Skeleton className="h-40 w-full rounded-md" />
         </div>
       ) : (
         <div className="space-y-4">
           {/* Topics KPI Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 bg-card border border-border/80 rounded-xl flex items-center justify-between shadow-2xs hover:border-emerald-500/40 transition-colors text-left">
-              <div className="space-y-1 min-w-0">
-                <span className="text-xs font-semibold text-muted-foreground block truncate">
-                  Total Topics
-                </span>
-                <p className="text-2xl font-extrabold text-foreground tracking-tight">
-                  {totalTopicsCount}
-                </p>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block pt-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 font-sans">
+            {/* Total Topics */}
+            <Card
+              size="sm"
+              className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4"
+            >
+              <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+                    <Bookmark className="size-3.5 stroke-[2]" aria-hidden="true" />
+                  </div>
+                  <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                    Total Topics
+                  </CardDescription>
+                </div>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                      aria-label="Options for Total Topics"
+                    >
+                      <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem className="gap-2 text-xs cursor-pointer">
+                      <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>Curriculum catalog</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardHeader>
+
+              <CardContent className="p-0 space-y-1">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+                  {totalTopicsCount >= 0 && totalTopicsCount < 10
+                    ? `0${totalTopicsCount}`
+                    : totalTopicsCount.toLocaleString()}
+                </div>
+                <p className="text-xs text-muted-foreground truncate leading-tight">
                   Curriculum catalog
-                </span>
-              </div>
-              <div className="p-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-xl shrink-0">
-                <Bookmark size={20} />
-              </div>
-            </div>
-
-            <div className="p-4 bg-card border border-border/80 rounded-xl flex items-center justify-between shadow-2xs hover:border-primary/40 transition-colors text-left">
-              <div className="space-y-1 min-w-0">
-                <span className="text-xs font-semibold text-muted-foreground block truncate">
-                  Questions Mapped
-                </span>
-                <p className="text-2xl font-extrabold text-foreground tracking-tight">
-                  {totalQuestionsMapped}
                 </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => navigate("/question-bank")}
-                  className="h-auto p-0 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer pt-0.5"
-                >
-                  Question Bank <ExternalLink size={10} />
-                </Button>
-              </div>
-              <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-xl shrink-0">
-                <HelpCircle size={20} />
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
-            <div className="p-4 bg-card border border-border/80 rounded-xl flex items-center justify-between shadow-2xs hover:border-blue-500/40 transition-colors text-left">
-              <div className="space-y-1 min-w-0">
-                <span className="text-xs font-semibold text-muted-foreground block truncate">
-                  Catalog Coverage
-                </span>
-                <p className="text-2xl font-extrabold text-foreground tracking-tight">
+            {/* Questions Mapped */}
+            <Card
+              size="sm"
+              onClick={() => navigate("/question-bank")}
+              className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4"
+            >
+              <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+                    <HelpCircle className="size-3.5 stroke-[2]" aria-hidden="true" />
+                  </div>
+                  <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                    Questions Mapped
+                  </CardDescription>
+                </div>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                      aria-label="Options for Questions Mapped"
+                    >
+                      <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem
+                      onClick={() => navigate("/question-bank")}
+                      className="gap-2 text-xs cursor-pointer"
+                    >
+                      <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>Question Bank</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardHeader>
+
+              <CardContent className="p-0 space-y-1">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+                  {totalQuestionsMapped >= 0 && totalQuestionsMapped < 10
+                    ? `0${totalQuestionsMapped}`
+                    : totalQuestionsMapped.toLocaleString()}
+                </div>
+                <p className="text-xs text-muted-foreground truncate leading-tight">
+                  In question repository
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Catalog Coverage */}
+            <Card
+              size="sm"
+              className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4"
+            >
+              <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+                    <CheckCircle2 className="size-3.5 stroke-[2]" aria-hidden="true" />
+                  </div>
+                  <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                    Catalog Coverage
+                  </CardDescription>
+                </div>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                      aria-label="Options for Catalog Coverage"
+                    >
+                      <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem className="gap-2 text-xs cursor-pointer">
+                      <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>{topicsWithQuestionsCount} of {totalTopicsCount} topics tagged</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardHeader>
+
+              <CardContent className="p-0 space-y-1">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
                   {coveragePercent}%
-                </p>
-                <span className="text-[11px] text-muted-foreground block pt-0.5">
+                </div>
+                <p className="text-xs text-muted-foreground truncate leading-tight">
                   {topicsWithQuestionsCount} of {totalTopicsCount} topics tagged
-                </span>
-              </div>
-              <div className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-xl shrink-0">
-                <CheckCircle2 size={20} />
-              </div>
-            </div>
+                </p>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Topics Datagrid Frame: Dynamic Toolbar + Table / Grid + Integrated Pagination */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
             <SubjectTopicsSearchFiltersBar
               searchTerm={searchQuery}
               onSearchChange={handleSearchChange}
@@ -724,7 +828,7 @@ export default function SubjectTopicsPage() {
                 {isTopicsLoading ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {Array.from({ length: 6 }).map((_, idx) => (
-                      <Skeleton key={idx} className="h-28 w-full rounded-xl" />
+                      <Skeleton key={idx} className="h-28 w-full rounded-md" />
                     ))}
                   </div>
                 ) : processedTopics.length === 0 ? (
@@ -742,12 +846,12 @@ export default function SubjectTopicsPage() {
                         return (
                           <Card
                             key={topic.id}
-                            className="p-3.5 bg-card border border-border/80 hover:border-emerald-500/40 rounded-xl shadow-2xs hover:shadow-xs transition-colors flex flex-col justify-between gap-3 group text-left"
+                            className="p-3.5 bg-card border border-border/80 hover:border-emerald-500/40 rounded-md shadow-2xs hover:shadow-xs transition-colors flex flex-col justify-between gap-3 group text-left"
                           >
                             <div className="space-y-2">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                                  <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                                  <div className="size-7 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
                                     <Bookmark size={14} className="stroke-[2.2]" />
                                   </div>
                                   <h3

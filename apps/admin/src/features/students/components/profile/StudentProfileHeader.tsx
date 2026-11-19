@@ -123,7 +123,7 @@ export function StudentProfileHeader({
             variant="outline"
             size="icon"
             onClick={onOpenScorecard}
-            className="size-9 rounded-xl border-border text-muted-foreground hover:text-foreground hover:bg-muted shadow-2xs cursor-pointer"
+            className="size-9 rounded-md border-border text-muted-foreground hover:text-foreground hover:bg-muted shadow-2xs cursor-pointer"
             title="Official Candidate Performance Scorecard"
           >
             <Info size={16} />
@@ -134,7 +134,7 @@ export function StudentProfileHeader({
             variant="outline"
             size="sm"
             onClick={onOpenFormula}
-            className="h-9 px-3 text-xs font-bold rounded-xl border-border text-foreground hover:bg-muted shadow-2xs cursor-pointer flex items-center gap-1.5"
+            className="h-9 px-3 text-xs font-bold rounded-md border-border text-foreground hover:bg-muted shadow-2xs cursor-pointer flex items-center gap-1.5"
           >
             <Settings size={14} className="text-muted-foreground" />
             <span>Point Formula</span>
@@ -146,7 +146,7 @@ export function StudentProfileHeader({
               variant="outline"
               size="sm"
               onClick={onReachOut}
-              className="h-9 px-3 text-xs font-bold rounded-xl border-primary/30 text-primary hover:bg-primary/10 shadow-2xs cursor-pointer flex items-center gap-1.5"
+              className="h-9 px-3 text-xs font-bold rounded-md border-primary/30 text-primary hover:bg-primary/10 shadow-2xs cursor-pointer flex items-center gap-1.5"
               title={`Reach out to ${student.name} via email`}
             >
               <Mail size={14} />
@@ -157,7 +157,7 @@ export function StudentProfileHeader({
           {/* Primary Action Button or Active Guidance Status */}
           {activeGuidance ? (
             <div
-              className="h-9 px-3 text-xs font-bold rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center gap-1.5"
+              className="h-9 px-3 text-xs font-bold rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center gap-1.5"
               title={`Guidance active with advisor ${activeGuidance.advisor?.name || "Advisor"}`}
             >
               <UserCheck size={14} />
@@ -168,7 +168,7 @@ export function StudentProfileHeader({
               <Button
                 size="sm"
                 onClick={onAssignGuidance}
-                className="h-9 px-3.5 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs cursor-pointer flex items-center gap-1.5"
+                className="h-9 px-3.5 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs cursor-pointer flex items-center gap-1.5"
               >
                 <Zap size={14} className="fill-current text-primary-foreground" />
                 <span>Assign Guidance</span>

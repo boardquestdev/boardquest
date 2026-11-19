@@ -97,11 +97,11 @@ export function MonthCalendarGrid({
   };
 
   return (
-    <div className="xl:col-span-2 flex flex-col bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs font-sans">
+    <div className="xl:col-span-2 flex flex-col bg-card border border-border rounded-md p-4 sm:p-5 shadow-xs font-sans">
       {/* Month Navigation & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-3 border-b border-border/80">
         <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+          <div className="size-8 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <CalendarIcon className="size-4" />
           </div>
           <div>
@@ -145,11 +145,11 @@ export function MonthCalendarGrid({
             variant="outline"
             size="sm"
             onClick={handleToday}
-            className="h-8 px-2.5 text-xs font-semibold rounded-lg border-border cursor-pointer hover:bg-muted"
+            className="h-8 px-2.5 text-xs font-semibold rounded-md border-border cursor-pointer hover:bg-muted"
           >
             Today
           </Button>
-          <div className="flex items-center border border-border rounded-lg overflow-hidden bg-background">
+          <div className="flex items-center border border-border rounded-md overflow-hidden bg-background">
             <Button
               type="button"
               variant="ghost"
@@ -193,7 +193,7 @@ export function MonthCalendarGrid({
         {Array.from({ length: firstDayOfWeek }).map((_, i) => (
           <div
             key={`empty-${i}`}
-            className="rounded-xl bg-muted/10 border border-transparent min-h-[60px] sm:min-h-[72px]"
+            className="rounded-md bg-muted/10 border border-transparent min-h-[60px] sm:min-h-[72px]"
           />
         ))}
 
@@ -208,7 +208,7 @@ export function MonthCalendarGrid({
             <div
               key={`day-${day}`}
               className={`
-                flex flex-col p-1.5 rounded-xl border transition-all duration-150 relative min-h-[60px] sm:min-h-[72px] overflow-hidden
+                flex flex-col p-1.5 rounded-md border transition-all duration-150 relative min-h-[60px] sm:min-h-[72px] overflow-hidden
                 ${
                   today
                     ? "border-primary bg-primary/5 font-bold shadow-2xs"

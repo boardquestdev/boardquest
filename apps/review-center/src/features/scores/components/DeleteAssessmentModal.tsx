@@ -93,7 +93,7 @@ export function DeleteAssessmentModal({
           </div>
 
           {/* Acknowledgment Checkbox */}
-          <label className="flex items-start gap-2.5 p-2.5 rounded-xl border border-border bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors">
+          <label className="flex items-start gap-2.5 p-2.5 rounded-md border border-border bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors">
             <Checkbox
               checked={isAcknowledged}
               onCheckedChange={(checked) => setIsAcknowledged(Boolean(checked))}

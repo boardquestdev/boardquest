@@ -101,7 +101,7 @@ export function LeaderboardOverviewTab() {
                   </div>
 
                   <div
-                    className={`p-2.5 rounded-xl border ${
+                    className={`p-2.5 rounded-md border ${
                       isRank1
                         ? "bg-amber-500/20 text-amber-500 border-amber-500/40"
                         : isRank2

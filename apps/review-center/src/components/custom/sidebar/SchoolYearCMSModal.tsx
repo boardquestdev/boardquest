@@ -190,11 +190,11 @@ export function SchoolYearCMSModal() {
     <>
       {/* ── Main School Year CMS Modal ── */}
       <Dialog open={isCMSModalOpen} onOpenChange={(open) => !open && closeCMSModal()}>
-        <DialogContent className="max-w-xl p-0 gap-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl font-sans">
+        <DialogContent className="max-w-xl p-0 gap-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-2xl font-sans">
           {/* Header */}
           <DialogHeader className="p-4 sm:p-5 border-b border-border bg-muted/40">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                 <Calendar className="size-5" />
               </div>
               <div>
@@ -210,7 +210,7 @@ export function SchoolYearCMSModal() {
 
           <div className="p-4 sm:p-5 space-y-5 max-h-[70vh] overflow-y-auto">
             {/* ── Create New School Year Section ── */}
-            <div className="p-3.5 rounded-xl border border-border/80 bg-muted/30 space-y-2.5">
+            <div className="p-3.5 rounded-md border border-border/80 bg-muted/30 space-y-2.5">
               <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                 <Plus className="size-3.5 text-primary" />
                 Add New School Year Cohort
@@ -258,7 +258,7 @@ export function SchoolYearCMSModal() {
                 </span>
               </div>
 
-              <div className="divide-y divide-border/60 border border-border/80 rounded-xl overflow-hidden bg-background">
+              <div className="divide-y divide-border/60 border border-border/80 rounded-md overflow-hidden bg-background">
                 {schoolYears.map((sy) => {
                   const isActive = sy === activeSchoolYear;
                   const isCurrent = sy === currentSchoolYear;
@@ -275,7 +275,7 @@ export function SchoolYearCMSModal() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`size-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                          className={`size-7 rounded-md flex items-center justify-center shrink-0 border ${
                             isActive
                               ? "bg-primary text-primary-foreground border-primary"
                               : "bg-muted text-muted-foreground border-border"
@@ -369,7 +369,7 @@ export function SchoolYearCMSModal() {
         open={Boolean(editingYear)}
         onOpenChange={(open) => !open && setEditingYear(null)}
       >
-        <DialogContent className="max-w-md p-5 rounded-2xl border border-border bg-card">
+        <DialogContent className="max-w-md p-5 rounded-md border border-border bg-card">
           <DialogHeader>
             <DialogTitle className="text-sm font-bold flex items-center gap-2">
               <Pencil className="size-4 text-primary" />
@@ -426,7 +426,7 @@ export function SchoolYearCMSModal() {
         open={Boolean(deletingYear)}
         onOpenChange={(open) => !open && setDeletingYear(null)}
       >
-        <DialogContent className="max-w-md p-5 rounded-2xl border border-border bg-card">
+        <DialogContent className="max-w-md p-5 rounded-md border border-border bg-card">
           <DialogHeader>
             <DialogTitle className="text-sm font-bold text-destructive flex items-center gap-2">
               <AlertTriangle className="size-4" />

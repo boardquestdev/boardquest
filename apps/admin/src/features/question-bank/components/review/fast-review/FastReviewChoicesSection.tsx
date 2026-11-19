@@ -30,7 +30,7 @@ export default function FastReviewChoicesSection({
             return (
               <div
                 key={idx}
-                className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
+                className={`p-3 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
                   isCorrect
                     ? "bg-emerald-500/10 border-emerald-500/40 text-foreground shadow-2xs"
                     : "bg-muted/30 border-border/70 text-foreground/90 hover:bg-muted/50"
@@ -38,7 +38,7 @@ export default function FastReviewChoicesSection({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                       isCorrect
                         ? "bg-emerald-600 text-white"
                         : "bg-card border border-border text-muted-foreground"
@@ -63,7 +63,7 @@ export default function FastReviewChoicesSection({
                     <img
                       src={choiceImg}
                       alt={`Choice ${letter}`}
-                      className="h-9 w-9 object-cover rounded-lg border border-border shrink-0"
+                      className="h-9 w-9 object-cover rounded-md border border-border shrink-0"
                     />
                   )}
 
@@ -87,7 +87,7 @@ export default function FastReviewChoicesSection({
       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Expected Correct Answer
       </span>
-      <div className="p-3.5 px-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+      <div className="p-3.5 px-4 rounded-md bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
         <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
           <Check size={14} className="text-emerald-600" />
           <span>{correctAnswer || "Not specified"}</span>

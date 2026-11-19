@@ -95,7 +95,7 @@ export function SystemSettingsSidebar({
           variant="ghost"
           type="button"
           onClick={onBack}
-          className="w-full flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer text-left h-auto"
+          className="w-full flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer text-left h-auto"
           title="Back to main menu"
         >
           <ChevronLeft size={14} className="shrink-0" />
@@ -133,7 +133,7 @@ export function SystemSettingsSidebar({
               variant="ghost"
               type="button"
               onClick={() => scrollToSection(sec.id)}
-              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer h-auto whitespace-normal font-normal ${
+              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left transition-all cursor-pointer h-auto whitespace-normal font-normal ${
                 isActive
                   ? "bg-primary/10 text-primary font-bold border border-primary/20 hover:bg-primary/15 hover:text-primary"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -160,12 +160,12 @@ export function SystemSettingsSidebar({
       </div>
 
       {/* Live Branding Pill Card in Sidebar */}
-      <div className="mt-2 p-2.5 rounded-xl bg-muted/40 border border-border/70 flex flex-col gap-2">
+      <div className="mt-2 p-2.5 rounded-md bg-muted/40 border border-border/70 flex flex-col gap-2">
         <span className="text-[9.5px] font-bold text-muted-foreground uppercase tracking-wider">
           Active Branding
         </span>
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-lg bg-card border border-border/80 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+          <div className="size-7 rounded-md bg-card border border-border/80 flex items-center justify-center p-1 shrink-0 overflow-hidden">
             <img
               src={settings.logoUrl}
               alt="Brand"

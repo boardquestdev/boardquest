@@ -29,7 +29,7 @@ export function NotificationsList({
   const dateGroupKeys = Object.keys(groupedNotifications);
 
   return (
-    <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden p-0 font-sans">
+    <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden p-0 font-sans">
       {isLoading ? (
         <div className="p-10 text-center text-xs text-muted-foreground italic font-medium">
           Loading notification records...

@@ -20,13 +20,13 @@ export function BulkCsvDropzone({
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
+      className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-md p-8 text-center transition-all ${
         dragActive
           ? "border-primary bg-primary/10 scale-[0.99]"
           : "border-border/80 bg-muted/30 hover:border-primary/40 hover:bg-primary/5"
       }`}
     >
-      <div className="p-3 bg-card rounded-xl border border-border/80 shadow-2xs text-primary mb-2">
+      <div className="p-3 bg-card rounded-md border border-border/80 shadow-2xs text-primary mb-2">
         <Upload size={22} />
       </div>
       <h3 className="text-sm font-bold text-foreground">Upload Student CSV File</h3>

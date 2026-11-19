@@ -57,10 +57,10 @@ export function SecurityPasswordTab({
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in duration-200">
       {/* LEFT COLUMN (Col span 8): Password Form */}
       <div className="xl:col-span-8 flex flex-col gap-4">
-        <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
+        <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden flex flex-col">
           <CardHeader className="border-b border-border pb-4 pt-5 px-5 sm:px-6 bg-card">
             <div className="flex items-center gap-2">
-              <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <div className="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <Lock size={15} />
               </div>
               <div>
@@ -81,7 +81,7 @@ export function SecurityPasswordTab({
                 <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <KeyRound size={12} className="text-primary" /> Current Password
                 </Label>
-                <InputGroup className="h-10 rounded-xl bg-background border-border">
+                <InputGroup className="h-10 rounded-md bg-background border-border">
                   <InputGroupInput
                     type={showCurrentPassword ? "text" : "password"}
                     value={currentPassword}
@@ -116,7 +116,7 @@ export function SecurityPasswordTab({
                     </span>
                   )}
                 </div>
-                <InputGroup className="h-10 rounded-xl bg-background border-border">
+                <InputGroup className="h-10 rounded-md bg-background border-border">
                   <InputGroupInput
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
@@ -155,7 +155,7 @@ export function SecurityPasswordTab({
                 <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 size={12} className="text-primary" /> Confirm New Password <span className="text-primary">*</span>
                 </Label>
-                <InputGroup className={`h-10 rounded-xl bg-background border ${
+                <InputGroup className={`h-10 rounded-md bg-background border ${
                   confirmPassword && confirmPassword !== newPassword
                     ? "border-rose-500"
                     : "border-border"
@@ -196,7 +196,7 @@ export function SecurityPasswordTab({
                 <Button
                   type="submit"
                   disabled={isSaving || (!!confirmPassword && confirmPassword !== newPassword)}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 rounded-md text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Key size={14} />
                   {isSaving ? "Updating Password..." : "Update Security Password"}
@@ -209,9 +209,9 @@ export function SecurityPasswordTab({
 
       {/* RIGHT COLUMN (Col span 4): Password Policy Guidelines */}
       <div className="xl:col-span-4 flex flex-col gap-4">
-        <Card className="bg-card border border-border rounded-2xl p-5 shadow-2xs flex flex-col gap-3">
+        <Card className="bg-card border border-border rounded-md p-5 shadow-2xs flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <div className="size-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Shield size={15} />
             </div>
             <div>
@@ -239,7 +239,7 @@ export function SecurityPasswordTab({
             </div>
           </div>
 
-          <div className="p-3 bg-muted/40 rounded-xl border border-border text-[11px] text-muted-foreground leading-relaxed mt-1">
+          <div className="p-3 bg-muted/40 rounded-md border border-border text-[11px] text-muted-foreground leading-relaxed mt-1">
             Password changes take effect immediately across all active internal review centers and API endpoints.
           </div>
         </Card>

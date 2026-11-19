@@ -147,10 +147,10 @@ export default function SetReviewScheduleModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-xl p-8 bg-card border border-border shadow-2xl rounded-3xl overflow-hidden font-sans">
+      <DialogContent className="max-w-xl p-8 bg-card border border-border shadow-2xl rounded-md overflow-hidden font-sans">
         {/* Header styling */}
         <div className="flex items-center gap-3.5 bg-primary -mx-8 -mt-8 p-6 px-8 border-b border-primary/20">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-primary-foreground border border-white/20 shadow-inner">
+          <div className="w-12 h-12 rounded-md bg-white/10 backdrop-blur-md flex items-center justify-center text-primary-foreground border border-white/20 shadow-inner">
             <CalendarIcon size={24} />
           </div>
           <div>
@@ -176,7 +176,7 @@ export default function SetReviewScheduleModal({
               placeholder="e.g. 2026 Comprehensive MTLE Final Review Mode"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
+              className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
               required
             />
           </div>
@@ -188,7 +188,7 @@ export default function SetReviewScheduleModal({
               Category / Mode
             </Label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-10 w-full bg-muted/40 border border-border rounded-xl text-xs font-semibold text-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary">
+              <SelectTrigger className="h-10 w-full bg-muted/40 border border-border rounded-md text-xs font-semibold text-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -212,7 +212,7 @@ export default function SetReviewScheduleModal({
           </div>
 
           {/* BEAUTIFIED START DATE & END DATE SECTION */}
-          <div className="p-4 bg-muted/40 border border-border rounded-2xl space-y-3">
+          <div className="p-4 bg-muted/40 border border-border rounded-md space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                 <Clock size={14} className="text-primary" />
@@ -228,7 +228,7 @@ export default function SetReviewScheduleModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Start Date */}
-              <div className="space-y-1.5 min-w-0 bg-card p-3 rounded-xl border border-border shadow-2xs">
+              <div className="space-y-1.5 min-w-0 bg-card p-3 rounded-md border border-border shadow-2xs">
                 <Label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
                   <CalendarIcon size={13} className="text-primary" />
                   Start Date *
@@ -238,13 +238,13 @@ export default function SetReviewScheduleModal({
                   min={isEditing ? undefined : new Date().toISOString().split("T")[0]}
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="h-9 bg-muted/40 border border-border rounded-lg text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary"
+                  className="h-9 bg-muted/40 border border-border rounded-md text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary"
                   required
                 />
               </div>
 
               {/* End Date */}
-              <div className="space-y-1.5 min-w-0 bg-card p-3 rounded-xl border border-border shadow-2xs">
+              <div className="space-y-1.5 min-w-0 bg-card p-3 rounded-md border border-border shadow-2xs">
                 <Label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
                   <CalendarIcon size={13} className="text-primary" />
                   End Date *
@@ -254,7 +254,7 @@ export default function SetReviewScheduleModal({
                   min={startDate || new Date().toISOString().split("T")[0]}
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="h-9 bg-muted/40 border border-border rounded-lg text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary"
+                  className="h-9 bg-muted/40 border border-border rounded-md text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary"
                   required
                 />
               </div>
@@ -280,7 +280,7 @@ export default function SetReviewScheduleModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full p-3 bg-muted/40 border border-border rounded-xl text-xs font-medium text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition-all"
+              className="w-full p-3 bg-muted/40 border border-border rounded-md text-xs font-medium text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition-all"
             />
           </div>
 
@@ -290,14 +290,14 @@ export default function SetReviewScheduleModal({
               type="button"
               variant="ghost"
               onClick={onClose}
-              className="h-10 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl px-4 cursor-pointer"
+              className="h-10 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-4 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-5 cursor-pointer shadow-md flex items-center gap-2 transition-all"
+              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-5 cursor-pointer shadow-md flex items-center gap-2 transition-all"
             >
               {isSubmitting && <Spinner size="sm" variant="current" />}
               {isEditing ? "Save Date Changes" : "Set Final Review Period"}

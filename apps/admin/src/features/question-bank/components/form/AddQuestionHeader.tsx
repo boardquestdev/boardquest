@@ -24,7 +24,7 @@ export function AddQuestionHeader({
           variant="ghost"
           size="sm"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors group cursor-pointer h-7 px-2 rounded-lg hover:bg-muted"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors group cursor-pointer h-7 px-2 rounded-md hover:bg-muted"
         >
           <ArrowLeft
             size={13}
@@ -37,7 +37,7 @@ export function AddQuestionHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
-            <div className="p-1.5 bg-primary/10 text-primary rounded-lg border border-primary/20 shrink-0">
+            <div className="p-1.5 bg-primary/10 text-primary rounded-md border border-primary/20 shrink-0">
               {activeTab === "individual" ? (
                 <PlusCircle size={16} className="stroke-[2.5]" />
               ) : (

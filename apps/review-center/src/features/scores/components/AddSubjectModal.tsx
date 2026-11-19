@@ -128,7 +128,7 @@ export function AddSubjectModal({
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-primary/10 rounded-xl text-primary">
+            <div className="p-2 bg-primary/10 rounded-md text-primary">
               <Layers className="size-5" />
             </div>
             <div>
@@ -196,7 +196,7 @@ export function AddSubjectModal({
             </div>
           </div>
 
-          <p className="text-[11px] text-muted-foreground bg-muted/40 p-2.5 rounded-lg border border-border/60">
+          <p className="text-[11px] text-muted-foreground bg-muted/40 p-2.5 rounded-md border border-border/60">
             💡 Standard MTLE board subjects have fixed weights totaling 100%. Set <strong>0%</strong> for institutional or refresher drill subjects.
           </p>
 

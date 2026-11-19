@@ -137,7 +137,7 @@ export default function AddEditReviewCenterModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="bg-card rounded-3xl p-6 border border-border shadow-2xl sm:max-w-xl w-full text-foreground font-sans">
+      <DialogContent className="bg-card rounded-md p-6 border border-border shadow-2xl sm:max-w-xl w-full text-foreground font-sans">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2.5">
             <Building2 className="text-primary" size={22} />
@@ -162,7 +162,7 @@ export default function AddEditReviewCenterModal({
               placeholder="e.g. Apex Medical Review Center"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+              className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
               required
             />
           </div>
@@ -179,7 +179,7 @@ export default function AddEditReviewCenterModal({
                 placeholder="e.g. Dr. Roberto Santos"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
                 required
               />
             </div>
@@ -195,7 +195,7 @@ export default function AddEditReviewCenterModal({
                 placeholder="e.g. RC-2026-001"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function AddEditReviewCenterModal({
                 placeholder="e.g. contact@apexreview.ph"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
                 required
               />
             </div>
@@ -228,7 +228,7 @@ export default function AddEditReviewCenterModal({
                 placeholder="e.g. +63 917 555 1234"
                 value={phonenumber}
                 onChange={(e) => setPhonenumber(e.target.value)}
-                className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -245,7 +245,7 @@ export default function AddEditReviewCenterModal({
                 placeholder="e.g. Manila, Philippines"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
               />
             </div>
 
@@ -261,7 +261,7 @@ export default function AddEditReviewCenterModal({
                   placeholder="Defaults to ReviewCenter123!"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-10 bg-muted/40 border border-border rounded-xl text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
+                  className="h-10 bg-muted/40 border border-border rounded-md text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground"
                 />
               </div>
             )}
@@ -272,14 +272,14 @@ export default function AddEditReviewCenterModal({
               type="button"
               variant="ghost"
               onClick={onClose}
-              className="h-10 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl px-4 cursor-pointer"
+              className="h-10 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-4 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-5 cursor-pointer flex items-center gap-2 shadow-xs"
+              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-5 cursor-pointer flex items-center gap-2 shadow-xs"
             >
               {isSubmitting && <Spinner size="sm" variant="current" />}
               {isEditing ? "Save Changes" : "Create Review Center"}

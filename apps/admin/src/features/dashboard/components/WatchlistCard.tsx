@@ -59,14 +59,14 @@ export function WatchlistCard({
       className={`font-sans hover:border-foreground/20 transition-colors flex flex-col justify-between h-full gap-0 ${className}`}
     >
       {/* Uniform Card Header */}
-      <CardHeader className="flex flex-row items-center justify-between border-b border-border pt-0 px-4 pb-2.5 gap-2 shrink-0">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-border pt-0 px-4 pb-2.5 gap-2 shrink-0 text-xs">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <div
-            className={`size-5 flex items-center justify-center shrink-0`}
+            className={`size-3.5 flex items-center justify-center shrink-0`}
           >
             <Icon className={iconClassName} />
           </div>
-          <CardTitle className="text-sm font-semibold text-foreground truncate shrink-0">
+          <CardTitle className="text-xs! font-semibold text-foreground truncate shrink-0">
             {title}
           </CardTitle>
         </div>

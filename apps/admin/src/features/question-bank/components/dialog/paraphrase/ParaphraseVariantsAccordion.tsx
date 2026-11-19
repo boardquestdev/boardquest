@@ -25,7 +25,7 @@ export default function ParaphraseVariantsAccordion({
         variant="ghost"
         size="sm"
         onClick={onToggle}
-        className="w-full h-auto flex items-center justify-between text-left py-1 px-1.5 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer font-normal"
+        className="w-full h-auto flex items-center justify-between text-left py-1 px-1.5 rounded-md hover:bg-muted/50 transition-colors group cursor-pointer font-normal"
       >
         <div className="flex items-center gap-1.5">
           <Layers
@@ -59,7 +59,7 @@ export default function ParaphraseVariantsAccordion({
               <div
                 key={altIdx}
                 onClick={() => onSelectVariant(alt)}
-                className={`flex items-start justify-between gap-3 p-2.5 rounded-lg border text-xs transition-all cursor-pointer ${
+                className={`flex items-start justify-between gap-3 p-2.5 rounded-md border text-xs transition-all cursor-pointer ${
                   isCurrent
                     ? "bg-primary/10 border-primary/40 text-foreground ring-1 ring-primary/20 shadow-2xs font-medium"
                     : "bg-muted/30 border-border/70 hover:bg-muted/70 hover:border-primary/30 text-muted-foreground hover:text-foreground"

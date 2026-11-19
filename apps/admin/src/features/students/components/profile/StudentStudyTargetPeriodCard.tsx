@@ -162,7 +162,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
         {/* Target Parameters Strip: 3 Mini KPI cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {/* 1. Target Exam Date */}
-          <div className="p-3 rounded-xl bg-muted/40 border border-border flex flex-col gap-1">
+          <div className="p-3 rounded-md bg-muted/40 border border-border flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Target Board Exam</span>
               <CalendarIcon className="size-3.5 text-primary" />
@@ -183,7 +183,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
           </div>
 
           {/* 2. Daily Study Target Quota */}
-          <div className="p-3 rounded-xl bg-muted/40 border border-border flex flex-col gap-1">
+          <div className="p-3 rounded-md bg-muted/40 border border-border flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Daily Target Quota</span>
               <Clock className="size-3.5 text-primary" />
@@ -197,7 +197,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
           </div>
 
           {/* 3. In-Game Focus Discipline */}
-          <div className="p-3 rounded-xl bg-muted/40 border border-border flex flex-col gap-1">
+          <div className="p-3 rounded-md bg-muted/40 border border-border flex flex-col gap-1">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-[10px] font-bold uppercase tracking-wider">Focus Subject</span>
               <Sparkles className="size-3.5 text-primary" />
@@ -214,7 +214,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
         </div>
 
         {/* Active Mission Objective Milestone (Current Target Period) */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-muted/30 border border-border/80 flex flex-col gap-3">
+        <div className="p-3.5 sm:p-4 rounded-md bg-muted/30 border border-border/80 flex flex-col gap-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-primary animate-pulse" />
@@ -251,7 +251,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {/* Target Period Range */}
-                  <div className="bg-background border border-border px-3 py-1.5 rounded-lg">
+                  <div className="bg-background border border-border px-3 py-1.5 rounded-md">
                     <span className="text-[9px] font-bold uppercase text-muted-foreground block">Period</span>
                     <span className="font-semibold text-foreground">
                       {formatDate(activeObjective.startDate)} &rarr; {formatDate(activeObjective.endDate || activeObjective.targetDate)}
@@ -259,7 +259,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                   </div>
 
                   {/* Target Questions Quota */}
-                  <div className="bg-background border border-border px-3 py-1.5 rounded-lg">
+                  <div className="bg-background border border-border px-3 py-1.5 rounded-md">
                     <span className="text-[9px] font-bold uppercase text-muted-foreground block">Question Goal</span>
                     <span className="font-semibold text-primary">
                       {activeObjective.targetQuestions ?? 50} Qs Target
@@ -267,7 +267,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                   </div>
 
                   {/* Target Accuracy */}
-                  <div className="bg-background border border-border px-3 py-1.5 rounded-lg">
+                  <div className="bg-background border border-border px-3 py-1.5 rounded-md">
                     <span className="text-[9px] font-bold uppercase text-muted-foreground block">Target Accuracy</span>
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                       {activeObjective.targetAccuracy ?? 75}% Min
@@ -278,7 +278,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
 
               {/* Strategic Goal callout */}
               {activeObjective.goal && (
-                <div className="p-2.5 rounded-lg bg-background border border-border flex items-start gap-2 text-xs">
+                <div className="p-2.5 rounded-md bg-background border border-border flex items-start gap-2 text-xs">
                   <Target className="size-3.5 text-primary shrink-0 mt-0.5" />
                   <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-bold uppercase text-primary tracking-wider">
@@ -293,7 +293,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
 
               {/* Study Notes */}
               {activeObjective.notes && (
-                <div className="p-2 rounded-lg bg-background/60 border border-border/60 flex items-start gap-2 text-xs">
+                <div className="p-2 rounded-md bg-background/60 border border-border/60 flex items-start gap-2 text-xs">
                   <FileText className="size-3 text-muted-foreground shrink-0 mt-0.5" />
                   <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">
@@ -321,8 +321,8 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
               </div>
             </div>
           ) : (
-            <Empty className="py-6 border border-dashed rounded-xl bg-background/50">
-              <EmptyMedia variant="icon" className="size-8 rounded-lg bg-muted text-muted-foreground">
+            <Empty className="py-6 border border-dashed rounded-md bg-background/50">
+              <EmptyMedia variant="icon" className="size-8 rounded-md bg-muted text-muted-foreground">
                 <Target className="size-4" />
               </EmptyMedia>
               <EmptyHeader className="gap-1">
@@ -344,7 +344,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
               <span className="text-xs text-muted-foreground">In-Game Curriculum Milestones &amp; Tactical Roadmaps</span>
             </div>
 
-            <div className="rounded-xl border border-border overflow-hidden">
+            <div className="rounded-md border border-border overflow-hidden">
               <Table className="w-full text-xs">
                 <TableHeader className="bg-muted/50 border-b border-border">
                   <TableRow>
@@ -468,7 +468,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
               if (!plan || (!plan.goal && !plan.notes)) return null;
 
               return (
-                <div className="p-3 rounded-xl bg-muted/40 border border-border flex flex-col gap-2 animate-in fade-in duration-150">
+                <div className="p-3 rounded-md bg-muted/40 border border-border flex flex-col gap-2 animate-in fade-in duration-150">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase text-primary tracking-wider flex items-center gap-1.5">
                       <Target className="size-3.5" />
@@ -489,7 +489,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                     {plan.goal && (
-                      <div className="p-2.5 rounded-lg bg-background border border-border flex flex-col gap-1">
+                      <div className="p-2.5 rounded-md bg-background border border-border flex flex-col gap-1">
                         <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">
                           Milestone Objective
                         </span>
@@ -500,7 +500,7 @@ export function StudentStudyTargetPeriodCard({ student }: StudentStudyTargetPeri
                     )}
 
                     {plan.notes && (
-                      <div className="p-2.5 rounded-lg bg-background border border-border flex flex-col gap-1">
+                      <div className="p-2.5 rounded-md bg-background border border-border flex flex-col gap-1">
                         <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">
                           Candidate Strategy &amp; Notes
                         </span>

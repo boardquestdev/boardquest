@@ -41,12 +41,13 @@ export default function SubjectDetailsPage() {
     canManageSubject || currentUserRole === "TEACHER";
 
   const tabParam = searchParams.get("tab");
-  const activeTab: "overview" | "questions" | "modules" | "topics" =
-    tabParam === "questions"
-      ? "questions"
-      : tabParam === "modules"
-        ? "modules"
-        : "overview";
+  const activeTab: "questions" | "modules" | "topics" =
+    tabParam === "modules"
+      ? "modules"
+      : "questions";
+
+  // Subject Audit & Handlers Toggle State
+  const [showAuditAndHandlers, setShowAuditAndHandlers] = useState(false);
 
   // Category Hooks
   const { data: category, isLoading: isCategoryLoading } = useCategoryDetail(categoryId);
@@ -62,18 +63,40 @@ export default function SubjectDetailsPage() {
   const updateModuleMutation = useUpdateLearningModule(categoryId || null);
   const deleteModuleMutation = useDeleteLearningModule(categoryId || null);
 
-  const handleTabChange = (tab: "overview" | "questions" | "modules" | "topics") => {
+  const handlersList =
+    Array.isArray(category?.handlers) && category.handlers.length > 0
+      ? category.handlers.filter(
+          (h: any) => String(h.role || "").toUpperCase() === "TEACHER"
+        )
+      : [];
+
+  const handlersCount =
+    handlersList.length > 0
+      ? handlersList.length
+      : Array.isArray(category?.handlerIds)
+      ? category.handlerIds.length
+      : 0;
+
+  const handleToggleAuditAndHandlers = (pressed: boolean) => {
+    setShowAuditAndHandlers(pressed);
+    if (pressed && activeTab !== "questions") {
+      handleTabChange("questions");
+    }
+  };
+
+  const handleTabChange = (tab: "questions" | "modules" | "topics" | "overview") => {
     if (tab === "topics") {
       navigate(`/subject-management/${categoryId}/topics`);
       return;
     }
-    if (tab === activeTab) return;
-    if (tab === "overview") {
+    const targetTab = tab === "overview" ? "questions" : tab;
+    if (targetTab === activeTab) return;
+    if (targetTab === "questions") {
       const newParams = new URLSearchParams(searchParams);
       newParams.delete("tab");
       setSearchParams(newParams);
     } else {
-      setSearchParams({ tab });
+      setSearchParams({ tab: targetTab });
     }
   };
 
@@ -167,7 +190,7 @@ export default function SubjectDetailsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 w-full max-w-6xl mx-auto min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground animate-in fade-in duration-200">
       {/* Top Header & Breadcrumb Bar */}
       <SubjectHeader
         category={category}
@@ -178,6 +201,9 @@ export default function SubjectDetailsPage() {
         totalQuestions={totalQuestions}
         modulesCount={modules.length}
         topicsCount={topics.length}
+        showAuditAndHandlers={showAuditAndHandlers}
+        handlersCount={handlersCount}
+        onToggleAuditAndHandlers={handleToggleAuditAndHandlers}
         onTabChange={handleTabChange}
         onOpenEditSubject={handleOpenEditSubject}
         onBackNav={() =>
@@ -191,35 +217,45 @@ export default function SubjectDetailsPage() {
       {isCategoryLoading ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-md" />
+            <Skeleton className="h-24 w-full rounded-md" />
+            <Skeleton className="h-24 w-full rounded-md" />
+            <Skeleton className="h-24 w-full rounded-md" />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-            <Skeleton className="h-52 lg:col-span-2 rounded-xl" />
-            <Skeleton className="h-52 lg:col-span-3 rounded-xl" />
+            <Skeleton className="h-52 lg:col-span-2 rounded-md" />
+            <Skeleton className="h-52 lg:col-span-3 rounded-md" />
           </div>
         </div>
-      ) : activeTab === "overview" ? (
-        <SubjectOverviewTab
-          category={category}
-          totalQuestions={totalQuestions}
-          topicsCount={topics.length}
-          modulesCount={modules.length}
-          formatDate={formatDate}
-          onNavigateQuestionsTab={() => handleTabChange("questions")}
-          onNavigateQuestionBank={() => handleTabChange("questions")}
-          onNavigateTopics={() => navigate(`/subject-management/${categoryId}/topics`)}
-          onNavigateModulesTab={() => handleTabChange("modules")}
-        />
       ) : activeTab === "questions" ? (
-        <SubjectQuestionsTab
-          categoryId={categoryId || ""}
-          categoryName={category?.name || "Subject"}
-          totalQuestions={totalQuestions}
-          canManage={canManageSubject}
-        />
+        <div className="flex flex-col gap-6 w-full">
+          {/* Key Metric Cards & Collapsible Audit/Handlers */}
+          <SubjectOverviewTab
+            category={category}
+            totalQuestions={totalQuestions}
+            topicsCount={topics.length}
+            modulesCount={modules.length}
+            formatDate={formatDate}
+            showAuditAndHandlers={showAuditAndHandlers}
+            onToggleAuditAndHandlers={setShowAuditAndHandlers}
+            onNavigateQuestionsTab={() => {
+              const el = document.getElementById("subject-questions-section");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }}
+            onNavigateTopics={() => navigate(`/subject-management/${categoryId}/topics`)}
+            onNavigateModulesTab={() => handleTabChange("modules")}
+          />
+
+          {/* Unified Questions Repository Data Grid */}
+          <div id="subject-questions-section" className="w-full">
+            <SubjectQuestionsTab
+              categoryId={categoryId || ""}
+              categoryName={category?.name || "Subject"}
+              totalQuestions={totalQuestions}
+              canManage={canManageSubject}
+            />
+          </div>
+        </div>
       ) : (
         <SubjectModulesTab
           category={category}

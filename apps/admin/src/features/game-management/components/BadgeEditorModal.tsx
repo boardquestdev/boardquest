@@ -59,11 +59,11 @@ export function BadgeEditorModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:max-w-4xl lg:max-w-5xl xl:max-w-6xl max-h-[92vh] p-0 flex flex-col overflow-hidden bg-card border border-border/80 shadow-2xl rounded-2xl">
+      <DialogContent className="w-[95vw] sm:max-w-4xl lg:max-w-5xl xl:max-w-6xl max-h-[92vh] p-0 flex flex-col overflow-hidden bg-card border border-border/80 shadow-2xl rounded-md">
         {/* Modal Header */}
         <DialogHeader className="px-6 py-4 border-b border-border/80 bg-accent/20 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-primary/10 text-primary border border-primary/25 shadow-xs">
+            <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/25 shadow-xs">
               <Sparkle className="w-5 h-5 text-primary animate-pulse" />
             </div>
             <div>

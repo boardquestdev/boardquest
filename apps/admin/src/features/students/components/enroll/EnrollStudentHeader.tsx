@@ -40,7 +40,7 @@ export function EnrollStudentHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-            <div className="p-1.5 bg-primary/10 text-primary rounded-xl border border-primary/20">
+            <div className="p-1.5 bg-primary/10 text-primary rounded-md border border-primary/20">
               {activeTab === "individual" ? (
                 <UserPlus size={18} className="stroke-[2.5]" />
               ) : (

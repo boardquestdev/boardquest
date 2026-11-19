@@ -387,7 +387,7 @@ export default function ExportQuestionsPdfPage() {
         {/* Title, Badge & Main Action CTA Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="p-2 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0 shadow-2xs">
+            <div className="p-2 bg-primary/10 text-primary rounded-md border border-primary/20 shrink-0 shadow-2xs">
               <FileDown size={22} className="stroke-[2.2]" />
             </div>
 
@@ -454,7 +454,7 @@ export default function ExportQuestionsPdfPage() {
                     setMode(val)
                   }
                 >
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -472,7 +472,7 @@ export default function ExportQuestionsPdfPage() {
               </div>
 
               {/* Switches */}
-              <div className="space-y-2 pt-1 bg-muted/30 p-2.5 rounded-xl border border-border/60">
+              <div className="space-y-2 pt-1 bg-muted/30 p-2.5 rounded-md border border-border/60">
                 {mode === "comprehensive" && (
                   <label className="flex items-center justify-between cursor-pointer select-none py-0.5">
                     <span className="text-xs font-medium text-foreground">
@@ -523,7 +523,7 @@ export default function ExportQuestionsPdfPage() {
                   )}
                 </label>
                 <Select value={filterType} onValueChange={setFilterType}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium">
                     <SelectValue placeholder="All Types" />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -550,7 +550,7 @@ export default function ExportQuestionsPdfPage() {
                     setFilterTopic("ALL");
                   }}
                 >
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium truncate">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium truncate">
                     <SelectValue placeholder="All Subjects" />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-64">
@@ -573,7 +573,7 @@ export default function ExportQuestionsPdfPage() {
                   )}
                 </label>
                 <Select value={filterTopic} onValueChange={setFilterTopic}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium truncate">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium truncate">
                     <SelectValue placeholder="All Topics" />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-64">
@@ -596,7 +596,7 @@ export default function ExportQuestionsPdfPage() {
                   )}
                 </label>
                 <Select value={filterDifficulty} onValueChange={setFilterDifficulty}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium">
                     <SelectValue placeholder="All Difficulties" />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -617,7 +617,7 @@ export default function ExportQuestionsPdfPage() {
                   )}
                 </label>
                 <Select value={filterAuthor} onValueChange={setFilterAuthor}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium truncate">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium truncate">
                     <SelectValue placeholder="All Authors" />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-64">
@@ -635,7 +635,7 @@ export default function ExportQuestionsPdfPage() {
             <div className="h-px bg-border/60" />
 
             {/* Questions Summary Stat Box in Sidebar */}
-            <div className="p-3 bg-muted/40 rounded-xl border border-border/60 space-y-2">
+            <div className="p-3 bg-muted/40 rounded-md border border-border/60 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-muted-foreground">Matching Items</span>
                 <span className="text-xs font-bold text-foreground">
@@ -659,7 +659,7 @@ export default function ExportQuestionsPdfPage() {
               size="sm"
               onClick={handlePrintOrSavePdf}
               disabled={isLoading || isPrinting || activeCount === 0}
-              className="w-full h-8.5 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-xl gap-1.5 shadow-sm cursor-pointer"
+              className="w-full h-8.5 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-md gap-1.5 shadow-sm cursor-pointer"
             >
               <Printer size={13} />
               <span>Print / Save PDF ({activeCount})</span>
@@ -681,7 +681,7 @@ export default function ExportQuestionsPdfPage() {
             </div>
           ) : activeCount === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 bg-muted/20">
-              <div className="flex flex-col items-center justify-center gap-3 text-center max-w-md p-8 bg-card border border-border rounded-2xl shadow-xs">
+              <div className="flex flex-col items-center justify-center gap-3 text-center max-w-md p-8 bg-card border border-border rounded-md shadow-xs">
                 <HelpCircle className="size-12 text-muted-foreground/40" />
                 <p className="font-semibold text-foreground text-base">
                   No matching questions found

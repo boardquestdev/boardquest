@@ -22,7 +22,7 @@ export const GlobalModalContainer: React.FC = () => {
     <Suspense
       fallback={
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-xs">
-          <div className="flex items-center gap-2 rounded-2xl bg-card p-4 shadow-xl border border-border">
+          <div className="flex items-center gap-2 rounded-md bg-card p-4 shadow-xl border border-border">
             <Loader2 className="size-5 animate-spin text-primary" />
             <span className="text-xs font-semibold text-foreground">Loading...</span>
           </div>

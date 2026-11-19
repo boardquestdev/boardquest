@@ -236,7 +236,7 @@ export default function StudentManagement() {
                 : activeTab;
 
   return (
-    <div className="flex flex-col gap-3.5 p-4 md:p-6 pb-20 w-full font-sans bg-background text-foreground">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full font-sans bg-background text-foreground pb-12">
       {/* 1. Header Bar */}
       <StudentHeader
         canAddStudent={true}
@@ -322,7 +322,7 @@ export default function StudentManagement() {
         <>
 
           {/* Search & Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border/80 p-2.5 px-3 rounded-2xl shadow-2xs w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border/80 p-2.5 px-3 rounded-md shadow-2xs w-full">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
@@ -334,7 +334,7 @@ export default function StudentManagement() {
                   setSearchTerm(e.target.value);
                   resetPagination();
                 }}
-                className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-xl text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
+                className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-md text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
               />
               {searchTerm && (
                 <Button
@@ -358,7 +358,7 @@ export default function StudentManagement() {
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl gap-1 cursor-pointer px-2.5 shrink-0"
+                className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5 shrink-0"
               >
                 <RotateCcw size={12} />
                 Reset Filters
@@ -368,7 +368,7 @@ export default function StudentManagement() {
 
           {/* Bulk Selection Action Bar */}
           {canAssignGuidance && selectedStudentIds.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 p-2.5 px-4 rounded-2xl shadow-2xs animate-in fade-in duration-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 p-2.5 px-4 rounded-md shadow-2xs animate-in fade-in duration-200">
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-bold text-primary">
                   {selectedStudentIds.length} student{selectedStudentIds.length > 1 ? "s" : ""} selected
@@ -388,7 +388,7 @@ export default function StudentManagement() {
                 type="button"
                 size="sm"
                 onClick={handleOpenBulkAssignGuidance}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3.5 text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3.5 text-xs font-bold rounded-md shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UserCheck size={14} />
                 <span>Bulk Assign Guidance ({selectedStudentIds.length})</span>
@@ -437,9 +437,9 @@ export default function StudentManagement() {
                 <div className="border-t border-border/60 p-2.5 px-4 bg-muted/20 flex items-center justify-between">
                   <Skeleton className="h-4 w-32 rounded" />
                   <div className="flex items-center gap-2">
-                    <Skeleton className="h-7 w-20 rounded-lg" />
-                    <Skeleton className="size-7 rounded-lg" />
-                    <Skeleton className="size-7 rounded-lg" />
+                    <Skeleton className="h-7 w-20 rounded-md" />
+                    <Skeleton className="size-7 rounded-md" />
+                    <Skeleton className="size-7 rounded-md" />
                   </div>
                 </div>
               ) : (

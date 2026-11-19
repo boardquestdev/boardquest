@@ -82,7 +82,7 @@ export function ScheduledPeriodsList({
   };
 
   return (
-    <div className="flex flex-col bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 font-sans">
+    <div className="flex flex-col bg-card border border-border rounded-md p-4 sm:p-5 shadow-xs space-y-3 font-sans">
       <div className="flex items-center justify-between pb-2.5 border-b border-border/80">
         <div className="flex items-center gap-2">
           <Clock className="size-4 text-primary" />
@@ -116,7 +116,7 @@ export function ScheduledPeriodsList({
           placeholder="Search review periods..."
           value={searchQuery}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="h-8 pl-8 pr-7 text-xs bg-muted/30 border-border rounded-lg placeholder:text-muted-foreground/60 focus-visible:ring-1"
+          className="h-8 pl-8 pr-7 text-xs bg-muted/30 border-border rounded-md placeholder:text-muted-foreground/60 focus-visible:ring-1"
         />
         {searchQuery && (
           <Button
@@ -140,7 +140,7 @@ export function ScheduledPeriodsList({
             <span className="text-xs">Loading review schedules...</span>
           </div>
         ) : sortedSchedules.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-xl">
+          <div className="flex flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-md">
             <AlertCircle className="size-8 text-muted-foreground/50 mb-2" />
             <p className="text-xs font-bold text-foreground">
               No Review Periods
@@ -154,14 +154,14 @@ export function ScheduledPeriodsList({
               <Button
                 size="sm"
                 onClick={onAddSchedule}
-                className="mt-3 h-7.5 text-xs rounded-lg bg-primary text-primary-foreground font-semibold cursor-pointer"
+                className="mt-3 h-7.5 text-xs rounded-md bg-primary text-primary-foreground font-semibold cursor-pointer"
               >
                 <Plus size={13} className="mr-1" /> Set Schedule
               </Button>
             )}
           </div>
         ) : filteredSchedules.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-6 text-center space-y-2 border border-dashed border-border rounded-xl bg-muted/20">
+          <div className="flex flex-col items-center justify-center p-6 text-center space-y-2 border border-dashed border-border rounded-md bg-muted/20">
             <Search size={18} className="text-muted-foreground/40" />
             <p className="text-xs font-bold text-foreground">
               No matching review periods
@@ -173,7 +173,7 @@ export function ScheduledPeriodsList({
               variant="outline"
               size="sm"
               onClick={() => handleSearchChange("")}
-              className="h-6 text-[10px] rounded-lg px-2 text-primary border-primary/20 hover:bg-primary/10 cursor-pointer"
+              className="h-6 text-[10px] rounded-md px-2 text-primary border-primary/20 hover:bg-primary/10 cursor-pointer"
             >
               Clear search
             </Button>

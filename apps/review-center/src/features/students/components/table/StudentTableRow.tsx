@@ -35,8 +35,8 @@ export function StudentTableRow({
           className="flex items-center gap-2.5 text-left cursor-pointer group/student w-fit"
           title="Click to view student scores & grade breakdown"
         >
-          <Avatar className="size-8 rounded-lg border border-border shrink-0 group-hover/student:border-primary/50 transition-colors">
-            <AvatarFallback className="rounded-lg bg-primary/10 text-primary font-bold text-xs">
+          <Avatar className="size-8 rounded-md border border-border shrink-0 group-hover/student:border-primary/50 transition-colors">
+            <AvatarFallback className="rounded-md bg-primary/10 text-primary font-bold text-xs">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -83,7 +83,7 @@ export function StudentTableRow({
             variant="ghost"
             size="icon-xs"
             onClick={() => onViewScores(candidate.id)}
-            className="size-7 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+            className="size-7 rounded-md hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
             title="View Scores & Grades"
           >
             <GraduationCap size={14} />
@@ -93,7 +93,7 @@ export function StudentTableRow({
             variant="ghost"
             size="icon-xs"
             onClick={() => onEdit(candidate)}
-            className="size-7 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="size-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Edit Student"
           >
             <Edit3 size={13} />
@@ -103,7 +103,7 @@ export function StudentTableRow({
             variant="ghost"
             size="icon-xs"
             onClick={() => onDelete(candidate)}
-            className="size-7 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+            className="size-7 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
             title="Delete Student"
           >
             <Trash2 size={13} />

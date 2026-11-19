@@ -34,7 +34,7 @@ export default function Unauthorized() {
           <Button
             variant="outline"
             onClick={() => navigate(-1)}
-            className="h-10 px-5 rounded-xl text-xs font-bold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
+            className="h-10 px-5 rounded-md text-xs font-bold border-border text-foreground hover:bg-accent gap-2 cursor-pointer transition-all"
           >
             <ArrowLeft className="size-4" />
             Go Back
@@ -42,7 +42,7 @@ export default function Unauthorized() {
 
           <Button
             onClick={() => navigate("/")}
-            className="h-10 px-5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 gap-2 cursor-pointer shadow-md transition-all"
+            className="h-10 px-5 rounded-md text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 gap-2 cursor-pointer shadow-md transition-all"
           >
             <Home className="size-4" />
             Back to Dashboard

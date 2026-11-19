@@ -1,17 +1,31 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/reui/badge";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  ArrowRight,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import {
   BookOpen,
   Bookmark,
   Calendar,
   Clock,
+  ExternalLink,
   HelpCircle,
   Layers,
+  MoreHorizontal,
   ShieldCheck,
   User,
   UserPlus,
@@ -27,6 +41,8 @@ interface SubjectOverviewTabProps {
   modulesCount: number;
   topicsCount?: number;
   formatDate: (dateString?: string) => string;
+  showAuditAndHandlers?: boolean;
+  onToggleAuditAndHandlers?: (show: boolean) => void;
   onNavigateQuestionsTab?: () => void;
   onNavigateQuestionBank?: () => void;
   onNavigateTopics?: () => void;
@@ -39,6 +55,8 @@ export default function SubjectOverviewTab({
   modulesCount,
   topicsCount,
   formatDate,
+  showAuditAndHandlers = false,
+  onToggleAuditAndHandlers,
   onNavigateQuestionsTab,
   onNavigateQuestionBank,
   onNavigateTopics,
@@ -67,7 +85,12 @@ export default function SubjectOverviewTab({
     } else if (onNavigateQuestionBank) {
       onNavigateQuestionBank();
     } else {
-      navigate("/question-bank");
+      const el = document.getElementById("subject-questions-section");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navigate("/question-bank");
+      }
     }
   };
 
@@ -92,245 +115,301 @@ export default function SubjectOverviewTab({
       ? category.handlerIds
       : [];
 
+  const formatCount = (count: number) => {
+    if (count >= 0 && count < 10) {
+      return `0${count}`;
+    }
+    return count.toLocaleString();
+  };
+
   const kpis = [
     {
       id: "questions",
       title: "Evaluation Questions",
       value: totalQuestions,
-      actionLabel: "View Questions",
+      subtitle: "In question repository",
+      actionLabel: "View questions",
       onAction: handleNavigateQuestions,
       icon: HelpCircle,
-      iconColor: "text-primary",
     },
     {
       id: "topics",
       title: "Subject Topics",
       value: resolvedTopicsCount,
-      actionLabel: "Manage Topics",
+      subtitle: "Curricular topic units",
+      actionLabel: "Manage topics",
       onAction: handleNavigateTopics,
       icon: Bookmark,
-      iconColor: "text-emerald-500",
     },
     {
       id: "modules",
       title: "Learning Modules",
       value: modulesCount,
-      actionLabel: "Curriculum Modules",
+      subtitle: "Configured study units",
+      actionLabel: "Curriculum modules",
       onAction: onNavigateModulesTab,
       icon: Layers,
-      iconColor: "text-blue-500",
     },
     {
       id: "handlers",
       title: "Assigned Teachers",
       value: handlersCount,
       subtitle: "Active course instructors",
+      actionLabel: canAssignFaculty ? "Assign faculty" : "View instructors",
+      onAction: () => {
+        onToggleAuditAndHandlers?.(true);
+        if (canAssignFaculty) setIsAssignModalOpen(true);
+      },
       icon: Users,
-      iconColor: "text-purple-500",
     },
   ];
 
   return (
     <div className="flex flex-col gap-6 w-full font-sans">
       {/* Key Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
         {kpis.map((kpi) => {
           const IconComponent = kpi.icon;
           return (
             <Card
               key={kpi.id}
               size="sm"
-              className="bg-card border border-border transition-colors hover:border-border/80 flex flex-col justify-between"
+              onClick={kpi.onAction}
+              className="group relative hover:border-foreground/20 transition-colors cursor-pointer flex flex-col justify-between p-4 rounded-md"
             >
-              <CardHeader className="flex items-center justify-between pb-1">
-                <CardTitle className="text-xs font-medium text-muted-foreground tracking-normal uppercase">
-                  {kpi.title}
-                </CardTitle>
-                <IconComponent
-                  className={`size-4 stroke-[2] ${kpi.iconColor}`}
-                  aria-hidden="true"
-                />
-              </CardHeader>
-              <CardContent className="pt-1 flex flex-col justify-between gap-1">
-                <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums font-mono">
-                  {kpi.value.toLocaleString()}
+              {/* Top Row: Icon + Label + Quick Action Menu */}
+              <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+                    <IconComponent className="size-3.5 stroke-[2]" aria-hidden="true" />
+                  </div>
+                  <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                    {kpi.title}
+                  </CardDescription>
                 </div>
-                {kpi.onAction ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={kpi.onAction}
-                    className="h-auto p-0 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline hover:bg-transparent cursor-pointer justify-start"
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                      aria-label={`Options for ${kpi.title}`}
+                    >
+                      <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <span>{kpi.actionLabel}</span>
-                    <ArrowRight className="size-3" aria-hidden="true" />
-                  </Button>
-                ) : (
-                  <p className="text-xs text-muted-foreground truncate">
-                    {kpi.subtitle}
-                  </p>
-                )}
+                    <DropdownMenuItem
+                      onClick={kpi.onAction}
+                      className="gap-2 text-xs cursor-pointer"
+                    >
+                      <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>{kpi.actionLabel}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardHeader>
+
+              {/* Middle & Bottom Rows: Large Value and Contextual Subtitle */}
+              <CardContent className="p-0 space-y-1">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+                  {formatCount(kpi.value)}
+                </div>
+                <p className="text-xs text-muted-foreground truncate leading-tight">
+                  {kpi.subtitle}
+                </p>
               </CardContent>
             </Card>
           );
         })}
       </div>
 
-      {/* 2-Column Section for Audit Trail & Handlers */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 w-full">
-        {/* Subject Audit & Info Card (2 cols) */}
-        <Card className="lg:col-span-2 bg-card border border-border shadow-2xs flex flex-col justify-between">
-          <CardHeader className="flex items-center justify-between border-b border-border pb-3">
-            <CardTitle className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
-              <BookOpen className="size-3.5 text-primary" aria-hidden="true" />
-              <span>Subject Audit Trail</span>
-            </CardTitle>
-            <Badge variant="secondary" size="xs">
-              Managed
-            </Badge>
-          </CardHeader>
-
-          <CardContent className="pt-3 flex flex-col gap-2.5">
-            <div className="p-2.5 bg-muted/30 border border-border rounded-lg flex items-center justify-between gap-2">
-              <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
-                <User className="size-3.5 text-primary" aria-hidden="true" />
-                <span>Created By</span>
-              </span>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <Avatar className="size-5 border border-border bg-primary/10 text-primary">
-                  <AvatarFallback className="text-[9px] font-bold">
-                    {(category?.author?.name?.[0] || "S").toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="font-semibold text-foreground text-xs truncate max-w-[150px]">
-                  {category?.author?.name || "Super Admin"}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-2.5 bg-muted/30 border border-border rounded-lg flex items-center justify-between gap-2">
-              <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
-                <Calendar className="size-3.5 text-primary" aria-hidden="true" />
-                <span>Created Date</span>
-              </span>
-              <span className="font-semibold text-foreground text-xs">
-                {formatDate(category?.createdAt)}
-              </span>
-            </div>
-
-            <div className="p-2.5 bg-muted/30 border border-border rounded-lg flex items-center justify-between gap-2">
-              <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
-                <Clock className="size-3.5 text-primary" aria-hidden="true" />
-                <span>Last Modified</span>
-              </span>
-              <span className="font-semibold text-foreground text-xs">
-                {formatDate(category?.updatedAt)}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Assigned Faculty Handlers Card (3 cols) */}
-        <Card className="lg:col-span-3 bg-card border border-border shadow-2xs flex flex-col justify-between">
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border pb-3 gap-2">
-            <div>
-              <CardTitle className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
-                <span>Assigned Teacher Handlers</span>
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Deans and Team Leads automatically oversee and handle all subjects.
-              </p>
-            </div>
+      {/* Subject Audit Trail & Handlers Slide-Over Sheet */}
+      <Sheet open={showAuditAndHandlers} onOpenChange={onToggleAuditAndHandlers}>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-md md:max-w-lg p-0 flex flex-col gap-0 font-sans bg-background"
+        >
+          {/* Sheet Header */}
+          <SheetHeader className="px-5 py-4 border-b border-border bg-card flex flex-col gap-1 text-left shrink-0">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" size="xs">
-                {handlersCount} Teacher(s)
-              </Badge>
-              {canAssignFaculty && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsAssignModalOpen(true)}
-                  className="h-7 text-xs font-medium gap-1 px-2.5 cursor-pointer"
-                >
-                  <UserPlus className="size-3.5" aria-hidden="true" />
-                  <span>Assign Teachers</span>
-                </Button>
-              )}
+              <div className="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <ShieldCheck className="size-4 stroke-[2]" aria-hidden="true" />
+              </div>
+              <SheetTitle className="text-sm font-bold text-foreground tracking-tight">
+                Subject Audit & Handlers
+              </SheetTitle>
             </div>
-          </CardHeader>
+            <SheetDescription className="text-xs text-muted-foreground">
+              Audit timeline and assigned faculty oversight for{" "}
+              <span className="font-semibold text-foreground">
+                {category?.name || "this subject"}
+              </span>.
+            </SheetDescription>
+          </SheetHeader>
 
-          <CardContent className="pt-3">
-            {handlersList.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {handlersList.map((handler: any) => {
-                  const initials = handler.name
-                    ? handler.name
-                        .split(" ")
-                        .map((n: string) => n[0])
-                        .slice(0, 2)
-                        .join("")
-                        .toUpperCase()
-                    : "TE";
-                  return (
-                    <div
-                      key={handler.id || handler._id}
-                      className="p-2.5 bg-muted/30 border border-border rounded-lg flex items-center justify-between gap-2 hover:bg-muted/50 transition-colors"
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
+            {/* Subject Audit & Info Card */}
+            <Card className="rounded-md bg-card border border-border shadow-2xs flex flex-col gap-0 p-0 overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-border py-3 px-4">
+                <CardTitle className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
+                  <BookOpen className="size-3.5 text-primary" aria-hidden="true" />
+                  <span>Subject Audit Trail</span>
+                </CardTitle>
+                <Badge variant="secondary" size="xs">
+                  Managed
+                </Badge>
+              </CardHeader>
+
+              <CardContent className="p-3.5 flex flex-col gap-2.5">
+                <div className="p-2.5 bg-muted/30 border border-border rounded-md flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
+                    <User className="size-3.5 text-primary" aria-hidden="true" />
+                    <span>Created By</span>
+                  </span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Avatar className="size-5 border border-border bg-primary/10 text-primary">
+                      <AvatarFallback className="text-[9px] font-bold">
+                        {(category?.author?.name?.[0] || "S").toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-semibold text-foreground text-xs truncate max-w-[150px]">
+                      {category?.author?.name || "Super Admin"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-2.5 bg-muted/30 border border-border rounded-md flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
+                    <Calendar className="size-3.5 text-primary" aria-hidden="true" />
+                    <span>Created Date</span>
+                  </span>
+                  <span className="font-semibold text-foreground text-xs">
+                    {formatDate(category?.createdAt)}
+                  </span>
+                </div>
+
+                <div className="p-2.5 bg-muted/30 border border-border rounded-md flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium text-xs flex items-center gap-1.5">
+                    <Clock className="size-3.5 text-primary" aria-hidden="true" />
+                    <span>Last Modified</span>
+                  </span>
+                  <span className="font-semibold text-foreground text-xs">
+                    {formatDate(category?.updatedAt)}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Assigned Faculty Handlers Card */}
+            <Card className="rounded-md bg-card border border-border shadow-2xs flex flex-col gap-0 p-0 overflow-hidden">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border py-3 px-4 gap-2">
+                <div>
+                  <CardTitle className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
+                    <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
+                    <span>Assigned Teacher Handlers</span>
+                  </CardTitle>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Deans and Team Leads automatically oversee all subjects.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Badge variant="outline" size="xs">
+                    {handlersCount} Teacher(s)
+                  </Badge>
+                  {canAssignFaculty && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setIsAssignModalOpen(true)}
+                      className="h-7 text-xs font-medium gap-1 px-2.5 cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Avatar className="size-7 border border-border bg-primary/10 text-primary">
-                          <AvatarFallback className="text-[10px] font-bold">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-foreground truncate">
-                            {handler.name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground truncate">
-                            {handler.email || "Teacher"}
-                          </p>
+                      <UserPlus className="size-3.5" aria-hidden="true" />
+                      <span>Assign Teachers</span>
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-3.5">
+                {handlersList.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    {handlersList.map((handler: any) => {
+                      const initials = handler.name
+                        ? handler.name
+                            .split(" ")
+                            .map((n: string) => n[0])
+                            .slice(0, 2)
+                            .join("")
+                            .toUpperCase()
+                        : "TE";
+                      return (
+                        <div
+                          key={handler.id || handler._id}
+                          className="p-2.5 bg-muted/30 border border-border rounded-md flex items-center justify-between gap-2 hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Avatar className="size-7 border border-border bg-primary/10 text-primary">
+                              <AvatarFallback className="text-[10px] font-bold">
+                                {initials}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {handler.name}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground truncate">
+                                {handler.email || "Teacher"}
+                              </p>
+                            </div>
+                          </div>
+                          <Badge
+                            variant="secondary"
+                            size="xs"
+                            className="shrink-0 text-[10px]"
+                          >
+                            {handler.role || "TEACHER"}
+                          </Badge>
                         </div>
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        size="xs"
-                        className="shrink-0 text-[10px]"
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="py-6 px-4 text-center border border-dashed border-border rounded-md flex flex-col items-center justify-center gap-1.5 bg-muted/10">
+                    <Users className="size-6 text-muted-foreground/50 stroke-[1.5]" aria-hidden="true" />
+                    <p className="text-xs font-semibold text-foreground">
+                      No Teachers Assigned
+                    </p>
+                    <p className="text-xs text-muted-foreground max-w-xs">
+                      No specific teachers are explicitly assigned to this subject yet.
+                      Deans and Team Leads automatically oversee all subjects.
+                    </p>
+                    {canAssignFaculty && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => setIsAssignModalOpen(true)}
+                        className="mt-2 text-xs font-medium gap-1.5 cursor-pointer"
                       >
-                        {handler.role || "TEACHER"}
-                      </Badge>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="py-6 px-4 text-center border border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-1.5 bg-muted/10">
-                <Users className="size-6 text-muted-foreground/50 stroke-[1.5]" aria-hidden="true" />
-                <p className="text-xs font-semibold text-foreground">
-                  No Teachers Assigned
-                </p>
-                <p className="text-xs text-muted-foreground max-w-xs">
-                  No specific teachers are explicitly assigned to this subject yet.
-                  Deans and Team Leads automatically oversee all subjects.
-                </p>
-                {canAssignFaculty && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => setIsAssignModalOpen(true)}
-                    className="mt-2 text-xs font-medium gap-1.5 cursor-pointer"
-                  >
-                    <UserPlus className="size-3.5" aria-hidden="true" />
-                    <span>Assign Teachers to Subject</span>
-                  </Button>
+                        <UserPlus className="size-3.5" aria-hidden="true" />
+                        <span>Assign Teachers to Subject</span>
+                      </Button>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              </CardContent>
+            </Card>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Assign Faculty Modal */}
       <AssignFacultyModal

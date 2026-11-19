@@ -26,7 +26,7 @@ export default function ReviewCenterStudentsFilterToolbar({
   hasActiveFilters,
 }: ReviewCenterStudentsFilterToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border/80 p-3 rounded-2xl shadow-2xs w-full">
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border/80 p-3 rounded-md shadow-2xs w-full">
       {/* Search Input */}
       <div className="relative flex-1 min-w-[220px] max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
@@ -35,7 +35,7 @@ export default function ReviewCenterStudentsFilterToolbar({
           placeholder="Search enrolled candidates by name, email, ID..."
           value={searchTerm}
           onChange={(e) => onSearchTermChange(e.target.value)}
-          className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-xl text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
+          className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-md text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
         />
         {searchTerm && (
           <Button
@@ -56,7 +56,7 @@ export default function ReviewCenterStudentsFilterToolbar({
           variant="ghost"
           size="sm"
           onClick={onResetFilters}
-          className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl gap-1 cursor-pointer px-2.5 shrink-0"
+          className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5 shrink-0"
         >
           <RotateCcw size={12} />
           Reset Filters

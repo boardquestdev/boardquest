@@ -258,7 +258,7 @@ export function CalendarEventDetailsPopover({
         sideOffset={8}
         avoidCollisions={true}
         collisionPadding={12}
-        className="w-[90vw] sm:w-[310px] max-w-[325px] p-0 rounded-xl overflow-hidden shadow-xl border border-border/70 font-sans bg-card z-50 text-foreground ring-1 ring-black/5 dark:ring-white/10 duration-150 animate-in fade-in-0 zoom-in-95"
+        className="w-[90vw] sm:w-[310px] max-w-[325px] p-0 rounded-md overflow-hidden shadow-xl border border-border/70 font-sans bg-card z-50 text-foreground ring-1 ring-black/5 dark:ring-white/10 duration-150 animate-in fade-in-0 zoom-in-95"
       >
         {/* Top Header Toolbar */}
         <div className="px-3 py-2 border-b border-border/50 flex items-center justify-between bg-card shrink-0">
@@ -323,7 +323,7 @@ export function CalendarEventDetailsPopover({
                       <MoreVertical size={12.5} />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="rounded-lg font-sans text-[11px] min-w-[145px] p-1 shadow-md">
+                  <DropdownMenuContent align="end" className="rounded-md font-sans text-[11px] min-w-[145px] p-1 shadow-md">
                     <DropdownMenuItem
                       onClick={handleCopyLink}
                       className="cursor-pointer gap-2 py-1 px-2 text-[11px]"
@@ -548,7 +548,7 @@ export function CalendarEventDetailsPopover({
           {primaryAttachment && (
             <div className="flex items-start gap-2 pt-0.5">
               <div className="w-3 shrink-0" />
-              <div className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-lg bg-muted/40 border border-border/70 text-[10.5px]">
+              <div className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-md bg-muted/40 border border-border/70 text-[10.5px]">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <div className="size-4.5 rounded bg-red-500/15 text-red-600 flex items-center justify-center font-bold text-[8px] shrink-0">
                     {primaryAttachment.name.toLowerCase().endsWith(".pdf") ? "PDF" : "FILE"}

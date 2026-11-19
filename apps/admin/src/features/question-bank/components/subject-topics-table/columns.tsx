@@ -40,8 +40,11 @@ export function getSubjectTopicsColumns({
       header: ({ table }) => (
         <Checkbox
           checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
+            table.getIsAllPageRowsSelected()
+              ? true
+              : table.getIsSomePageRowsSelected()
+              ? "indeterminate"
+              : false
           }
           onCheckedChange={(value) =>
             table.toggleAllPageRowsSelected(!!value)
@@ -66,13 +69,13 @@ export function getSubjectTopicsColumns({
         const topic = row.original;
         return (
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
               <Bookmark className="size-4 stroke-[2.2]" aria-hidden="true" />
             </div>
             <button
               type="button"
               onClick={() => onViewQuestions?.(topic)}
-              className="text-left text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[280px] cursor-pointer"
+              className="text-left text-xs font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[280px] cursor-pointer"
               title={topic.name}
             >
               {topic.name}

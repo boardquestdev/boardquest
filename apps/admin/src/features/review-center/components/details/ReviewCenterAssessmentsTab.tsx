@@ -56,7 +56,7 @@ export default function ReviewCenterAssessmentsTab({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Filters Bar */}
-      <div className="bg-card border border-border p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-card border border-border p-3.5 rounded-md flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <Select value={selectedSchoolYear} onValueChange={setSelectedSchoolYear}>
             <SelectTrigger className="w-44 h-8 text-xs font-bold">
@@ -99,7 +99,7 @@ export default function ReviewCenterAssessmentsTab({
           <span className="text-xs">Loading review center performance...</span>
         </div>
       ) : assessments.length === 0 ? (
-        <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card">
+        <div className="p-12 text-center border border-dashed border-border rounded-md bg-card">
           <div className="p-3 bg-muted w-fit mx-auto rounded-full text-muted-foreground mb-3">
             <BarChart3 className="size-6" />
           </div>
@@ -131,7 +131,7 @@ export default function ReviewCenterAssessmentsTab({
                       Max: {a.maxScore} pts • Passing: {a.passingScore} pts ({a.passingRate}%)
                     </p>
                   </div>
-                  <div className="bg-muted/40 rounded-lg p-2 grid grid-cols-3 gap-1 text-center text-xs">
+                  <div className="bg-muted/40 rounded-md p-2 grid grid-cols-3 gap-1 text-center text-xs">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-muted-foreground">Mean</span>
                       <p className="font-extrabold text-foreground">{a.meanScore?.toFixed(0) ?? "—"}</p>
@@ -153,7 +153,7 @@ export default function ReviewCenterAssessmentsTab({
           </div>
 
           {/* Performance Roster Matrix */}
-          <div className="border border-border rounded-xl bg-card overflow-hidden">
+          <div className="border border-border rounded-md bg-card overflow-hidden">
             <div className="p-3 border-b border-border bg-muted/40 font-bold text-xs flex items-center justify-between">
               <span>Candidate Assessment Performance ({rows.length} students)</span>
               <span className="text-muted-foreground font-normal">Auto-calculated from uploaded sheets</span>

@@ -45,12 +45,12 @@ export function ApproveAuthorQuestionsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-lg sm:max-w-lg p-0 overflow-hidden border border-border rounded-2xl bg-card shadow-2xl text-foreground font-sans gap-0">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-lg sm:max-w-lg p-0 overflow-hidden border border-border rounded-md bg-card shadow-2xl text-foreground font-sans gap-0">
         {/* Main Content Area */}
         <div className="p-5 sm:p-6 space-y-4 min-w-0 w-full">
           <DialogHeader className="gap-1.5 text-left pr-8">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+              <div className="p-2.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
                 <CheckCircle2 size={22} />
               </div>
               <div className="min-w-0 flex-1">
@@ -65,9 +65,9 @@ export function ApproveAuthorQuestionsDialog({
           </DialogHeader>
 
           {/* Author Card Info */}
-          <div className="flex items-center justify-between p-3 px-3.5 rounded-xl bg-muted/40 border border-border min-w-0 w-full gap-2.5">
+          <div className="flex items-center justify-between p-3 px-3.5 rounded-md bg-muted/40 border border-border min-w-0 w-full gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <Avatar className="h-9 w-9 rounded-xl border border-primary/20 shrink-0">
+              <Avatar className="h-9 w-9 rounded-md border border-primary/20 shrink-0">
                 <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
                   {initials}
                 </AvatarFallback>
@@ -90,7 +90,7 @@ export function ApproveAuthorQuestionsDialog({
 
             <Badge
               variant="outline"
-              className="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 shrink-0 whitespace-nowrap"
+              className="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 shrink-0 whitespace-nowrap"
             >
               {author.pendingCount} Pending Questions
             </Badge>
@@ -131,7 +131,7 @@ export function ApproveAuthorQuestionsDialog({
             size="sm"
             onClick={() => onOpenChange(false)}
             disabled={approveAuthorMutation.isPending}
-            className="h-8.5 px-4 rounded-xl text-xs font-semibold border-border bg-card hover:bg-muted text-foreground cursor-pointer shadow-2xs"
+            className="h-8.5 px-4 rounded-md text-xs font-semibold border-border bg-card hover:bg-muted text-foreground cursor-pointer shadow-2xs"
           >
             Cancel
           </Button>
@@ -142,7 +142,7 @@ export function ApproveAuthorQuestionsDialog({
             size="sm"
             onClick={handleConfirm}
             disabled={approveAuthorMutation.isPending}
-            className="h-8.5 px-4 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-2xs"
+            className="h-8.5 px-4 rounded-md text-xs font-bold gap-1.5 cursor-pointer shadow-2xs"
           >
             {approveAuthorMutation.isPending ? (
               <>

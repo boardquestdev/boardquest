@@ -318,7 +318,7 @@ export function QuestionInput({
 
       {/* 2. Unified Question Editor Container matching attached photo */}
       <div
-        className="rounded-xl border border-border bg-card overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs"
+        className="rounded-md border border-border bg-card overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs"
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -597,7 +597,7 @@ export function QuestionInput({
 
       {/* 3. Description / Rationale Input Box directly below Question Box (matching attached photo) */}
       {setFeedback && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs">
+        <div className="rounded-md border border-border bg-card overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs">
           {/* Subtle formatting tools visible on focus or when rationale has content */}
           {(isFeedbackFocused || feedback.length > 0 || feedbackMode === "preview") && (
             <div className="bg-slate-50 dark:bg-muted/40 border-b border-border/80 px-2.5 py-1 flex items-center justify-between text-xs text-muted-foreground animate-in fade-in duration-150">
@@ -691,14 +691,14 @@ export function QuestionInput({
 
       {/* Zoom Lightbox Dialog */}
       <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
-        <DialogContent className="max-w-2xl bg-card border border-border rounded-xl p-4 text-foreground">
+        <DialogContent className="max-w-2xl bg-card border border-border rounded-md p-4 text-foreground">
           <DialogHeader className="pb-2 border-b border-border">
             <DialogTitle className="text-sm font-bold flex items-center gap-2">
               <ImageIcon size={16} className="text-primary" />
               Question Image Preview
             </DialogTitle>
           </DialogHeader>
-          <div className="flex items-center justify-center p-2 max-h-[70vh] overflow-hidden bg-black/10 rounded-lg border border-border">
+          <div className="flex items-center justify-center p-2 max-h-[70vh] overflow-hidden bg-black/10 rounded-md border border-border">
             <img
               src={imageUrl}
               alt="Question Large Preview"

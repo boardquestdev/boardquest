@@ -22,10 +22,10 @@ export function EncodingKPICards({ kpis, isLoading }: EncodingKPICardsProps) {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="h-24 bg-card border border-border/60 rounded-2xl animate-pulse"
+            className="h-24 bg-card border border-border/60 rounded-md animate-pulse"
           />
         ))}
-        <div className="h-24 bg-card border border-border/60 rounded-2xl animate-pulse lg:col-span-2" />
+        <div className="h-24 bg-card border border-border/60 rounded-md animate-pulse lg:col-span-2" />
       </div>
     );
   }

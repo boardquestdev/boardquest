@@ -25,7 +25,7 @@ export function StudentAiActionCenterCard({
   const insights = computeStrengthsAndGaps(student, report);
 
   return (
-    <Card className="bg-card border border-border rounded-2xl overflow-hidden shadow-2xs flex flex-col">
+    <Card className="bg-card border border-border rounded-md overflow-hidden shadow-2xs flex flex-col">
       {/* Radiant Gradient Header with Glow */}
       <AiActionCenterHeader />
 

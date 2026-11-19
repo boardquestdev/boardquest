@@ -188,11 +188,11 @@ export default function SetReviewScheduleModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[480px] p-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl font-sans">
+      <DialogContent className="max-w-[480px] p-0 overflow-hidden bg-card border-border rounded-md shadow-2xl font-sans">
         {/* Modal Header */}
         <div className="px-5 pt-5 pb-3 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <CalendarIcon className="size-4.5" />
             </div>
             <div>
@@ -210,7 +210,7 @@ export default function SetReviewScheduleModal({
 
         {/* Partner Center Notice Badge */}
         <div className="px-5 pt-3">
-          <div className="px-3 py-2 rounded-xl bg-primary/5 border border-primary/15 flex items-center justify-between">
+          <div className="px-3 py-2 rounded-md bg-primary/5 border border-primary/15 flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <BookOpen className="size-3.5 text-primary shrink-0" />
               <span className="text-xs font-semibold text-foreground truncate">
@@ -242,7 +242,7 @@ export default function SetReviewScheduleModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Diagnostic Drills & Comprehensive Mock Board"
-              className="h-9 text-xs rounded-xl bg-background border-border"
+              className="h-9 text-xs rounded-md bg-background border-border"
               disabled={isPending}
             />
           </div>
@@ -263,7 +263,7 @@ export default function SetReviewScheduleModal({
                     setEndDate(e.target.value);
                   }
                 }}
-                className="h-9 text-xs rounded-xl bg-background border-border"
+                className="h-9 text-xs rounded-md bg-background border-border"
                 disabled={isPending}
               />
             </div>
@@ -276,7 +276,7 @@ export default function SetReviewScheduleModal({
                 min={startDate || todayStr}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="h-9 text-xs rounded-xl bg-background border-border"
+                className="h-9 text-xs rounded-md bg-background border-border"
                 disabled={isPending}
               />
             </div>
@@ -284,7 +284,7 @@ export default function SetReviewScheduleModal({
 
           {/* Duration Indicator */}
           {durationDays !== null && (
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/80 flex items-center justify-between text-xs">
+            <div className="p-2.5 rounded-md bg-muted/40 border border-border/80 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 text-muted-foreground font-medium">
                 <Clock className="size-3.5 text-primary" />
                 <span>Computed Duration</span>
@@ -306,7 +306,7 @@ export default function SetReviewScheduleModal({
               onValueChange={setCategory}
               disabled={isPending}
             >
-              <SelectTrigger className="h-9 text-xs rounded-xl bg-background border-border">
+              <SelectTrigger className="h-9 text-xs rounded-md bg-background border-border">
                 <SelectValue placeholder="Select Category" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border">
@@ -330,7 +330,7 @@ export default function SetReviewScheduleModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Outline specific licensure subject coverage, mock exam batches, or room arrangements..."
               rows={3}
-              className="w-full text-xs p-2.5 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+              className="w-full text-xs p-2.5 rounded-md bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
               disabled={isPending}
             />
           </div>
@@ -341,7 +341,7 @@ export default function SetReviewScheduleModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="h-8.5 px-3.5 text-xs rounded-xl border-border"
+              className="h-8.5 px-3.5 text-xs rounded-md border-border"
               disabled={isPending}
             >
               Cancel
@@ -349,7 +349,7 @@ export default function SetReviewScheduleModal({
             <Button
               type="submit"
               disabled={isPending}
-              className="h-8.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
+              className="h-8.5 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
             >
               {isPending ? (
                 <>

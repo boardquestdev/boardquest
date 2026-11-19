@@ -84,7 +84,7 @@ export function IconPicker({ selectedIcon, onSelectIcon }: IconPickerProps) {
       <Label className="text-xs font-semibold text-foreground">
         Select Subject Icon
       </Label>
-      <div className="grid grid-cols-8 sm:grid-cols-8 gap-1.5 p-2 bg-muted/30 border border-border rounded-xl">
+      <div className="grid grid-cols-8 sm:grid-cols-8 gap-1.5 p-2 bg-muted/30 border border-border rounded-md">
         {CATEGORY_ICON_LIST.map((item) => {
           const IconComp = item.icon;
           const isSelected = selectedIcon === item.name;
@@ -96,7 +96,7 @@ export function IconPicker({ selectedIcon, onSelectIcon }: IconPickerProps) {
               size="icon"
               onClick={() => onSelectIcon(item.name)}
               title={item.label}
-              className={`p-2 size-auto rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+              className={`p-2 size-auto rounded-md flex items-center justify-center transition-all cursor-pointer ${
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-xs scale-105 hover:bg-primary hover:text-primary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground hover:text-foreground border border-border/50"

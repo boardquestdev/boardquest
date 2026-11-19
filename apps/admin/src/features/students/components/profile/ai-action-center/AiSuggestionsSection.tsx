@@ -25,7 +25,7 @@ export function AiSuggestionsSection({
   const primaryGapKeyword = primaryGap.subject.split(" ")[0];
 
   return (
-    <div className="border border-primary/25 bg-primary/[0.04] rounded-xl p-3.5 space-y-3 transition-all">
+    <div className="border border-primary/25 bg-primary/[0.04] rounded-md p-3.5 space-y-3 transition-all">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-primary">
           <span className="p-1 rounded-md bg-primary/15">
@@ -44,7 +44,7 @@ export function AiSuggestionsSection({
       </div>
 
       {/* Suggestion 1: Targeted Diagnostic Drill or Remediation */}
-      <div className="bg-card/80 border border-primary/20 rounded-lg p-2.5 space-y-2">
+      <div className="bg-card/80 border border-primary/20 rounded-md p-2.5 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-foreground">
             1. {isUnstarted ? `Prescribe Diagnostic Drill in ${primaryGapKeyword}` : `Prescribe Targeted Remediation in ${primaryGapKeyword}`}
@@ -74,7 +74,7 @@ export function AiSuggestionsSection({
       </div>
 
       {/* Suggestion 2: Board Exam Target Milestone Pace */}
-      <div className="bg-card/80 border border-border/80 rounded-lg p-2.5 space-y-1.5">
+      <div className="bg-card/80 border border-border/80 rounded-md p-2.5 space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-foreground">
             2. Daily Quota Calibration ({dailyQuota} Qs/day)
@@ -91,7 +91,7 @@ export function AiSuggestionsSection({
       </div>
 
       {/* Suggestion 3: Rationale Review & Cognitive Feedback */}
-      <div className="bg-card/80 border border-border/80 rounded-lg p-2.5 space-y-1.5">
+      <div className="bg-card/80 border border-border/80 rounded-md p-2.5 space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-foreground">
             3. Cognitive Error &amp; Rationale Review

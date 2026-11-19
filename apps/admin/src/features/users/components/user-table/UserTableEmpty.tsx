@@ -25,12 +25,12 @@ export function UserTableEmpty({
               <Users className="size-4" aria-hidden="true" />
             )}
           </EmptyMedia>
-          <EmptyTitle>
+          <EmptyTitle className="text-xs font-semibold">
             {isExternal
               ? "No External Partners Found"
               : "No Internal Staff Found"}
           </EmptyTitle>
-          <EmptyDescription>
+          <EmptyDescription className="text-xs">
             {isExternal
               ? "No review center partner accounts match your current search and filter criteria."
               : "No internal faculty or staff accounts match your current search and filter criteria."}

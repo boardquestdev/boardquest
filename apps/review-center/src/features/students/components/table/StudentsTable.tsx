@@ -42,7 +42,7 @@ export function StudentsTable({
   onDelete,
 }: StudentsTableProps) {
   return (
-    <Card className="rounded-2xl border-border bg-card overflow-hidden shadow-xs py-0">
+    <Card className="rounded-md border-border bg-card overflow-hidden shadow-xs py-0">
       {isLoading ? (
         <div className="flex flex-col items-center justify-center p-16 text-muted-foreground gap-2">
           <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -52,7 +52,7 @@ export function StudentsTable({
         <Empty className="py-16">
           <EmptyMedia
             variant="icon"
-            className="size-14 rounded-2xl bg-primary/10 text-primary border border-primary/20"
+            className="size-14 rounded-md bg-primary/10 text-primary border border-primary/20"
           >
             <Users className="size-7" />
           </EmptyMedia>
@@ -74,7 +74,7 @@ export function StudentsTable({
               <Button
                 onClick={onAddStudentClick}
                 size="sm"
-                className="font-bold text-xs rounded-xl gap-1.5 cursor-pointer"
+                className="font-bold text-xs rounded-md gap-1.5 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Add Student</span>
@@ -84,7 +84,7 @@ export function StudentsTable({
                   variant="outline"
                   onClick={onBulkAddClick}
                   size="sm"
-                  className="font-bold text-xs rounded-xl gap-1.5 cursor-pointer"
+                  className="font-bold text-xs rounded-md gap-1.5 cursor-pointer"
                 >
                   <span>Bulk Add Students</span>
                 </Button>

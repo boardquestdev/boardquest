@@ -102,7 +102,7 @@ export function CalendarHeaderToolbar({
     <div className="flex flex-wrap items-center justify-between gap-3 font-sans shrink-0 px-0.5 py-0.5">
       {/* Left: View Mode Selector (Segmented tabs matching mockup on desktop, dropdown on mobile) */}
       <div className="flex items-center gap-2">
-        <div className="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/70">
+        <div className="hidden sm:inline-flex items-center p-0.5 rounded-md bg-muted/60 border border-border/70">
           {(["day", "week", "month", "year"] as CalendarViewMode[]).map((mode) => (
             <Button
               key={mode}
@@ -110,7 +110,7 @@ export function CalendarHeaderToolbar({
               variant="ghost"
               size="xs"
               onClick={() => onViewModeChange(mode)}
-              className={`px-3 py-1 rounded-lg text-xs capitalize transition-all cursor-pointer h-auto ${
+              className={`px-3 py-1 rounded-md text-xs capitalize transition-all cursor-pointer h-auto ${
                 viewMode === mode
                   ? "bg-card text-foreground font-semibold shadow-2xs hover:bg-card"
                   : "text-muted-foreground hover:text-foreground font-medium"
@@ -126,10 +126,10 @@ export function CalendarHeaderToolbar({
             value={viewMode}
             onValueChange={(val) => onViewModeChange(val as CalendarViewMode)}
           >
-            <SelectTrigger className="w-28 h-8.5 rounded-xl border-border bg-background text-xs font-medium text-foreground capitalize focus:ring-1 focus:ring-ring/20">
+            <SelectTrigger className="w-28 h-8.5 rounded-md border-border bg-background text-xs font-medium text-foreground capitalize focus:ring-1 focus:ring-ring/20">
               <SelectValue placeholder="View Mode" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl font-sans">
+            <SelectContent className="rounded-md font-sans">
               <SelectItem value="day" className="text-xs font-medium cursor-pointer">
                 Day
               </SelectItem>
@@ -151,7 +151,7 @@ export function CalendarHeaderToolbar({
           variant="outline"
           size="sm"
           onClick={onToday}
-          className="h-8.5 px-3 rounded-xl text-[11.5px] font-medium border-border hover:bg-accent text-foreground cursor-pointer shrink-0"
+          className="h-8.5 px-3 rounded-md text-[11.5px] font-medium border-border hover:bg-accent text-foreground cursor-pointer shrink-0"
         >
           Today
         </Button>
@@ -164,7 +164,7 @@ export function CalendarHeaderToolbar({
           variant="ghost"
           size="icon"
           onClick={onPrev}
-          className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer"
+          className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer"
           aria-label="Previous period"
         >
           <ChevronLeft size={16} />
@@ -179,7 +179,7 @@ export function CalendarHeaderToolbar({
           variant="ghost"
           size="icon"
           onClick={onNext}
-          className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer"
+          className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer"
           aria-label="Next period"
         >
           <ChevronRight size={16} />
@@ -196,7 +196,7 @@ export function CalendarHeaderToolbar({
             placeholder="Search here..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-7 pr-6 h-8 text-xs bg-muted/20 border-border rounded-xl placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary"
+            className="pl-7 pr-6 h-8 text-xs bg-muted/20 border-border rounded-md placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary"
           />
           {searchQuery && (
             <Button

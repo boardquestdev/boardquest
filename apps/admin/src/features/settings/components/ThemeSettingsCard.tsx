@@ -29,7 +29,7 @@ export default function ThemeSettingsCard() {
   ];
 
   return (
-    <Card id="theme" className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden scroll-mt-6 font-sans">
+    <Card id="theme" className="bg-card border border-border rounded-md shadow-xs overflow-hidden scroll-mt-6 font-sans">
       <CardHeader className="border-b border-border py-3 px-4 md:px-5 bg-card">
         <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
           <Sparkles size={16} className="text-primary" />
@@ -52,14 +52,14 @@ export default function ThemeSettingsCard() {
                   setTheme(opt.id);
                   showFeedback.success(`Theme set to ${opt.name}`);
                 }}
-                className={`relative flex items-center justify-start h-auto gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer whitespace-normal ${
+                className={`relative flex items-center justify-start h-auto gap-3 p-3 rounded-md border text-left transition-all cursor-pointer whitespace-normal ${
                   isSelected
                     ? "bg-primary/10 border-primary ring-1 ring-primary/20 text-foreground shadow-2xs hover:bg-primary/15"
                     : "bg-muted/30 border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <div
-                  className={`p-2 rounded-lg border shrink-0 ${
+                  className={`p-2 rounded-md border shrink-0 ${
                     isSelected
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-card text-muted-foreground border-border"

@@ -31,7 +31,7 @@ export default function RankTableRow({
       <TableCell className="py-2.5 px-4 font-medium">
         <div className="flex items-center gap-3">
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-2xs"
+            className="w-9 h-9 rounded-md flex items-center justify-center text-white shrink-0 shadow-2xs"
             style={{ backgroundColor: rank.color || "#3B82F6" }}
           >
             {createElement(iconComp, { className: "w-4 h-4" })}
@@ -105,7 +105,7 @@ export default function RankTableRow({
           variant="secondary"
           size="sm"
           onClick={() => onInspectStudents(rank)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 h-auto rounded-lg text-secondary-foreground font-bold hover:bg-accent border border-border transition-all cursor-pointer text-[11px]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 h-auto rounded-md text-secondary-foreground font-bold hover:bg-accent border border-border transition-all cursor-pointer text-[11px]"
           title="Inspect enrolled students"
         >
           <Users className="w-3.5 h-3.5 text-primary" />
@@ -139,7 +139,7 @@ export default function RankTableRow({
             size="icon"
             variant="ghost"
             onClick={() => onEditRank(rank)}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-md"
             title="Edit Rank"
           >
             <Edit2 className="w-3.5 h-3.5" />
@@ -148,7 +148,7 @@ export default function RankTableRow({
             size="icon"
             variant="ghost"
             onClick={() => onDeleteRank(rank)}
-            className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-lg"
+            className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-md"
             title="Delete Rank"
           >
             <Trash2 className="w-3.5 h-3.5" />

@@ -48,7 +48,7 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
   } and practice activity has slowed over recent study sessions with ${daysUntilExam} days remaining before the PRC Licensure Exam.`;
 
   return (
-    <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-2xs">
+    <div className="bg-card border border-border rounded-md overflow-hidden shadow-2xs">
       {/* Top Tinted AI Summary Banner */}
       <div className="bg-amber-500/10 dark:bg-amber-500/15 border-b border-amber-500/20 px-4 py-2.5 flex items-center gap-2.5 text-xs text-amber-950 dark:text-amber-200">
         <div className="size-5 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">

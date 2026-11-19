@@ -53,9 +53,9 @@ export default function CommentItem({
     <div
       className={`py-3.5 flex flex-col gap-2 transition-colors ${
         isResolved
-          ? "bg-success/5 -mx-2 px-2.5 rounded-lg border-l-2 border-l-success"
+          ? "bg-success/5 -mx-2 px-2.5 rounded-md border-l-2 border-l-success"
           : isMine
-          ? "bg-muted/15 -mx-2 px-2.5 rounded-lg"
+          ? "bg-muted/15 -mx-2 px-2.5 rounded-md"
           : ""
       }`}
     >

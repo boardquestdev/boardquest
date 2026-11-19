@@ -79,7 +79,7 @@ export function BulkDeleteSubjectsDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(val) => !val && !isDeleting && onClose()}>
-      <AlertDialogContent className="bg-card rounded-2xl p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
+      <AlertDialogContent className="bg-card rounded-md p-5 border border-border shadow-xl max-w-md text-foreground font-sans">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
             <Trash2 className="text-destructive size-5" aria-hidden="true" />

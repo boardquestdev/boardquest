@@ -365,7 +365,7 @@ export function StandardNavTabs<T extends string = string>({
                 onKeyDown={(e) => handleKeyDown(e, idx)}
                 title={tab.title}
                 className={cn(
-                  "h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border shrink-0 group select-none",
+                  "h-8 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border shrink-0 group select-none",
                   getToneClasses(tab.tone, isActive),
                   tab.disabled && "opacity-40 cursor-not-allowed pointer-events-none",
                   tabClassName,
@@ -408,7 +408,7 @@ export function StandardNavTabs<T extends string = string>({
           role="tablist"
           aria-label={ariaLabel}
           className={cn(
-            "flex items-center p-1 bg-muted/60 border border-border/80 rounded-xl w-fit overflow-x-auto scrollbar-none",
+            "flex items-center p-1 bg-muted/60 border border-border/80 rounded-md w-fit overflow-x-auto scrollbar-none",
             trackClassName
           )}
         >
@@ -431,7 +431,7 @@ export function StandardNavTabs<T extends string = string>({
                 onKeyDown={(e) => handleKeyDown(e, idx)}
                 title={tab.title}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 group select-none",
+                  "flex items-center gap-1.5 rounded-md text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 group select-none",
                   sizeStyles.tab,
                   isActive
                     ? "bg-card text-foreground shadow-2xs border border-border/80 font-extrabold"

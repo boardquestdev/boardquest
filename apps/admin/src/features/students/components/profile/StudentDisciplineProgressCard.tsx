@@ -17,11 +17,11 @@ export function StudentDisciplineProgressCard({
   const items = Array.isArray(metrics) ? metrics : [];
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs">
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
-          <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <div className="size-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
             <BookOpen size={14} />
           </div>
           <h3 className="text-sm font-bold text-foreground">Discipline Progress</h3>
@@ -62,7 +62,7 @@ export function StudentDisciplineProgressCard({
             return (
               <div
                 key={subj.subject || idx}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-2.5 rounded-xl hover:bg-muted/40 transition-colors border border-transparent hover:border-border/60"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-2.5 rounded-md hover:bg-muted/40 transition-colors border border-transparent hover:border-border/60"
               >
                 {/* Subject Title & D Number */}
                 <div className="w-full sm:w-56 shrink-0 flex items-center gap-2">

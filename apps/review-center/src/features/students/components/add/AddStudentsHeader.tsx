@@ -44,7 +44,7 @@ export function AddStudentsHeader({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={backTarget}
-              className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
+              className="p-2 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs cursor-pointer mr-0.5"
               title={backTitle}
             >
               <ArrowLeft className="size-4" />
@@ -63,7 +63,7 @@ export function AddStudentsHeader({
         </div>
 
         {/* School Year Selector badge */}
-        <div className="flex items-center gap-2 bg-card p-1.5 rounded-xl border border-border self-start sm:self-auto">
+        <div className="flex items-center gap-2 bg-card p-1.5 rounded-md border border-border self-start sm:self-auto">
           <Calendar className="size-3.5 text-primary ml-1.5 shrink-0" />
           <Select
             value={isCustomSchoolYear ? "CUSTOM" : selectedSchoolYear}
@@ -110,7 +110,7 @@ export function AddStudentsHeader({
               }
               placeholder="2026-2027"
               maxLength={9}
-              className="h-7 w-28 text-xs font-mono rounded-lg bg-background border-border"
+              className="h-7 w-28 text-xs font-mono rounded-md bg-background border-border"
               disabled={isPending}
             />
           )}

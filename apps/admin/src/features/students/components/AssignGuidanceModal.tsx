@@ -313,10 +313,10 @@ export function AssignGuidanceModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl bg-card border border-border p-6 shadow-xl">
+      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-md bg-card border border-border p-6 shadow-xl">
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-2.5 text-primary">
-            <div className="p-2 rounded-xl bg-primary/10 border border-primary/20">
+            <div className="p-2 rounded-md bg-primary/10 border border-primary/20">
               <UserCheck size={20} />
             </div>
             <DialogTitle className="text-lg font-bold text-foreground">
@@ -339,7 +339,7 @@ export function AssignGuidanceModal({
         </DialogHeader>
 
         {isBulk && (
-          <div className="flex flex-col gap-1.5 p-2.5 rounded-xl bg-muted/40 border border-border">
+          <div className="flex flex-col gap-1.5 p-2.5 rounded-md bg-muted/40 border border-border">
             <span className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
               Selected Students ({targetStudents.length}):
             </span>
@@ -367,7 +367,7 @@ export function AssignGuidanceModal({
               value={selectedAdvisorId}
               onChange={(e) => setSelectedAdvisorId(e.target.value)}
               disabled={isLoadingAdvisors || advisors.length === 0}
-              className="w-full h-9 text-xs px-3 rounded-xl border border-border bg-card text-foreground focus:ring-1 focus:ring-primary font-bold disabled:opacity-50"
+              className="w-full h-9 text-xs px-3 rounded-md border border-border bg-card text-foreground focus:ring-1 focus:ring-primary font-bold disabled:opacity-50"
             >
               <NativeSelectOption value="">
                 {isLoadingAdvisors
@@ -442,7 +442,7 @@ export function AssignGuidanceModal({
             {/* Pill Container with Add More Pill Button */}
             <div
               ref={subjectDropdownRef}
-              className={`relative flex flex-wrap items-center gap-1.5 min-h-9 p-1.5 rounded-xl border bg-card transition-colors ${
+              className={`relative flex flex-wrap items-center gap-1.5 min-h-9 p-1.5 rounded-md border bg-card transition-colors ${
                 selectedSubjects.length === 0
                   ? "border-destructive/60 bg-destructive/5"
                   : "border-border"
@@ -495,7 +495,7 @@ export function AssignGuidanceModal({
 
                 {/* Popover list of unselected subjects */}
                 {isSubjectDropdownOpen && (
-                  <div className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl p-2 space-y-1.5 animate-in fade-in-0 zoom-in-95 duration-100">
+                  <div className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-md border border-border bg-popover text-popover-foreground shadow-2xl p-2 space-y-1.5 animate-in fade-in-0 zoom-in-95 duration-100">
                     <div className="flex items-center justify-between pb-1 border-b border-border/80 text-[10.5px] px-1">
                       <span className="font-semibold text-muted-foreground">
                         {unselectedSubjects.length === 0 ? "All Subjects Added" : "Add Subject Domain"}
@@ -532,7 +532,7 @@ export function AssignGuidanceModal({
                               onClick={() => {
                                 setSelectedSubjects((prev) => [...prev, sub]);
                               }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs hover:bg-muted text-foreground transition-colors cursor-pointer group h-auto font-normal"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left text-xs hover:bg-muted text-foreground transition-colors cursor-pointer group h-auto font-normal"
                             >
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <Plus size={11} className="text-muted-foreground group-hover:text-primary shrink-0" />
@@ -577,7 +577,7 @@ export function AssignGuidanceModal({
           </div>
 
           {/* Remediation Drill Parameters Card */}
-          <div className="p-3.5 rounded-2xl border border-primary/25 bg-primary/5 space-y-3.5 shadow-2xs">
+          <div className="p-3.5 rounded-md border border-primary/25 bg-primary/5 space-y-3.5 shadow-2xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Target size={15} className="text-primary" />
@@ -611,7 +611,7 @@ export function AssignGuidanceModal({
                     size="xs"
                     type="button"
                     onClick={() => setDrillQuota(q)}
-                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer h-auto ${
+                    className={`px-2.5 py-1 text-[11px] font-bold rounded-md border transition-all cursor-pointer h-auto ${
                       drillQuota === q
                         ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
                         : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
@@ -628,7 +628,7 @@ export function AssignGuidanceModal({
                     max={500}
                     value={drillQuota}
                     onChange={(e) => setDrillQuota(Math.max(5, Math.min(500, Number(e.target.value) || 25)))}
-                    className="w-16 h-7 text-xs font-bold text-center bg-card border-border/80 rounded-lg"
+                    className="w-16 h-7 text-xs font-bold text-center bg-card border-border/80 rounded-md"
                   />
                 </div>
               </div>
@@ -694,7 +694,7 @@ export function AssignGuidanceModal({
                       setDeadlinePreset(item.key as any);
                       setDeadlineDate(computeDeadline(item.key));
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer h-auto ${
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer h-auto ${
                       deadlinePreset === item.key
                         ? "bg-primary text-primary-foreground border-primary font-bold shadow-2xs hover:bg-primary/90"
                         : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
@@ -710,7 +710,7 @@ export function AssignGuidanceModal({
                     setDeadlineDate(e.target.value);
                     setDeadlinePreset("CUSTOM");
                   }}
-                  className="w-32 h-7 text-xs bg-card border-border/80 rounded-lg ml-auto"
+                  className="w-32 h-7 text-xs bg-card border-border/80 rounded-md ml-auto"
                 />
               </div>
             </div>
@@ -725,7 +725,7 @@ export function AssignGuidanceModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Score below 75% passing threshold in Clinical Chemistry"
-              className="text-xs h-9 bg-card border-border rounded-xl"
+              className="text-xs h-9 bg-card border-border rounded-md"
             />
           </div>
 
@@ -737,20 +737,20 @@ export function AssignGuidanceModal({
               value={guidanceNotes}
               onChange={(e) => setGuidanceNotes(e.target.value)}
               rows={3}
-              className="text-xs bg-card border-border rounded-xl resize-none"
+              className="text-xs bg-card border-border rounded-md resize-none"
             />
           </div>
         </div>
 
         <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl h-9 text-xs">
+          <Button type="button" variant="outline" onClick={onClose} className="rounded-md h-9 text-xs">
             Cancel
           </Button>
           <Button
             type="button"
             onClick={() => assignMutation.mutate()}
             disabled={!selectedAdvisorId || selectedSubjects.length === 0 || !reason.trim() || assignMutation.isPending}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-9 text-xs font-semibold flex items-center gap-1.5"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md h-9 text-xs font-semibold flex items-center gap-1.5"
           >
             {assignMutation.isPending ? (
               <span className="inline-block animate-spin border-2 border-current border-t-transparent rounded-full w-3.5 h-3.5" />

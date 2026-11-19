@@ -76,7 +76,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
         <DialogHeader className="gap-2">
           <div className="flex items-center gap-3">
             <div
-              className={`p-2.5 rounded-xl border shrink-0 ${
+              className={`p-2.5 rounded-md border shrink-0 ${
                 isAllSkipped
                   ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400"
                   : hasSkipped || hasFailed
@@ -106,7 +106,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
         {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-2.5 my-2">
           {/* Total Processed */}
-          <div className="flex flex-col items-center justify-center p-3 rounded-xl border bg-muted/40 text-center">
+          <div className="flex flex-col items-center justify-center p-3 rounded-md border bg-muted/40 text-center">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Total
             </span>
@@ -116,7 +116,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
           </div>
 
           {/* Succeeded */}
-          <div className="flex flex-col items-center justify-center p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-center">
+          <div className="flex flex-col items-center justify-center p-3 rounded-md border border-emerald-500/20 bg-emerald-500/5 text-center">
             <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" />
               Added
@@ -128,7 +128,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
 
           {/* Skipped / Duplicates */}
           <div
-            className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center ${
+            className={`flex flex-col items-center justify-center p-3 rounded-md border text-center ${
               skipped > 0
                 ? "border-amber-500/25 bg-amber-500/5"
                 : "border-border bg-muted/40"
@@ -158,7 +158,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
 
         {/* Optional Failed Row if failed > 0 */}
         {failed > 0 && (
-          <div className="flex items-center justify-between p-2.5 px-3 rounded-xl border border-destructive/20 bg-destructive/5 text-xs">
+          <div className="flex items-center justify-between p-2.5 px-3 rounded-md border border-destructive/20 bg-destructive/5 text-xs">
             <span className="font-semibold text-destructive flex items-center gap-1.5">
               <XCircle className="w-3.5 h-3.5" />
               Invalid / Failed Rows
@@ -169,7 +169,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
 
         {/* Explanatory Notice */}
         {hasSkipped && (
-          <div className="p-3 rounded-xl border border-border bg-muted/30 text-xs text-muted-foreground flex items-start gap-2">
+          <div className="p-3 rounded-md border border-border bg-muted/30 text-xs text-muted-foreground flex items-start gap-2">
             <FileSpreadsheet className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
             <p className="leading-relaxed text-[11px]">{skippedReasonText}</p>
           </div>
@@ -181,7 +181,7 @@ export const BulkUploadSummaryModal: React.FC<BulkUploadSummaryModalProps> = ({
             <p className="text-xs font-semibold text-muted-foreground mb-1.5">
               Skipped Details ({details.length}):
             </p>
-            <div className="max-h-36 overflow-y-auto rounded-lg border border-border p-2 space-y-1.5 text-xs bg-muted/20">
+            <div className="max-h-36 overflow-y-auto rounded-md border border-border p-2 space-y-1.5 text-xs bg-muted/20">
               {details.map((item, idx) => (
                 <div
                   key={item.id ?? idx}

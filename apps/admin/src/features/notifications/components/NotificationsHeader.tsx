@@ -44,7 +44,7 @@ export function NotificationsHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
       <div className="flex items-center gap-3">
-        <div className="p-2.5 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0">
+        <div className="p-2.5 bg-primary/10 text-primary rounded-md border border-primary/20 shrink-0">
           <Bell size={20} className="stroke-[2.5]" />
         </div>
         <div>
@@ -72,7 +72,7 @@ export function NotificationsHeader({
           variant="outline"
           size="sm"
           onClick={onRefresh}
-          className="h-8 text-xs gap-1 rounded-xl border-border hover:bg-accent cursor-pointer px-2.5"
+          className="h-8 text-xs gap-1 rounded-md border-border hover:bg-accent cursor-pointer px-2.5"
         >
           <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
           Refresh
@@ -85,7 +85,7 @@ export function NotificationsHeader({
             size="sm"
             onClick={handleMarkAllAsRead}
             disabled={markAllAsReadMutation.isPending}
-            className="h-8 text-xs gap-1 rounded-xl border-border hover:bg-primary/10 text-primary cursor-pointer font-bold px-2.5"
+            className="h-8 text-xs gap-1 rounded-md border-border hover:bg-primary/10 text-primary cursor-pointer font-bold px-2.5"
           >
             <CheckCheck size={13} />
             {markAllAsReadMutation.isPending ? "Marking..." : "Mark All Read"}
@@ -99,7 +99,7 @@ export function NotificationsHeader({
             size="sm"
             onClick={handleClearAll}
             disabled={clearAllNotificationsMutation.isPending}
-            className="h-8 text-xs gap-1 rounded-xl border-border hover:bg-destructive/10 text-destructive cursor-pointer font-bold px-2.5"
+            className="h-8 text-xs gap-1 rounded-md border-border hover:bg-destructive/10 text-destructive cursor-pointer font-bold px-2.5"
           >
             <Trash2 size={13} />
             {clearAllNotificationsMutation.isPending

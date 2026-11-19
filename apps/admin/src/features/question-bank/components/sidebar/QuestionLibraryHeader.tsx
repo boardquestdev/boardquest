@@ -30,7 +30,7 @@ export function QuestionLibraryHeader({
             variant="ghost"
             size="icon-xs"
             onClick={onOpenSidebar}
-            className="hidden lg:flex p-1.5 size-auto text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-lg transition-colors cursor-pointer"
+            className="hidden lg:flex p-1.5 size-auto text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-md transition-colors cursor-pointer"
             title="Show subjects panel"
           >
             <PanelLeftOpen size={16} />

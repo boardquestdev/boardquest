@@ -103,7 +103,7 @@ export default function ExtractedQuestionMetadataEditor({
       {/* Case Study Checkbox & Indicator */}
       {onCaseStudyChange && (
         <div
-          className={`flex items-center justify-between p-2.5 px-3 rounded-lg border transition-all ${
+          className={`flex items-center justify-between p-2.5 px-3 rounded-md border transition-all ${
             isCaseStudy
               ? "bg-amber-500/10 border-amber-500/30"
               : "bg-muted/20 border-border/70"
@@ -136,7 +136,7 @@ export default function ExtractedQuestionMetadataEditor({
 
       {/* Dynamic Cognitive Level & Focus Guidance Banner tied to Difficulty */}
       <div
-        className={`p-2.5 rounded-lg border text-xs flex items-start gap-2.5 transition-all duration-200 shadow-2xs ${cognitiveInfo.badgeClass}`}
+        className={`p-2.5 rounded-md border text-xs flex items-start gap-2.5 transition-all duration-200 shadow-2xs ${cognitiveInfo.badgeClass}`}
       >
         <div className="p-1 rounded bg-background/80 shrink-0 mt-0.5 border border-current/15">
           <Brain className="w-3.5 h-3.5 text-current" />

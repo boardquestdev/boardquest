@@ -12,7 +12,7 @@ export function IndividualQuestionHeader({
   return (
     <div className="p-3 px-4.5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-muted/40">
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs">
+        <div className="p-1.5 rounded-md bg-primary/10 text-primary border border-primary/20 shadow-2xs">
           <PlusCircle size={16} className="stroke-[2.5]" />
         </div>
         <div>

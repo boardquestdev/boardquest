@@ -58,10 +58,10 @@ export function ProfileSettings() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-3 sm:p-5 md:p-6 w-full max-w-7xl mx-auto animate-in fade-in duration-300 font-sans bg-background text-foreground pb-20">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full font-sans bg-background text-foreground pb-12">
       {/* First-login Security Encouragement Banner */}
       {user?.mustChangePassword && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-800 dark:text-amber-300 text-xs shadow-xs animate-in fade-in duration-200">
+        <div className="p-4 rounded-md bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-800 dark:text-amber-300 text-xs shadow-xs animate-in fade-in duration-200">
           <ShieldAlert className="size-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div className="space-y-0.5">
             <p className="font-bold text-sm">Security Action Required: Set Your Permanent Password</p>

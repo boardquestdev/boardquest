@@ -22,7 +22,7 @@ export default function StudentHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 bg-background/95 backdrop-blur-md pb-3 pt-3.5 -mt-4 -mx-4 md:-mt-6 md:-mx-6 px-4 md:px-6 border-b border-border z-10 font-sans">
       <div className="flex items-center gap-3">
-        <div className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-2xl shrink-0">
+        <div className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-md shrink-0">
           <GraduationCap className="size-5" />
         </div>
         <div>

@@ -20,7 +20,7 @@ function ShortAnswerInput({ saCorrectAnswer, setSaCorrectAnswer }: ShortAnswerIn
         value={saCorrectAnswer}
         onChange={(e) => setSaCorrectAnswer(e.target.value)}
         rows={2}
-        className="min-h-[72px] bg-background border-border rounded-lg focus-visible:ring-1 focus-visible:ring-primary text-xs flex-1 resize-y leading-relaxed"
+        className="min-h-[72px] bg-background border-border rounded-md focus-visible:ring-1 focus-visible:ring-primary text-xs flex-1 resize-y leading-relaxed"
       />
       {saCorrectAnswer.includes("*") && (
         <div className="text-xs text-muted-foreground px-1 truncate flex items-center gap-1.5">

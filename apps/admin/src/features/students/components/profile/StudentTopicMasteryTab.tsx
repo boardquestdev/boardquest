@@ -187,11 +187,11 @@ export function StudentTopicMasteryTab({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-4 animate-in fade-in duration-200">
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-md" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Skeleton className="h-44 rounded-xl" />
-          <Skeleton className="h-44 rounded-xl" />
-          <Skeleton className="h-44 rounded-xl" />
+          <Skeleton className="h-44 rounded-md" />
+          <Skeleton className="h-44 rounded-md" />
+          <Skeleton className="h-44 rounded-md" />
         </div>
       </div>
     );
@@ -209,7 +209,7 @@ export function StudentTopicMasteryTab({
       />
 
       {/* 3. IN-PAGE INTERACTIVE TOPIC MATRIX EXPLORER */}
-      <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+      <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-border pb-3">
           <div>
             <div className="flex items-center gap-1.5">
@@ -233,7 +233,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="outline"
             onClick={() => handleOpenModal()}
-            className="h-8 px-3 text-xs font-bold border-primary/30 hover:bg-primary/10 text-primary rounded-xl flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            className="h-8 px-3 text-xs font-bold border-primary/30 hover:bg-primary/10 text-primary rounded-md flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>Open Dedicated Modal</span>
@@ -248,10 +248,10 @@ export function StudentTopicMasteryTab({
               value={selectedDiscipline}
               onValueChange={(val) => setSelectedDiscipline(val)}
             >
-              <SelectTrigger className="h-9 text-xs font-semibold rounded-xl bg-background border border-border">
+              <SelectTrigger className="h-9 text-xs font-semibold rounded-md bg-background border border-border">
                 <SelectValue placeholder="All Disciplines" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl border-border bg-card">
+              <SelectContent className="rounded-md border-border bg-card">
                 <SelectItem
                   value="ALL"
                   className="text-xs font-semibold cursor-pointer"
@@ -278,7 +278,7 @@ export function StudentTopicMasteryTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search topics by keyword (e.g., Lipoproteins, Enzymes)..."
-              className="pl-9 pr-8 h-9 text-xs rounded-xl bg-background border-border"
+              className="pl-9 pr-8 h-9 text-xs rounded-md bg-background border-border"
             />
             {searchQuery && (
               <Button
@@ -299,11 +299,11 @@ export function StudentTopicMasteryTab({
               value={sortBy}
               onValueChange={(val) => setSortBy(val as InPageSort)}
             >
-              <SelectTrigger className="h-9 text-xs font-semibold rounded-xl bg-background border border-border gap-1.5">
+              <SelectTrigger className="h-9 text-xs font-semibold rounded-md bg-background border border-border gap-1.5">
                 <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <SelectValue placeholder="Sort..." />
               </SelectTrigger>
-              <SelectContent className="rounded-xl border-border bg-card">
+              <SelectContent className="rounded-md border-border bg-card">
                 <SelectItem
                   value="PRIORITY"
                   className="text-xs font-semibold cursor-pointer"
@@ -339,7 +339,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="ghost"
             onClick={() => setStatusFilter("ALL")}
-            className={`h-7 px-2.5 text-[11px] rounded-lg font-bold shrink-0 transition-all ${
+            className={`h-7 px-2.5 text-[11px] rounded-md font-bold shrink-0 transition-all ${
               statusFilter === "ALL"
                 ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs"
                 : "border border-border/80 bg-background text-foreground hover:bg-muted"
@@ -352,7 +352,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="ghost"
             onClick={() => setStatusFilter("NEEDS_REVIEW")}
-            className={`h-7 px-2.5 text-[11px] rounded-lg font-bold shrink-0 flex items-center gap-1 transition-all ${
+            className={`h-7 px-2.5 text-[11px] rounded-md font-bold shrink-0 flex items-center gap-1 transition-all ${
               statusFilter === "NEEDS_REVIEW"
                 ? "bg-rose-600 text-white hover:bg-rose-700 shadow-2xs"
                 : "border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20"
@@ -367,7 +367,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="ghost"
             onClick={() => setStatusFilter("PROFICIENT")}
-            className={`h-7 px-2.5 text-[11px] rounded-lg font-bold shrink-0 flex items-center gap-1 transition-all ${
+            className={`h-7 px-2.5 text-[11px] rounded-md font-bold shrink-0 flex items-center gap-1 transition-all ${
               statusFilter === "PROFICIENT"
                 ? "bg-blue-600 text-white hover:bg-blue-700 shadow-2xs"
                 : "border border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
@@ -381,7 +381,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="ghost"
             onClick={() => setStatusFilter("MASTERED")}
-            className={`h-7 px-2.5 text-[11px] rounded-lg font-bold shrink-0 flex items-center gap-1 transition-all ${
+            className={`h-7 px-2.5 text-[11px] rounded-md font-bold shrink-0 flex items-center gap-1 transition-all ${
               statusFilter === "MASTERED"
                 ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs"
                 : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
@@ -395,7 +395,7 @@ export function StudentTopicMasteryTab({
             size="sm"
             variant="ghost"
             onClick={() => setStatusFilter("UNATTEMPTED")}
-            className={`h-7 px-2.5 text-[11px] rounded-lg font-bold shrink-0 transition-all ${
+            className={`h-7 px-2.5 text-[11px] rounded-md font-bold shrink-0 transition-all ${
               statusFilter === "UNATTEMPTED"
                 ? "bg-muted-foreground text-background shadow-2xs"
                 : "border border-border/80 bg-background text-muted-foreground hover:bg-muted"
@@ -427,7 +427,7 @@ export function StudentTopicMasteryTab({
               return (
                 <div
                   key={`${topicItem.subject}-${topicItem.name}-${topicItem.id}`}
-                  className="p-3 rounded-xl bg-muted/30 border border-border/80 hover:border-primary/40 transition-all flex flex-col justify-between gap-2.5 group/item shadow-2xs"
+                  className="p-3 rounded-md bg-muted/30 border border-border/80 hover:border-primary/40 transition-all flex flex-col justify-between gap-2.5 group/item shadow-2xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
@@ -471,7 +471,7 @@ export function StudentTopicMasteryTab({
                           topicItem.subject,
                         )
                       }
-                      className="h-6 px-2 text-[10.5px] font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                      className="h-6 px-2 text-[10.5px] font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-md flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                     >
                       <Sword className="w-3 h-3 text-primary" />
                       <span>Prescribe Drill</span>
@@ -482,7 +482,7 @@ export function StudentTopicMasteryTab({
               );
             })
           ) : (
-            <div className="col-span-full p-8 text-center border border-dashed border-border rounded-xl text-muted-foreground space-y-1.5">
+            <div className="col-span-full p-8 text-center border border-dashed border-border rounded-md text-muted-foreground space-y-1.5">
               <p className="text-xs font-bold text-foreground">
                 No topics match your current filter.
               </p>

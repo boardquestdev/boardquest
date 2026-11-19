@@ -147,7 +147,7 @@ export default function ExtractedQuestionSummaryRow({
             variant={isExpanded ? "default" : "outline"}
             size="sm"
             onClick={onToggleExpand}
-            className={`h-7 px-2.5 text-xs font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer shadow-2xs ${
+            className={`h-7 px-2.5 text-xs font-bold rounded-md flex items-center gap-1 transition-all cursor-pointer shadow-2xs ${
               isExpanded
                 ? "bg-primary text-primary-foreground"
                 : "text-foreground border-border hover:bg-muted hover:text-primary"
@@ -178,7 +178,7 @@ export default function ExtractedQuestionSummaryRow({
             variant="outline"
             size="sm"
             onClick={onDelete}
-            className="h-7 w-7 p-0 text-destructive border-destructive/30 hover:bg-destructive/10 cursor-pointer rounded-lg"
+            className="h-7 w-7 p-0 text-destructive border-destructive/30 hover:bg-destructive/10 cursor-pointer rounded-md"
             title="Remove Question"
           >
             <Trash2 size={13} />

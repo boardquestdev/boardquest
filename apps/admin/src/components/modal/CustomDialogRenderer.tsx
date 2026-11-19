@@ -47,7 +47,7 @@ export const CustomDialogRenderer: React.FC<CustomDialogRendererProps> = ({
       <DialogContent
         showCloseButton={showCloseButton}
         className={cn(
-          "bg-card text-card-foreground rounded-2xl p-6 border border-border shadow-2xl font-sans max-h-[90vh] overflow-y-auto",
+          "bg-card text-card-foreground rounded-md p-6 border border-border shadow-2xl font-sans max-h-[90vh] overflow-y-auto",
           sizeClasses[size] || "sm:max-w-md",
           className
         )}

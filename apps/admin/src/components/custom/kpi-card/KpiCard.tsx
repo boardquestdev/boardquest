@@ -67,28 +67,25 @@ export function KpiCard({
     <Card
       onClick={onClick}
       className={cn(
-        "group relative bg-card border border-border/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs hover:border-border hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between min-w-0",
+        "group relative bg-card border border-border/80 rounded-md p-4 sm:p-5 shadow-2xs hover:border-border transition-colors cursor-pointer flex flex-col justify-between min-w-0",
         className
       )}
     >
       {/* Top Row: Icon + Title + More Options */}
-      <CardHeader className="flex justify-between p-0">
+      <CardHeader className="flex flex-row items-center justify-between p-0">
         <CardTitle className="flex items-center gap-2 min-w-0">
           <div
             className={cn(
-              "size-6 sm:size-7 rounded-lg border flex items-center justify-center shrink-0",
-              "bg-muted/60",
-              "border-border/40",
-              "text-foreground/75"
+              "size-7 rounded-md border border-border/50 bg-muted/60 dark:bg-muted/40 flex items-center justify-center shrink-0 text-muted-foreground"
             )}
           >
-            <Icon className="size-3.5 sm:size-4 stroke-[2]" />
+            <Icon className="size-3.5 sm:size-4 stroke-[2]" aria-hidden="true" />
           </div>
-          <p className="text-[10px] sm:text-[11px] font-bold text-foreground/80 tracking-wider uppercase truncate">
+          <p className="text-[11px] sm:text-xs font-semibold text-muted-foreground tracking-wider uppercase truncate">
             {title}
           </p>
         </CardTitle>
-        {viewLink && (
+        {viewLink ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -97,32 +94,44 @@ export function KpiCard({
                 type="button"
                 onClick={(e) => e.stopPropagation()}
                 className="-mr-1 text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
-                title="Options"
+                aria-label={`Options for ${title}`}
               >
-                <MoreHorizontal className="size-3.5 sm:size-4" />
+                <MoreHorizontal className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-30 rounded-xl shadow-lg"
+              className="w-30 rounded-md shadow-lg"
               onClick={(e) => e.stopPropagation()}
             >
               <DropdownMenuItem
                 onClick={() => navigate(viewLink)}
                 className="cursor-pointer flex items-center gap-2 text-[12px]"
               >
-                <ExternalLink className="size-3 text-muted-foreground" />
+                <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
                 <span>View details</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        ) : (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onClick) onClick();
+            }}
+            className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 rounded-md -mr-1 shrink-0 cursor-pointer"
+            aria-label={`Options for ${title}`}
+          >
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+          </button>
         )}
       </CardHeader>
 
       {/* Middle Row: Large Value / Progress */}
-      <CardContent className="p-0">
+      <CardContent className="p-0 mt-3.5 sm:mt-4">
         {isLoading ? (
-          <Skeleton className="h-8 w-16 rounded mt-1" />
+          <Skeleton className="h-8 w-20 rounded" />
         ) : hasProgress ? (
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1 min-w-0">
@@ -165,7 +174,7 @@ export function KpiCard({
                     strokeLinecap="round"
                     strokeDasharray={circumference}
                     strokeDashoffset={arcOffset}
-                    className="text-primary transition-all duration-700"
+                    className="text-primary transition-colors"
                   />
                 </svg>
                 <span className="absolute text-[11px] font-bold text-foreground">
@@ -182,11 +191,13 @@ export function KpiCard({
       </CardContent>
 
       {/* Bottom Row: Context Subtitle */}
-      {subtitle && (<CardContent className="p-0">
-        <p className="text-[10.5px] sm:text-[11.5px] text-muted-foreground truncate leading-tight">
-          {subtitle}
-        </p>
-      </CardContent>)}
+      {subtitle && (
+        <CardContent className="p-0 mt-1">
+          <p className="text-xs text-muted-foreground truncate leading-tight">
+            {subtitle}
+          </p>
+        </CardContent>
+      )}
     </Card>
   );
 }

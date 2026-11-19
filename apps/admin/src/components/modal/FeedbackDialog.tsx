@@ -55,31 +55,31 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     switch (variant) {
       case "success":
         return (
-          <div className="size-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="size-10 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
             <CheckCircle2 className="size-5 stroke-[2.5]" />
           </div>
         );
       case "error":
         return (
-          <div className="size-10 rounded-xl bg-destructive/10 border border-destructive/25 text-destructive flex items-center justify-center shrink-0 shadow-xs">
+          <div className="size-10 rounded-md bg-destructive/10 border border-destructive/25 text-destructive flex items-center justify-center shrink-0 shadow-xs">
             <AlertCircle className="size-5 stroke-[2.5]" />
           </div>
         );
       case "warning":
         return (
-          <div className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="size-10 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
             <AlertTriangle className="size-5 stroke-[2.5]" />
           </div>
         );
       case "info":
         return (
-          <div className="size-10 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="size-10 rounded-md bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-xs">
             <Info className="size-5 stroke-[2.5]" />
           </div>
         );
       default:
         return (
-          <div className="size-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-xs">
+          <div className="size-10 rounded-md bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-xs">
             <Bell className="size-5 stroke-[2.5]" />
           </div>
         );
@@ -108,7 +108,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="bg-card text-card-foreground rounded-2xl p-5 sm:p-6 border border-border shadow-2xl max-w-sm sm:max-w-md font-sans animate-in fade-in-0 zoom-in-95 duration-150">
+      <AlertDialogContent className="bg-card text-card-foreground rounded-md p-5 sm:p-6 border border-border shadow-2xl max-w-sm sm:max-w-md font-sans animate-in fade-in-0 zoom-in-95 duration-150">
         <AlertDialogHeader className="text-left space-y-2.5">
           <div className="flex items-center gap-3">
             {getIcon()}
@@ -131,7 +131,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 if (action.onClick) action.onClick(e);
                 onClose();
               }}
-              className="h-8.5 px-3.5 text-xs font-semibold rounded-xl bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
+              className="h-8.5 px-3.5 text-xs font-semibold rounded-md bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
             >
               {action.label}
             </AlertDialogCancel>
@@ -143,7 +143,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 if (cancel.onClick) cancel.onClick(e);
                 onClose();
               }}
-              className="h-8.5 px-3.5 text-xs font-semibold rounded-xl bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
+              className="h-8.5 px-3.5 text-xs font-semibold rounded-md bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
             >
               {cancel.label}
             </AlertDialogCancel>
@@ -153,7 +153,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             variant={getActionButtonVariant()}
             onClick={handleConfirm}
             className={cn(
-              "h-8.5 px-4 text-xs font-semibold rounded-xl cursor-pointer shadow-xs transition-colors",
+              "h-8.5 px-4 text-xs font-semibold rounded-md cursor-pointer shadow-xs transition-colors",
               variant === "error"
                 ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"

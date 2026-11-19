@@ -1,13 +1,23 @@
+import React, { useState } from "react";
 import { CheckCircle2, PlusCircleIcon } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
 import MarronButton from "./MarronButton";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { useMyEncodingProgress } from "@/features/question-bank";
 import { showFeedback } from "@/components/modal";
+import CreateQuestionModal from "@/features/question-bank/components/dialog/CreateQuestionModal";
 
-export default function AddQuestionButton() {
-  const navigate = useNavigate();
-  const location = useLocation();
+interface AddQuestionButtonProps {
+  categoryId?: string;
+  categoryName?: string;
+  onQuestionCreated?: () => void;
+}
+
+export default function AddQuestionButton({
+  categoryId,
+  categoryName,
+  onQuestionCreated,
+}: AddQuestionButtonProps = {}) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { isTeacher } = useRoleFlags();
   const { data: progress } = useMyEncodingProgress();
 
@@ -29,25 +39,33 @@ export default function AddQuestionButton() {
       );
       return;
     }
-    navigate("/question-bank/create", { state: { from: location } });
+    setIsModalOpen(true);
   };
 
-  if (isQuotaMet) {
-    return (
-      <MarronButton
-        icon={<CheckCircle2 size={15} />}
-        label="Quota Completed"
-        onClick={handleAddQuestion}
-        className="bg-emerald-600 hover:bg-emerald-700 hover:text-white border-emerald-600 shadow-2xs"
-      />
-    );
-  }
-
   return (
-    <MarronButton
-      icon={<PlusCircleIcon />}
-      label="Add Question"
-      onClick={handleAddQuestion}
-    />
+    <>
+      {isQuotaMet ? (
+        <MarronButton
+          icon={<CheckCircle2 size={15} />}
+          label="Quota Completed"
+          onClick={handleAddQuestion}
+          className="bg-emerald-600 hover:bg-emerald-700 hover:text-white border-emerald-600 shadow-2xs"
+        />
+      ) : (
+        <MarronButton
+          icon={<PlusCircleIcon />}
+          label="Add Question"
+          onClick={handleAddQuestion}
+        />
+      )}
+
+      <CreateQuestionModal
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        defaultCategoryId={categoryId}
+        defaultCategoryName={categoryName}
+        onQuestionCreated={onQuestionCreated}
+      />
+    </>
   );
 }

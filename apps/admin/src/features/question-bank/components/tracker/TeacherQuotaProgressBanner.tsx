@@ -27,7 +27,7 @@ export function TeacherQuotaProgressBanner() {
         {/* Main Banner Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary text-primary-foreground shadow-xs shrink-0">
+            <div className="p-2 rounded-md bg-primary text-primary-foreground shadow-xs shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -107,7 +107,7 @@ export function TeacherQuotaProgressBanner() {
               return (
                 <div
                   key={g.subject.id}
-                  className="p-2.5 rounded-lg border border-border/60 bg-card/60 text-xs flex flex-col gap-1.5"
+                  className="p-2.5 rounded-md border border-border/60 bg-card/60 text-xs flex flex-col gap-1.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-foreground truncate max-w-[130px]">

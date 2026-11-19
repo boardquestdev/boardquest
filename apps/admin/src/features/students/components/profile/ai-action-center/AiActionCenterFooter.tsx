@@ -20,7 +20,7 @@ export function AiActionCenterFooter({
   return (
     <>
       {/* Expected Overall Outcome Banner */}
-      <div className="p-2.5 rounded-lg bg-muted/40 border border-border/60 space-y-0.5 mt-2">
+      <div className="p-2.5 rounded-md bg-muted/40 border border-border/60 space-y-0.5 mt-2">
         <div className="text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
           <span>Projected Readiness Growth</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-black">
@@ -51,7 +51,7 @@ export function AiActionCenterFooter({
         <Button
           size="sm"
           onClick={onAssignGuidance}
-          className="h-7 px-3 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg cursor-pointer flex items-center gap-1 shadow-2xs"
+          className="h-7 px-3 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-md cursor-pointer flex items-center gap-1 shadow-2xs"
         >
           <span>Assign Guidance</span>
           <ArrowRight size={12} />

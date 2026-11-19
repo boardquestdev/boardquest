@@ -22,7 +22,7 @@ export function CategoryCardGrid({
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="bg-card border border-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4"
+            className="bg-card border border-border rounded-md p-4 sm:p-5 flex flex-col justify-between gap-4"
           >
             {/* Header skeleton */}
             <div className="flex items-center gap-3">

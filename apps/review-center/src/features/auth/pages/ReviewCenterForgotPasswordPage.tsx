@@ -76,7 +76,7 @@ export function ReviewCenterForgotPasswordPage() {
             <Button
               onClick={() => setIsSubmitted(false)}
               variant="outline"
-              className="w-full mt-4 rounded-xl text-xs font-bold uppercase tracking-wide border-border text-foreground hover:bg-accent cursor-pointer"
+              className="w-full mt-4 rounded-md text-xs font-bold uppercase tracking-wide border-border text-foreground hover:bg-accent cursor-pointer"
             >
               RESEND EMAIL
             </Button>
@@ -132,7 +132,7 @@ export function ReviewCenterForgotPasswordPage() {
                   )}
 
                   <Button
-                    className="w-full bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 transition-all cursor-pointer shadow-xs"
+                    className="w-full bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-bold uppercase tracking-wider text-xs py-3.5 transition-all cursor-pointer shadow-xs"
                     type="submit"
                     disabled={loading || !email.trim()}
                   >

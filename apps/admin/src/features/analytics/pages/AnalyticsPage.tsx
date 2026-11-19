@@ -102,7 +102,7 @@ export default function AnalyticsPage() {
       {/* Right Pane: Performance Dashboard */}
       <div className="flex-1 overflow-y-auto bg-background/50 h-full p-3 sm:p-4 md:p-5 flex flex-col gap-3.5 sm:gap-4 scrollbar-thin min-w-0">
         {/* Mobile quick roster toggle button */}
-        <div className="lg:hidden flex items-center justify-between gap-2 p-2.5 bg-card border border-border/70 rounded-xl shadow-2xs min-w-0">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-2.5 bg-card border border-border/70 rounded-md shadow-2xs min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider shrink-0">Student:</span>
             <span className="text-xs font-bold text-foreground truncate">{selectedStudentName}</span>
@@ -112,7 +112,7 @@ export default function AnalyticsPage() {
             variant="outline"
             size="sm"
             onClick={() => setIsMobileRosterOpen(true)}
-            className="h-7 px-2.5 text-xs font-bold text-primary border-primary/30 bg-primary/5 hover:bg-primary/10 rounded-lg flex items-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
+            className="h-7 px-2.5 text-xs font-bold text-primary border-primary/30 bg-primary/5 hover:bg-primary/10 rounded-md flex items-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
           >
             <Users size={13} />
             <span>Select Student</span>
@@ -122,7 +122,7 @@ export default function AnalyticsPage() {
 
         {isReportLoading || isStudentsLoading ? (
           <div className="flex flex-col gap-4 w-full animate-in fade-in duration-200 min-w-0">
-            <Card className="p-4 bg-card border-border/70 rounded-2xl space-y-3">
+            <Card className="p-4 bg-card border-border/70 rounded-md space-y-3">
               <div className="flex items-center gap-4">
                 <Skeleton className="h-12 w-12 rounded-full bg-muted shrink-0" />
                 <div className="space-y-2 min-w-0 flex-1">
@@ -132,10 +132,10 @@ export default function AnalyticsPage() {
               </div>
             </Card>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Skeleton className="h-20 rounded-xl bg-muted" />
-              <Skeleton className="h-20 rounded-xl bg-muted" />
-              <Skeleton className="h-20 rounded-xl bg-muted" />
-              <Skeleton className="h-20 rounded-xl bg-muted" />
+              <Skeleton className="h-20 rounded-md bg-muted" />
+              <Skeleton className="h-20 rounded-md bg-muted" />
+              <Skeleton className="h-20 rounded-md bg-muted" />
+              <Skeleton className="h-20 rounded-md bg-muted" />
             </div>
           </div>
         ) : studentsList.length === 0 ? (

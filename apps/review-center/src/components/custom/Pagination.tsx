@@ -134,7 +134,7 @@ export function Pagination({
 
         {/* Page Buttons Pill Container */}
         <UIPagination className="w-auto mx-0">
-          <PaginationContent className="gap-1 bg-card border border-border px-2 py-1 rounded-xl shadow-xs">
+          <PaginationContent className="gap-1 bg-card border border-border px-2 py-1 rounded-md shadow-xs">
             {/* Previous Page */}
             <PaginationItem>
               <PaginationPrevious

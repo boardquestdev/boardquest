@@ -177,10 +177,10 @@ export function UserSheetIdentitySection({
   };
 
   return (
-    <Frame className="border border-border rounded-xl bg-card overflow-hidden p-0 gap-0">
+    <Frame className="border border-border rounded-md bg-card overflow-hidden p-0 gap-0">
       <FrameHeader className="border-b border-border/60 pb-3">
         <div className="flex items-center justify-between gap-3">
-          <FrameTitle className="text-sm font-semibold flex items-center gap-2">
+          <FrameTitle className="text-xs font-semibold flex items-center gap-2">
             <User className="size-4 text-primary" aria-hidden="true" />
             <span>Account</span>
           </FrameTitle>
@@ -257,7 +257,7 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right">
                 {member.name || "—"}
               </dd>
             )}
@@ -284,7 +284,7 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground font-mono text-right">
+              <dd className="text-xs font-semibold text-foreground font-mono text-right">
                 {member.phoneNumber || "—"}
               </dd>
             )}
@@ -317,7 +317,7 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground font-mono text-right">
+              <dd className="text-xs font-semibold text-foreground font-mono text-right">
                 {member.employeeId || "—"}
               </dd>
             )}
@@ -354,7 +354,7 @@ export function UserSheetIdentitySection({
                   >
                     <SelectTrigger
                       size="sm"
-                      className="w-full sm:w-60 text-xs"
+                      className="w-full sm:w-52 text-xs"
                       aria-label="Assigned Institutional Role"
                     >
                       <SelectValue placeholder="Select role" />
@@ -374,7 +374,7 @@ export function UserSheetIdentitySection({
                 )}
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right">
                 <Badge
                   variant="outline"
                   className={cn(
@@ -408,7 +408,7 @@ export function UserSheetIdentitySection({
                 >
                   <SelectTrigger
                     size="sm"
-                    className="w-full sm:w-60 text-xs"
+                    className="w-full sm:w-52 text-xs"
                     aria-label="Account Status"
                   >
                     <SelectValue placeholder="Select status" />
@@ -436,7 +436,7 @@ export function UserSheetIdentitySection({
                 </Select>
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right">
                 <Badge
                   variant={
                     initialIsAccountActive ? "success-light" : "warning-light"
@@ -465,7 +465,7 @@ export function UserSheetIdentitySection({
                 Review Center / Organization
               </dt>
               {isEditing ? (
-                <dd className="w-full sm:w-64 sm:text-right">
+                <dd className="w-full sm:w-52 sm:text-right">
                   <Input
                     value={formData.companyName}
                     onChange={(e) =>
@@ -481,7 +481,7 @@ export function UserSheetIdentitySection({
                 </dd>
               ) : (
                 <dd
-                  className="text-sm font-semibold text-foreground truncate text-right max-w-full sm:max-w-xs"
+                  className="text-xs font-semibold text-foreground truncate text-right max-w-full sm:max-w-xs"
                   title={member.companyName}
                 >
                   {member.companyName || "—"}
@@ -511,7 +511,7 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-sm font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right">
                 {member.location || "Philippines"}
               </dd>
             )}
@@ -522,7 +522,7 @@ export function UserSheetIdentitySection({
             <dt className="text-xs text-muted-foreground font-normal shrink-0">
               Date Registered
             </dt>
-            <dd className="text-sm font-semibold text-foreground text-right">
+            <dd className="text-xs font-semibold text-foreground text-right">
               {formatDateDisplay(member.createdAt)}
             </dd>
           </div>
@@ -532,7 +532,7 @@ export function UserSheetIdentitySection({
             <dt className="text-xs text-muted-foreground font-normal shrink-0">
               Last Login Activity
             </dt>
-            <dd className="text-sm font-semibold text-foreground text-right">
+            <dd className="text-xs font-semibold text-foreground text-right">
               {formatDateTimeDisplay(member.lastActiveAt)}
             </dd>
           </div>

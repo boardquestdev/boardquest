@@ -104,12 +104,12 @@ export function SetSubjectQuotaModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden font-sans border border-border/80 rounded-2xl shadow-xl">
+      <DialogContent className="max-w-lg p-0 overflow-hidden font-sans border border-border/80 rounded-md shadow-xl">
         {/* Header */}
         <div className="p-5 bg-muted/20 border-b border-border/60">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="size-10 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-2xs">
                 {createElement(iconComp, { size: 20 })}
               </div>
               <div className="min-w-0">
@@ -127,7 +127,7 @@ export function SetSubjectQuotaModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {handlerCount === 0 ? (
-            <div className="p-4 rounded-xl border border-dashed border-rose-300 dark:border-rose-900/60 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-start gap-2.5">
+            <div className="p-4 rounded-md border border-dashed border-rose-300 dark:border-rose-900/60 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">No Handlers Assigned</p>
@@ -232,7 +232,7 @@ export function SetSubjectQuotaModal({
               </div>
 
               {/* Allow Over Quota toggle */}
-              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border/60">
+              <div className="flex items-center justify-between p-3 rounded-md bg-muted/40 border border-border/60">
                 <div>
                   <p className="text-xs font-semibold text-foreground">Allow Over Quota</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -268,7 +268,7 @@ export function SetSubjectQuotaModal({
                         .join("")
                         .toUpperCase();
                       return (
-                        <div key={t.teacher.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-muted/30 border border-border/50">
+                        <div key={t.teacher.id} className="flex items-center gap-2.5 p-2 rounded-md bg-muted/30 border border-border/50">
                           <Avatar className="size-6 border border-border shrink-0">
                             <AvatarImage src={t.teacher.avatarUrl || undefined} />
                             <AvatarFallback className="text-[9px] font-bold bg-primary/10 text-primary">

@@ -110,7 +110,7 @@ export function ColumnHeaderFilter({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className="w-52 p-0 rounded-xl shadow-lg border border-border bg-popover overflow-hidden font-sans normal-case tracking-normal"
+        className="w-52 p-0 rounded-md shadow-lg border border-border bg-popover overflow-hidden font-sans normal-case tracking-normal"
       >
         {/* Header Title */}
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border bg-muted/30">
@@ -136,7 +136,7 @@ export function ColumnHeaderFilter({
             <div
               onClick={() => handleToggleOption("ALL")}
               className={cn(
-                "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer select-none transition-colors",
+                "flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs cursor-pointer select-none transition-colors",
                 tempSelected === "ALL"
                   ? "bg-muted text-foreground font-medium"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -158,7 +158,7 @@ export function ColumnHeaderFilter({
                 key={opt.value}
                 onClick={() => handleToggleOption(opt.value)}
                 className={cn(
-                  "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer select-none transition-colors",
+                  "flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs cursor-pointer select-none transition-colors",
                   isChecked
                     ? "bg-muted text-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -184,7 +184,7 @@ export function ColumnHeaderFilter({
             type="button"
             size="sm"
             onClick={handleApply}
-            className="w-full h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs cursor-pointer"
+            className="w-full h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs cursor-pointer"
           >
             Apply
           </Button>

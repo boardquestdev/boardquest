@@ -100,7 +100,7 @@ export const createProgressToast = ({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`p-2.5 rounded-xl border shrink-0 transition-colors ${
+                className={`p-2.5 rounded-md border shrink-0 transition-colors ${
                   status === "success"
                     ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
                     : status === "warning"
@@ -132,7 +132,7 @@ export const createProgressToast = ({
 
             {/* Percentage indicator */}
             <span
-              className={`text-xs font-mono font-extrabold px-2.5 py-1 rounded-lg border shrink-0 ${
+              className={`text-xs font-mono font-extrabold px-2.5 py-1 rounded-md border shrink-0 ${
                 status === "success"
                   ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
                   : status === "warning"

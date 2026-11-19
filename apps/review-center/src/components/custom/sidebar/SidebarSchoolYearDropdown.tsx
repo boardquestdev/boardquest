@@ -32,11 +32,11 @@ export function SidebarSchoolYearDropdown() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="w-full flex items-center justify-between gap-2 p-2 rounded-xl border border-border/80 bg-muted/40 hover:bg-muted/80 text-foreground transition-all duration-150 cursor-pointer shadow-2xs group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5"
+            className="w-full flex items-center justify-between gap-2 p-2 rounded-md border border-border/80 bg-muted/40 hover:bg-muted/80 text-foreground transition-all duration-150 cursor-pointer shadow-2xs group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5"
             title={`Active School Year: ${activeSchoolYear}`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-7 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="size-7 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                 <Calendar className="size-3.5" />
               </div>
               <div className="flex flex-col text-left min-w-0 group-data-[collapsible=icon]:hidden">
@@ -61,7 +61,7 @@ export function SidebarSchoolYearDropdown() {
         <DropdownMenuContent
           align="start"
           side="bottom"
-          className="w-56 p-1.5 rounded-xl border border-border bg-card text-card-foreground shadow-xl font-sans"
+          className="w-56 p-1.5 rounded-md border border-border bg-card text-card-foreground shadow-xl font-sans"
         >
           <DropdownMenuLabel className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground px-2 py-1">
             School Year Cohorts
@@ -75,7 +75,7 @@ export function SidebarSchoolYearDropdown() {
                 <DropdownMenuItem
                   key={sy}
                   onSelect={() => selectSchoolYear(sy)}
-                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                     isSelected
                       ? "bg-primary/10 text-primary font-bold"
                       : "text-foreground hover:bg-muted"
@@ -102,7 +102,7 @@ export function SidebarSchoolYearDropdown() {
             onSelect={() => {
               openCMSModal("create");
             }}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-primary/10 cursor-pointer"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-primary hover:bg-primary/10 cursor-pointer"
           >
             <Plus className="size-3.5 shrink-0" />
             <span>New School Year</span>
@@ -112,7 +112,7 @@ export function SidebarSchoolYearDropdown() {
             onSelect={() => {
               openCMSModal("list");
             }}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <Settings2 className="size-3.5 shrink-0" />
             <span>Manage Cohorts (CMS)</span>

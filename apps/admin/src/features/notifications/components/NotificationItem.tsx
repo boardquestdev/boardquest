@@ -132,7 +132,7 @@ export default function NotificationCard({
       }`}
     >
       {/* Compact Type Icon Badge */}
-      <div className={`p-1.5 rounded-lg border shrink-0 mt-0.5 ${bgStyle}`}>
+      <div className={`p-1.5 rounded-md border shrink-0 mt-0.5 ${bgStyle}`}>
         <Icon size={14} />
       </div>
 

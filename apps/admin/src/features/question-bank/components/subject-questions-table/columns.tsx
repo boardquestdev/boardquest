@@ -29,8 +29,11 @@ export function getSubjectQuestionsColumns({
       header: ({ table }) => (
         <Checkbox
           checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
+            table.getIsAllPageRowsSelected()
+              ? true
+              : table.getIsSomePageRowsSelected()
+              ? "indeterminate"
+              : false
           }
           onCheckedChange={(value) =>
             table.toggleAllPageRowsSelected(!!value)
@@ -65,7 +68,7 @@ export function getSubjectQuestionsColumns({
             <button
               type="button"
               onClick={() => onViewQuestion?.(question.id)}
-              className="text-left text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors line-clamp-2 cursor-pointer leading-snug"
+              className="text-left text-xs font-semibold text-foreground hover:text-primary transition-colors line-clamp-2 cursor-pointer leading-snug"
               title={questionText}
             >
               {questionText}
@@ -74,7 +77,6 @@ export function getSubjectQuestionsColumns({
               {topicName && (
                 <Badge
                   variant="outline"
-                  size="xs"
                   className="gap-1 font-normal text-muted-foreground border-border bg-muted/30 shrink-0"
                 >
                   <Tag className="size-2.5 text-muted-foreground/70" aria-hidden="true" />
@@ -84,7 +86,6 @@ export function getSubjectQuestionsColumns({
               {question.isCaseStudy && (
                 <Badge
                   variant="warning-light"
-                  size="xs"
                   className="font-medium shrink-0"
                 >
                   Case Study
@@ -93,7 +94,6 @@ export function getSubjectQuestionsColumns({
               {(hasPromptImage || hasChoiceImages) && (
                 <Badge
                   variant="outline"
-                  size="xs"
                   className="gap-1 font-normal text-muted-foreground border-border shrink-0"
                 >
                   <ImageIcon className="size-2.5" aria-hidden="true" />
@@ -147,7 +147,6 @@ export function getSubjectQuestionsColumns({
         return (
           <Badge
             variant={variant}
-            size="xs"
             className="capitalize font-medium shrink-0"
           >
             {difficulty.toLowerCase()}
@@ -177,7 +176,6 @@ export function getSubjectQuestionsColumns({
         return (
           <Badge
             variant={variant}
-            size="xs"
             className="font-medium shrink-0"
           >
             {label}

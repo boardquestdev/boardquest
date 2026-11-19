@@ -96,7 +96,7 @@ export default function StudentReviewCenterTab({
 
   if (isLoading) {
     return (
-      <div className="py-16 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-card border border-border rounded-2xl">
+      <div className="py-16 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-card border border-border rounded-md">
         <Loader2 className="size-6 animate-spin text-primary" />
         <span className="text-xs">Checking Review Center records & scores...</span>
       </div>
@@ -105,8 +105,8 @@ export default function StudentReviewCenterTab({
 
   if (!transcript || !candidate) {
     return (
-      <div className="py-16 text-center border border-dashed border-border rounded-2xl bg-card space-y-3">
-        <div className="size-12 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground mx-auto">
+      <div className="py-16 text-center border border-dashed border-border rounded-md bg-card space-y-3">
+        <div className="size-12 rounded-md bg-muted flex items-center justify-center text-muted-foreground mx-auto">
           <GraduationCap className="size-6" />
         </div>
         <div className="space-y-1">
@@ -125,10 +125,10 @@ export default function StudentReviewCenterTab({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* ── 1. Review Center Partner Enrollment Banner ── */}
-      <Card className="rounded-2xl border-border bg-card shadow-2xs">
+      <Card className="rounded-md border-border bg-card shadow-2xs">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <div className="size-10 rounded-md bg-primary/10 text-primary flex items-center justify-center font-bold">
               <Building2 className="size-5" />
             </div>
             <div>
@@ -156,7 +156,7 @@ export default function StudentReviewCenterTab({
       {/* ── 2. Simulated PRC MedTech Licensure Rating ── */}
       {simulation && (
         <div
-          className={`p-4 rounded-xl border ${
+          className={`p-4 rounded-md border ${
             passed
               ? "bg-emerald-500/10 border-emerald-500/30"
               : "bg-amber-500/10 border-amber-500/30"
@@ -246,7 +246,7 @@ export default function StudentReviewCenterTab({
             return (
               <div
                 key={subj.subject}
-                className="border border-border rounded-xl p-3.5 bg-card/60 space-y-2.5"
+                className="border border-border rounded-md p-3.5 bg-card/60 space-y-2.5"
               >
                 {/* Subject Header */}
                 <div className="flex items-center justify-between">
@@ -285,7 +285,7 @@ export default function StudentReviewCenterTab({
 
                 {/* Itemized Assessment Scores List */}
                 {subj.scores && subj.scores.length > 0 ? (
-                  <div className="border border-border/70 rounded-lg overflow-hidden divide-y divide-border/60">
+                  <div className="border border-border/70 rounded-md overflow-hidden divide-y divide-border/60">
                     {subj.scores.map((s: any) => (
                       <div
                         key={s.id}
@@ -364,7 +364,7 @@ export default function StudentReviewCenterTab({
         open={Boolean(pdfAssessmentId)}
         onOpenChange={(open) => !open && setPdfAssessmentId(null)}
       >
-        <DialogContent className="sm:max-w-[760px] max-h-[90vh] flex flex-col p-4 rounded-2xl bg-card border-border font-sans">
+        <DialogContent className="sm:max-w-[760px] max-h-[90vh] flex flex-col p-4 rounded-md bg-card border-border font-sans">
           <DialogHeader className="pb-2 border-b border-border">
             <div className="flex items-center justify-between">
               <DialogTitle className="text-sm font-bold flex items-center gap-2">
@@ -376,7 +376,7 @@ export default function StudentReviewCenterTab({
                   size="sm"
                   variant="outline"
                   onClick={handlePrintSlip}
-                  className="h-7 text-xs font-bold gap-1 rounded-xl"
+                  className="h-7 text-xs font-bold gap-1 rounded-md"
                 >
                   <Printer className="size-3.5 text-primary" />
                   Print Slip
@@ -385,7 +385,7 @@ export default function StudentReviewCenterTab({
             </div>
           </DialogHeader>
 
-          <div className="flex-1 min-h-[460px] bg-white rounded-xl overflow-hidden mt-2 border border-border">
+          <div className="flex-1 min-h-[460px] bg-white rounded-md overflow-hidden mt-2 border border-border">
             {isPdfLoading ? (
               <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground p-12">
                 <Loader2 className="size-6 animate-spin text-primary" />

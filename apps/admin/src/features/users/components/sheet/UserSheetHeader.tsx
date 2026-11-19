@@ -42,11 +42,11 @@ export function UserSheetHeader({
     Boolean(member.companyName);
 
   return (
-    <SheetHeader className="p-5 sm:p-6 border-b border-border bg-card shrink-0 gap-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
+    <SheetHeader className="p-4 sm:p-5 border-b border-border bg-card shrink-0 gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
-            <Avatar className="size-14 sm:size-16 rounded-2xl border border-border bg-muted/60">
+            <Avatar className="size-12 sm:size-14 rounded-md border border-border bg-muted/60">
               {member.avatarUrl ? (
                 <AvatarImage
                   src={member.avatarUrl}
@@ -54,22 +54,22 @@ export function UserSheetHeader({
                   className="object-cover"
                 />
               ) : null}
-              <AvatarFallback className="font-bold text-base sm:text-lg text-primary bg-primary/10 rounded-2xl uppercase">
+              <AvatarFallback className="font-bold text-base sm:text-lg text-primary bg-primary/10 rounded-md uppercase">
                 {(member.name || "U").slice(0, 2)}
               </AvatarFallback>
             </Avatar>
             <span
               className={cn(
-                "absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-card transition-colors",
+                "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card transition-colors",
                 isOnline ? "bg-success" : "bg-muted-foreground/30"
               )}
               title={isOnline ? "Online Now" : "Offline"}
             />
           </div>
 
-          <div className="space-y-1 min-w-0">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <SheetTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+              <SheetTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
                 {member.name || "User Details"}
               </SheetTitle>
               {/* <Badge

@@ -33,7 +33,7 @@ export default function BadgeIdentitySection({
   onApplyPreset,
 }: BadgeIdentitySectionProps) {
   return (
-    <div className="p-4 rounded-2xl border border-border/80 bg-accent/15 space-y-4">
+    <div className="p-4 rounded-md border border-border/80 bg-accent/15 space-y-4">
       <div className="flex items-center justify-between border-b border-border/60 pb-2">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-primary" />
@@ -47,7 +47,7 @@ export default function BadgeIdentitySection({
       </div>
 
       {/* Quick Presets Bar */}
-      <div className="space-y-1.5 p-2.5 rounded-xl bg-background/60 border border-border/80">
+      <div className="space-y-1.5 p-2.5 rounded-md bg-background/60 border border-border/80">
         <div className="flex items-center justify-between">
           <Label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />

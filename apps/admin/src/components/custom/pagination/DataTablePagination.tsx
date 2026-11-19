@@ -92,10 +92,10 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
 
   const containerStyles =
     variant === "table-footer"
-      ? "px-4 py-3 border-t border-border bg-card flex flex-col sm:flex-row items-center justify-between gap-3 font-sans shrink-0"
+      ? "px-4 py-3 border-t border-foreground/10 bg-card flex flex-col sm:flex-row items-center justify-between gap-3 font-sans shrink-0"
       : variant === "standalone"
         ? "flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full py-2"
-        : "px-4 py-3 border border-border rounded-xl bg-card shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full";
+        : "px-4 py-3 border border-border rounded-md bg-card shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 font-sans w-full";
 
   return (
     <div className={`${containerStyles} ${className}`}>
@@ -143,12 +143,12 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
               value={String(effectivePageSize)}
               onValueChange={handlePageSizeChange}
             >
-              <SelectTrigger className="h-8 w-[72px] text-xs font-medium bg-muted/40 border-border rounded-lg shadow-2xs">
+              <SelectTrigger className="h-8 w-[72px] text-xs font-medium bg-muted/40 border-border rounded-md shadow-2xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent
                 position="popper"
-                className="rounded-xl border-border bg-card"
+                className="rounded-md border-border bg-card"
               >
                 {resolvedPageSizeOptions.map((opt) => (
                   <SelectItem
@@ -172,7 +172,7 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
           size="sm"
           disabled={!canPrevious || isLoading}
           onClick={onPrevious}
-          className="h-8 text-xs gap-1 rounded-lg px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="h-8 text-xs gap-1 rounded-md px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="size-3.5" />
           Previous
@@ -189,7 +189,7 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
           size="sm"
           disabled={!canNext || isLoading}
           onClick={onNext}
-          className="h-8 text-xs gap-1 rounded-lg px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="h-8 text-xs gap-1 rounded-md px-3 cursor-pointer font-medium border-border/80 hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           Next
           <ChevronRight className="size-3.5" />

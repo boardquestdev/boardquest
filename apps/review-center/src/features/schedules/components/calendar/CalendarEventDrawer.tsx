@@ -400,7 +400,7 @@ export function CalendarEventDrawer({
               type="button"
               variant="ghost"
               size="icon-xs"
-              className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer"
+              className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer"
               aria-label="Close"
             >
               <X size={16} />
@@ -415,7 +415,7 @@ export function CalendarEventDrawer({
         >
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5">
             {errorMsg && (
-              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+              <div className="p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
                 {errorMsg}
               </div>
             )}
@@ -429,7 +429,7 @@ export function CalendarEventDrawer({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter here"
-                className="h-9 rounded-xl text-xs bg-background border-border/80 focus-visible:ring-1 focus-visible:ring-primary/30"
+                className="h-9 rounded-md text-xs bg-background border-border/80 focus-visible:ring-1 focus-visible:ring-primary/30"
                 disabled={!canManage}
                 autoFocus
               />
@@ -447,7 +447,7 @@ export function CalendarEventDrawer({
                     <button
                       type="button"
                       disabled={!canManage}
-                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
+                      className="w-full h-9 px-3 rounded-md border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
                     >
                       <span className={startDate ? "text-foreground font-medium" : "text-muted-foreground"}>
                         {formatDisplayDate(startDate)}
@@ -455,7 +455,7 @@ export function CalendarEventDrawer({
                       <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-2 rounded-2xl" align="start">
+                  <PopoverContent className="w-auto p-2 rounded-md" align="start">
                     <Calendar
                       mode="single"
                       selected={startDate ? new Date(`${startDate}T00:00:00`) : undefined}
@@ -483,7 +483,7 @@ export function CalendarEventDrawer({
                     <button
                       type="button"
                       disabled={!canManage}
-                      className="w-full h-9 px-3 rounded-xl border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
+                      className="w-full h-9 px-3 rounded-md border border-border/80 bg-background text-xs flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer text-foreground text-left"
                     >
                       <span className={endDate ? "text-foreground font-medium" : "text-muted-foreground"}>
                         {formatDisplayDate(endDate)}
@@ -491,7 +491,7 @@ export function CalendarEventDrawer({
                       <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-2 rounded-2xl" align="end">
+                  <PopoverContent className="w-auto p-2 rounded-md" align="end">
                     <Calendar
                       mode="single"
                       selected={endDate ? new Date(`${endDate}T00:00:00`) : undefined}
@@ -515,7 +515,7 @@ export function CalendarEventDrawer({
                   <span>Start Time</span>
                 </label>
                 <Select value={startTime} onValueChange={setStartTime} disabled={!canManage}>
-                  <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
+                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 bg-background text-xs font-normal">
                     <SelectValue placeholder="Start Time" />
                   </SelectTrigger>
                   <SelectContent
@@ -523,7 +523,7 @@ export function CalendarEventDrawer({
                     side="bottom"
                     align="start"
                     sideOffset={4}
-                    className="max-h-48 w-[var(--radix-select-trigger-width)] min-w-[130px] rounded-xl font-sans text-xs shadow-lg"
+                    className="max-h-48 w-[var(--radix-select-trigger-width)] min-w-[130px] rounded-md font-sans text-xs shadow-lg"
                   >
                     {availableTimeOptions.map((time) => (
                       <SelectItem key={time} value={time} className="text-xs cursor-pointer">
@@ -541,7 +541,7 @@ export function CalendarEventDrawer({
                   <span>End Time</span>
                 </label>
                 <Select value={endTime} onValueChange={setEndTime} disabled={!canManage}>
-                  <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
+                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 bg-background text-xs font-normal">
                     <SelectValue placeholder="End Time" />
                   </SelectTrigger>
                   <SelectContent
@@ -549,7 +549,7 @@ export function CalendarEventDrawer({
                     side="bottom"
                     align="start"
                     sideOffset={4}
-                    className="max-h-48 w-[var(--radix-select-trigger-width)] min-w-[130px] rounded-xl font-sans text-xs shadow-lg"
+                    className="max-h-48 w-[var(--radix-select-trigger-width)] min-w-[130px] rounded-md font-sans text-xs shadow-lg"
                   >
                     {availableTimeOptions.map((time) => (
                       <SelectItem key={time} value={time} className="text-xs cursor-pointer">
@@ -571,7 +571,7 @@ export function CalendarEventDrawer({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Choose Location"
-                  className="h-9 rounded-xl text-xs bg-background border-border/80 pl-8"
+                  className="h-9 rounded-md text-xs bg-background border-border/80 pl-8"
                   disabled={!canManage}
                 />
                 <MapPin
@@ -598,7 +598,7 @@ export function CalendarEventDrawer({
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
                   placeholder="Enter Link"
-                  className="h-9 rounded-xl text-xs bg-background border-border/80 pl-8"
+                  className="h-9 rounded-md text-xs bg-background border-border/80 pl-8"
                   disabled={!canManage}
                 />
                 <LinkIcon
@@ -628,10 +628,10 @@ export function CalendarEventDrawer({
                     onValueChange={handleCategoryChange}
                     disabled={!canManage}
                   >
-                    <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
+                    <SelectTrigger className="w-full h-9 rounded-md border-border/80 bg-background text-xs font-normal">
                       <SelectValue placeholder="Choose Category Type" />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl font-sans text-xs">
+                    <SelectContent className="rounded-md font-sans text-xs">
                       {CATEGORY_OPTIONS.map((opt) => (
                         <SelectItem
                           key={opt.value}
@@ -696,10 +696,10 @@ export function CalendarEventDrawer({
                 onValueChange={setConferenceType}
                 disabled={!canManage}
               >
-                <SelectTrigger className="w-full h-9 rounded-xl border-border/80 bg-background text-xs font-normal">
+                <SelectTrigger className="w-full h-9 rounded-md border-border/80 bg-background text-xs font-normal">
                   <SelectValue placeholder="Choose Conference Type" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl font-sans text-xs">
+                <SelectContent className="rounded-md font-sans text-xs">
                   {CONFERENCE_TYPE_OPTIONS.map((type) => (
                     <SelectItem key={type} value={type} className="text-xs cursor-pointer">
                       {type}
@@ -719,14 +719,14 @@ export function CalendarEventDrawer({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Write Here..."
                 rows={3}
-                className="rounded-xl text-xs bg-background border-border/80 resize-none focus-visible:ring-1 focus-visible:ring-primary/30"
+                className="rounded-md text-xs bg-background border-border/80 resize-none focus-visible:ring-1 focus-visible:ring-primary/30"
                 disabled={!canManage}
               />
             </div>
 
             {/* Add Solution Notes if toggled */}
             {showSolutionInput && (
-              <div className="space-y-1.5 p-3 rounded-xl bg-accent/40 border border-border/60 animate-in fade-in duration-150">
+              <div className="space-y-1.5 p-3 rounded-md bg-accent/40 border border-border/60 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-semibold text-foreground/80 tracking-tight flex items-center gap-1.5">
                     <Sparkles size={12} className="text-primary" />
@@ -748,7 +748,7 @@ export function CalendarEventDrawer({
                   onChange={(e) => setSolutionNotes(e.target.value)}
                   placeholder="Add instructions, review tips, or solution hints..."
                   rows={2}
-                  className="rounded-xl text-xs bg-background border-border/80 resize-none"
+                  className="rounded-md text-xs bg-background border-border/80 resize-none"
                   disabled={!canManage}
                 />
               </div>
@@ -764,7 +764,7 @@ export function CalendarEventDrawer({
                   {attachments.map((att) => (
                     <div
                       key={att.id}
-                      className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-muted/40 border border-border/60 text-xs"
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-muted/40 border border-border/60 text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <FileText size={13} className="text-primary shrink-0" />
@@ -826,7 +826,7 @@ export function CalendarEventDrawer({
 
             {/* Delete Confirmation Box (when in edit mode) */}
             {isEditing && showDeleteConfirm && (
-              <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 space-y-2 mt-2">
+              <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20 space-y-2 mt-2">
                 <p className="text-xs text-destructive font-medium">
                   Are you sure you want to delete this event? This action cannot be undone.
                 </p>
@@ -841,7 +841,7 @@ export function CalendarEventDrawer({
                         onClose();
                       }
                     }}
-                    className="h-7 text-xs rounded-lg"
+                    className="h-7 text-xs rounded-md"
                   >
                     Confirm Delete
                   </Button>
@@ -850,7 +850,7 @@ export function CalendarEventDrawer({
                     size="sm"
                     variant="outline"
                     onClick={() => setShowDeleteConfirm(false)}
-                    className="h-7 text-xs rounded-lg"
+                    className="h-7 text-xs rounded-md"
                   >
                     Cancel
                   </Button>
@@ -864,7 +864,7 @@ export function CalendarEventDrawer({
             {canManage && (
               <Button
                 type="submit"
-                className="flex-1 h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs shadow-xs cursor-pointer"
+                className="flex-1 h-9 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs shadow-xs cursor-pointer"
               >
                 {isEditing ? "Save Changes" : "Create"}
               </Button>
@@ -875,7 +875,7 @@ export function CalendarEventDrawer({
                 type="button"
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-                className="h-9 px-3 rounded-xl border-border text-destructive hover:bg-destructive/10 hover:text-destructive text-xs font-medium cursor-pointer"
+                className="h-9 px-3 rounded-md border-border text-destructive hover:bg-destructive/10 hover:text-destructive text-xs font-medium cursor-pointer"
               >
                 <Trash2 size={14} className="mr-1" />
                 <span>Delete</span>
@@ -885,7 +885,7 @@ export function CalendarEventDrawer({
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="h-9 px-4 rounded-xl border-border text-foreground hover:bg-accent text-xs font-medium cursor-pointer"
+                className="h-9 px-4 rounded-md border-border text-foreground hover:bg-accent text-xs font-medium cursor-pointer"
               >
                 More Options
               </Button>

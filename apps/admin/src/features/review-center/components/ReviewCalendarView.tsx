@@ -337,7 +337,7 @@ export function ReviewCalendarView({
         className={`w-full flex-1 min-h-0 flex flex-col overflow-hidden ${
           viewMode === "year"
             ? ""
-            : "bg-card border border-border/80 rounded-2xl shadow-xs"
+            : "bg-card border border-border/80 rounded-md shadow-xs"
         }`}
       >
         {/* View Selection: Month, Week, Day, or Year */}

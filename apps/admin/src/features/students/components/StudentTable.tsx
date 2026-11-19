@@ -73,7 +73,7 @@ export default function StudentTable({
   ).length;
 
   return (
-    <div className="w-full rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col">
+    <div className="w-full rounded-md border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col">
       {isLoading ? (
         <Table>
           <TableHeader className="bg-muted/40 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -129,9 +129,9 @@ export default function StudentTable({
                 {/* Actions Skeleton */}
                 <TableCell className="py-2.5 px-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
-                    <Skeleton className="h-7 w-20 rounded-lg" />
-                    <Skeleton className="size-7 rounded-lg" />
-                    <Skeleton className="size-7 rounded-lg" />
+                    <Skeleton className="h-7 w-20 rounded-md" />
+                    <Skeleton className="size-7 rounded-md" />
+                    <Skeleton className="size-7 rounded-md" />
                   </div>
                 </TableCell>
               </TableRow>
@@ -140,7 +140,7 @@ export default function StudentTable({
         </Table>
       ) : students.length === 0 ? (
         <div className="py-20 px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-3.5">
-          <div className="p-4 rounded-3xl bg-muted/60 border border-border/80 text-muted-foreground/60 shadow-2xs">
+          <div className="p-4 rounded-md bg-muted/60 border border-border/80 text-muted-foreground/60 shadow-2xs">
             <GraduationCap size={40} className="stroke-[1.5]" />
           </div>
           <div className="flex flex-col items-center gap-1 max-w-sm">
@@ -155,7 +155,7 @@ export default function StudentTable({
             <Link to="/student-management/create" className="mt-2">
               <Button
                 size="sm"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl h-8.5 px-4 shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-md h-8.5 px-4 shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UserPlus size={14} />
                 <span>Enroll New Student</span>

@@ -40,7 +40,7 @@ export default function ParaphraseQuestionCard({
 
   return (
     <div
-      className={`rounded-xl border transition-all p-3 sm:p-3.5 bg-card shadow-2xs ${
+      className={`rounded-md border transition-all p-3 sm:p-3.5 bg-card shadow-2xs ${
         isDifferent ? "border-primary/30 ring-1 ring-primary/10" : "border-border"
       }`}
     >
@@ -115,7 +115,7 @@ export default function ParaphraseQuestionCard({
               onClick={() => onSingleReParaphrase(item.id)}
               disabled={isItemLoading || isBulkLoading}
               title="Generate a new paraphrased variant for this question"
-              className="h-6.5 px-2 text-[11px] font-semibold gap-1 text-primary border-primary/25 bg-primary/5 hover:bg-primary/15 cursor-pointer disabled:opacity-50 rounded-lg shadow-2xs"
+              className="h-6.5 px-2 text-[11px] font-semibold gap-1 text-primary border-primary/25 bg-primary/5 hover:bg-primary/15 cursor-pointer disabled:opacity-50 rounded-md shadow-2xs"
             >
               <Wand2
                 size={11}
@@ -131,7 +131,7 @@ export default function ParaphraseQuestionCard({
               onClick={() => onRevertSingle(item.id)}
               disabled={isItemLoading || isBulkLoading || !isDifferent}
               title="Revert back to the original question stem"
-              className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer disabled:opacity-30 rounded-lg gap-1"
+              className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer disabled:opacity-30 rounded-md gap-1"
             >
               <Undo2 size={11} />
               Revert
@@ -143,7 +143,7 @@ export default function ParaphraseQuestionCard({
       {/* Side-by-side Comparative View */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {/* Left Column: Original Stem */}
-        <div className="flex flex-col gap-1 p-2.5 rounded-lg bg-muted/30 border border-border/70">
+        <div className="flex flex-col gap-1 p-2.5 rounded-md bg-muted/30 border border-border/70">
           <span className="text-[9.5px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
             <HelpCircle size={10} />{" "}
             {item.type === "TRUE_FALSE" ? "Original Statement" : "Original Stem"}
@@ -176,7 +176,7 @@ export default function ParaphraseQuestionCard({
             onChange={(e) => onManualEdit(item.id, e.target.value)}
             disabled={isItemLoading}
             rows={2}
-            className={`w-full text-xs font-medium leading-relaxed rounded-lg p-2.5 border transition-all resize-none ${
+            className={`w-full text-xs font-medium leading-relaxed rounded-md p-2.5 border transition-all resize-none ${
               isDifferent
                 ? "bg-card border-primary/35 text-foreground shadow-2xs"
                 : "bg-muted/20 border-border text-foreground/80"

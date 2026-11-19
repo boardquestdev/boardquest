@@ -60,10 +60,10 @@ export function SubjectTopicsTable({
             />
           ) : (
             <div className="overflow-x-auto w-full">
-              <Table className="w-full text-left">
+              <Table className="w-full text-left text-xs">
                 <TableHeader className="bg-muted/40">
                   {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    <TableRow key={headerGroup.id} className="hover:bg-transparent border-b border-foreground/10">
                       {headerGroup.headers.map((header) => {
                         const isSelect = header.id === "select";
                         const isActions = header.id === "actions";
@@ -94,7 +94,7 @@ export function SubjectTopicsTable({
                     </TableRow>
                   ))}
                 </TableHeader>
-                <TableBody className="divide-y divide-border">
+                <TableBody className="divide-y divide-foreground/10">
                   {isLoading ? (
                     <SubjectTopicsSkeleton rowCount={5} />
                   ) : (
@@ -103,7 +103,7 @@ export function SubjectTopicsTable({
                         key={row.id}
                         data-state={row.getIsSelected() ? "selected" : undefined}
                         className={cn(
-                          "hover:bg-muted/40 transition-colors group",
+                          "hover:bg-muted/40 transition-colors group border-b border-foreground/10",
                           row.getIsSelected() && "bg-muted/40"
                         )}
                       >
@@ -119,7 +119,7 @@ export function SubjectTopicsTable({
                             <TableCell
                               key={cell.id}
                               className={cn(
-                                "py-2.5 px-4",
+                                "py-2.5 px-4 text-xs",
                                 isSelect && "w-10 px-4",
                                 isActions && "text-right",
                                 isMetaCol && "hidden sm:table-cell"

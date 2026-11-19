@@ -74,12 +74,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="bg-card text-card-foreground rounded-2xl p-6 border border-border shadow-2xl max-w-md font-sans">
+      <AlertDialogContent className="bg-card text-card-foreground rounded-md p-6 border border-border shadow-2xl max-w-md font-sans">
         <AlertDialogHeader className="text-left space-y-2">
           <div className="flex items-center gap-3">
             <div
               className={cn(
-                "p-2 rounded-xl shrink-0 flex items-center justify-center",
+                "p-2 rounded-md shrink-0 flex items-center justify-center",
                 variant === "destructive" && "bg-destructive/10 text-destructive",
                 variant === "warning" && "bg-amber-500/10 text-amber-500",
                 variant === "info" && "bg-blue-500/10 text-blue-500",
@@ -104,7 +104,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <AlertDialogCancel
             disabled={isLoading}
             onClick={onCancel || onClose}
-            className="h-9 px-4 text-xs font-semibold rounded-xl bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
+            className="h-9 px-4 text-xs font-semibold rounded-md bg-muted hover:bg-accent text-foreground border-border cursor-pointer transition-colors"
           >
             {cancelText}
           </AlertDialogCancel>
@@ -118,7 +118,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               }
             }}
             className={cn(
-              "h-9 px-4 text-xs font-semibold rounded-xl cursor-pointer flex items-center gap-2 transition-colors",
+              "h-9 px-4 text-xs font-semibold rounded-md cursor-pointer flex items-center gap-2 transition-colors",
               variant === "destructive"
                 ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"

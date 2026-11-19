@@ -65,9 +65,9 @@ export default function ReviewCenterHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {/* Avatar Icon */}
-          <div className="size-11 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-sm shadow-2xs shrink-0">
+          <div className="size-11 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-sm shadow-2xs shrink-0">
             {isLoading ? (
-              <Skeleton className="size-full rounded-2xl" />
+              <Skeleton className="size-full rounded-md" />
             ) : (
               getInitials(reviewCenter?.companyName || reviewCenter?.name)
             )}
@@ -113,7 +113,7 @@ export default function ReviewCenterHeader({
             <Button
               onClick={onOpenEdit}
               variant="outline"
-              className="rounded-xl border-border hover:bg-muted text-xs font-semibold px-3 h-8.5 flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="rounded-md border-border hover:bg-muted text-xs font-semibold px-3 h-8.5 flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Pencil size={13} /> Edit Profile
             </Button>

@@ -54,7 +54,7 @@ export default function ReviewCenterCard({
     : "Recent";
 
   return (
-    <div className="bg-card border border-border hover:border-primary/30 rounded-xl p-3.5 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between group relative overflow-hidden font-sans">
+    <div className="bg-card border border-border hover:border-primary/30 rounded-md p-3.5 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between group relative overflow-hidden font-sans">
       {/* Decorative Top Accent Bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary/80 to-amber-500 opacity-80 group-hover:opacity-100 transition-opacity" />
 
@@ -64,7 +64,7 @@ export default function ReviewCenterCard({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 cursor-pointer" onClick={() => onView(reviewCenter)}>
             {/* Center Logo/Avatar */}
-            <div className="size-9 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
+            <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
               {getInitials(reviewCenter.companyName)}
             </div>
             <div className="min-w-0">
@@ -159,7 +159,7 @@ export default function ReviewCenterCard({
           variant="outline"
           size="sm"
           onClick={() => onView(reviewCenter)}
-          className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-lg gap-1 px-2.5 cursor-pointer"
+          className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1 px-2.5 cursor-pointer"
         >
           <Eye size={12} className="text-muted-foreground" />
           View Details
@@ -170,7 +170,7 @@ export default function ReviewCenterCard({
             variant="ghost"
             size="icon"
             onClick={() => onEdit(reviewCenter)}
-            className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg cursor-pointer"
+            className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
             title="Edit Details"
           >
             <Edit3 size={13} />

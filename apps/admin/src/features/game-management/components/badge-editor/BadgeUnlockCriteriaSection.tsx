@@ -27,7 +27,7 @@ export default function BadgeUnlockCriteriaSection({
   onToggleActive,
 }: BadgeUnlockCriteriaSectionProps) {
   return (
-    <div className="p-4 rounded-2xl border border-border/80 bg-accent/15 space-y-4">
+    <div className="p-4 rounded-md border border-border/80 bg-accent/15 space-y-4">
       <div className="flex items-center gap-2 border-b border-border/60 pb-2">
         <Target className="w-4 h-4 text-primary" />
         <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
@@ -86,7 +86,7 @@ export default function BadgeUnlockCriteriaSection({
       </div>
 
       {/* Activation Switch */}
-      <div className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card">
+      <div className="flex items-center justify-between p-3.5 rounded-md border border-border/80 bg-card">
         <div>
           <span className="text-xs font-bold text-foreground">
             Active in Production

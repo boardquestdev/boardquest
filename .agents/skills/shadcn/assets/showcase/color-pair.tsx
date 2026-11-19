@@ -91,7 +91,7 @@ export function ColorPair({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl border",
+        "flex flex-col overflow-hidden rounded-md border",
         className
       )}
     >

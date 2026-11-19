@@ -25,7 +25,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
       {/* Board Readiness Gauge & Weekly Targets */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 sm:gap-4 min-w-0">
         {/* Gauge Card */}
-        <Card className="xl:col-span-5 border border-border/70 rounded-2xl bg-card p-4 sm:p-5 shadow-2xs flex flex-col items-center justify-center text-center gap-2 min-w-0">
+        <Card className="xl:col-span-5 border border-border/70 rounded-md bg-card p-4 sm:p-5 shadow-2xs flex flex-col items-center justify-center text-center gap-2 min-w-0">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
             <ShieldCheck size={15} className="text-emerald-500 shrink-0" />
             Predicted Board Exam Readiness
@@ -73,7 +73,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
         </Card>
 
         {/* Weekly Goal Targets Card */}
-        <Card className="xl:col-span-7 border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+        <Card className="xl:col-span-7 border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
           <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Target size={14} className="text-primary shrink-0" />
@@ -83,7 +83,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
 
           <div className="flex flex-col gap-3">
             {/* Goal 1: Exams */}
-            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-xl flex flex-col gap-1.5 min-w-0">
+            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-md flex flex-col gap-1.5 min-w-0">
               <div className="flex justify-between items-center text-xs font-bold gap-2">
                 <span className="text-foreground truncate">Mock Exams Completed</span>
                 <span className="text-primary shrink-0">{examsCompleted} / {examsTarget} Exams</span>
@@ -92,7 +92,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
             </div>
 
             {/* Goal 2: Lessons */}
-            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-xl flex flex-col gap-1.5 min-w-0">
+            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-md flex flex-col gap-1.5 min-w-0">
               <div className="flex justify-between items-center text-xs font-bold gap-2">
                 <span className="text-foreground truncate">Syllabus Lessons Finished</span>
                 <span className="text-emerald-500 shrink-0">{lessonsCompleted} / {lessonsTarget} Modules</span>
@@ -101,7 +101,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
             </div>
 
             {/* Goal 3: Study Time */}
-            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-xl flex flex-col gap-1.5 min-w-0">
+            <div className="p-2.5 sm:p-3 bg-muted/20 border border-border/60 rounded-md flex flex-col gap-1.5 min-w-0">
               <div className="flex justify-between items-center text-xs font-bold gap-2">
                 <span className="text-foreground truncate">Active Study Hours</span>
                 <span className="text-amber-500 shrink-0">{studyHoursCompleted} / {studyHoursTarget} Hours</span>
@@ -113,7 +113,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
       </div>
 
       {/* Subject Syllabus Detailed Table */}
-      <Card className="border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+      <Card className="border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
         <div className="flex items-center justify-between border-b border-border/50 pb-2 flex-wrap gap-2 min-w-0">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 truncate">
             <BookOpen size={14} className="text-primary shrink-0" />
@@ -138,7 +138,7 @@ export function SyllabusReadinessTab({ report }: SyllabusReadinessTabProps) {
               return (
                 <div key={idx} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`h-7 w-7 rounded-lg flex items-center justify-center font-black text-[10px] shrink-0 ${
+                    <div className={`h-7 w-7 rounded-md flex items-center justify-center font-black text-[10px] shrink-0 ${
                       m.proficiency >= 75 ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
                     }`}>
                       {(m.subject || "SB").slice(0, 2).toUpperCase()}

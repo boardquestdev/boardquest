@@ -25,7 +25,7 @@ export function QuestionCaseStudyToggle({
 }: QuestionCaseStudyToggleProps) {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 px-4 rounded-xl border transition-colors duration-200 gap-2.5 ${
+      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 px-4 rounded-md border transition-colors duration-200 gap-2.5 ${
         isCaseStudy
           ? "bg-amber-500/10 border-amber-500/35 shadow-2xs"
           : "bg-muted/20 border-border/80 hover:bg-muted/30"
@@ -67,7 +67,7 @@ export function QuestionCaseStudyToggle({
       {/* Status indicator pill on right side */}
       <div className="self-end sm:self-center shrink-0">
         {isCaseStudy ? (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold">
             <Stethoscope size={13} className="text-amber-600 dark:text-amber-400" />
             <span>Clinical Vignette</span>
           </div>
@@ -166,7 +166,7 @@ export function QuestionFeedbackInput({
   };
 
   return (
-    <div className="border border-border/80 rounded-xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-2.5">
+    <div className="border border-border/80 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-2.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1 border-b border-border/50">
         <div className="flex items-center gap-2">
           <Label
@@ -183,7 +183,7 @@ export function QuestionFeedbackInput({
 
         <div className="flex items-center gap-2">
           {/* Write / Preview segmented toggle */}
-          <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+          <div className="flex items-center rounded-md border border-border bg-muted/40 p-0.5">
             <button
               type="button"
               onClick={() => setEditorMode("write")}
@@ -254,7 +254,7 @@ export function QuestionFeedbackInput({
           className="text-xs resize-y bg-background font-normal leading-relaxed focus-visible:ring-1"
         />
       ) : (
-        <div className="min-h-[72px] p-3 rounded-lg border border-border/80 bg-muted/15 text-foreground text-xs leading-relaxed whitespace-pre-wrap break-words">
+        <div className="min-h-[72px] p-3 rounded-md border border-border/80 bg-muted/15 text-foreground text-xs leading-relaxed whitespace-pre-wrap break-words">
           {feedback.trim() ? (
             <div className="space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">

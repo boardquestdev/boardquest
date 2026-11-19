@@ -52,7 +52,7 @@ export function MiniCalendar({
   });
 
   return (
-    <div className="bg-card border border-border/80 rounded-2xl p-3 shadow-2xs font-sans select-none flex flex-col w-full">
+    <div className="bg-card border border-border/80 rounded-md p-3 shadow-2xs font-sans select-none flex flex-col w-full">
       {/* Month Header aligned with Navigation Arrows (Space-between) */}
       <div className="flex items-center justify-between w-full px-1 mb-2">
         <h3 className="text-xs font-bold text-foreground tracking-tight select-none">
@@ -105,7 +105,7 @@ export function MiniCalendar({
           ...(activeWeekRange ? { inWeek: [activeWeekRange] } : {}),
         }}
         modifiersClassNames={{
-          inWeek: "!bg-primary/10 !text-primary !font-semibold rounded-lg",
+          inWeek: "!bg-primary/10 !text-primary !font-semibold rounded-md",
         }}
         className="p-0 w-full [--cell-size:1.625rem] [--cell-radius:0.375rem]"
         classNames={{

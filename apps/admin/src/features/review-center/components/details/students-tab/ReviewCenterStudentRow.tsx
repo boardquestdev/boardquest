@@ -125,7 +125,7 @@ export default function ReviewCenterStudentRow({
             variant="ghost"
             size="sm"
             onClick={() => onSelectCandidateForScores(candidate)}
-            className="h-7 px-2.5 text-[11px] font-bold text-primary hover:bg-primary/10 rounded-lg gap-1.5 cursor-pointer"
+            className="h-7 px-2.5 text-[11px] font-bold text-primary hover:bg-primary/10 rounded-md gap-1.5 cursor-pointer"
             title="View Review Center Scores & Transcript"
           >
             <GraduationCap size={13} />

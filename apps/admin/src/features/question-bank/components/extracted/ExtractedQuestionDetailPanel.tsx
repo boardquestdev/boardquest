@@ -42,7 +42,7 @@ export default function ExtractedQuestionDetailPanel({
   return (
     <TableRow className="bg-muted/15 border-b border-border/80">
       <TableCell colSpan={7} className="p-4 sm:p-5">
-        <div className="flex flex-col gap-4 bg-card border border-border rounded-xl p-4 md:p-5 shadow-xs animate-in fade-in-50 duration-150">
+        <div className="flex flex-col gap-4 bg-card border border-border rounded-md p-4 md:p-5 shadow-xs animate-in fade-in-50 duration-150">
           {/* Header Bar */}
           <div className="flex items-center justify-between pb-3 border-b border-border/70">
             <div className="flex items-center gap-2">
@@ -63,7 +63,7 @@ export default function ExtractedQuestionDetailPanel({
                 variant="ghost"
                 size="sm"
                 onClick={onDelete}
-                className="h-7 px-2.5 text-xs text-destructive hover:bg-destructive/10 rounded-lg flex items-center gap-1 cursor-pointer"
+                className="h-7 px-2.5 text-xs text-destructive hover:bg-destructive/10 rounded-md flex items-center gap-1 cursor-pointer"
               >
                 <Trash2 size={12} />
                 <span>Remove</span>
@@ -73,7 +73,7 @@ export default function ExtractedQuestionDetailPanel({
                 variant="outline"
                 size="sm"
                 onClick={onToggleExpand}
-                className="h-7 px-3 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer shadow-2xs"
+                className="h-7 px-3 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer shadow-2xs"
               >
                 <Check size={12} />
                 <span>Done Editing</span>

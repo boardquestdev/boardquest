@@ -86,7 +86,7 @@ export function SchoolYearsPage() {
 
         <Button
           onClick={() => setIsNewYearModalOpen(true)}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-md shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
         >
           <Plus size={15} />
           <span>New School Year</span>

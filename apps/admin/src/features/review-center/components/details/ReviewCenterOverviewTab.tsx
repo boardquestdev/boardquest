@@ -54,7 +54,7 @@ export default function ReviewCenterOverviewTab({
       {/* ── Key Metric Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Enrolled Students Card */}
-        <div className="p-4 bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
+        <div className="p-4 bg-card border border-border/80 rounded-md flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
           <div className="space-y-1 min-w-0">
             <span className="text-xs font-semibold text-muted-foreground block truncate">
               Enrolled Candidates
@@ -72,13 +72,13 @@ export default function ReviewCenterOverviewTab({
               View Student Roster <ArrowRight size={11} />
             </Button>
           </div>
-          <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-2xl shrink-0 shadow-2xs">
+          <div className="p-2.5 bg-primary/10 text-primary border border-primary/20 rounded-md shrink-0 shadow-2xs">
             <GraduationCap size={22} />
           </div>
         </div>
 
         {/* Active Schedules Card */}
-        <div className="p-4 bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
+        <div className="p-4 bg-card border border-border/80 rounded-md flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
           <div className="space-y-1 min-w-0">
             <span className="text-xs font-semibold text-muted-foreground block truncate">
               Review Programs & Batches
@@ -96,13 +96,13 @@ export default function ReviewCenterOverviewTab({
               Batch Schedules <ArrowRight size={11} />
             </Button>
           </div>
-          <div className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-2xl shrink-0 shadow-2xs">
+          <div className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-md shrink-0 shadow-2xs">
             <Calendar size={22} />
           </div>
         </div>
 
         {/* Regional Location Card */}
-        <div className="p-4 bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
+        <div className="p-4 bg-card border border-border/80 rounded-md flex items-center justify-between shadow-2xs hover:border-primary/30 transition-all text-left">
           <div className="space-y-1 min-w-0">
             <span className="text-xs font-semibold text-muted-foreground block truncate">
               Regional Coverage
@@ -114,7 +114,7 @@ export default function ReviewCenterOverviewTab({
               Accredited Jurisdiction
             </span>
           </div>
-          <div className="p-2.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-2xl shrink-0 shadow-2xs">
+          <div className="p-2.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-md shrink-0 shadow-2xs">
             <MapPin size={22} />
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function ReviewCenterOverviewTab({
       {/* ── 2-Column Details Layout ── */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         {/* Contact & Profile Card (3 cols) */}
-        <Card className="lg:col-span-3 p-4 bg-card border border-border/80 rounded-2xl space-y-3 shadow-2xs h-full">
+        <Card className="lg:col-span-3 p-4 bg-card border border-border/80 rounded-md space-y-3 shadow-2xs h-full">
           <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
             <h3 className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
               <Building2 size={14} className="text-primary" /> Representative & Contact Details
@@ -135,7 +135,7 @@ export default function ReviewCenterOverviewTab({
 
           <div className="space-y-2 text-xs">
             {/* Representative Name */}
-            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-2">
+            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-md flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-medium text-[11px] flex items-center gap-1.5">
                 <User size={13} className="text-primary" /> Representative Name
               </span>
@@ -147,7 +147,7 @@ export default function ReviewCenterOverviewTab({
             </div>
 
             {/* Email */}
-            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-2">
+            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-md flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-medium text-[11px] flex items-center gap-1.5">
                 <Mail size={13} className="text-primary" /> Contact Email
               </span>
@@ -178,7 +178,7 @@ export default function ReviewCenterOverviewTab({
             </div>
 
             {/* Phone */}
-            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-2">
+            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-md flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-medium text-[11px] flex items-center gap-1.5">
                 <Phone size={13} className="text-primary" /> Phone Contact
               </span>
@@ -188,7 +188,7 @@ export default function ReviewCenterOverviewTab({
             </div>
 
             {/* Location */}
-            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-2">
+            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-md flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-medium text-[11px] flex items-center gap-1.5">
                 <MapPin size={13} className="text-primary" /> Campus / Location
               </span>
@@ -198,7 +198,7 @@ export default function ReviewCenterOverviewTab({
             </div>
 
             {/* Registration Date */}
-            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-2">
+            <div className="p-2.5 bg-muted/30 border border-border/60 rounded-md flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-medium text-[11px] flex items-center gap-1.5">
                 <Calendar size={13} className="text-primary" /> Date Registered
               </span>
@@ -210,7 +210,7 @@ export default function ReviewCenterOverviewTab({
         </Card>
 
         {/* Institutional Standing Card (2 cols) */}
-        <Card className="lg:col-span-2 p-4 bg-card border border-border/80 rounded-2xl space-y-3 shadow-2xs h-full">
+        <Card className="lg:col-span-2 p-4 bg-card border border-border/80 rounded-md space-y-3 shadow-2xs h-full">
           <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
             <h3 className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5">
               <ShieldCheck size={14} className="text-primary" /> Standing & Credentials
@@ -224,7 +224,7 @@ export default function ReviewCenterOverviewTab({
           </div>
 
           <div className="space-y-3">
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center gap-2.5">
+            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-md flex items-center gap-2.5">
               <Award size={20} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <div>
                 <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
@@ -236,7 +236,7 @@ export default function ReviewCenterOverviewTab({
               </div>
             </div>
 
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2.5">
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-md flex items-center gap-2.5">
               <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
                 <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
@@ -248,7 +248,7 @@ export default function ReviewCenterOverviewTab({
               </div>
             </div>
 
-            <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center gap-2.5">
+            <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-md flex items-center gap-2.5">
               <ShieldCheck size={20} className="text-blue-600 dark:text-blue-400 shrink-0" />
               <div>
                 <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">

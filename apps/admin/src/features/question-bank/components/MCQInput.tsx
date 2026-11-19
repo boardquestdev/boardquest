@@ -173,7 +173,7 @@ export default function MultipleChoiceInput({
           return (
             <div
               key={index}
-              className={`flex items-center gap-2.5 p-2 rounded-xl border transition-colors ${
+              className={`flex items-center gap-2.5 p-2 rounded-md border transition-colors ${
                 isSelected
                   ? "bg-primary/5 border-primary/40 shadow-2xs"
                   : "bg-card border-border hover:border-border/80"
@@ -190,7 +190,7 @@ export default function MultipleChoiceInput({
 
               {/* Option Badge */}
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                   isSelected
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-muted-foreground border border-border"
@@ -211,7 +211,7 @@ export default function MultipleChoiceInput({
                   value={choice}
                   onChange={(e) => handleChange(index, e.target.value)}
                   onKeyDown={(e) => handleChoiceKeyDown(index, e)}
-                  className="bg-muted/30 border-border/80 rounded-lg focus:ring-2 focus:ring-ring/20 focus:border-primary text-foreground text-xs h-8 w-full placeholder:text-muted-foreground"
+                  className="bg-muted/30 border-border/80 rounded-md focus:ring-2 focus:ring-ring/20 focus:border-primary text-foreground text-xs h-8 w-full placeholder:text-muted-foreground"
                 />
                 {choice.includes("*") && (
                   <div className="text-[10.5px] text-muted-foreground px-1 truncate flex items-center gap-1">
@@ -238,7 +238,7 @@ export default function MultipleChoiceInput({
                     <div className="relative group flex items-center">
                       <div
                         onClick={() => setZoomImage({ url: choiceImage, label: `Option ${label}` })}
-                        className="h-8 w-12 rounded-lg border border-primary/40 bg-black/20 overflow-hidden cursor-pointer hover:opacity-85 transition-opacity flex items-center justify-center relative group"
+                        className="h-8 w-12 rounded-md border border-primary/40 bg-black/20 overflow-hidden cursor-pointer hover:opacity-85 transition-opacity flex items-center justify-center relative group"
                         title={`Click to view Option ${label} image`}
                       >
                         <img
@@ -273,7 +273,7 @@ export default function MultipleChoiceInput({
                       size="sm"
                       onClick={() => fileInputRefs.current[index]?.click()}
                       disabled={isUploadingThis}
-                      className="h-8 px-2 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer shrink-0 flex items-center gap-1 border border-dashed border-border hover:border-primary/40"
+                      className="h-8 px-2 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors cursor-pointer shrink-0 flex items-center gap-1 border border-dashed border-border hover:border-primary/40"
                       title={`Attach image to Option ${label}`}
                     >
                       {isUploadingThis ? (
@@ -294,7 +294,7 @@ export default function MultipleChoiceInput({
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveChoice(index)}
-                  className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                  className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors cursor-pointer shrink-0"
                   title="Remove option"
                 >
                   <Trash2 size={13} />
@@ -311,7 +311,7 @@ export default function MultipleChoiceInput({
           type="button"
           variant="outline"
           onClick={handleAddChoice}
-          className="w-full sm:w-auto h-8 border-dashed border-border bg-transparent hover:bg-accent text-foreground font-semibold px-3 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs"
+          className="w-full sm:w-auto h-8 border-dashed border-border bg-transparent hover:bg-accent text-foreground font-semibold px-3 rounded-md flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs"
         >
           <Plus size={13} className="text-primary" />
           <span>Add Another Choice</span>
@@ -320,7 +320,7 @@ export default function MultipleChoiceInput({
 
       {/* Choice Image Zoom Dialog */}
       <Dialog open={zoomImage !== null} onOpenChange={(open) => !open && setZoomImage(null)}>
-        <DialogContent className="max-w-xl bg-card border border-border rounded-2xl p-4 text-foreground">
+        <DialogContent className="max-w-xl bg-card border border-border rounded-md p-4 text-foreground">
           <DialogHeader className="pb-2 border-b border-border">
             <DialogTitle className="text-sm font-bold flex items-center gap-2">
               <ImageIcon size={16} className="text-primary" />
@@ -328,11 +328,11 @@ export default function MultipleChoiceInput({
             </DialogTitle>
           </DialogHeader>
           {zoomImage && (
-            <div className="flex items-center justify-center p-2 max-h-[60vh] overflow-hidden bg-black/10 rounded-xl border border-border">
+            <div className="flex items-center justify-center p-2 max-h-[60vh] overflow-hidden bg-black/10 rounded-md border border-border">
               <img
                 src={zoomImage.url}
                 alt={zoomImage.label}
-                className="max-h-[55vh] w-auto max-w-full object-contain rounded-lg"
+                className="max-h-[55vh] w-auto max-w-full object-contain rounded-md"
               />
             </div>
           )}

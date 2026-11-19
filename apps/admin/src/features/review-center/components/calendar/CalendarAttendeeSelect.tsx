@@ -250,7 +250,7 @@ export function CalendarAttendeeSelect({
                 }
               }}
               placeholder="Search internal/external users or enter email..."
-              className="h-9 rounded-xl text-xs bg-background border-border/80 pl-8.5 pr-8 focus-visible:ring-1 focus-visible:ring-primary/30"
+              className="h-9 rounded-md text-xs bg-background border-border/80 pl-8.5 pr-8 focus-visible:ring-1 focus-visible:ring-primary/30"
               disabled={!canManage}
             />
             <Search
@@ -276,12 +276,12 @@ export function CalendarAttendeeSelect({
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-[380px] max-w-[90vw] p-0 rounded-2xl shadow-xl border border-border/70 bg-card z-50 font-sans overflow-hidden"
+          className="w-[380px] max-w-[90vw] p-0 rounded-md shadow-xl border border-border/70 bg-card z-50 font-sans overflow-hidden"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           {/* Header Filter Tabs: All, Internal, External */}
           <div className="p-2 border-b border-border/60 bg-muted/30 flex items-center justify-between gap-1 shrink-0">
-            <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg text-[10.5px]">
+            <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-md text-[10.5px]">
               <Button
                 variant="ghost"
                 size="xs"
@@ -507,7 +507,7 @@ export function CalendarAttendeeSelect({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-6.5 text-[10px] px-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-2xs"
+                      className="h-6.5 text-[10px] px-2 rounded-md bg-primary text-primary-foreground font-semibold shadow-2xs"
                     >
                       <Plus size={12} className="mr-0.5" />
                       Add
@@ -528,7 +528,7 @@ export function CalendarAttendeeSelect({
             return (
               <div
                 key={att.email}
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-medium border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors ${
                   isInternal
                     ? "bg-primary/8 text-primary border-primary/20"
                     : "bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/25"

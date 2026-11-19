@@ -67,7 +67,7 @@ export function BulkImportStudents({
   return (
     <div className="space-y-5">
       {/* Download Template Banner Card */}
-      <Card className="rounded-2xl border-primary/30 bg-primary/5 shadow-2xs">
+      <Card className="rounded-md border-primary/30 bg-primary/5 shadow-2xs">
         <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export function BulkImportStudents({
           <Button
             type="button"
             onClick={downloadStudentTemplateCSV}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-xl shadow-xs flex items-center gap-2 shrink-0 cursor-pointer"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 h-9 rounded-md shadow-xs flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <Download size={14} />
             <span>Download CSV Template</span>
@@ -98,7 +98,7 @@ export function BulkImportStudents({
       </Card>
 
       {/* Bulk Upload Form */}
-      <Card className="rounded-2xl border-border bg-card shadow-xs overflow-hidden">
+      <Card className="rounded-md border-border bg-card shadow-xs overflow-hidden">
         <CardHeader className="p-5 pb-3 border-b border-border/70 bg-muted/20">
           <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
             <Upload className="size-4 text-primary" />
@@ -127,7 +127,7 @@ export function BulkImportStudents({
             />
 
             {uploadedFileName ? (
-              <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 flex items-center justify-between">
+              <div className="p-3.5 rounded-md border border-primary/30 bg-primary/5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <FileSpreadsheet className="size-5 text-primary" />
                   <div>
@@ -144,7 +144,7 @@ export function BulkImportStudents({
                   variant="ghost"
                   size="sm"
                   onClick={handleClear}
-                  className="text-destructive hover:bg-destructive/10 h-7 px-2 text-xs rounded-lg cursor-pointer"
+                  className="text-destructive hover:bg-destructive/10 h-7 px-2 text-xs rounded-md cursor-pointer"
                 >
                   <Trash2 size={13} className="mr-1" />
                   Remove
@@ -153,9 +153,9 @@ export function BulkImportStudents({
             ) : (
               <label
                 htmlFor="csv-file-upload"
-                className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl cursor-pointer bg-muted/10 hover:bg-muted/30 transition-all text-center space-y-2 group"
+                className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border hover:border-primary/50 rounded-md cursor-pointer bg-muted/10 hover:bg-muted/30 transition-all text-center space-y-2 group"
               >
-                <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
+                <div className="size-10 rounded-md bg-primary/10 text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Upload className="size-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -186,7 +186,7 @@ export function BulkImportStudents({
                 </span>
               </div>
 
-              <div className="max-h-56 overflow-y-auto border border-border rounded-xl">
+              <div className="max-h-56 overflow-y-auto border border-border rounded-md">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead className="bg-muted/50 sticky top-0 border-b border-border text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
                     <tr>
@@ -244,7 +244,7 @@ export function BulkImportStudents({
               type="button"
               variant="outline"
               onClick={onCancel}
-              className="h-9 px-4 text-xs rounded-xl border-border cursor-pointer"
+              className="h-9 px-4 text-xs rounded-md border-border cursor-pointer"
               disabled={isPending}
             >
               Cancel
@@ -253,7 +253,7 @@ export function BulkImportStudents({
               type="button"
               onClick={onSubmit}
               disabled={isPending || validBulkStudents.length === 0}
-              className="h-9 px-5 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer"
+              className="h-9 px-5 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer"
             >
               {isPending ? (
                 <>

@@ -39,10 +39,10 @@ export default function ModulePdfList({
             return (
               <div
                 key={url}
-                className="flex items-center justify-between p-2.5 bg-muted/40 border border-border rounded-xl gap-2 hover:border-primary/30 transition-all min-w-0"
+                className="flex items-center justify-between p-2.5 bg-muted/40 border border-border rounded-md gap-2 hover:border-primary/30 transition-all min-w-0"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
+                  <div className="size-8 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
                     <FileText size={15} className="stroke-[2.5]" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -69,7 +69,7 @@ export default function ModulePdfList({
                     variant="outline"
                     size="sm"
                     onClick={() => onPreview({ url, name: docName })}
-                    className="h-7 px-2.5 rounded-lg border-primary/30 bg-primary/5 hover:bg-primary/15 text-primary text-xs font-bold gap-1 cursor-pointer shrink-0"
+                    className="h-7 px-2.5 rounded-md border-primary/30 bg-primary/5 hover:bg-primary/15 text-primary text-xs font-bold gap-1 cursor-pointer shrink-0"
                     title="Preview PDF Document"
                   >
                     <Eye size={12} />
@@ -82,7 +82,7 @@ export default function ModulePdfList({
                       variant="ghost"
                       size="icon"
                       onClick={() => onRemoveUrl(url)}
-                      className="size-7 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
+                      className="size-7 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
                       title="Remove material"
                     >
                       <Trash2 size={13} />
@@ -119,10 +119,10 @@ export default function ModulePdfList({
           {files.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between p-2.5 bg-muted/40 border border-border rounded-xl gap-2 hover:border-primary/30 transition-all min-w-0"
+              className="flex items-center justify-between p-2.5 bg-muted/40 border border-border rounded-md gap-2 hover:border-primary/30 transition-all min-w-0"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
                   <FileText size={15} className="stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export default function ModulePdfList({
                     e.stopPropagation();
                     onPreview({ url: item.previewUrl, name: item.name });
                   }}
-                  className="h-7 px-2.5 rounded-lg border-primary/30 bg-primary/5 hover:bg-primary/15 text-primary text-xs font-bold gap-1 cursor-pointer shrink-0"
+                  className="h-7 px-2.5 rounded-md border-primary/30 bg-primary/5 hover:bg-primary/15 text-primary text-xs font-bold gap-1 cursor-pointer shrink-0"
                   title="Preview PDF Document"
                 >
                   <Eye size={12} />
@@ -167,7 +167,7 @@ export default function ModulePdfList({
                       e.stopPropagation();
                       onRemoveFile(item.id);
                     }}
-                    className="size-7 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
+                    className="size-7 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
                     title="Remove file"
                   >
                     <Trash2 size={13} />

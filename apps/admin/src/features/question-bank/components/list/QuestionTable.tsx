@@ -85,7 +85,7 @@ export default function QuestionTable({
 
   return (
     <div className="relative w-full flex flex-col gap-0 font-sans text-foreground">
-      <div className="w-full bg-card border border-border shadow-sm rounded-2xl overflow-hidden">
+      <div className="w-full bg-card border border-border shadow-sm rounded-md overflow-hidden">
         {/* Datagrid Top Header Toolbar */}
         <BulkActionsToolbar
           totalCount={questions.length}

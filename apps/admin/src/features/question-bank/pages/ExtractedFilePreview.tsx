@@ -131,7 +131,7 @@ function ExtractedFilePreview() {
 
   return (
     <div className="flex flex-col gap-4 w-full animate-in zoom-in-95 duration-200 font-sans">
-      <Card className="border border-border shadow-sm rounded-2xl bg-card overflow-hidden">
+      <Card className="border border-border shadow-sm rounded-md bg-card overflow-hidden">
         {/* Header Bar */}
         <div className="p-4 md:p-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3 bg-muted/40">
           <div>
@@ -154,7 +154,7 @@ function ExtractedFilePreview() {
                 variant="outline"
                 size="sm"
                 onClick={handleExpandAll}
-                className="h-7 px-2.5 text-xs font-semibold gap-1 rounded-xl border-border hover:bg-background cursor-pointer shadow-2xs"
+                className="h-7 px-2.5 text-xs font-semibold gap-1 rounded-md border-border hover:bg-background cursor-pointer shadow-2xs"
                 title={allExpanded ? "Collapse all rows" : "Expand all rows"}
               >
                 {allExpanded ? (
@@ -184,7 +184,7 @@ function ExtractedFilePreview() {
 
         {/* In-File Duplicates Warning Banner */}
         {duplicateInfo.count > 0 && (
-          <div className="mx-4 md:mx-5 my-3 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-200">
+          <div className="mx-4 md:mx-5 my-3 p-3.5 rounded-md border border-amber-500/30 bg-amber-500/10 text-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-200">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" size={17} />
               <div className="text-xs">
@@ -201,7 +201,7 @@ function ExtractedFilePreview() {
               variant="outline"
               size="sm"
               onClick={handleRemoveInFileDuplicates}
-              className="h-7 px-3 text-xs font-semibold gap-1.5 rounded-lg border-amber-500/40 bg-background text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer shrink-0 shadow-2xs"
+              className="h-7 px-3 text-xs font-semibold gap-1.5 rounded-md border-amber-500/40 bg-background text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer shrink-0 shadow-2xs"
             >
               <Trash2 size={12} />
               <span>Remove {duplicateInfo.count} Duplicates</span>
@@ -273,7 +273,7 @@ function ExtractedFilePreview() {
             size="sm"
             onClick={() => setExtractedQuestions([])}
             disabled={isUploading}
-            className="cursor-pointer border-border hover:bg-accent font-semibold px-4 h-9 rounded-xl text-xs"
+            className="cursor-pointer border-border hover:bg-accent font-semibold px-4 h-9 rounded-md text-xs"
           >
             Cancel &amp; Re-upload
           </Button>
@@ -282,7 +282,7 @@ function ExtractedFilePreview() {
             size="sm"
             onClick={onUploadClick}
             disabled={isUploading || extractedQuestions.length === 0}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-bold px-5 h-9 rounded-xl text-xs flex items-center gap-2 shadow-xs"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-bold px-5 h-9 rounded-md text-xs flex items-center gap-2 shadow-xs"
           >
             {isUploading ? (
               <span className="inline-block animate-spin border-2 border-primary-foreground border-t-transparent rounded-full w-3.5 h-3.5" />

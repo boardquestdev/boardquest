@@ -33,7 +33,7 @@ export function CategoryTableRow({
     >
       <TableCell className="py-3 pl-4">
         <div className="flex items-center gap-3">
-          <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
+          <div className="size-8 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
             {React.createElement(iconComp, { size: 16, className: "stroke-[2.2]" })}
           </div>
           <div className="min-w-0">

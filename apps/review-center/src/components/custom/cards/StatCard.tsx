@@ -207,7 +207,7 @@ export function StatCard({
     <div
       onClick={onClick}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-4.5 sm:p-5 shadow-2xs hover:border-border transition-all duration-200 min-w-0 font-sans",
+        "group relative flex flex-col justify-between rounded-md border border-border/80 bg-card p-4.5 sm:p-5 shadow-2xs hover:border-border transition-all duration-200 min-w-0 font-sans",
         onClick && "cursor-pointer",
         className
       )}
@@ -224,7 +224,7 @@ export function StatCard({
         {/* Middle Row: Large Value + Trend/Status Badge */}
         <div className="mt-3.5 flex items-center flex-wrap gap-2.5 min-w-0">
           {isLoading ? (
-            <Skeleton className="h-8 w-24 rounded-lg" />
+            <Skeleton className="h-8 w-24 rounded-md" />
           ) : (
             <div className="flex items-baseline gap-1 min-w-0">
               {valuePrefix && (

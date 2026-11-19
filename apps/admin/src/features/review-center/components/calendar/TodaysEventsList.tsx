@@ -41,7 +41,7 @@ export function TodaysEventsList({
   })();
 
   return (
-    <div className="bg-card border border-border/80 rounded-2xl p-3 shadow-2xs font-sans">
+    <div className="bg-card border border-border/80 rounded-md p-3 shadow-2xs font-sans">
       <div className="flex items-center justify-between mb-2.5">
         <h3 className="text-xs font-bold text-foreground tracking-tight">
           {isActualToday ? "Today's Events" : "Selected Day's Events"}
@@ -78,7 +78,7 @@ export function TodaysEventsList({
                     height: rect.height,
                   });
                 }}
-                className="flex items-start gap-2 p-1 -mx-0.5 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
+                className="flex items-start gap-2 p-1 -mx-0.5 rounded-md hover:bg-accent/50 transition-colors cursor-pointer group"
               >
                 <span
                   className={`size-1.5 rounded-full mt-1 shrink-0 ${color.dot}`}

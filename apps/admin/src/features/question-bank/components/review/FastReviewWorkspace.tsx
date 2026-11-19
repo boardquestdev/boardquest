@@ -40,7 +40,7 @@ export default function FastReviewWorkspace({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 bg-card border border-border rounded-2xl">
+      <div className="flex flex-col items-center justify-center py-24 gap-3 bg-card border border-border rounded-md">
         <Spinner size="lg" variant="default" />
         <p className="text-xs font-semibold text-muted-foreground">
           Loading pending questions for review...

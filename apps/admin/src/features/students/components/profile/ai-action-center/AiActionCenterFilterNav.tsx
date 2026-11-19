@@ -17,7 +17,7 @@ export function AiActionCenterFilterNav({
         size="xs"
         type="button"
         onClick={() => onTabChange("all")}
-        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer h-auto ${
+        className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer h-auto ${
           activeTab === "all"
             ? "bg-foreground text-background shadow-xs hover:bg-foreground/90"
             : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -30,7 +30,7 @@ export function AiActionCenterFilterNav({
         size="xs"
         type="button"
         onClick={() => onTabChange("strengths")}
-        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer h-auto ${
+        className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center gap-1 cursor-pointer h-auto ${
           activeTab === "strengths"
             ? "bg-emerald-600 text-white shadow-xs hover:bg-emerald-700"
             : "text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10"
@@ -43,7 +43,7 @@ export function AiActionCenterFilterNav({
         size="xs"
         type="button"
         onClick={() => onTabChange("gaps")}
-        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer h-auto ${
+        className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center gap-1 cursor-pointer h-auto ${
           activeTab === "gaps"
             ? "bg-rose-600 text-white shadow-xs hover:bg-rose-700"
             : "text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10"
@@ -56,7 +56,7 @@ export function AiActionCenterFilterNav({
         size="xs"
         type="button"
         onClick={() => onTabChange("suggestions")}
-        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer h-auto ${
+        className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center gap-1 cursor-pointer h-auto ${
           activeTab === "suggestions"
             ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
             : "text-muted-foreground hover:text-primary hover:bg-primary/10"

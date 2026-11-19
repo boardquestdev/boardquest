@@ -30,8 +30,11 @@ export const getQuestionColumns = ({
       <div className="flex items-center justify-center">
         <Checkbox
           checked={
-            table.getIsAllRowsSelected() ||
-            (table.getIsSomeRowsSelected() && "indeterminate")
+            table.getIsAllRowsSelected()
+              ? true
+              : table.getIsSomeRowsSelected()
+              ? "indeterminate"
+              : false
           }
           onCheckedChange={(value: boolean | "indeterminate") => table.toggleAllRowsSelected(!!value)}
           aria-label="Select all"
@@ -79,7 +82,7 @@ export const getQuestionColumns = ({
       return (
         <div className="flex flex-col gap-1.5 min-w-0 w-full overflow-hidden py-1">
           <p
-            className="text-xs sm:text-sm font-semibold text-foreground truncate block w-full leading-normal"
+            className="text-xs font-semibold text-foreground truncate block w-full leading-normal"
             title={questionContent}
           >
             {questionContent}

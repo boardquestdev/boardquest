@@ -34,7 +34,7 @@ export default function CommentInputForm({
         onChange={(e) => setContent(e.target.value)}
         placeholder="Type your comment or feedback here..."
         rows={2}
-        className="w-full rounded-lg text-xs resize-y min-h-[64px] bg-background border-border"
+        className="w-full rounded-md text-xs resize-y min-h-[64px] bg-background border-border"
       />
       <div className="flex items-center justify-end">
         <Button

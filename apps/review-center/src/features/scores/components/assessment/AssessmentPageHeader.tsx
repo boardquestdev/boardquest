@@ -53,7 +53,7 @@ export function AssessmentPageHeader({
         <button
           type="button"
           onClick={onBack}
-          className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs shrink-0 cursor-pointer mt-0.5"
+          className="p-2 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all shadow-xs shrink-0 cursor-pointer mt-0.5"
           title="Back to Subject"
         >
           <ArrowLeft className="size-4" />

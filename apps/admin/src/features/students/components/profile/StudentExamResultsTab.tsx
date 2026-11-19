@@ -466,12 +466,12 @@ export default function StudentExamResultsTab({
       {/* ── 2. Performance KPI Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Card 1: Total Exam Attempts */}
-        <Card className="bg-card border border-border rounded-2xl p-4 shadow-xs">
+        <Card className="bg-card border border-border rounded-md p-4 shadow-xs">
           <CardHeader className="p-0 pb-2 flex flex-row items-center justify-between">
             <span className="text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
               Total Assessments
             </span>
-            <span className="p-1.5 bg-primary/10 text-primary rounded-xl">
+            <span className="p-1.5 bg-primary/10 text-primary rounded-md">
               <BookOpen className="w-4 h-4" />
             </span>
           </CardHeader>
@@ -492,13 +492,13 @@ export default function StudentExamResultsTab({
         </Card>
 
         {/* Card 2: Average Accuracy */}
-        <Card className="bg-card border border-border rounded-2xl p-4 shadow-xs">
+        <Card className="bg-card border border-border rounded-md p-4 shadow-xs">
           <CardHeader className="p-0 pb-2 flex flex-row items-center justify-between">
             <span className="text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
               Overall Accuracy
             </span>
             <span
-              className={`p-1.5 rounded-xl ${
+              className={`p-1.5 rounded-md ${
                 stats.averageAccuracy >= PASSING_THRESHOLD
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
@@ -541,12 +541,12 @@ export default function StudentExamResultsTab({
         </Card>
 
         {/* Card 3: Passing Rate */}
-        <Card className="bg-card border border-border rounded-2xl p-4 shadow-xs">
+        <Card className="bg-card border border-border rounded-md p-4 shadow-xs">
           <CardHeader className="p-0 pb-2 flex flex-row items-center justify-between">
             <span className="text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
               PRC Benchmark Pass Rate
             </span>
-            <span className="p-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl">
+            <span className="p-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md">
               <CheckCircle2 className="w-4 h-4" />
             </span>
           </CardHeader>
@@ -567,12 +567,12 @@ export default function StudentExamResultsTab({
         </Card>
 
         {/* Card 4: Peak Score Recorded */}
-        <Card className="bg-card border border-border rounded-2xl p-4 shadow-xs">
+        <Card className="bg-card border border-border rounded-md p-4 shadow-xs">
           <CardHeader className="p-0 pb-2 flex flex-row items-center justify-between">
             <span className="text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
               Personal Record
             </span>
-            <span className="p-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl">
+            <span className="p-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-md">
               <Award className="w-4 h-4" />
             </span>
           </CardHeader>
@@ -598,7 +598,7 @@ export default function StudentExamResultsTab({
       </div>
 
       {/* ── 3. Discipline Mastery Breakdown: Bar Graph ── */}
-      <Card className="bg-card border border-border rounded-2xl p-5 shadow-xs overflow-hidden">
+      <Card className="bg-card border border-border rounded-md p-5 shadow-xs overflow-hidden">
         <CardHeader className="p-0 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -910,7 +910,7 @@ export default function StudentExamResultsTab({
               <div className="text-[11px] font-semibold text-muted-foreground">
                 {hoveredBarIndex !== null &&
                 disciplineBreakdowns[hoveredBarIndex] ? (
-                  <div className="flex items-center gap-2 bg-muted/50 px-2.5 py-1 rounded-lg border border-border">
+                  <div className="flex items-center gap-2 bg-muted/50 px-2.5 py-1 rounded-md border border-border">
                     <strong className="text-foreground">
                       {disciplineBreakdowns[hoveredBarIndex].name}:
                     </strong>
@@ -953,7 +953,7 @@ export default function StudentExamResultsTab({
       </Card>
 
       {/* ── 4. Exam Attempts Table & Toolbar ── */}
-      <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+      <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden">
         <CardHeader className="p-4 sm:p-5 border-b border-border bg-card/60">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
@@ -969,7 +969,7 @@ export default function StudentExamResultsTab({
             {/* Filter and Search Controls */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Search Bar */}
-              <InputGroup className="w-full sm:w-44 md:w-48 h-8 rounded-xl bg-background border-border">
+              <InputGroup className="w-full sm:w-44 md:w-48 h-8 rounded-md bg-background border-border">
                 <InputGroupAddon align="inline-start">
                   <Search className="size-3.5 text-muted-foreground" />
                 </InputGroupAddon>
@@ -993,7 +993,7 @@ export default function StudentExamResultsTab({
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold max-w-[170px]">
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-md font-semibold max-w-[170px]">
                   <SelectValue placeholder="All Subjects" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">
@@ -1016,7 +1016,7 @@ export default function StudentExamResultsTab({
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold">
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-md font-semibold">
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">
@@ -1034,7 +1034,7 @@ export default function StudentExamResultsTab({
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-xl font-semibold">
+                <SelectTrigger className="h-8 text-xs bg-background text-foreground border-border rounded-md font-semibold">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">

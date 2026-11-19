@@ -96,7 +96,7 @@ export default function ExtractedQuestionChoicesEditor({
             return (
               <div
                 key={cIdx}
-                className={`flex items-center gap-2.5 p-2 rounded-xl border transition-all ${
+                className={`flex items-center gap-2.5 p-2 rounded-md border transition-all ${
                   isCorrect
                     ? "bg-primary/5 border-primary/40 shadow-xs"
                     : "bg-background border-border"
@@ -165,7 +165,7 @@ export default function ExtractedQuestionChoicesEditor({
                 type="button"
                 variant={isCorrect ? "default" : "outline"}
                 onClick={() => onCorrectAnswerChange(opt)}
-                className={`flex-1 h-auto py-2 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                className={`flex-1 h-auto py-2 px-4 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   isCorrect
                     ? "bg-primary text-primary-foreground border-primary shadow-xs hover:bg-primary hover:text-primary-foreground"
                     : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted"

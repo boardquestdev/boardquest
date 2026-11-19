@@ -355,7 +355,7 @@ export function SystemSearchBar() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none"
+        className="group relative flex items-center gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none"
         title="Search components, pages, actions (Ctrl+K)"
       >
         <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -372,7 +372,7 @@ export function SystemSearchBar() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl font-sans"
+          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-2xl font-sans"
           onKeyDown={handleDialogKeyDown}
         >
           <DialogTitle className="sr-only">Review Center System Search</DialogTitle>
@@ -475,14 +475,14 @@ export function SystemSearchBar() {
                     data-index={index}
                     onClick={() => handleSelectItem(item)}
                     onMouseEnter={() => setSelectedIndex(index)}
-                    className={`flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all duration-150 group ${
+                    className={`flex items-center gap-3 p-2.5 rounded-md cursor-pointer transition-all duration-150 group ${
                       isSelected
                         ? "bg-primary/10 text-primary"
                         : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <div
-                      className={`size-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      className={`size-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
                           ? "bg-primary text-primary-foreground shadow-2xs"
                           : "bg-muted text-muted-foreground group-hover:text-foreground"

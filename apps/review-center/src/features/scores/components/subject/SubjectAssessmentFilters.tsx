@@ -11,7 +11,7 @@ export function SubjectAssessmentFilters({
   onSearchChange,
 }: SubjectAssessmentFiltersProps) {
   return (
-    <div className="bg-card border border-border p-4 rounded-2xl shadow-sm">
+    <div className="bg-card border border-border p-4 rounded-md shadow-sm">
       <div className="space-y-1 w-full sm:max-w-md">
         <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
           Search Assessments

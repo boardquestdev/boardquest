@@ -201,7 +201,7 @@ export function Sidebar({
               className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
             >
               <Link to="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 ring-1 ring-primary/20">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-primary/10 text-primary shrink-0 ring-1 ring-primary/20">
                   <img
                     src={currentLogo}
                     alt={currentTitle}
@@ -242,7 +242,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setShowCalendarSubSidebar(true)}
-              className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
+              className="size-8 rounded-md bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
               title="Academic Calendar"
             >
               <LucideIcons.Calendar className="size-4" />

@@ -24,7 +24,7 @@ export default function PdfGradeSlipDialog({
 }: PdfGradeSlipDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[760px] max-h-[90vh] flex flex-col p-4 rounded-2xl bg-card border-border font-sans">
+      <DialogContent className="sm:max-w-[760px] max-h-[90vh] flex flex-col p-4 rounded-md bg-card border-border font-sans">
         <DialogHeader className="pb-2 border-b border-border">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-sm font-bold flex items-center gap-2">
@@ -36,7 +36,7 @@ export default function PdfGradeSlipDialog({
                 size="sm"
                 variant="outline"
                 onClick={onPrintSlip}
-                className="h-7 text-xs font-bold gap-1 rounded-xl"
+                className="h-7 text-xs font-bold gap-1 rounded-md"
               >
                 <Printer className="size-3.5 text-primary" />
                 Print Slip
@@ -45,7 +45,7 @@ export default function PdfGradeSlipDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 min-h-[460px] bg-white rounded-xl overflow-hidden mt-2 border border-border">
+        <div className="flex-1 min-h-[460px] bg-white rounded-md overflow-hidden mt-2 border border-border">
           {isPdfLoading ? (
             <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground p-12">
               <Loader2 className="size-6 animate-spin text-primary" />

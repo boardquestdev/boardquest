@@ -13,7 +13,7 @@ export function AchievementsTab({ report }: AchievementsTabProps) {
 
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4 animate-in fade-in duration-150 min-w-0">
-      <Card className="border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3.5 sm:gap-4 min-w-0">
+      <Card className="border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3.5 sm:gap-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-border/50 pb-3 min-w-0">
           <div className="min-w-0">
             <h3 className="text-xs font-bold text-foreground tracking-tight flex items-center gap-1.5 uppercase truncate">
@@ -40,7 +40,7 @@ export function AchievementsTab({ report }: AchievementsTabProps) {
             {achievementsList.map((ach) => (
               <div 
                 key={ach.id}
-                className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2.5 min-w-0 ${
+                className={`p-3 rounded-md border transition-all flex flex-col justify-between gap-2.5 min-w-0 ${
                   ach.unlocked 
                     ? "bg-gradient-to-br from-card to-amber-500/10 border-amber-500/30 shadow-2xs" 
                     : "bg-muted/20 border-border/60 opacity-60"
@@ -48,7 +48,7 @@ export function AchievementsTab({ report }: AchievementsTabProps) {
               >
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`h-8 w-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${
+                    <div className={`h-8 w-8 rounded-md flex items-center justify-center font-bold text-sm shrink-0 ${
                       ach.unlocked ? "bg-amber-500/20 text-amber-500 border border-amber-500/30" : "bg-muted text-muted-foreground"
                     }`}>
                       {ach.badge === "flame" || ach.badge === "fire" ? <Flame size={16} /> 

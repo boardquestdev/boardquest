@@ -26,13 +26,13 @@ export function AddUserFileImportDropzone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={() => fileInputRef.current?.click()}
-      className={`mt-6 relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl py-12 px-6 text-center cursor-pointer transition-colors animate-in fade-in duration-200 ${
+      className={`mt-6 relative flex flex-col items-center justify-center border-2 border-dashed rounded-md py-12 px-6 text-center cursor-pointer transition-colors animate-in fade-in duration-200 ${
         dragActive
           ? "border-primary bg-primary/10"
           : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50"
       }`}
     >
-      <div className="size-12 rounded-xl bg-card border border-border flex items-center justify-center text-primary mb-3 shadow-xs">
+      <div className="size-12 rounded-md bg-card border border-border flex items-center justify-center text-primary mb-3 shadow-xs">
         {isUploadingFile ? (
           <Loader2 className="size-6 animate-spin" />
         ) : (

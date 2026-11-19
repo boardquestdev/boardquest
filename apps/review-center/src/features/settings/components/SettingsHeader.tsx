@@ -47,8 +47,8 @@ export function SettingsHeader({
         {/* Left Side: Avatar, Name, Role Badges & Meta */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="relative shrink-0 group self-start">
-            <Avatar className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-border shadow-xs bg-muted text-foreground overflow-hidden">
-              <AvatarFallback className="font-black text-xl sm:text-2xl bg-primary/10 text-primary uppercase rounded-2xl">
+            <Avatar className="h-16 w-16 sm:h-20 sm:w-20 rounded-md border-2 border-border shadow-xs bg-muted text-foreground overflow-hidden">
+              <AvatarFallback className="font-black text-xl sm:text-2xl bg-primary/10 text-primary uppercase rounded-md">
                 {initials}
               </AvatarFallback>
             </Avatar>

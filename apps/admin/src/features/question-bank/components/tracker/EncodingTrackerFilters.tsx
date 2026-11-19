@@ -41,7 +41,7 @@ export function EncodingTrackerFilters({
   incompleteCount,
 }: EncodingTrackerFiltersProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-card border border-border/70 rounded-xl p-3 shadow-2xs font-sans">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-card border border-border/70 rounded-md p-3 shadow-2xs font-sans">
       {/* Search, Subject filter & summary */}
       <div className="flex flex-1 items-center gap-2 flex-wrap sm:flex-nowrap">
         <div className="relative flex-1 min-w-[180px] max-w-sm">

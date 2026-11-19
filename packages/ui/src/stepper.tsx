@@ -200,7 +200,7 @@ export function StepperTrigger({
         }
       }}
       className={cn(
-        "flex items-start gap-3.5 text-left w-full cursor-pointer disabled:cursor-not-allowed group-data-[state=inactive]/stepper-item:opacity-85 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg",
+        "flex items-start gap-3.5 text-left w-full cursor-pointer disabled:cursor-not-allowed group-data-[state=inactive]/stepper-item:opacity-85 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md",
         className,
       )}
       {...props}

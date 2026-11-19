@@ -12,7 +12,7 @@ export function CalendarCategoryFilter({
   onToggleCategory,
 }: CalendarCategoryFilterProps) {
   return (
-    <div className="bg-card border border-border/80 rounded-2xl p-3 shadow-2xs font-sans">
+    <div className="bg-card border border-border/80 rounded-md p-3 shadow-2xs font-sans">
       <h3 className="text-xs font-bold text-foreground tracking-tight mb-2.5">
         My Calendars
       </h3>

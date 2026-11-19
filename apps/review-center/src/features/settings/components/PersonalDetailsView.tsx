@@ -25,7 +25,7 @@ export function PersonalDetailsView({
   return (
     <div className="flex flex-col gap-5 w-full animate-in fade-in duration-200">
       {/* Personal Information Card */}
-      <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+      <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden">
         <div className="p-6 md:p-8 flex flex-col gap-6">
           {/* Header with Title and Pencil Edit Button */}
           <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -43,7 +43,7 @@ export function PersonalDetailsView({
               size="sm"
               id="edit-representative-btn"
               onClick={onEdit}
-              className="h-8 px-3 rounded-lg text-xs font-bold border-border/60 hover:border-border cursor-pointer flex items-center gap-1.5"
+              className="h-8 px-3 rounded-md text-xs font-bold border-border/60 hover:border-border cursor-pointer flex items-center gap-1.5"
               title="Edit personal information"
             >
               <Pencil size={14} className="text-primary" />
@@ -120,11 +120,11 @@ export function PersonalDetailsView({
       </Card>
 
       {/* Partner Organization & Network Linkage Card */}
-      <Card className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+      <Card className="bg-card border border-border rounded-md shadow-xs overflow-hidden">
         <div className="p-6 md:p-8 flex flex-col gap-6">
           <div className="flex items-center justify-between pb-3 border-b border-border/40">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
+              <div className="p-1.5 rounded-md bg-primary/10 text-primary border border-primary/20">
                 <Building2 size={16} />
               </div>
               <div>

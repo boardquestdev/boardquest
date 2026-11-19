@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Plus, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import appContent from "@/constants/appContent";
@@ -6,6 +6,7 @@ import useRoleFlags from "@/hooks/useRoleFlags";
 
 export function DashboardBanner() {
   const { isTeacher, isDean, isSuperAdmin, isTeamLead, currentUser } = useRoleFlags();
+  const navigate = useNavigate();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -34,17 +35,14 @@ export function DashboardBanner() {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <Button asChild >
-          <Link to="/question-bank">
-            <Plus className="size-3.5" />
-            {appContent.dashboard.banner.actions.addNewQuestion || "Add Question"}
-          </Link>
+        <Button className="text-xs" onClick={() => navigate("/question-bank")}>
+            <Plus />
+            {"Add Question"}
         </Button>
-        <Button asChild variant="outline" >
-          <Link to="/student-management">
+        <Button className="text-xs" variant="outline" onClick={() => navigate("/student-management")}>
             <GraduationCap className="size-3.5 text-primary" />
-            {appContent.dashboard.banner.actions.studentRoster || "Students"}
-          </Link>
+            {"Students"}
+
         </Button>
       </div>
     </div>

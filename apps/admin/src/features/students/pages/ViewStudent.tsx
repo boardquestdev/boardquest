@@ -138,12 +138,12 @@ export default function ViewStudent() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6 p-4 md:p-8 w-full max-w-7xl mx-auto animate-in fade-in duration-300 font-sans">
-        <div className="h-6 w-48 bg-muted rounded-lg animate-pulse" />
-        <div className="h-24 bg-card border border-border rounded-2xl p-6 animate-pulse" />
-        <div className="h-28 bg-card border border-border rounded-2xl p-6 animate-pulse" />
+        <div className="h-6 w-48 bg-muted rounded-md animate-pulse" />
+        <div className="h-24 bg-card border border-border rounded-md p-6 animate-pulse" />
+        <div className="h-28 bg-card border border-border rounded-md p-6 animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-72 bg-card border border-border rounded-2xl p-6 animate-pulse md:col-span-2" />
-          <div className="h-72 bg-card border border-border rounded-2xl p-6 animate-pulse" />
+          <div className="h-72 bg-card border border-border rounded-md p-6 animate-pulse md:col-span-2" />
+          <div className="h-72 bg-card border border-border rounded-md p-6 animate-pulse" />
         </div>
       </div>
     );
@@ -160,7 +160,7 @@ export default function ViewStudent() {
         </p>
         <Button
           onClick={() => navigate("/student-management")}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl text-xs font-semibold"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md text-xs font-semibold"
         >
           Return to Student Directory
         </Button>
@@ -242,7 +242,7 @@ export default function ViewStudent() {
   ];
 
   return (
-    <div className="flex flex-col gap-4 p-3 sm:p-5 md:p-6 w-full max-w-7xl mx-auto animate-in fade-in duration-300 font-sans bg-background text-foreground pb-20">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full font-sans bg-background text-foreground pb-12">
       {/* 1. Header with Avatar, Name, Level & Leaderboard Rank Badges, and Right Actions */}
       <StudentProfileHeader
         student={activeStudent}
@@ -317,12 +317,12 @@ export default function ViewStudent() {
           {analyticsReport ? (
             <ActivityTimelineTab report={analyticsReport} />
           ) : isReportLoading ? (
-            <Card className="p-12 text-center border border-border rounded-2xl space-y-3">
+            <Card className="p-12 text-center border border-border rounded-md space-y-3">
               <Skeleton className="h-6 w-48 mx-auto" />
-              <Skeleton className="h-48 w-full rounded-xl" />
+              <Skeleton className="h-48 w-full rounded-md" />
             </Card>
           ) : (
-            <Card className="p-12 text-center border border-border rounded-2xl text-muted-foreground space-y-2">
+            <Card className="p-12 text-center border border-border rounded-md text-muted-foreground space-y-2">
               <Clock className="w-8 h-8 mx-auto opacity-40 text-primary" />
               <p className="font-bold text-foreground">No learning activity logged yet</p>
               <p className="text-xs">Completed exams, chapter nodes, and unlocked badges will appear in this timeline.</p>
@@ -337,12 +337,12 @@ export default function ViewStudent() {
           {analyticsReport ? (
             <PerformanceGraphsTab report={analyticsReport} />
           ) : isReportLoading ? (
-            <Card className="p-12 text-center border border-border rounded-2xl space-y-3">
+            <Card className="p-12 text-center border border-border rounded-md space-y-3">
               <Skeleton className="h-6 w-48 mx-auto" />
-              <Skeleton className="h-64 w-full rounded-xl" />
+              <Skeleton className="h-64 w-full rounded-md" />
             </Card>
           ) : (
-            <Card className="p-12 text-center border border-border rounded-2xl text-muted-foreground space-y-2">
+            <Card className="p-12 text-center border border-border rounded-md text-muted-foreground space-y-2">
               <TrendingUp className="w-8 h-8 mx-auto opacity-40 text-primary" />
               <p className="font-bold text-foreground">No historical graph trend available</p>
               <p className="text-xs">Once the student completes mock evaluations, score progression graphs will be plotted here.</p>
@@ -358,12 +358,12 @@ export default function ViewStudent() {
           {analyticsReport ? (
             <SyllabusReadinessTab report={analyticsReport} />
           ) : isReportLoading ? (
-            <Card className="p-12 text-center border border-border rounded-2xl space-y-3">
+            <Card className="p-12 text-center border border-border rounded-md space-y-3">
               <Skeleton className="h-6 w-48 mx-auto" />
-              <Skeleton className="h-48 w-full rounded-xl" />
+              <Skeleton className="h-48 w-full rounded-md" />
             </Card>
           ) : (
-            <Card className="p-12 text-center border border-border rounded-2xl text-muted-foreground space-y-2">
+            <Card className="p-12 text-center border border-border rounded-md text-muted-foreground space-y-2">
               <Target className="w-8 h-8 mx-auto opacity-40 text-primary" />
               <p className="font-bold text-foreground">Syllabus readiness data unavailable</p>
               <p className="text-xs">Syllabus module completion and target exam readiness gauge will appear here.</p>
@@ -399,7 +399,7 @@ export default function ViewStudent() {
       {/* TAB 5: ACHIEVEMENTS & BADGES */}
       {activeTab === "achievements" && (
         <div className="animate-in fade-in duration-200">
-          <Card className="bg-card border border-border rounded-2xl p-5 md:p-7 shadow-xs flex flex-col gap-6">
+          <Card className="bg-card border border-border rounded-md p-5 md:p-7 shadow-xs flex flex-col gap-6">
             <StudentBadgesSection badges={studentBadges} />
             <StudentAchievementHistory
               achievements={activeStudent.achievements || []}
@@ -442,10 +442,10 @@ export default function ViewStudent() {
 
       {/* MODAL: Point Calculation Formula Breakdown */}
       <Dialog open={isFormulaOpen} onOpenChange={setIsFormulaOpen}>
-        <DialogContent className="max-w-md rounded-2xl p-6 border border-border bg-card">
+        <DialogContent className="max-w-md rounded-md p-6 border border-border bg-card">
           <DialogHeader className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
+              <span className="p-1.5 rounded-md bg-primary/10 text-primary">
                 <Calculator className="w-4 h-4" />
               </span>
               <span className="text-[11px] font-black uppercase tracking-wider text-primary">
@@ -461,7 +461,7 @@ export default function ViewStudent() {
           </DialogHeader>
 
           <div className="space-y-4 text-xs py-2">
-            <div className="p-4 rounded-xl bg-muted/40 border border-border space-y-2">
+            <div className="p-4 rounded-md bg-muted/40 border border-border space-y-2">
               <span className="font-bold text-foreground text-[11px] uppercase tracking-wider block">
                 Per-Subject Points (Max 1,200 Pts / subject)
               </span>
@@ -475,7 +475,7 @@ export default function ViewStudent() {
               </ul>
             </div>
 
-            <div className="p-4 rounded-xl bg-muted/40 border border-border space-y-2">
+            <div className="p-4 rounded-md bg-muted/40 border border-border space-y-2">
               <span className="font-bold text-foreground text-[11px] uppercase tracking-wider block">
                 Cumulative Standing
               </span>

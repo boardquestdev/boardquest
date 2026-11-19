@@ -58,9 +58,9 @@ export function RecentQuestionsCard({
   const targetLink = isTeacher ? "/question-bank/my-questions" : "/question-bank";
 
   return (
-    <Card className="lg:col-span-2 bg-card border border-border rounded-xl p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 font-sans">
+    <Card className="lg:col-span-2 bg-card border border-border rounded-md p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 font-sans">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h2 className="text-xs font-bold text-foreground flex items-center gap-2">
           <FileQuestion className="text-primary size-4" />
           {isTeacher ? content.titles.teacher : content.titles.admin}
         </h2>
@@ -92,7 +92,7 @@ export function RecentQuestionsCard({
           </p>
           {isTeacher && (
             <Link to="/question-bank/create">
-              <Button className="mt-2.5 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold rounded-lg px-3 py-1 h-7 cursor-pointer">
+              <Button className="mt-2.5 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold rounded-md px-3 py-1 h-7 cursor-pointer">
                 {content.emptyStates.createQuestionButton}
               </Button>
             </Link>
@@ -110,7 +110,7 @@ export function RecentQuestionsCard({
               <div
                 key={q.id}
                 onClick={() => setViewingQuestionId(q.id)}
-                className="py-2 flex items-start justify-between gap-3 hover:bg-accent/40 px-2 rounded-lg transition-colors cursor-pointer group"
+                className="py-2 flex items-start justify-between gap-3 hover:bg-accent/40 px-2 rounded-md transition-colors cursor-pointer group"
               >
                 <div className="space-y-0.5 min-w-0 flex-1">
                   <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">

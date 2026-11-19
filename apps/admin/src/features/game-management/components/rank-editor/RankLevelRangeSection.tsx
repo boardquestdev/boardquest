@@ -23,7 +23,7 @@ export default function RankLevelRangeSection({
   calculatedMinXp,
 }: RankLevelRangeSectionProps) {
   return (
-    <div className="p-4 rounded-xl border border-border/80 bg-muted/20 space-y-3">
+    <div className="p-4 rounded-md border border-border/80 bg-muted/20 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Sliders className="w-4 h-4 text-primary" />

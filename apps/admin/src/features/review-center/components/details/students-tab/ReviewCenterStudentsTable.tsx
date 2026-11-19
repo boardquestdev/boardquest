@@ -39,10 +39,10 @@ export default function ReviewCenterStudentsTable({
   onGameStatusChange,
 }: ReviewCenterStudentsTableProps) {
   return (
-    <Card className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden w-full p-0">
+    <Card className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden w-full p-0">
       {!isLoading && candidates.length === 0 ? (
         <div className="py-20 px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-3.5">
-          <div className="p-4 rounded-3xl bg-muted/60 border border-border/80 text-muted-foreground/60 shadow-2xs">
+          <div className="p-4 rounded-md bg-muted/60 border border-border/80 text-muted-foreground/60 shadow-2xs">
             <GraduationCap size={40} className="stroke-[1.5]" />
           </div>
           <div className="flex flex-col items-center gap-1 max-w-sm">

@@ -74,7 +74,7 @@ export function SubjectNavSidebar({
             placeholder="Filter subjects..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8 pr-7 h-7.5 text-xs bg-muted/40 border border-border rounded-lg focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
+            className="pl-8 pr-7 h-7.5 text-xs bg-muted/40 border border-border rounded-md focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
           />
           {search && (
             <Button
@@ -98,7 +98,7 @@ export function SubjectNavSidebar({
           variant="ghost"
           size="sm"
           onClick={() => onSelectCategory("ALL")}
-          className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-lg text-xs font-normal transition-all cursor-pointer border ${
+          className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-md text-xs font-normal transition-all cursor-pointer border ${
             selectedCategory === "ALL" || !selectedCategory
               ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs hover:bg-primary/15 hover:text-primary"
               : "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -136,7 +136,7 @@ export function SubjectNavSidebar({
                 variant="ghost"
                 size="sm"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-lg text-xs font-normal transition-all cursor-pointer border ${
+                className={`w-full h-auto flex items-center justify-between px-3 py-2 rounded-md text-xs font-normal transition-all cursor-pointer border ${
                   isSelected
                     ? "bg-primary/10 text-primary border-primary/25 font-semibold shadow-2xs hover:bg-primary/15 hover:text-primary"
                     : "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60"

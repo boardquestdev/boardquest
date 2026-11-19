@@ -138,7 +138,7 @@ export function AssessmentScoresPage() {
 
   if (!assessment) {
     return (
-      <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card max-w-lg mx-auto mt-12">
+      <div className="p-12 text-center border border-dashed border-border rounded-md bg-card max-w-lg mx-auto mt-12">
         <AlertCircle className="size-8 text-destructive mx-auto mb-3" />
         <h3 className="text-base font-bold text-foreground">
           Assessment Not Found

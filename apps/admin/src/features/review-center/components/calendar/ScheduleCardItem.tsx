@@ -53,7 +53,7 @@ export function ScheduleCardItem({
   return (
     <div
       onClick={() => onSelect?.(schedule)}
-      className={`p-3 rounded-xl border transition-all flex flex-col gap-2 group font-sans cursor-pointer relative ${
+      className={`p-3 rounded-md border transition-all flex flex-col gap-2 group font-sans cursor-pointer relative ${
         isSelected
           ? "border-primary bg-primary/10 ring-2 ring-primary/30 shadow-xs"
           : "border-border/80 bg-muted/20 hover:bg-muted/40 hover:border-border"

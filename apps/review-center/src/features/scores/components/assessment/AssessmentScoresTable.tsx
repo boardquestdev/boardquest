@@ -42,7 +42,7 @@ export function AssessmentScoresTable({
   onPreviewPdf,
 }: AssessmentScoresTableProps) {
   return (
-    <div className="bg-card border border-border rounded-2xl p-4 shadow-sm space-y-4">
+    <div className="bg-card border border-border rounded-md p-4 shadow-sm space-y-4">
       {/* Table Search & Filter Toolbar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
@@ -89,7 +89,7 @@ export function AssessmentScoresTable({
 
       {/* Table Content */}
       {!hasScores && studentRows.length === 0 ? (
-        <div className="p-12 text-center border border-dashed border-border rounded-xl bg-muted/20">
+        <div className="p-12 text-center border border-dashed border-border rounded-md bg-muted/20">
           <div className="p-3 bg-muted w-fit mx-auto rounded-full text-muted-foreground mb-3">
             <Upload className="size-6 text-primary" />
           </div>
@@ -110,7 +110,7 @@ export function AssessmentScoresTable({
           </Button>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full text-xs text-left border-collapse">
             <thead>
               <tr className="bg-muted/60 border-b border-border text-[11px] font-bold text-muted-foreground uppercase tracking-wider">

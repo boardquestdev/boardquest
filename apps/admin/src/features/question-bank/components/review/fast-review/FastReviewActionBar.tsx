@@ -36,7 +36,7 @@ export default function FastReviewActionBar({
           size="sm"
           onClick={onPrev}
           disabled={currentIndex === 0}
-          className="h-8 px-3 rounded-lg text-xs font-semibold border-border bg-card hover:bg-accent text-foreground gap-1.5 cursor-pointer disabled:opacity-40"
+          className="h-8 px-3 rounded-md text-xs font-semibold border-border bg-card hover:bg-accent text-foreground gap-1.5 cursor-pointer disabled:opacity-40"
         >
           <ArrowLeft size={13} />
           <span>Previous</span>
@@ -51,7 +51,7 @@ export default function FastReviewActionBar({
           size="sm"
           onClick={onNext}
           disabled={currentIndex === totalQuestions - 1}
-          className="h-8 px-3 rounded-lg text-xs font-semibold border-border bg-card hover:bg-accent text-foreground gap-1.5 cursor-pointer disabled:opacity-40"
+          className="h-8 px-3 rounded-md text-xs font-semibold border-border bg-card hover:bg-accent text-foreground gap-1.5 cursor-pointer disabled:opacity-40"
         >
           <span>Next</span>
           <ArrowRight size={13} />
@@ -68,7 +68,7 @@ export default function FastReviewActionBar({
           variant="outline"
           size="sm"
           onClick={onEdit}
-          className="h-8 px-3 rounded-lg text-xs font-semibold border-border bg-card hover:bg-accent text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer shadow-2xs"
+          className="h-8 px-3 rounded-md text-xs font-semibold border-border bg-card hover:bg-accent text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer shadow-2xs"
         >
           <Edit3 size={13} />
           <span>Edit</span>
@@ -83,7 +83,7 @@ export default function FastReviewActionBar({
           size="sm"
           onClick={onApprove}
           disabled={isApproving || isApproved}
-          className="h-8 px-4 rounded-lg text-xs font-bold gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+          className="h-8 px-4 rounded-md text-xs font-bold gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
         >
           {isApproving ? (
             <Spinner size="xs" variant="current" />

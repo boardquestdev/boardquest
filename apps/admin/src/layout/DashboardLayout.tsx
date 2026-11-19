@@ -63,10 +63,10 @@ function DashboardLayout() {
             <NotificationDropdown />
           </div>
         </div>
-        <div className="md:border md:border-border h-full rounded-xl overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
+        <div className="md:border md:border-border h-full rounded-md overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
           <div
             className={cn(
-              "flex-1 min-h-0 min-w-0 flex flex-col",
+              "flex-1 min-h-0 min-w-0 flex flex-col [scrollbar-gutter:stable]",
               isCalendarRoute ? "overflow-hidden" : "overflow-y-auto"
             )}
           >

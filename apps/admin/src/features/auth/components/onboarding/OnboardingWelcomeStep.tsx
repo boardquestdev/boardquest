@@ -36,7 +36,7 @@ export const OnboardingWelcomeStep: React.FC<OnboardingWelcomeStepProps> = ({
       {/* Welcome Frame Banner */}
       <Frame variant="default" spacing="sm">
         <FramePanel className="flex items-center gap-3.5 p-4 bg-muted/20">
-          <div className="size-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <div className="size-10 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
             <Sparkles className="size-5 stroke-[2.2]" />
           </div>
           <div className="flex flex-col gap-0.5">

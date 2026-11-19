@@ -32,7 +32,7 @@ export function AddUserCollaboratorRow({
         value={row.email}
         onChange={(e) => onEmailChange(row.id, e.target.value)}
         placeholder="Enter user email"
-        className="flex-[1.35] rounded-lg bg-background border border-input px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+        className="flex-[1.35] rounded-md bg-background border border-input px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
       />
 
       {/* Role Select (flex-1) with Internal & External Sections */}
@@ -43,7 +43,7 @@ export function AddUserCollaboratorRow({
         >
           <SelectTrigger
             ref={index === 0 ? firstSelectTriggerRef : undefined}
-            className="w-full rounded-lg bg-background border border-input px-3.5 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/40 cursor-pointer"
+            className="w-full rounded-md bg-background border border-input px-3.5 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/40 cursor-pointer"
           >
             <SelectValue placeholder="Select role" />
           </SelectTrigger>

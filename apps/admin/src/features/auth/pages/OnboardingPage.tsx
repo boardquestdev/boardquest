@@ -204,7 +204,7 @@ export default function OnboardingPage() {
       />
 
       {/* RIGHT CANVAS: Centered Form Viewport matching ReUI Pro block */}
-      <main className="flex-1 my-2 sm:my-3 mr-0 md:mr-3 rounded-none md:rounded-2xl bg-card border-0 md:border md:border-border p-6 sm:p-10 md:p-12 flex flex-col justify-between overflow-y-auto shadow-sm z-10">
+      <main className="flex-1 my-2 sm:my-3 mr-0 md:mr-3 rounded-none md:rounded-md bg-card border-0 md:border md:border-border p-6 sm:p-10 md:p-12 flex flex-col justify-between overflow-y-auto shadow-sm z-10">
         <div className="w-full max-w-[480px] sm:max-w-[540px] mx-auto my-auto flex flex-col gap-6 py-4">
           {step === "welcome" && !isSuccess && (
             <OnboardingWelcomeStep

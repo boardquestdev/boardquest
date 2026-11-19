@@ -85,7 +85,7 @@ export default function ReviewCenterManagement() {
   };
 
   return (
-    <div className="flex flex-col gap-3.5 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground">
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground pb-12">
       {/* Header */}
       <ReviewCenterHeader />
 

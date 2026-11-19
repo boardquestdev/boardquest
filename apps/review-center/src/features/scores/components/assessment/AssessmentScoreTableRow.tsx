@@ -45,7 +45,7 @@ export function AssessmentScoreTableRow({
           <button
             type="button"
             onClick={() => onEditScore(row)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-dashed border-primary/40 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border border-dashed border-primary/40 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
           >
             <Plus className="size-3" />
             <span>Enter Score</span>

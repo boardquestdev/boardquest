@@ -104,7 +104,7 @@ export default function LogTable({
   const endIdx = Math.min(currentPage * 20, totalLogs);
 
   return (
-    <Card className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs font-sans p-0 flex flex-col">
+    <Card className="bg-card border border-border rounded-md overflow-hidden shadow-xs font-sans p-0 flex flex-col">
       {/* Table Header */}
       <div className="p-2.5 px-4 border-b border-border bg-muted/50 flex items-center justify-between shrink-0">
         <span className="text-[9.5px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
@@ -120,7 +120,7 @@ export default function LogTable({
       {isLoading ? (
         <div className="p-6 space-y-3">
           {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-9 w-full bg-muted rounded-lg" />
+            <Skeleton key={i} className="h-9 w-full bg-muted rounded-md" />
           ))}
         </div>
       ) : logs.length === 0 ? (
@@ -270,7 +270,7 @@ export default function LogTable({
                         <span className="text-amber-200">{log.message}</span>
                       </div>
                       {log.metadata ? (
-                        <pre className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-emerald-300 text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                        <pre className="p-2.5 bg-slate-950 rounded-md border border-slate-800 text-emerald-300 text-[10.5px] overflow-x-auto whitespace-pre-wrap">
                           {(() => {
                             try {
                               return JSON.stringify(

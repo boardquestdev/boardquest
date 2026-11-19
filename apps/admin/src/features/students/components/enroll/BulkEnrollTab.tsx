@@ -150,11 +150,11 @@ export function BulkEnrollTab() {
       <BulkCsvRequirementsSidebar />
 
       {/* Main Bulk Upload Card */}
-      <div className="lg:col-span-2 bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+      <div className="lg:col-span-2 bg-card border border-border/80 rounded-md shadow-xs overflow-hidden flex flex-col">
         {/* Header Bar */}
         <div className="p-4 border-b border-border/60 flex items-center justify-between gap-3 bg-muted/30">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20">
+            <div className="p-2 rounded-md bg-primary/10 text-primary border border-primary/20">
               <FileSpreadsheet size={18} className="stroke-[2.5]" />
             </div>
             <div>

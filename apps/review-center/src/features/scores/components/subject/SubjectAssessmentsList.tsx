@@ -46,7 +46,7 @@ export function SubjectAssessmentsList({
       </div>
 
       {assessments.length === 0 ? (
-        <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card">
+        <div className="p-12 text-center border border-dashed border-border rounded-md bg-card">
           <div className="p-3 bg-muted w-fit mx-auto rounded-full text-muted-foreground mb-3">
             <BookOpen className="size-6" />
           </div>

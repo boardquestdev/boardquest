@@ -38,7 +38,7 @@ export default function BadgeTableRow({
           <div className="relative shrink-0">
             {hasCustomPhoto ? (
               <div
-                className={`w-9 h-9 rounded-xl overflow-hidden border bg-background shadow-2xs flex items-center justify-center ${tierMeta.borderColor}`}
+                className={`w-9 h-9 rounded-md overflow-hidden border bg-background shadow-2xs flex items-center justify-center ${tierMeta.borderColor}`}
               >
                 <img
                   src={photoUrl!}
@@ -49,7 +49,7 @@ export default function BadgeTableRow({
               </div>
             ) : (
               <div
-                className={`w-9 h-9 rounded-xl border bg-background/90 shadow-2xs flex items-center justify-center ${tierMeta.color} ${tierMeta.borderColor}`}
+                className={`w-9 h-9 rounded-md border bg-background/90 shadow-2xs flex items-center justify-center ${tierMeta.color} ${tierMeta.borderColor}`}
               >
                 {createElement(iconComp, { className: "w-4 h-4" })}
               </div>
@@ -145,7 +145,7 @@ export default function BadgeTableRow({
             variant="ghost"
             size="icon"
             onClick={() => onEditBadge(badge)}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-md"
             title="Edit Badge"
           >
             <Edit2 className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export default function BadgeTableRow({
             variant="ghost"
             size="icon"
             onClick={() => onDeleteBadge(badge.id)}
-            className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-lg"
+            className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-md"
             title="Delete Badge"
           >
             <Trash2 className="w-3.5 h-3.5" />

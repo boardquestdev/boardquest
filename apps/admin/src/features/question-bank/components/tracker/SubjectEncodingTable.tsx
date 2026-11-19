@@ -148,7 +148,7 @@ function SubjectTeachersSubTable({
   };
 
   return (
-    <div className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+    <div className="rounded-md border border-border/80 bg-card overflow-hidden shadow-2xs">
       <div className="overflow-x-auto">
         <Table className="w-full text-left border-collapse">
           <TableHeader>
@@ -421,9 +421,9 @@ export function SubjectEncodingTable({
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-border/70 bg-card overflow-hidden p-6 space-y-4">
+      <div className="rounded-md border border-border/70 bg-card overflow-hidden p-6 space-y-4">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-16 bg-muted/60 rounded-xl animate-pulse" />
+          <div key={i} className="h-16 bg-muted/60 rounded-md animate-pulse" />
         ))}
       </div>
     );
@@ -431,7 +431,7 @@ export function SubjectEncodingTable({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border/80 bg-card p-12 text-center">
+      <div className="rounded-md border border-dashed border-border/80 bg-card p-12 text-center">
         <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
         <h3 className="text-base font-semibold text-foreground">
           No subject quota records found
@@ -449,7 +449,7 @@ export function SubjectEncodingTable({
   return (
     <div className="space-y-3">
       {/* Table Card Container */}
-      <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+      <div className="rounded-md border border-border/80 bg-card shadow-xs overflow-hidden">
         {/* Top bar controls */}
         <div className="px-4 py-2.5 bg-muted/30 border-b border-border/60 flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
@@ -587,7 +587,7 @@ export function SubjectEncodingTable({
                           className="flex items-center gap-3 cursor-pointer"
                           onClick={() => toggleExpand(item.id)}
                         >
-                          <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                          <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                             <IconComp size={16} />
                           </div>
                           <div className="min-w-0">
@@ -796,7 +796,7 @@ export function SubjectEncodingTable({
                                 }
                               />
                             ) : (
-                              <div className="p-6 rounded-xl border border-dashed border-border/80 bg-muted/20 text-center space-y-2.5">
+                              <div className="p-6 rounded-md border border-dashed border-border/80 bg-muted/20 text-center space-y-2.5">
                                 <p className="text-xs text-muted-foreground">
                                   No teachers are currently assigned to handle{" "}
                                   {item.subject.name}.

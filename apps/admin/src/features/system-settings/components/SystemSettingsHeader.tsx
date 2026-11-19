@@ -13,9 +13,9 @@ export default function SystemSettingsHeader() {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:p-5 bg-card border border-border/80 rounded-2xl shadow-2xs font-sans">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:p-5 bg-card border border-border/80 rounded-md shadow-2xs font-sans">
       <div className="flex items-center gap-3">
-        <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+        <div className="size-10 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
           <Sliders size={20} />
         </div>
         <div>

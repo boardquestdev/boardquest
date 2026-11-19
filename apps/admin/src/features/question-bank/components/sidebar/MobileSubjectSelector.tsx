@@ -25,7 +25,7 @@ export function MobileSubjectSelector({
   getQuestionCount,
 }: MobileSubjectSelectorProps) {
   return (
-    <div className="lg:hidden flex flex-col gap-1.5 p-3 rounded-xl border border-border bg-card shadow-2xs font-sans">
+    <div className="lg:hidden flex flex-col gap-1.5 p-3 rounded-md border border-border bg-card shadow-2xs font-sans">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
           <BookOpen size={13} className="text-primary" /> Subject Filter (
@@ -47,7 +47,7 @@ export function MobileSubjectSelector({
         value={selectedCategory || "ALL"}
         onValueChange={(val) => onSelectCategory(val)}
       >
-        <SelectTrigger className="w-full h-8.5 text-xs font-semibold bg-background border-border rounded-lg">
+        <SelectTrigger className="w-full h-8.5 text-xs font-semibold bg-background border-border rounded-md">
           <SelectValue placeholder="All Subjects" />
         </SelectTrigger>
         <SelectContent className="max-h-64">

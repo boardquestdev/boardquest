@@ -44,9 +44,9 @@ export function UserSheetActivitySection({
   });
 
   return (
-    <Frame className="border border-border rounded-xl bg-card overflow-hidden p-0 gap-0">
+    <Frame className="border border-border rounded-md bg-card overflow-hidden p-0 gap-0">
       <FrameHeader className="border-b border-border/60 pb-3">
-        <FrameTitle className="text-sm font-semibold flex items-center gap-2">
+        <FrameTitle className="text-xs font-semibold flex items-center gap-2">
           <Activity className="size-4 text-primary" aria-hidden="true" />
           <span>Activity & Audit Trail</span>
         </FrameTitle>
@@ -55,9 +55,9 @@ export function UserSheetActivitySection({
       <FramePanel className="p-0">
         {isLogsLoading ? (
           <div className="p-4 space-y-2">
-            <Skeleton className="h-14 w-full rounded-lg" />
-            <Skeleton className="h-14 w-full rounded-lg" />
-            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-md" />
+            <Skeleton className="h-14 w-full rounded-md" />
+            <Skeleton className="h-14 w-full rounded-md" />
           </div>
         ) : userLogs.length > 0 ? (
           <div className="divide-y divide-border">
@@ -74,11 +74,11 @@ export function UserSheetActivitySection({
                     </p>
                     <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
                       {log.module && (
-                        <Badge variant="outline" size="xs">
+                        <Badge variant="outline">
                           {log.module}
                         </Badge>
                       )}
-                      <span className="flex items-center gap-1 text-[11px]">
+                      <span className="flex items-center gap-1 text-xs">
                         <Clock className="size-3" aria-hidden="true" />
                         <span>{formatDateTimeDisplay(dateStr)}</span>
                       </span>
@@ -87,7 +87,6 @@ export function UserSheetActivitySection({
                   {log.level && (
                     <Badge
                       variant="outline"
-                      size="xs"
                       className="uppercase font-mono shrink-0"
                     >
                       {log.level}

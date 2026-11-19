@@ -91,7 +91,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
         <button
           type="button"
           disabled={disabled}
-          className="h-9 px-2.5 rounded-xl border border-border/80 bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs shrink-0"
+          className="h-9 px-2.5 rounded-md border border-border/80 bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs shrink-0"
           title="Select highlight color and label"
           aria-label="Select highlight color and label"
         >
@@ -107,7 +107,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
       <PopoverContent
         align="start"
         sideOffset={6}
-        className="w-[295px] sm:w-[315px] p-3 rounded-2xl shadow-xl border border-border/80 bg-popover text-popover-foreground flex flex-col gap-3 font-sans"
+        className="w-[295px] sm:w-[315px] p-3 rounded-md shadow-xl border border-border/80 bg-popover text-popover-foreground flex flex-col gap-3 font-sans"
       >
         <TooltipProvider delayDuration={150}>
           {/* Header Row: Label Pill + Edit Button */}
@@ -275,7 +275,7 @@ export const CalendarColorLabelPicker: React.FC<CalendarColorLabelPickerProps> =
               onChangeColor(undefined);
             }}
             disabled={disabled}
-            className={`w-full h-8 rounded-xl border flex items-center justify-center gap-2 text-xs font-medium transition-colors cursor-pointer shadow-2xs ${
+            className={`w-full h-8 rounded-md border flex items-center justify-center gap-2 text-xs font-medium transition-colors cursor-pointer shadow-2xs ${
               isDefault
                 ? "bg-muted/90 border-border text-foreground font-semibold"
                 : "bg-muted/40 hover:bg-muted/70 border-border/60 text-foreground/80 hover:text-foreground"

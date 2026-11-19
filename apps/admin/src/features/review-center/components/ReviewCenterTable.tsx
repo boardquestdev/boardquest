@@ -79,7 +79,7 @@ export default function ReviewCenterTable({
 
   if (isLoading) {
     return (
-      <div className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs font-sans">
+      <div className="border border-border/80 rounded-md bg-card overflow-hidden shadow-2xs font-sans">
         <Table className="w-full text-left border-collapse">
           <TableHeader className="bg-muted/40 border-b border-border/80">
             <TableRow className="border-b border-border/80 hover:bg-transparent">
@@ -105,7 +105,7 @@ export default function ReviewCenterTable({
               <TableRow key={idx} className="hover:bg-transparent">
                 <TableCell className="py-3 px-4">
                   <div className="flex items-center gap-3">
-                    <Skeleton className="size-8.5 rounded-lg bg-muted" />
+                    <Skeleton className="size-8.5 rounded-md bg-muted" />
                     <div className="space-y-1.5">
                       <Skeleton className="h-3.5 w-36 bg-muted" />
                       <Skeleton className="h-2.5 w-20 bg-muted" />
@@ -132,8 +132,8 @@ export default function ReviewCenterTable({
                 </TableCell>
                 <TableCell className="py-3 px-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
-                    <Skeleton className="h-7 w-24 rounded-lg bg-muted" />
-                    <Skeleton className="size-7 rounded-lg bg-muted" />
+                    <Skeleton className="h-7 w-24 rounded-md bg-muted" />
+                    <Skeleton className="size-7 rounded-md bg-muted" />
                   </div>
                 </TableCell>
               </TableRow>
@@ -154,7 +154,7 @@ export default function ReviewCenterTable({
   }
 
   return (
-    <div className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs font-sans">
+    <div className="border border-border/80 rounded-md bg-card overflow-hidden shadow-2xs font-sans">
       <div className="overflow-x-auto w-full">
         <Table className="w-full text-left border-collapse">
           <TableHeader className="bg-muted/40 border-b border-border/80">
@@ -188,7 +188,7 @@ export default function ReviewCenterTable({
                     className="flex items-center gap-3 cursor-pointer group/center"
                     onClick={() => onView(item)}
                   >
-                    <div className="size-8.5 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover/center:scale-105 transition-transform">
+                    <div className="size-8.5 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover/center:scale-105 transition-transform">
                       {getInitials(item.companyName)}
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -287,7 +287,7 @@ export default function ReviewCenterTable({
                       variant="outline"
                       size="sm"
                       onClick={() => onView(item)}
-                      className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-lg gap-1 px-2.5 cursor-pointer shadow-2xs"
+                      className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1 px-2.5 cursor-pointer shadow-2xs"
                     >
                       <Eye size={12} className="text-muted-foreground" />
                       View Details
@@ -297,7 +297,7 @@ export default function ReviewCenterTable({
                       variant="ghost"
                       size="icon"
                       onClick={() => onEdit(item)}
-                      className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg cursor-pointer"
+                      className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
                       title="Edit Details"
                     >
                       <Edit3 size={13} />
@@ -308,7 +308,7 @@ export default function ReviewCenterTable({
                         variant="ghost"
                         size="icon"
                         onClick={() => onDelete(item)}
-                        className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg cursor-pointer"
+                        className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md cursor-pointer"
                         title="Remove Partner"
                       >
                         <Trash2 size={13} />

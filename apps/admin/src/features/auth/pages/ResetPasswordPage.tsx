@@ -141,7 +141,7 @@ export default function ResetPasswordPage() {
         {/* Card */}
         <Card className="w-full max-w-sm shadow-lg border-border/80">
           <div className="flex justify-center pt-6 pb-0 px-6">
-            <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+            <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
               <img
                 src={boardQuestLogo}
                 alt="BoardQuest Logo"

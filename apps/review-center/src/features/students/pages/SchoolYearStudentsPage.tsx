@@ -84,7 +84,7 @@ export function SchoolYearStudentsPage() {
       {/* ── 1. Top Navigation & Page Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+          <div className="size-10 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Users className="size-5" />
           </div>
           <div className="space-y-0.5 min-w-0">
@@ -110,7 +110,7 @@ export function SchoolYearStudentsPage() {
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
           <Button
             asChild
-            className="h-9 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Link to={`/candidates/${encodeURIComponent(schoolYear)}/add`}>
               <Plus size={14} />

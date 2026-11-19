@@ -30,7 +30,7 @@ export function AuthorsSidebar({
       <div className="p-3.5 px-4 border-b border-border bg-card">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
+            <div className="p-1.5 rounded-md bg-primary/10 text-primary border border-primary/20">
               <Users size={15} />
             </div>
             <span className="text-xs font-bold text-foreground tracking-tight">
@@ -53,7 +53,7 @@ export function AuthorsSidebar({
             placeholder="Filter by name, dept..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8 pr-2.5 h-7 text-[11px] bg-muted/40 border border-border rounded-lg focus:ring-1 focus:ring-ring/20 focus:border-primary text-foreground placeholder:text-muted-foreground"
+            className="pl-8 pr-2.5 h-7 text-[11px] bg-muted/40 border border-border rounded-md focus:ring-1 focus:ring-ring/20 focus:border-primary text-foreground placeholder:text-muted-foreground"
           />
         </div>
       </div>
@@ -65,13 +65,13 @@ export function AuthorsSidebar({
             {[...Array(5)].map((_, i) => (
               <Skeleton
                 key={i}
-                className="h-14 w-full rounded-2xl bg-muted"
+                className="h-14 w-full rounded-md bg-muted"
               />
             ))}
           </div>
         ) : authors.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-            <div className="p-2.5 rounded-2xl bg-primary/10 text-primary border border-primary/20 mb-2">
+            <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/20 mb-2">
               <UserCheck size={20} />
             </div>
             <p className="text-xs font-bold text-foreground">
@@ -97,7 +97,7 @@ export function AuthorsSidebar({
                 type="button"
                 variant="ghost"
                 onClick={() => onSelectAuthor(author.id)}
-                className={`w-full h-auto text-left p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-between group border font-normal whitespace-normal ${
+                className={`w-full h-auto text-left p-2.5 rounded-md transition-all cursor-pointer flex items-center justify-between group border font-normal whitespace-normal ${
                   isSelected
                     ? "bg-primary/10 border-primary/30 shadow-2xs hover:bg-primary/15 hover:text-foreground"
                     : "bg-card/70 hover:bg-accent/60 border-border/70 hover:border-border text-foreground"

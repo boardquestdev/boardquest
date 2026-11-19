@@ -98,7 +98,7 @@ export function NudgeTeacherModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600">
+            <div className="p-2 rounded-md bg-amber-500/10 text-amber-600">
               <Bell className="w-4 h-4" />
             </div>
             <div>

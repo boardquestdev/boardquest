@@ -181,7 +181,7 @@ export function QuestionFilter({
     (selectedStatus !== "" && selectedStatus !== "ALL");
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-xl shadow-2xs w-full font-sans">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-md shadow-2xs w-full font-sans">
       {/* Search Input */}
       {showSearch && (
         <div className="relative flex-1 min-w-[220px] max-w-full lg:max-w-md">
@@ -191,7 +191,7 @@ export function QuestionFilter({
             placeholder="Search by question, topic, difficulty, or question type..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-lg text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
+            className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-md text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
           />
           {search && (
             <Button
@@ -216,7 +216,7 @@ export function QuestionFilter({
               variant="outline"
               size="sm"
               className={cn(
-                "h-8.5 px-3 rounded-lg text-xs font-semibold border flex items-center gap-2 cursor-pointer transition-colors",
+                "h-8.5 px-3 rounded-md text-xs font-semibold border flex items-center gap-2 cursor-pointer transition-colors",
                 isOpen || activeFilterCount > 0
                   ? "border-primary/50 text-primary bg-primary/5 hover:bg-primary/10 hover:text-primary"
                   : "border-border bg-card text-foreground hover:bg-accent"
@@ -234,7 +234,7 @@ export function QuestionFilter({
 
           <PopoverContent
             align="end"
-            className="w-72 sm:w-80 p-0 rounded-2xl shadow-xl border border-border bg-card overflow-hidden font-sans"
+            className="w-72 sm:w-80 p-0 rounded-md shadow-xl border border-border bg-card overflow-hidden font-sans"
           >
             {/* Header */}
             <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-border/80 bg-muted/20">
@@ -256,7 +256,7 @@ export function QuestionFilter({
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full h-9.5 bg-muted/20 hover:bg-muted/30 border border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-ring/20 focus:border-primary font-normal"
+                      className="w-full h-9.5 bg-muted/20 hover:bg-muted/30 border border-border rounded-md text-xs font-medium text-foreground px-3 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-ring/20 focus:border-primary font-normal"
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1 mr-1">
                         <Tag className="size-3.5 text-muted-foreground shrink-0" />
@@ -292,7 +292,7 @@ export function QuestionFilter({
                   <PopoverContent
                     align="start"
                     sideOffset={4}
-                    className="w-[256px] sm:w-[288px] p-0 z-70 rounded-xl shadow-2xl border border-border bg-popover overflow-hidden text-popover-foreground font-sans"
+                    className="w-[256px] sm:w-[288px] p-0 z-70 rounded-md shadow-2xl border border-border bg-popover overflow-hidden text-popover-foreground font-sans"
                   >
                     {/* Search Input Bar */}
                     <div className="p-2 border-b border-border/80 bg-muted/20">
@@ -314,7 +314,7 @@ export function QuestionFilter({
                             }
                           }}
                           autoFocus
-                          className="h-7.5 pl-8 pr-7 text-xs bg-background border-border rounded-lg placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary w-full"
+                          className="h-7.5 pl-8 pr-7 text-xs bg-background border-border rounded-md placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary w-full"
                         />
                         {topicSearch && (
                           <Button
@@ -347,7 +347,7 @@ export function QuestionFilter({
                             setTopicSearch("");
                           }}
                           className={cn(
-                            "w-full h-auto flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs font-normal",
+                            "w-full h-auto flex items-center justify-between px-2.5 py-1.5 rounded-md text-left transition-colors cursor-pointer text-xs font-normal",
                             !tempTopic
                               ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                               : "text-foreground hover:bg-muted/60"
@@ -370,7 +370,7 @@ export function QuestionFilter({
                             setIsTopicOpen(false);
                             setTopicSearch("");
                           }}
-                          className="w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
+                          className="w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left transition-colors cursor-pointer text-xs bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                         >
                           <span className="truncate">{tempTopic}</span>
                           <Check className="size-3.5 text-primary shrink-0" />
@@ -402,7 +402,7 @@ export function QuestionFilter({
                                 setTopicSearch("");
                               }}
                               className={cn(
-                                "w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer text-xs font-normal",
+                                "w-full h-auto flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left transition-colors cursor-pointer text-xs font-normal",
                                 isSelected
                                   ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                                   : "text-foreground hover:bg-muted/60"
@@ -432,13 +432,13 @@ export function QuestionFilter({
                     setTempDifficulty(val === "ALL" ? "" : val)
                   }
                 >
-                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between">
+                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-md text-xs font-medium text-foreground px-3 flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
                       <Layers className="size-3.5 text-muted-foreground shrink-0" />
                       <SelectValue placeholder="All Difficulties" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent position="popper" className="z-70 rounded-xl">
+                  <SelectContent position="popper" className="z-70 rounded-md">
                     <SelectItem value="ALL">All Difficulties</SelectItem>
                     <SelectItem value="EASY">Easy Level</SelectItem>
                     <SelectItem value="MEDIUM">Medium Level</SelectItem>
@@ -458,13 +458,13 @@ export function QuestionFilter({
                     setTempType(val === "ALL" ? "" : val)
                   }
                 >
-                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between">
+                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-md text-xs font-medium text-foreground px-3 flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
                       <HelpCircle className="size-3.5 text-muted-foreground shrink-0" />
                       <SelectValue placeholder="All Types" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent position="popper" className="z-70 rounded-xl">
+                  <SelectContent position="popper" className="z-70 rounded-md">
                     <SelectItem value="ALL">All Types</SelectItem>
                     <SelectItem value="MCQ">Multiple Choice</SelectItem>
                     <SelectItem value="TRUE_FALSE">True / False</SelectItem>
@@ -482,13 +482,13 @@ export function QuestionFilter({
                   value={tempCaseStudy || "ALL"}
                   onValueChange={(val) => setTempCaseStudy(val)}
                 >
-                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-xl text-xs font-medium text-foreground px-3 flex items-center justify-between">
+                  <SelectTrigger className="w-full h-9.5 bg-muted/20 border-border rounded-md text-xs font-medium text-foreground px-3 flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
                       <BookOpen className="size-3.5 text-muted-foreground shrink-0" />
                       <SelectValue placeholder="All Questions" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent position="popper" className="z-70 rounded-xl">
+                  <SelectContent position="popper" className="z-70 rounded-md">
                     <SelectItem value="ALL">All Questions</SelectItem>
                     <SelectItem value="YES">Case Study Questions Only</SelectItem>
                     <SelectItem value="NO">Standard Questions Only</SelectItem>
@@ -503,14 +503,14 @@ export function QuestionFilter({
                 type="button"
                 variant="outline"
                 onClick={handleClear}
-                className="flex-1 h-9 rounded-xl border-border text-xs font-semibold text-foreground hover:bg-muted/50 cursor-pointer"
+                className="flex-1 h-9 rounded-md border-border text-xs font-semibold text-foreground hover:bg-muted/50 cursor-pointer"
               >
                 Clear
               </Button>
               <Button
                 type="button"
                 onClick={handleApply}
-                className="flex-1 h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-xs cursor-pointer"
+                className="flex-1 h-9 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-xs cursor-pointer"
               >
                 Filter Results
               </Button>
@@ -524,7 +524,7 @@ export function QuestionFilter({
             variant="ghost"
             size="sm"
             onClick={resetAllFilters}
-            className="h-8.5 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg gap-1 cursor-pointer px-2.5"
+            className="h-8.5 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5"
             title="Reset all search and filters"
           >
             <RotateCcw size={12} />
@@ -538,7 +538,7 @@ export function QuestionFilter({
           size="sm"
           onClick={handleReload}
           disabled={isFetchingQuestions}
-          className="h-8.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent border-border rounded-lg gap-1 cursor-pointer px-2.5 transition-all"
+          className="h-8.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent border-border rounded-md gap-1 cursor-pointer px-2.5 transition-all"
           title="Reload questions data"
         >
           <RotateCw

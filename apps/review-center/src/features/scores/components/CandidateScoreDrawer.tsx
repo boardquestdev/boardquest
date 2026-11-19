@@ -112,7 +112,7 @@ export function CandidateScoreDrawer({
             {/* MedTech Board Licensure Rating Simulation Card */}
             {simulation && (
               <div
-                className={`p-4 rounded-xl border ${
+                className={`p-4 rounded-md border ${
                   simulation.passed
                     ? "bg-green-500/10 border-green-500/30"
                     : "bg-amber-500/10 border-amber-500/30"
@@ -195,7 +195,7 @@ export function CandidateScoreDrawer({
                   return (
                     <div
                       key={subj.subject}
-                      className="border border-border rounded-xl p-3.5 bg-card/60 space-y-2.5"
+                      className="border border-border rounded-md p-3.5 bg-card/60 space-y-2.5"
                     >
                       {/* Subject Header */}
                       <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ export function CandidateScoreDrawer({
 
                       {/* Itemized Assessment History List */}
                       {subj.scores.length > 0 ? (
-                        <div className="border border-border/70 rounded-lg overflow-hidden divide-y divide-border/60">
+                        <div className="border border-border/70 rounded-md overflow-hidden divide-y divide-border/60">
                           {subj.scores.map((s: any) => (
                             <div
                               key={s.id}

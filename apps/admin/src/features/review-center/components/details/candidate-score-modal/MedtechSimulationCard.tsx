@@ -25,7 +25,7 @@ export default function MedtechSimulationCard({
 
   return (
     <div
-      className={`p-4 rounded-xl border ${
+      className={`p-4 rounded-md border ${
         passed
           ? "bg-emerald-500/10 border-emerald-500/30"
           : "bg-amber-500/10 border-amber-500/30"

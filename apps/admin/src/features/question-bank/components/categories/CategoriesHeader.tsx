@@ -25,7 +25,7 @@ export function CategoriesHeader({
   onOpenAddModal,
 }: CategoriesHeaderProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-xl shadow-2xs font-sans w-full">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-md shadow-2xs font-sans w-full">
       {/* Search Input */}
       <div className="relative flex-1 min-w-[200px] max-w-full sm:max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
@@ -34,7 +34,7 @@ export function CategoriesHeader({
           placeholder="Search subject or keywords..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-lg text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground w-full"
+          className="pl-9 pr-8 h-8.5 bg-muted/30 border border-border rounded-md text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground w-full"
         />
         {searchTerm && (
           <Button
@@ -52,7 +52,7 @@ export function CategoriesHeader({
       {/* Action Controls & Stats */}
       <div className="flex items-center gap-2 shrink-0">
         {/* View Mode Toggle */}
-        <div className="flex items-center border border-border rounded-lg p-0.5 bg-muted/40 shadow-2xs">
+        <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40 shadow-2xs">
           <Button
             type="button"
             variant="ghost"
@@ -88,7 +88,7 @@ export function CategoriesHeader({
         {canManage && onOpenAddModal && (
           <Button
             onClick={onOpenAddModal}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-3 h-8.5 rounded-lg shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-3 h-8.5 rounded-md shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus size={14} /> Add Subject
           </Button>

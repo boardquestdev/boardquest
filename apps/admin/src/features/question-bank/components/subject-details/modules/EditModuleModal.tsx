@@ -107,11 +107,11 @@ export function EditModuleModal({
   return (
     <>
       <Dialog open={!!editingModule} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-xl md:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6 bg-card border border-border shadow-2xl rounded-3xl text-foreground font-sans min-w-0">
+        <DialogContent className="sm:max-w-xl md:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6 bg-card border border-border shadow-2xl rounded-md text-foreground font-sans min-w-0">
           <form onSubmit={handleFormSubmit} className="space-y-4 w-full min-w-0">
             <DialogHeader className="text-left space-y-2 pb-1 border-b border-border/60 min-w-0">
               <div className="flex flex-row items-center gap-3 min-w-0">
-                <div className="size-10 bg-primary/10 text-primary rounded-2xl border border-primary/15 flex items-center justify-center shrink-0">
+                <div className="size-10 bg-primary/10 text-primary rounded-md border border-primary/15 flex items-center justify-center shrink-0">
                   <Pencil size={20} className="stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ export function EditModuleModal({
                   placeholder="Module Title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="h-10 bg-muted/30 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
+                  className="h-10 bg-muted/30 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
                 />
               </div>
 
@@ -150,7 +150,7 @@ export function EditModuleModal({
                   placeholder="Brief description of module content"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="min-h-[70px] resize-none bg-muted/30 border border-border rounded-xl focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
+                  className="min-h-[70px] resize-none bg-muted/30 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground w-full"
                 />
               </div>
 
@@ -195,14 +195,14 @@ export function EditModuleModal({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
-                className="rounded-xl bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer shrink-0"
+                className="rounded-md bg-muted hover:bg-accent text-foreground border-border text-xs font-semibold px-4 h-9 cursor-pointer shrink-0"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting || !title.trim()}
-                className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-5 h-9 cursor-pointer shadow-xs gap-1.5 shrink-0"
+                className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-5 h-9 cursor-pointer shadow-xs gap-1.5 shrink-0"
               >
                 {isSubmitting ? (
                   <>

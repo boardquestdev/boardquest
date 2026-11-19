@@ -87,7 +87,7 @@ export function LabelCombobox({
           role="combobox"
           aria-expanded={isOpen}
           className={cn(
-            "w-full justify-between h-9 px-3 rounded-xl border-input bg-card font-semibold text-xs shadow-xs hover:bg-muted/40",
+            "w-full justify-between h-9 px-3 rounded-md border-input bg-card font-semibold text-xs shadow-xs hover:bg-muted/40",
             className
           )}
         >
@@ -114,7 +114,7 @@ export function LabelCombobox({
 
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] min-w-[240px] p-2 rounded-2xl shadow-2xl font-sans"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[240px] p-2 rounded-md shadow-2xl font-sans"
       >
         {/* Search Input */}
         <div className="relative mb-2">
@@ -135,7 +135,7 @@ export function LabelCombobox({
                 }
               }
             }}
-            className="h-8 pl-8 pr-3 text-xs bg-muted/50 border-border rounded-xl"
+            className="h-8 pl-8 pr-3 text-xs bg-muted/50 border-border rounded-md"
           />
         </div>
 
@@ -145,7 +145,7 @@ export function LabelCombobox({
             type="button"
             variant="ghost"
             onClick={handleAddNew}
-            className="w-full mb-1.5 justify-start gap-2 px-2.5 py-1.5 h-auto text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-xl border border-primary/20 text-left"
+            className="w-full mb-1.5 justify-start gap-2 px-2.5 py-1.5 h-auto text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-md border border-primary/20 text-left"
           >
             <Plus className="size-3.5 shrink-0" />
             <span className="truncate">
@@ -173,7 +173,7 @@ export function LabelCombobox({
                   type="button"
                   onClick={() => handleSelect(opt)}
                   className={cn(
-                    "w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-xl transition-colors cursor-pointer text-left",
+                    "w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-md transition-colors cursor-pointer text-left",
                     isSelected
                       ? "bg-primary/10 text-primary font-bold"
                       : "text-foreground hover:bg-accent font-medium"

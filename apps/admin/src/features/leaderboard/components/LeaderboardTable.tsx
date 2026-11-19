@@ -32,7 +32,7 @@ export default function LeaderboardTable({
   onPageSizeChange,
 }: LeaderboardTableProps) {
   return (
-    <Card className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden w-full p-0">
+    <Card className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden w-full p-0">
 
       <Table>
         <TableHeader className="bg-muted/50 border-b border-border text-muted-foreground uppercase font-bold text-[10px] tracking-wider">

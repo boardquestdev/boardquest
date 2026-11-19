@@ -165,12 +165,12 @@ export function EmailStudentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-3xl border-border bg-card shadow-2xl">
+      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-md border-border bg-card shadow-2xl">
         {/* Modal Header */}
         <div className="bg-gradient-to-r from-primary/10 via-background to-muted p-5 sm:p-6 pr-12 sm:pr-14 border-b border-border shrink-0">
           <DialogHeader className="space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-primary/15 text-primary shrink-0">
+              <div className="p-2 rounded-md bg-primary/15 text-primary shrink-0">
                 <Mail size={18} />
               </div>
               <div className="min-w-0">
@@ -188,7 +188,7 @@ export function EmailStudentModal({
           </DialogHeader>
 
           {/* Student Profile Card Strip */}
-          <div className="mt-4 p-3 rounded-2xl bg-background/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div className="mt-4 p-3 rounded-md bg-background/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
               <Avatar className="h-10 w-10 border border-primary/20 bg-primary/10 text-primary shrink-0">
                 <AvatarFallback className="font-bold text-xs uppercase bg-primary/10 text-primary">
@@ -244,7 +244,7 @@ export function EmailStudentModal({
                 variant="outline"
                 type="button"
                 onClick={() => applyTemplate("CHECKIN")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "CHECKIN"
                     ? "border-primary bg-primary/10 text-primary shadow-xs font-bold hover:bg-primary/15 hover:text-primary"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
@@ -261,7 +261,7 @@ export function EmailStudentModal({
                 variant="outline"
                 type="button"
                 onClick={() => applyTemplate("REMEDIAL")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "REMEDIAL"
                     ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-xs font-bold hover:bg-rose-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
@@ -278,7 +278,7 @@ export function EmailStudentModal({
                 variant="outline"
                 type="button"
                 onClick={() => applyTemplate("CONSULTATION")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "CONSULTATION"
                     ? "border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-xs font-bold hover:bg-blue-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
@@ -295,7 +295,7 @@ export function EmailStudentModal({
                 variant="outline"
                 type="button"
                 onClick={() => applyTemplate("COMMENDATION")}
-                className={`p-2.5 rounded-xl text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
                   template === "COMMENDATION"
                     ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold hover:bg-emerald-500/15"
                     : "border-border hover:bg-muted/40 text-muted-foreground"
@@ -323,7 +323,7 @@ export function EmailStudentModal({
                 setTemplate("CUSTOM");
               }}
               placeholder="e.g. Academic Guidance Check-In: BoardQuest Study Plan Review"
-              className="h-9 text-xs rounded-xl bg-muted/30 border-border"
+              className="h-9 text-xs rounded-md bg-muted/30 border-border"
             />
           </div>
 
@@ -346,7 +346,7 @@ export function EmailStudentModal({
               }}
               rows={5}
               placeholder="Write your guidance instructions, feedback, and encouragement..."
-              className="text-xs rounded-xl bg-muted/30 border-border font-sans resize-y leading-relaxed min-h-[120px]"
+              className="text-xs rounded-md bg-muted/30 border-border font-sans resize-y leading-relaxed min-h-[120px]"
             />
           </div>
 
@@ -362,7 +362,7 @@ export function EmailStudentModal({
                 value={meetingLink}
                 onChange={(e) => setMeetingLink(e.target.value)}
                 placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                className="h-9 text-xs rounded-xl bg-muted/30 border-border"
+                className="h-9 text-xs rounded-md bg-muted/30 border-border"
               />
             </div>
 
@@ -376,7 +376,7 @@ export function EmailStudentModal({
                 value={drillCategory}
                 onChange={(e) => setDrillCategory(e.target.value)}
                 placeholder="e.g. Clinical Chemistry"
-                className="h-9 text-xs rounded-xl bg-muted/30 border-border"
+                className="h-9 text-xs rounded-md bg-muted/30 border-border"
               />
             </div>
           </div>
@@ -402,7 +402,7 @@ export function EmailStudentModal({
               size="sm"
               onClick={onClose}
               disabled={sendMutation.isPending}
-              className="h-9 px-4 text-xs font-semibold rounded-xl cursor-pointer"
+              className="h-9 px-4 text-xs font-semibold rounded-md cursor-pointer"
             >
               Cancel
             </Button>
@@ -412,7 +412,7 @@ export function EmailStudentModal({
               size="sm"
               onClick={handleSend}
               disabled={sendMutation.isPending}
-              className="h-9 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5"
+              className="h-9 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               {sendMutation.isPending ? (
                 <>

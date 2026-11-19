@@ -51,7 +51,7 @@ export default function DifficultyBreakdownCard({
   ];
 
   return (
-    <Card className="xl:col-span-5 border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+    <Card className="xl:col-span-5 border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
       <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
           <Zap size={14} className="text-amber-500 shrink-0" />
@@ -63,7 +63,7 @@ export default function DifficultyBreakdownCard({
         {difficultyTiers.map((tier) => (
           <div
             key={tier.key}
-            className={`p-2.5 sm:p-3 border rounded-xl flex items-center justify-between gap-2 min-w-0 ${tier.theme.container}`}
+            className={`p-2.5 sm:p-3 border rounded-md flex items-center justify-between gap-2 min-w-0 ${tier.theme.container}`}
           >
             <div className="min-w-0">
               <h4

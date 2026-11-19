@@ -75,12 +75,12 @@ export function NudgeSubjectModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-0 overflow-hidden font-sans border border-border/80 rounded-2xl shadow-xl">
+      <DialogContent className="max-w-md p-0 overflow-hidden font-sans border border-border/80 rounded-md shadow-xl">
         {/* Header */}
         <div className="p-5 bg-amber-500/10 border-b border-border/60">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="size-10 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs">
                 <Bell className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -109,7 +109,7 @@ export function NudgeSubjectModal({
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl border border-border/70 bg-muted/20 max-h-36 overflow-y-auto space-y-1.5">
+            <div className="p-2.5 rounded-md border border-border/70 bg-muted/20 max-h-36 overflow-y-auto space-y-1.5">
               {incompleteHandlers.length === 0 ? (
                 <p className="text-xs text-muted-foreground text-center py-2">
                   All teachers for this subject have completed their quotas!
@@ -126,7 +126,7 @@ export function NudgeSubjectModal({
                   return (
                     <div
                       key={t.id}
-                      className="flex items-center justify-between p-1.5 px-2 rounded-lg bg-card border border-border/50 text-xs"
+                      className="flex items-center justify-between p-1.5 px-2 rounded-md bg-card border border-border/50 text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <Avatar className="size-5 shrink-0">

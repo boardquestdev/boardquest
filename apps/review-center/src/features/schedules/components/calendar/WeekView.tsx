@@ -111,7 +111,7 @@ export function WeekView({
               className="py-2 px-1 text-center border-r border-border/60 last:border-r-0 cursor-pointer hover:bg-accent/30 transition-colors"
             >
               <div
-                className={`size-6 text-[11px] font-semibold rounded-lg flex items-center justify-center mx-auto mb-0.5 ${
+                className={`size-6 text-[11px] font-semibold rounded-md flex items-center justify-center mx-auto mb-0.5 ${
                   isCurrentSelected
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : isCurrentToday
@@ -191,7 +191,7 @@ export function WeekView({
                               height: rect.height,
                             });
                           }}
-                          className={`p-1.5 rounded-lg border-l-3 shadow-2xs transition-all cursor-pointer select-none ${color.borderLeft} ${color.bg} hover:shadow-xs hover:scale-[1.01]`}
+                          className={`p-1.5 rounded-md border-l-3 shadow-2xs transition-all cursor-pointer select-none ${color.borderLeft} ${color.bg} hover:shadow-xs hover:scale-[1.01]`}
                           title={`${ev.title} (${timeRangeStr})`}
                         >
                           <h4

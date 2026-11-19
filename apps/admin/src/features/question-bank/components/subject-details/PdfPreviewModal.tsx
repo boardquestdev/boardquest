@@ -41,11 +41,11 @@ export function PdfPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl md:max-w-5xl lg:max-w-6xl w-[96vw] h-[92vh] max-h-[950px] p-0 gap-0 bg-card border border-border shadow-2xl rounded-3xl overflow-hidden flex flex-col font-sans text-foreground">
+      <DialogContent className="sm:max-w-4xl md:max-w-5xl lg:max-w-6xl w-[96vw] h-[92vh] max-h-[950px] p-0 gap-0 bg-card border border-border shadow-2xl rounded-md overflow-hidden flex flex-col font-sans text-foreground">
         {/* Modal Header */}
         <DialogHeader className="px-6 py-3.5 border-b border-border bg-card/95 backdrop-blur-sm flex flex-row items-center justify-between space-y-0 shrink-0">
           <div className="flex items-center gap-3 min-w-0 pr-4 flex-1">
-            <div className="size-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
               <FileText size={20} className="stroke-[2.5]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -64,7 +64,7 @@ export function PdfPreviewModal({
               asChild
               variant="outline"
               size="sm"
-              className="h-8 px-3 rounded-xl border-border bg-muted/40 hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer text-foreground"
+              className="h-8 px-3 rounded-md border-border bg-muted/40 hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer text-foreground"
             >
               <a href={fileUrl} target="_blank" rel="noopener noreferrer" title="Open in new window">
                 <ExternalLink size={13} />
@@ -76,7 +76,7 @@ export function PdfPreviewModal({
               asChild
               variant="outline"
               size="sm"
-              className="h-8 px-3 rounded-xl border-border bg-muted/40 hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer text-foreground"
+              className="h-8 px-3 rounded-md border-border bg-muted/40 hover:bg-muted text-xs font-semibold gap-1.5 cursor-pointer text-foreground"
             >
               <a href={fileUrl} download={displayName} title="Download PDF file">
                 <Download size={13} />
@@ -106,7 +106,7 @@ export function PdfPreviewModal({
                   The PDF could not be rendered directly in the embedded frame. You can open it in a new tab.
                 </p>
               </div>
-              <Button asChild className="rounded-xl mt-2 text-xs font-bold bg-primary text-primary-foreground">
+              <Button asChild className="rounded-md mt-2 text-xs font-bold bg-primary text-primary-foreground">
                 <a href={fileUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink size={14} className="mr-1.5" /> Open PDF in New Tab
                 </a>
@@ -121,7 +121,7 @@ export function PdfPreviewModal({
                 setIsLoading(false);
                 setHasError(true);
               }}
-              className="w-full h-full rounded-2xl border border-border shadow-inner bg-background"
+              className="w-full h-full rounded-md border border-border shadow-inner bg-background"
             />
           )}
         </div>

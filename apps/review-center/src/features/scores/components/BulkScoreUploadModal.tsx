@@ -300,7 +300,7 @@ export function BulkScoreUploadModal({
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <div className="p-2 rounded-md bg-primary/10 text-primary">
                 <FileSpreadsheet className="size-5" />
               </div>
               <div>
@@ -327,12 +327,12 @@ export function BulkScoreUploadModal({
 
         {/* Tab Selection */}
         <Tabs value={activeTab} onValueChange={(val: any) => setActiveTab(val)} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 h-9 p-1 bg-muted/60 rounded-xl">
-            <TabsTrigger value="file" className="text-xs font-semibold gap-1.5 rounded-lg">
+          <TabsList className="grid w-full grid-cols-2 h-9 p-1 bg-muted/60 rounded-md">
+            <TabsTrigger value="file" className="text-xs font-semibold gap-1.5 rounded-md">
               <Upload className="size-3.5" />
               <span>Option 1: Upload CSV / Excel File</span>
             </TabsTrigger>
-            <TabsTrigger value="paste" className="text-xs font-semibold gap-1.5 rounded-lg">
+            <TabsTrigger value="paste" className="text-xs font-semibold gap-1.5 rounded-md">
               <Clipboard className="size-3.5" />
               <span>Option 2: Copy-Paste from Sheets</span>
             </TabsTrigger>
@@ -343,7 +343,7 @@ export function BulkScoreUploadModal({
             <div className="space-y-3 py-1">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border rounded-xl p-6 text-center hover:border-primary/50 hover:bg-muted/30 transition-all cursor-pointer flex flex-col items-center justify-center gap-2"
+                className="border-2 border-dashed border-border rounded-md p-6 text-center hover:border-primary/50 hover:bg-muted/30 transition-all cursor-pointer flex flex-col items-center justify-center gap-2"
               >
                 <input
                   ref={fileInputRef}
@@ -378,7 +378,7 @@ export function BulkScoreUploadModal({
                 value={pasteContent}
                 onChange={handlePasteChange}
                 placeholder="e.g.&#10;2024-0012	Maria Clara	maria.santos@email.com	88&#10;2024-0013	Juan Dela Cruz	juan.delacruz@email.com	92"
-                className="w-full text-xs font-mono p-3 bg-muted/30 border border-border rounded-lg focus-visible:ring-1"
+                className="w-full text-xs font-mono p-3 bg-muted/30 border border-border rounded-md focus-visible:ring-1"
               />
             </div>
           </TabsContent>
@@ -386,7 +386,7 @@ export function BulkScoreUploadModal({
 
         {/* Projected Statistical Banner */}
         {validPresentScores.length > 0 && (
-          <div className="bg-primary/5 border border-primary/20 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-primary/5 border border-primary/20 rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <BarChart3 className="size-4 text-primary" />
               <span className="text-xs font-bold text-foreground">Projected Cohort Statistics:</span>
@@ -429,7 +429,7 @@ export function BulkScoreUploadModal({
               </span>
             </div>
 
-            <div className="border border-border rounded-lg max-h-56 overflow-y-auto">
+            <div className="border border-border rounded-md max-h-56 overflow-y-auto">
               <Table>
                 <TableHeader className="bg-muted/60 sticky top-0 border-b border-border">
                   <TableRow className="hover:bg-transparent">

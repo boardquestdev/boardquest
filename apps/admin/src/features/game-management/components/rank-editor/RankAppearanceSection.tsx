@@ -32,7 +32,7 @@ export default function RankAppearanceSection({
                 variant="ghost"
                 type="button"
                 onClick={() => onIconChange(item.name)}
-                className={`h-10 w-auto rounded-xl flex items-center justify-center transition-all cursor-pointer p-0 ${
+                className={`h-10 w-auto rounded-md flex items-center justify-center transition-all cursor-pointer p-0 ${
                   isSelected
                     ? "ring-2 ring-primary bg-primary/10 text-primary scale-105 hover:bg-primary/20"
                     : "border border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-accent"
@@ -61,7 +61,7 @@ export default function RankAppearanceSection({
                 size="sm"
                 type="button"
                 onClick={() => onColorChange(c.hex)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-all h-auto ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-semibold cursor-pointer transition-all h-auto ${
                   isSelected
                     ? "border-primary ring-2 ring-primary/40 bg-accent font-bold"
                     : "border-border bg-background hover:bg-accent/60"
@@ -82,7 +82,7 @@ export default function RankAppearanceSection({
               type="color"
               value={color}
               onChange={(e) => onColorChange(e.target.value)}
-              className="w-7 h-7 p-0 border border-border rounded-lg cursor-pointer bg-transparent"
+              className="w-7 h-7 p-0 border border-border rounded-md cursor-pointer bg-transparent"
             />
           </div>
         </div>

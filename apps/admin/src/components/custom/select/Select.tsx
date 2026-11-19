@@ -21,7 +21,7 @@ export default function CustomSelectWithLabel ({label, value, onValueChange, chi
       {label}
     </Label>
     <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger className="w-full h-11 bg-slate-50 border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#A70202]/10 focus:border-[#A70202] text-sm text-slate-700 transition-all duration-150">
+        <SelectTrigger className="w-full h-11 bg-slate-50 border-slate-200 rounded-md focus:bg-white focus:ring-2 focus:ring-[#A70202]/10 focus:border-[#A70202] text-sm text-slate-700 transition-all duration-150">
             <SelectValue placeholder={label} />
         </SelectTrigger>
         <SelectContent position="popper">

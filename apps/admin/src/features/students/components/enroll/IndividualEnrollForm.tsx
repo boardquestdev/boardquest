@@ -53,9 +53,9 @@ export function IndividualEnrollForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="bg-card border border-border/80 rounded-2xl p-4 md:p-6 shadow-xs flex flex-col gap-4 font-sans text-foreground">
+      <div className="bg-card border border-border/80 rounded-md p-4 md:p-6 shadow-xs flex flex-col gap-4 font-sans text-foreground">
         <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
-          <div className="p-1.5 bg-primary/10 text-primary rounded-lg border border-primary/20">
+          <div className="p-1.5 bg-primary/10 text-primary rounded-md border border-primary/20">
             <UserPlus size={16} />
           </div>
           <div>
@@ -67,8 +67,8 @@ export function IndividualEnrollForm() {
         </div>
 
         {/* Credential Dispatch Notice */}
-        <div className="flex items-start gap-3 p-3.5 bg-primary/5 border border-primary/20 rounded-xl">
-          <div className="p-1.5 bg-primary/10 text-primary rounded-lg shrink-0 mt-0.5">
+        <div className="flex items-start gap-3 p-3.5 bg-primary/5 border border-primary/20 rounded-md">
+          <div className="p-1.5 bg-primary/10 text-primary rounded-md shrink-0 mt-0.5">
             <Mail size={16} />
           </div>
           <div className="text-xs">
@@ -91,7 +91,7 @@ export function IndividualEnrollForm() {
               placeholder="e.g. Alexander"
               value={formData.firstName}
               onChange={(e) => setFormData((prev) => ({ ...prev, firstName: e.target.value }))}
-              className="h-9 bg-muted/30 border-border/80 rounded-lg text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
+              className="h-9 bg-muted/30 border-border/80 rounded-md text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
               required
             />
           </div>
@@ -107,7 +107,7 @@ export function IndividualEnrollForm() {
               placeholder="e.g. Wright"
               value={formData.lastName}
               onChange={(e) => setFormData((prev) => ({ ...prev, lastName: e.target.value }))}
-              className="h-9 bg-muted/30 border-border/80 rounded-lg text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
+              className="h-9 bg-muted/30 border-border/80 rounded-md text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
               required
             />
           </div>
@@ -123,7 +123,7 @@ export function IndividualEnrollForm() {
               placeholder="e.g. alexander@student.university.edu"
               value={formData.email}
               onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-              className="h-9 bg-muted/30 border-border/80 rounded-lg text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
+              className="h-9 bg-muted/30 border-border/80 rounded-md text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
               required
             />
           </div>
@@ -139,7 +139,7 @@ export function IndividualEnrollForm() {
               placeholder="e.g. Philippines"
               value={formData.location}
               onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
-              className="h-9 bg-muted/30 border-border/80 rounded-lg text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
+              className="h-9 bg-muted/30 border-border/80 rounded-md text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
             />
           </div>
         </div>
@@ -152,14 +152,14 @@ export function IndividualEnrollForm() {
           variant="outline"
           onClick={() => navigate("/student-management")}
           disabled={createStudentMutation.isPending}
-          className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-4 py-2 rounded-lg h-9 text-xs"
+          className="cursor-pointer border-border hover:bg-accent text-foreground font-semibold px-4 py-2 rounded-md h-9 text-xs"
         >
           Cancel
         </Button>
         <Button
           type="submit"
           disabled={createStudentMutation.isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-lg h-9 text-xs shadow-xs transition-all flex items-center gap-1.5"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-md h-9 text-xs shadow-xs transition-all flex items-center gap-1.5"
         >
           {createStudentMutation.isPending ? (
             <span className="inline-block animate-spin border-2 border-primary-foreground border-t-transparent rounded-full w-3.5 h-3.5" />

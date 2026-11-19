@@ -86,7 +86,7 @@ export function StudentSubjectProgressCard({ student }: StudentSubjectProgressCa
       : "Real-time proficiency benchmark and evaluation progress across the registered board subjects.";
 
   return (
-    <Card className="bg-card border border-border rounded-3xl p-6 md:p-8 shadow-xs flex flex-col gap-6">
+    <Card className="bg-card border border-border rounded-md p-6 md:p-8 shadow-xs flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <h2 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2.5">
@@ -98,7 +98,7 @@ export function StudentSubjectProgressCard({ student }: StudentSubjectProgressCa
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-xl border border-border">
+        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-md border border-border">
           <Target size={15} className="text-primary" />
           <span>Pass Benchmark: 75%</span>
         </div>
@@ -107,7 +107,7 @@ export function StudentSubjectProgressCard({ student }: StudentSubjectProgressCa
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="p-5 bg-muted/20 border border-border rounded-2xl space-y-3">
+            <div key={idx} className="p-5 bg-muted/20 border border-border rounded-md space-y-3">
               <Skeleton className="h-5 w-32" />
               <Skeleton className="h-3 w-full" />
               <Skeleton className="h-2 w-full" />
@@ -129,11 +129,11 @@ export function StudentSubjectProgressCard({ student }: StudentSubjectProgressCa
             return (
               <div
                 key={subj.id}
-                className="p-5 bg-muted/40 hover:bg-muted/70 border border-border rounded-2xl flex flex-col justify-between gap-4 transition-all hover:shadow-xs group"
+                className="p-5 bg-muted/40 hover:bg-muted/70 border border-border rounded-md flex flex-col justify-between gap-4 transition-all hover:shadow-xs group"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl border bg-primary/10 text-primary border-primary/20 shrink-0">
+                    <div className="p-2.5 rounded-md border bg-primary/10 text-primary border-primary/20 shrink-0">
                       <BookOpen size={20} className="stroke-[2.2]" />
                     </div>
                     <div>

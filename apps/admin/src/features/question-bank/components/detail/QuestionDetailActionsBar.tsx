@@ -67,7 +67,7 @@ export function QuestionDetailActionsBar({
         type="button"
         variant="outline"
         onClick={onToggleComments}
-        className={`cursor-pointer font-semibold px-3.5 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5 transition-all ${
+        className={`cursor-pointer font-semibold px-3.5 py-1 rounded-md h-8 text-xs flex items-center gap-1.5 transition-all ${
           showComments
             ? "bg-primary text-primary-foreground hover:bg-primary/90 border-primary shadow-xs"
             : "border-border bg-background text-foreground hover:bg-muted"
@@ -92,7 +92,7 @@ export function QuestionDetailActionsBar({
             type="button"
             variant="destructive-outline"
             onClick={handleDelete}
-            className="cursor-pointer font-semibold px-3.5 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5"
+            className="cursor-pointer font-semibold px-3.5 py-1 rounded-md h-8 text-xs flex items-center gap-1.5"
           >
             <Trash2 size={13} />
             Delete
@@ -107,7 +107,7 @@ export function QuestionDetailActionsBar({
               onClose?.();
               navigate(`/question-bank/edit/${question.id}`);
             }}
-            className="cursor-pointer font-semibold px-4 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5"
+            className="cursor-pointer font-semibold px-4 py-1 rounded-md h-8 text-xs flex items-center gap-1.5"
           >
             <Edit size={13} />
             Edit
@@ -120,7 +120,7 @@ export function QuestionDetailActionsBar({
             variant="success"
             onClick={() => approveMutation.mutate()}
             disabled={approveMutation.isPending}
-            className="font-semibold px-4 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5 cursor-pointer"
+            className="font-semibold px-4 py-1 rounded-md h-8 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             {approveMutation.isPending ? (
               <Spinner size="sm" variant="current" />
@@ -140,7 +140,7 @@ export function QuestionDetailActionsBar({
             variant="warning"
             onClick={() => handleSubmitRevisions(unresolvedCommentsCount)}
             disabled={submitRevisionMutation.isPending}
-            className={`font-semibold px-4 py-1 rounded-lg h-8 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${
+            className={`font-semibold px-4 py-1 rounded-md h-8 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${
               hasUnresolvedComments ? "opacity-75" : ""
             }`}
             title={

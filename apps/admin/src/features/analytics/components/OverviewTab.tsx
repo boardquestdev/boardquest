@@ -56,7 +56,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
       {/* AI Insights & Mastery Split Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 sm:gap-4 items-start min-w-0">
         {/* Left Column: Curriculum Mastery */}
-        <Card className="xl:col-span-5 border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+        <Card className="xl:col-span-5 border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
           <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <BookOpen size={14} className="text-primary shrink-0" />
@@ -105,7 +105,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
         </Card>
 
         {/* Right Column: AI Analytics Panel */}
-        <Card className="xl:col-span-7 border border-border/70 rounded-2xl bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
+        <Card className="xl:col-span-7 border border-border/70 rounded-md bg-card p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 min-w-0">
           <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Sparkles size={14} className="text-primary shrink-0" />
@@ -118,7 +118,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             {/* Strong areas */}
-            <div className="p-2.5 sm:p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl min-w-0">
+            <div className="p-2.5 sm:p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-md min-w-0">
               <h4 className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1">
                 <TrendingUp size={12} className="shrink-0" />
                 Academic Strengths
@@ -138,7 +138,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
             </div>
 
             {/* Weak areas */}
-            <div className="p-2.5 sm:p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl min-w-0">
+            <div className="p-2.5 sm:p-3 bg-rose-500/10 border border-rose-500/20 rounded-md min-w-0">
               <h4 className="text-[10px] font-extrabold text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-2 flex items-center gap-1">
                 <TrendingDown size={12} className="shrink-0" />
                 Vulnerability Risks
@@ -159,7 +159,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
           </div>
 
           {/* Recommendations */}
-          <div className="p-2.5 sm:p-3 bg-muted/40 border border-border/70 rounded-xl min-w-0">
+          <div className="p-2.5 sm:p-3 bg-muted/40 border border-border/70 rounded-md min-w-0">
             <h4 className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
               <ArrowRight size={12} className="text-primary shrink-0" />
               Remedial Recommendations
@@ -180,7 +180,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
 
           {/* Study plan */}
           {studyPlan && (
-            <div className="p-2.5 sm:p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex flex-col gap-1 min-w-0">
+            <div className="p-2.5 sm:p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-md flex flex-col gap-1 min-w-0">
               <h4 className="text-[10px] font-extrabold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
                 <Clock size={12} className="shrink-0" />
                 Personalized Daily Schedule
@@ -192,7 +192,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
           )}
 
           {/* Student Registered Study Plans */}
-          <div className="p-2.5 sm:p-3 bg-card border border-border/70 rounded-xl flex flex-col gap-2 min-w-0">
+          <div className="p-2.5 sm:p-3 bg-card border border-border/70 rounded-md flex flex-col gap-2 min-w-0">
             <h4 className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider flex items-center justify-between gap-2">
               <span className="flex items-center gap-1 truncate">
                 <Target size={12} className="text-primary shrink-0" />
@@ -212,7 +212,7 @@ export function OverviewTab({ report }: OverviewTabProps) {
                   const isPast = diffDays < 0;
 
                   return (
-                    <div key={sp.id} className="p-2 sm:p-2.5 bg-muted/30 border border-border/50 rounded-lg flex flex-col gap-1.5 min-w-0">
+                    <div key={sp.id} className="p-2 sm:p-2.5 bg-muted/30 border border-border/50 rounded-md flex flex-col gap-1.5 min-w-0">
                       <div className="flex items-center justify-between gap-1.5">
                         <span className="text-xs font-bold text-foreground truncate">{sp.subject}</span>
                         <div className="flex items-center gap-1 shrink-0">

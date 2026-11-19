@@ -91,13 +91,13 @@ export function getSubjectTableColumns({
 
         return (
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="size-8 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
               <IconComponent className="size-4 stroke-[2.2]" aria-hidden="true" />
             </div>
             <button
               type="button"
               onClick={() => onViewDetails?.(subject)}
-              className="text-left text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[280px] cursor-pointer"
+              className="text-left text-xs font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[280px] cursor-pointer"
             >
               {subject.name}
             </button>
@@ -121,7 +121,6 @@ export function getSubjectTableColumns({
         return (
           <Badge
             variant={count > 0 ? "secondary" : "outline"}
-            size="xs"
             className="inline-flex items-center gap-1 font-medium text-xs tabular-nums"
           >
             <Layers className="size-3 text-muted-foreground shrink-0" aria-hidden="true" />
@@ -148,7 +147,6 @@ export function getSubjectTableColumns({
         return (
           <Badge
             variant={count > 0 ? "outline" : "muted"}
-            size="xs"
             className="inline-flex items-center gap-1 font-medium text-xs tabular-nums"
           >
             <FileQuestion className="size-3 text-muted-foreground shrink-0" aria-hidden="true" />
@@ -174,7 +172,11 @@ export function getSubjectTableColumns({
     {
       id: "actions",
       enableSorting: false,
-      header: () => <div className="text-right">Actions</div>,
+      header: () => (
+        <div className="text-right text-xs font-semibold text-muted-foreground">
+          Actions
+        </div>
+      ),
       cell: ({ row }) => (
         <SubjectTableActionsDropdown
           subject={row.original}

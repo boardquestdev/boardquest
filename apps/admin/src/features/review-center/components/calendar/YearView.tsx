@@ -101,7 +101,7 @@ export function YearView({
           return (
             <div
               key={monthName}
-              className="bg-card border border-border/80 rounded-2xl p-3 shadow-2xs hover:border-border transition-all flex flex-col justify-between font-sans select-none"
+              className="bg-card border border-border/80 rounded-md p-3 shadow-2xs hover:border-border transition-all flex flex-col justify-between font-sans select-none"
             >
               {/* Month Card Header */}
               <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-border/50">
@@ -205,7 +205,7 @@ export function YearView({
                       variant="ghost"
                       size="icon-xs"
                       onClick={handleDayClick}
-                      className={`relative flex flex-col items-center justify-center h-6 sm:h-6.5 w-auto p-0 rounded-lg text-[10.5px] font-medium transition-colors cursor-pointer group ${
+                      className={`relative flex flex-col items-center justify-center h-6 sm:h-6.5 w-auto p-0 rounded-md text-[10.5px] font-medium transition-colors cursor-pointer group ${
                         activeSelected
                           ? "bg-primary text-primary-foreground font-bold shadow-2xs hover:bg-primary hover:text-primary-foreground"
                           : activeToday

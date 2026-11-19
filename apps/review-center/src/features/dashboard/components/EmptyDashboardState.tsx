@@ -7,8 +7,8 @@ export function EmptyDashboardState() {
   return (
     <div className="space-y-6">
       {/* Main Empty State Banner */}
-      <div className="p-8 md:p-10 rounded-3xl bg-card border border-border text-center flex flex-col items-center justify-center space-y-4 shadow-2xs">
-        <div className="size-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-inner">
+      <div className="p-8 md:p-10 rounded-md bg-card border border-border text-center flex flex-col items-center justify-center space-y-4 shadow-2xs">
+        <div className="size-16 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-inner">
           <Sparkles className="size-8 animate-pulse" />
         </div>
 
@@ -22,13 +22,13 @@ export function EmptyDashboardState() {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Button asChild size="sm" className="rounded-xl font-bold gap-2">
+          <Button asChild size="sm" className="rounded-md font-bold gap-2">
             <Link to="/candidates">
               <Users className="size-3.5" />
               <span>View Enrolled Students</span>
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm" className="rounded-xl font-bold gap-2">
+          <Button asChild variant="outline" size="sm" className="rounded-md font-bold gap-2">
             <Link to="/calendar">
               <Calendar className="size-3.5" />
               <span>Academic Calendar</span>
@@ -39,9 +39,9 @@ export function EmptyDashboardState() {
 
       {/* Feature Pillar Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="rounded-2xl border-border bg-card shadow-2xs">
+        <Card className="rounded-md border-border bg-card shadow-2xs">
           <CardContent className="p-6 space-y-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="size-10 rounded-md bg-primary/10 text-primary flex items-center justify-center">
               <Users className="size-5" />
             </div>
             <div className="space-y-1">
@@ -53,9 +53,9 @@ export function EmptyDashboardState() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-border bg-card shadow-2xs">
+        <Card className="rounded-md border-border bg-card shadow-2xs">
           <CardContent className="p-6 space-y-3">
-            <div className="size-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="size-10 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Calendar className="size-5" />
             </div>
             <div className="space-y-1">
@@ -67,9 +67,9 @@ export function EmptyDashboardState() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-border bg-card shadow-2xs">
+        <Card className="rounded-md border-border bg-card shadow-2xs">
           <CardContent className="p-6 space-y-3">
-            <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="size-10 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Award className="size-5" />
             </div>
             <div className="space-y-1">

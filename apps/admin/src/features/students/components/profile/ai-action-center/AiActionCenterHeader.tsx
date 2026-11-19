@@ -4,7 +4,7 @@ export function AiActionCenterHeader() {
   return (
     <div className="bg-gradient-to-r from-purple-500/15 via-pink-500/10 to-primary/10 dark:from-purple-500/25 dark:via-pink-500/20 dark:to-primary/20 p-4 border-b border-border/80 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <div className="size-8 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shadow-xs">
+        <div className="size-8 rounded-md bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shadow-xs">
           <Sparkles size={16} />
         </div>
         <div>

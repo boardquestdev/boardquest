@@ -16,7 +16,7 @@ export function QuestionNotFoundState() {
         </p>
       </div>
       <Link to="/question-bank">
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-5">
+        <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-5">
           Back to Question Bank
         </Button>
       </Link>

@@ -207,7 +207,7 @@ export function CalendarAttendeeSelect({
               }}
               placeholder="Search participants by name or email..."
               disabled={!canManage}
-              className="h-8.5 text-xs rounded-xl pr-8 pl-8 border-border bg-background"
+              className="h-8.5 text-xs rounded-md pr-8 pl-8 border-border bg-background"
             />
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
@@ -217,7 +217,7 @@ export function CalendarAttendeeSelect({
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-[360px] sm:w-[420px] p-0 rounded-2xl shadow-xl border border-border bg-popover text-popover-foreground flex flex-col font-sans max-h-[380px] overflow-hidden z-50"
+          className="w-[360px] sm:w-[420px] p-0 rounded-md shadow-xl border border-border bg-popover text-popover-foreground flex flex-col font-sans max-h-[380px] overflow-hidden z-50"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           {/* Internal vs External Tabs */}
@@ -225,7 +225,7 @@ export function CalendarAttendeeSelect({
             <button
               type="button"
               onClick={() => setActiveTab("all")}
-              className={`flex-1 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex-1 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === "all"
                   ? "bg-card text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -236,7 +236,7 @@ export function CalendarAttendeeSelect({
             <button
               type="button"
               onClick={() => setActiveTab("internal")}
-              className={`flex-1 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeTab === "internal"
                   ? "bg-card text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -248,7 +248,7 @@ export function CalendarAttendeeSelect({
             <button
               type="button"
               onClick={() => setActiveTab("external")}
-              className={`flex-1 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeTab === "external"
                   ? "bg-card text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -275,7 +275,7 @@ export function CalendarAttendeeSelect({
                     size="sm"
                     variant="outline"
                     onClick={handleAddCustomEmail}
-                    className="h-7 text-xs rounded-lg gap-1 border-primary/40 text-primary"
+                    className="h-7 text-xs rounded-md gap-1 border-primary/40 text-primary"
                   >
                     <Plus size={12} />
                     <span>Add &quot;{searchQuery}&quot; as participant</span>
@@ -298,7 +298,7 @@ export function CalendarAttendeeSelect({
                         <div
                           key={u.email}
                           onClick={() => handleToggleAttendee(u)}
-                          className={`p-2.5 flex items-center justify-between rounded-xl hover:bg-accent/40 cursor-pointer transition-colors group ${
+                          className={`p-2.5 flex items-center justify-between rounded-md hover:bg-accent/40 cursor-pointer transition-colors group ${
                             selected ? "bg-accent/30" : ""
                           }`}
                         >
@@ -352,7 +352,7 @@ export function CalendarAttendeeSelect({
                         <div
                           key={u.email}
                           onClick={() => handleToggleAttendee(u)}
-                          className={`p-2.5 flex items-center justify-between rounded-xl hover:bg-accent/40 cursor-pointer transition-colors group ${
+                          className={`p-2.5 flex items-center justify-between rounded-md hover:bg-accent/40 cursor-pointer transition-colors group ${
                             selected ? "bg-accent/30" : ""
                           }`}
                         >
@@ -405,7 +405,7 @@ export function CalendarAttendeeSelect({
                 type="button"
                 size="sm"
                 onClick={handleAddCustomEmail}
-                className="h-7 text-xs rounded-lg gap-1"
+                className="h-7 text-xs rounded-md gap-1"
               >
                 <Plus size={12} />
                 <span>Add Participant</span>
@@ -423,7 +423,7 @@ export function CalendarAttendeeSelect({
             return (
               <div
                 key={att.email}
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-medium border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors ${
                   isInternal
                     ? "bg-primary/8 text-primary border-primary/20"
                     : "bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/25"

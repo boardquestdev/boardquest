@@ -586,7 +586,7 @@ export function SystemSearchBar() {
         variant="outline"
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center justify-start gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
+        className="group relative flex items-center justify-start gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
         title="Search components, pages, actions (Ctrl+K)"
       >
         <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -603,7 +603,7 @@ export function SystemSearchBar() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl font-sans"
+          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-2xl font-sans"
           onKeyDown={handleDialogKeyDown}
         >
           <DialogTitle className="sr-only">System Component & Page Search</DialogTitle>
@@ -703,7 +703,7 @@ export function SystemSearchBar() {
           >
             {filteredItems.length === 0 ? (
               <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2">
-                <div className="p-3 rounded-2xl bg-muted/60 text-muted-foreground border border-border">
+                <div className="p-3 rounded-md bg-muted/60 text-muted-foreground border border-border">
                   <Search className="size-5" />
                 </div>
                 <span className="text-xs font-bold text-foreground">
@@ -724,7 +724,7 @@ export function SystemSearchBar() {
                     data-index={index}
                     onClick={() => handleSelectItem(item)}
                     onMouseEnter={() => setSelectedIndex(index)}
-                    className={`flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-colors ${
+                    className={`flex items-center gap-3 p-2.5 rounded-md cursor-pointer transition-colors ${
                       isSelected
                         ? "bg-accent text-accent-foreground shadow-2xs"
                         : "hover:bg-muted/50 text-foreground"
@@ -732,7 +732,7 @@ export function SystemSearchBar() {
                   >
                     {/* Icon */}
                     <div
-                      className={`p-2 rounded-lg shrink-0 transition-colors ${
+                      className={`p-2 rounded-md shrink-0 transition-colors ${
                         isSelected
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted text-muted-foreground"

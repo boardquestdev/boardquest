@@ -53,7 +53,7 @@ export function ProfileHeader({
         {/* Left Side: Avatar, Name, Role Badges & Meta */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="relative shrink-0 group self-start">
-            <Avatar className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-border shadow-xs bg-muted text-foreground overflow-hidden">
+            <Avatar className="h-16 w-16 sm:h-20 sm:w-20 rounded-md border-2 border-border shadow-xs bg-muted text-foreground overflow-hidden">
               {avatarUrl ? (
                 <AvatarImage
                   src={avatarUrl}
@@ -61,7 +61,7 @@ export function ProfileHeader({
                   className="object-cover size-full"
                 />
               ) : null}
-              <AvatarFallback className="font-black text-xl sm:text-2xl bg-primary/10 text-primary uppercase rounded-2xl">
+              <AvatarFallback className="font-black text-xl sm:text-2xl bg-primary/10 text-primary uppercase rounded-md">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -72,7 +72,7 @@ export function ProfileHeader({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploadingAvatar}
-              className="absolute inset-0 size-full rounded-2xl bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer backdrop-blur-xs disabled:cursor-not-allowed hover:bg-black/60 hover:text-white p-0"
+              className="absolute inset-0 size-full rounded-md bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer backdrop-blur-xs disabled:cursor-not-allowed hover:bg-black/60 hover:text-white p-0"
               title="Change profile picture"
             >
               {isUploadingAvatar ? (

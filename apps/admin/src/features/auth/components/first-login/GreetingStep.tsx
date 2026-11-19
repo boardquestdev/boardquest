@@ -21,7 +21,7 @@ export const GreetingStep: React.FC<GreetingStepProps> = ({
   return (
     <div className="p-6 sm:p-8 flex flex-col items-center text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
       <div className="relative">
-        <div className="size-16 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-sm">
+        <div className="size-16 rounded-md bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-sm">
           <Sparkles className="size-8 stroke-[2.2]" />
         </div>
         <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-emerald-500 border-2 border-background flex items-center justify-center text-white">
@@ -44,7 +44,7 @@ export const GreetingStep: React.FC<GreetingStepProps> = ({
       </div>
 
       {/* Process Roadmap Card */}
-      <div className="w-full max-w-md p-4 rounded-xl border border-border/70 bg-muted/20 text-left space-y-3">
+      <div className="w-full max-w-md p-4 rounded-md border border-border/70 bg-muted/20 text-left space-y-3">
         <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
           Required Onboarding Sequence
         </span>

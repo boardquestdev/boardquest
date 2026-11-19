@@ -12,8 +12,8 @@ export default function LeaderboardEmptyState({
   onResetSearch,
 }: LeaderboardEmptyStateProps) {
   return (
-    <Card className="border-border p-16 flex flex-col items-center justify-center text-center gap-3 bg-card rounded-2xl">
-      <div className="p-3.5 rounded-3xl bg-muted/60 text-muted-foreground/60 border border-border">
+    <Card className="border-border p-16 flex flex-col items-center justify-center text-center gap-3 bg-card rounded-md">
+      <div className="p-3.5 rounded-md bg-muted/60 text-muted-foreground/60 border border-border">
         <UserX className="w-8 h-8" />
       </div>
       <h3 className="text-sm font-bold text-foreground">

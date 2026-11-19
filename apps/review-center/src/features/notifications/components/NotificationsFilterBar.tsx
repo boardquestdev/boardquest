@@ -32,7 +32,7 @@ export function NotificationsFilterBar({
   onSelectType,
 }: NotificationsFilterBarProps) {
   return (
-    <Card className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden p-2.5 px-3 font-sans">
+    <Card className="bg-card border border-border rounded-md shadow-2xs overflow-hidden p-2.5 px-3 font-sans">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
         {/* Search Box */}
         <div className="relative w-full sm:max-w-xs">
@@ -45,7 +45,7 @@ export function NotificationsFilterBar({
             placeholder="Search review center notifications..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8 pr-3 h-8 text-xs bg-muted/30 border-border rounded-lg focus:ring-1 focus:ring-primary placeholder:text-muted-foreground"
+            className="pl-8 pr-3 h-8 text-xs bg-muted/30 border-border rounded-md focus:ring-1 focus:ring-primary placeholder:text-muted-foreground"
           />
         </div>
 
@@ -54,7 +54,7 @@ export function NotificationsFilterBar({
           <button
             type="button"
             onClick={onToggleUnreadOnly}
-            className={`px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 h-7 rounded-md text-[11px] font-bold transition-all cursor-pointer border ${
               unreadOnly
                 ? "bg-primary text-primary-foreground border-primary shadow-2xs"
                 : "bg-muted/40 text-muted-foreground border-border hover:bg-accent hover:text-foreground"
@@ -72,7 +72,7 @@ export function NotificationsFilterBar({
                 key={t.value}
                 type="button"
                 onClick={() => onSelectType(t.value)}
-                className={`px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                className={`px-2.5 h-7 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                   isActive
                     ? "bg-foreground text-background shadow-2xs"
                     : "bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground"

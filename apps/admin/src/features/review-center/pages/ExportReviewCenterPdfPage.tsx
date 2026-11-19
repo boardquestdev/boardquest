@@ -266,7 +266,7 @@ export default function ExportReviewCenterPdfPage() {
         {/* Title, Badge & Main Action CTA Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="p-2 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0 shadow-2xs">
+            <div className="p-2 bg-primary/10 text-primary rounded-md border border-primary/20 shrink-0 shadow-2xs">
               <Building2 size={22} className="stroke-[2.2]" />
             </div>
 
@@ -299,7 +299,7 @@ export default function ExportReviewCenterPdfPage() {
               size="sm"
               onClick={handleExportToExcel}
               disabled={isLoading || isPrinting || isExportingExcel || activeCount === 0}
-              className="h-8.5 px-3 border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 font-semibold text-xs rounded-xl gap-1.5 shadow-2xs cursor-pointer"
+              className="h-8.5 px-3 border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 font-semibold text-xs rounded-md gap-1.5 shadow-2xs cursor-pointer"
             >
               {isExportingExcel ? (
                 <Loader2 size={13} className="animate-spin text-emerald-600" />
@@ -312,7 +312,7 @@ export default function ExportReviewCenterPdfPage() {
               size="sm"
               onClick={handlePrintOrSavePdf}
               disabled={isLoading || isPrinting || activeCount === 0}
-              className="h-8.5 px-3 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-xl gap-1.5 shadow-2xs cursor-pointer"
+              className="h-8.5 px-3 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-md gap-1.5 shadow-2xs cursor-pointer"
             >
               <Printer size={13} />
               <span>Print / Save PDF</span>
@@ -363,7 +363,7 @@ export default function ExportReviewCenterPdfPage() {
                     setMode(val)
                   }
                 >
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -381,7 +381,7 @@ export default function ExportReviewCenterPdfPage() {
               </div>
 
               {/* Switches */}
-              <div className="space-y-2 pt-1 bg-muted/30 p-2.5 rounded-xl border border-border/60">
+              <div className="space-y-2 pt-1 bg-muted/30 p-2.5 rounded-md border border-border/60">
                 <label className="flex items-center justify-between cursor-pointer select-none py-0.5">
                   <span className="text-xs font-medium text-foreground">
                     Include Game Progress & XP
@@ -430,7 +430,7 @@ export default function ExportReviewCenterPdfPage() {
                   )}
                 </label>
                 <Select value={filterSchoolYear} onValueChange={setFilterSchoolYear}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium">
                     <SelectValue placeholder="All School Years" />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -453,7 +453,7 @@ export default function ExportReviewCenterPdfPage() {
                   )}
                 </label>
                 <Select value={filterGameStatus} onValueChange={setFilterGameStatus}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium truncate">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium truncate">
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -473,7 +473,7 @@ export default function ExportReviewCenterPdfPage() {
                   )}
                 </label>
                 <Select value={filterEnrollmentStatus} onValueChange={setFilterEnrollmentStatus}>
-                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-lg text-xs font-medium truncate">
+                  <SelectTrigger className="w-full h-8.5 bg-background border-border rounded-md text-xs font-medium truncate">
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -488,7 +488,7 @@ export default function ExportReviewCenterPdfPage() {
             <div className="h-px bg-border/60" />
 
             {/* Candidates Summary Stat Box in Sidebar */}
-            <div className="p-3 bg-muted/40 rounded-xl border border-border/60 space-y-2">
+            <div className="p-3 bg-muted/40 rounded-md border border-border/60 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-muted-foreground">Matching Candidates</span>
                 <span className="text-xs font-bold text-foreground">
@@ -512,7 +512,7 @@ export default function ExportReviewCenterPdfPage() {
               size="sm"
               onClick={handlePrintOrSavePdf}
               disabled={isLoading || isPrinting || activeCount === 0}
-              className="w-full h-8.5 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-xl gap-1.5 shadow-sm cursor-pointer"
+              className="w-full h-8.5 bg-[#A70202] hover:bg-[#A70202]/90 text-white font-semibold text-xs rounded-md gap-1.5 shadow-sm cursor-pointer"
             >
               <Printer size={13} />
               <span>Print / Save PDF ({activeCount})</span>
@@ -523,7 +523,7 @@ export default function ExportReviewCenterPdfPage() {
               size="sm"
               onClick={handleExportToExcel}
               disabled={isLoading || isPrinting || isExportingExcel || activeCount === 0}
-              className="w-full h-8.5 border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 font-semibold text-xs rounded-xl gap-1.5 shadow-xs cursor-pointer"
+              className="w-full h-8.5 border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 font-semibold text-xs rounded-md gap-1.5 shadow-xs cursor-pointer"
             >
               {isExportingExcel ? (
                 <Loader2 size={13} className="animate-spin text-emerald-600" />
@@ -549,7 +549,7 @@ export default function ExportReviewCenterPdfPage() {
             </div>
           ) : activeCount === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 bg-muted/20">
-              <div className="flex flex-col items-center justify-center gap-3 text-center max-w-md p-8 bg-card border border-border rounded-2xl shadow-xs">
+              <div className="flex flex-col items-center justify-center gap-3 text-center max-w-md p-8 bg-card border border-border rounded-md shadow-xs">
                 <HelpCircle className="size-12 text-muted-foreground/40" />
                 <p className="font-semibold text-foreground text-base">
                   No matching candidates found

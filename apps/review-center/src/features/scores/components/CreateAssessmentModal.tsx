@@ -138,7 +138,7 @@ export function CreateAssessmentModal({
       <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-md bg-primary/10 text-primary">
               <Award className="size-5" />
             </div>
             <div>
@@ -243,7 +243,7 @@ export function CreateAssessmentModal({
           </div>
 
           {/* Scoring parameters */}
-          <div className="p-3 bg-muted/40 rounded-xl border border-border space-y-2.5">
+          <div className="p-3 bg-muted/40 rounded-md border border-border space-y-2.5">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="maxScore" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">

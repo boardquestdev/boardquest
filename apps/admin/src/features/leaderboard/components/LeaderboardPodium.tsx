@@ -17,7 +17,7 @@ export default function LeaderboardPodium({
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
       {/* 2nd Place */}
-      <Card className="border-slate-500/30 bg-slate-500/10 shadow-xs relative overflow-hidden flex flex-col justify-between order-2 md:order-1 rounded-2xl">
+      <Card className="border-slate-500/30 bg-slate-500/10 shadow-xs relative overflow-hidden flex flex-col justify-between order-2 md:order-1 rounded-md">
         <div className="absolute top-0 right-0 p-3 opacity-20 pointer-events-none">
           <Medal className="w-20 h-20 text-slate-400" />
         </div>
@@ -62,7 +62,7 @@ export default function LeaderboardPodium({
       </Card>
 
       {/* 1st Place Champion */}
-      <Card className="border-amber-500/40 bg-amber-500/15 shadow-sm relative overflow-hidden flex flex-col justify-between order-1 md:order-2 ring-1 ring-amber-500/30 rounded-2xl">
+      <Card className="border-amber-500/40 bg-amber-500/15 shadow-sm relative overflow-hidden flex flex-col justify-between order-1 md:order-2 ring-1 ring-amber-500/30 rounded-md">
         <div className="absolute top-0 right-0 p-3 opacity-25 pointer-events-none">
           <Crown className="w-22 h-22 text-amber-400 animate-pulse" />
         </div>
@@ -115,7 +115,7 @@ export default function LeaderboardPodium({
       </Card>
 
       {/* 3rd Place */}
-      <Card className="border-orange-500/30 bg-orange-500/10 shadow-xs relative overflow-hidden flex flex-col justify-between order-3 rounded-2xl">
+      <Card className="border-orange-500/30 bg-orange-500/10 shadow-xs relative overflow-hidden flex flex-col justify-between order-3 rounded-md">
         <div className="absolute top-0 right-0 p-3 opacity-20 pointer-events-none">
           <Award className="w-20 h-20 text-orange-400" />
         </div>

@@ -22,9 +22,9 @@ export function StudentRosterCard({ students: propStudents }: StudentRosterCardP
   const displayStudents = rawStudents.slice(0, 5);
 
   return (
-    <Card className="lg:col-span-1 bg-card border border-border rounded-xl p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 font-sans">
+    <Card className="lg:col-span-1 bg-card border border-border rounded-md p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 font-sans">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h2 className="text-xs font-bold text-foreground flex items-center gap-2">
           <UserCheck className="text-primary size-4" />
           {content.title}
         </h2>
@@ -61,7 +61,7 @@ export function StudentRosterCard({ students: propStudents }: StudentRosterCardP
           {displayStudents.map((s: any) => (
             <div
               key={s.id}
-              className="flex items-center justify-between p-1.5 px-2 bg-muted/20 hover:bg-muted/50 rounded-lg border border-border/70 transition-colors"
+              className="flex items-center justify-between p-1.5 px-2 bg-muted/20 hover:bg-muted/50 rounded-md border border-border/70 transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Avatar className="h-6.5 w-6.5 border border-primary/20 bg-primary/10 text-primary shrink-0">

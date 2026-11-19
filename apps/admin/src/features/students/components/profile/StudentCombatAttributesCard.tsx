@@ -106,11 +106,11 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
   const stats = calculatePlayerStats(level, streak, student?.equippedItem);
 
   return (
-    <Card className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between h-full">
+    <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col justify-between h-full">
       {/* 1. Header with icon, title, subtitle & level badge */}
       <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-border/70">
         <div className="flex items-center gap-2">
-          <div className="size-7 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Swords size={15} />
           </div>
           <div>
@@ -122,16 +122,16 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
         </div>
         <Badge
           variant="outline"
-          className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10 px-2 py-0.5 rounded-lg"
+          className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10 px-2 py-0.5 rounded-md"
         >
           LVL {stats.safeLevel}
         </Badge>
       </div>
 
       {/* 2. Combat Power Rating Banner (Mirrors Study Target Banner) */}
-      <div className="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/[0.06] border border-rose-500/25 mb-2.5">
+      <div className="flex items-center justify-between p-2.5 rounded-md bg-rose-500/[0.06] border border-rose-500/25 mb-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-7 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <ShieldAlert size={14} />
           </div>
           <div className="flex flex-col min-w-0">
@@ -155,7 +155,7 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
       {/* 3. 2x2 Combat Attribute Tiles with rich micro-meters */}
       <div className="grid grid-cols-2 gap-2 my-auto py-0.5">
         {/* Health */}
-        <div className="p-2.5 rounded-xl bg-rose-500/[0.07] dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-900/30 flex flex-col justify-between transition-all hover:border-rose-500/40">
+        <div className="p-2.5 rounded-md bg-rose-500/[0.07] dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-900/30 flex flex-col justify-between transition-all hover:border-rose-500/40">
           <div className="flex items-center justify-between gap-1 mb-1">
             <div className="flex items-center gap-1.5">
               <Heart size={13} className="text-rose-600 dark:text-rose-400 fill-rose-600/20" />
@@ -175,7 +175,7 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
         </div>
 
         {/* Damage */}
-        <div className="p-2.5 rounded-xl bg-amber-500/[0.07] dark:bg-amber-950/20 border border-amber-500/20 dark:border-amber-900/30 flex flex-col justify-between transition-all hover:border-amber-500/40">
+        <div className="p-2.5 rounded-md bg-amber-500/[0.07] dark:bg-amber-950/20 border border-amber-500/20 dark:border-amber-900/30 flex flex-col justify-between transition-all hover:border-amber-500/40">
           <div className="flex items-center justify-between gap-1 mb-1">
             <div className="flex items-center gap-1.5">
               <Swords size={13} className="text-amber-600 dark:text-amber-400" />
@@ -200,7 +200,7 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
         </div>
 
         {/* Defense */}
-        <div className="p-2.5 rounded-xl bg-sky-500/[0.07] dark:bg-sky-950/20 border border-sky-500/20 dark:border-sky-900/30 flex flex-col justify-between transition-all hover:border-sky-500/40">
+        <div className="p-2.5 rounded-md bg-sky-500/[0.07] dark:bg-sky-950/20 border border-sky-500/20 dark:border-sky-900/30 flex flex-col justify-between transition-all hover:border-sky-500/40">
           <div className="flex items-center justify-between gap-1 mb-1">
             <div className="flex items-center gap-1.5">
               <Shield size={13} className="text-sky-600 dark:text-sky-400" />
@@ -223,7 +223,7 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
         </div>
 
         {/* Crit Rate */}
-        <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] dark:bg-emerald-950/20 border border-emerald-500/20 dark:border-emerald-900/30 flex flex-col justify-between transition-all hover:border-emerald-500/40">
+        <div className="p-2.5 rounded-md bg-emerald-500/[0.07] dark:bg-emerald-950/20 border border-emerald-500/20 dark:border-emerald-900/30 flex flex-col justify-between transition-all hover:border-emerald-500/40">
           <div className="flex items-center justify-between gap-1 mb-1">
             <div className="flex items-center gap-1.5">
               <Crosshair size={13} className="text-emerald-600 dark:text-emerald-400" />
@@ -247,7 +247,7 @@ export function StudentCombatAttributesCard({ student }: StudentCombatAttributes
       </div>
 
       {/* 4. Tactical Vitals & Focus Capacity */}
-      <div className="p-2.5 rounded-xl bg-muted/40 border border-border/70 space-y-2 mb-2">
+      <div className="p-2.5 rounded-md bg-muted/40 border border-border/70 space-y-2 mb-2">
         <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
           <span className="flex items-center gap-1.5">
             <Sparkles size={11} className="text-amber-500" />

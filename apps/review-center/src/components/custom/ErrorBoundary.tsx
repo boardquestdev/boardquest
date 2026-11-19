@@ -35,9 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <Card className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center shadow-xs">
+        <Card className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center shadow-xs">
           <CardContent className="space-y-3 p-0 flex flex-col items-center">
-            <div className="size-10 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center">
+            <div className="size-10 rounded-md bg-destructive/10 text-destructive flex items-center justify-center">
               <AlertTriangle className="size-5" />
             </div>
             <div className="space-y-1">
@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
               size="sm"
               variant="outline"
               onClick={this.handleRetry}
-              className="h-8 px-3 text-xs font-semibold gap-1.5 rounded-xl border-border cursor-pointer mt-1"
+              className="h-8 px-3 text-xs font-semibold gap-1.5 rounded-md border-border cursor-pointer mt-1"
             >
               <RotateCcw className="size-3.5" />
               <span>Retry</span>

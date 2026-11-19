@@ -74,7 +74,7 @@ export default function AddQuestion() {
 
       {/* Teacher Quota Completed Announcement */}
       {isTeacher && isOverallQuotaMet && !isEditMode && (
-        <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100 flex items-start gap-3 shadow-2xs shrink-0 animate-in fade-in duration-200">
+        <div className="p-3.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100 flex items-start gap-3 shadow-2xs shrink-0 animate-in fade-in duration-200">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
           <div className="flex-1">
             <h3 className="text-sm font-bold flex items-center gap-2">

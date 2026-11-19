@@ -47,7 +47,7 @@ Light is `text-<tone>-foreground` on `background` and on the `bg-<tone>/10` tint
 | Tone          | Light | Light on tint | Dark | Dark on tint |
 | ------------- | ----- | ------------- | ---- | ------------ |
 | `success`     | 9.6   | 8.8           | 8.0  | 6.6          |
-| `warning`     | 8.6   | 8.1           | 10.3 | 8.1          |
+| `warning`     | 8.6   | 8.1           | 1                                         0.3 | 8.1          |
 | `info`        | 11.0  | 9.7           | 4.4  | 3.9          |
 | `destructive` | 8.3   | 7.0           | 6.8  | 5.7          |
 

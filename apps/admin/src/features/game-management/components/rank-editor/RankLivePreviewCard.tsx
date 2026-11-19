@@ -31,7 +31,7 @@ export default function RankLivePreviewCard({
   const selectedIconComp = getRankIconComponent(icon);
 
   return (
-    <div className="rounded-2xl p-5 border border-border/80 bg-background/60 backdrop-blur-sm relative overflow-hidden">
+    <div className="rounded-md p-5 border border-border/80 bg-background/60 backdrop-blur-sm relative overflow-hidden">
       <div className="flex items-center justify-between gap-4 mb-3">
         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
           <Eye className="w-3.5 h-3.5" /> Live Aspirant Card Preview
@@ -47,10 +47,10 @@ export default function RankLivePreviewCard({
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/80 bg-card shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-md border border-border/80 bg-card shadow-sm">
         <div className="flex items-center gap-3.5">
           <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-md relative group shrink-0"
+            className="w-14 h-14 rounded-md flex items-center justify-center text-white shadow-md relative group shrink-0"
             style={{
               backgroundColor: color,
               boxShadow: `0 8px 24px -4px ${color}40`,

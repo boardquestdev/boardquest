@@ -10,7 +10,7 @@ export default function UnresolvedCommentsWarningBanner({
   if (unresolvedCount <= 0) return null;
 
   return (
-    <div className="p-3 px-3.5 bg-warning/10 border border-warning/30 rounded-lg flex items-start gap-2.5 text-xs text-foreground">
+    <div className="p-3 px-3.5 bg-warning/10 border border-warning/30 rounded-md flex items-start gap-2.5 text-xs text-foreground">
       <AlertCircle size={15} className="shrink-0 text-warning mt-0.5" />
       <span className="leading-relaxed">
         <strong className="font-semibold text-warning-foreground dark:text-warning">

@@ -65,10 +65,10 @@ export function DeleteSchoolYearModal({
         }
       }}
     >
-      <DialogContent className="max-w-[440px] p-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl font-sans">
+      <DialogContent className="max-w-[440px] p-0 overflow-hidden bg-card border-border rounded-md shadow-2xl font-sans">
         <div className="px-5 pt-5 pb-3 border-b border-border/80 bg-destructive/5">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-md bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center shrink-0">
               <AlertTriangle className="size-4.5" />
             </div>
             <div>
@@ -84,7 +84,7 @@ export function DeleteSchoolYearModal({
 
         <form onSubmit={handleDeleteSchoolYear} className="px-5 py-4 space-y-4">
           {/* Warning Message */}
-          <div className="p-3.5 rounded-xl border border-destructive/30 bg-destructive/5 space-y-2">
+          <div className="p-3.5 rounded-md border border-destructive/30 bg-destructive/5 space-y-2">
             <div className="flex items-start gap-2 text-destructive font-bold text-xs">
               <AlertTriangle className="size-4 shrink-0 mt-0.5" />
               <span>Notice: Make sure your data is backed up</span>
@@ -94,7 +94,7 @@ export function DeleteSchoolYearModal({
               is no data inside this school year before proceeding.
             </p>
             {candidateCount > 0 && (
-              <div className="text-[11.5px] font-semibold text-destructive bg-destructive/10 p-2 rounded-lg">
+              <div className="text-[11.5px] font-semibold text-destructive bg-destructive/10 p-2 rounded-md">
                 Deleting this school year will permanently delete {candidateCount}{" "}
                 enrolled candidate{candidateCount === 1 ? "" : "s"} and all their
                 examination scores.
@@ -115,7 +115,7 @@ export function DeleteSchoolYearModal({
               value={deleteConfirmInput}
               onChange={(e) => setDeleteConfirmInput(e.target.value)}
               placeholder={schoolYear || "YYYY-YYYY"}
-              className="h-9.5 text-xs font-mono rounded-xl bg-background border-border"
+              className="h-9.5 text-xs font-mono rounded-md bg-background border-border"
               autoFocus
               disabled={deleteSchoolYearMutation.isPending}
             />
@@ -129,7 +129,7 @@ export function DeleteSchoolYearModal({
                 onClose();
                 setDeleteConfirmInput("");
               }}
-              className="h-8.5 px-3.5 text-xs rounded-xl border-border cursor-pointer"
+              className="h-8.5 px-3.5 text-xs rounded-md border-border cursor-pointer"
               disabled={deleteSchoolYearMutation.isPending}
             >
               Cancel
@@ -141,7 +141,7 @@ export function DeleteSchoolYearModal({
                 deleteConfirmInput.trim() !== schoolYear.trim() ||
                 deleteSchoolYearMutation.isPending
               }
-              className="h-8.5 px-4 text-xs font-bold rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs cursor-pointer"
+              className="h-8.5 px-4 text-xs font-bold rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs cursor-pointer"
             >
               {deleteSchoolYearMutation.isPending ? (
                 <>

@@ -42,9 +42,9 @@ export function SchoolYearDirectoryList({
           <span className="text-xs">Loading school years from database...</span>
         </div>
       ) : schoolYears.length === 0 ? (
-        <Card className="rounded-2xl border-border bg-card overflow-hidden shadow-xs">
+        <Card className="rounded-md border-border bg-card overflow-hidden shadow-xs">
           <div className="flex flex-col items-center justify-center p-14 text-center space-y-3">
-            <div className="size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+            <div className="size-14 rounded-md bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
               <CalendarPlus className="size-7" />
             </div>
             <div className="max-w-md space-y-1">
@@ -59,7 +59,7 @@ export function SchoolYearDirectoryList({
             <Button
               onClick={onCreateClick}
               size="sm"
-              className="mt-2 font-bold text-xs rounded-xl gap-1.5 cursor-pointer"
+              className="mt-2 font-bold text-xs rounded-md gap-1.5 cursor-pointer"
             >
               <Plus size={14} />
               <span>New School Year</span>
@@ -67,7 +67,7 @@ export function SchoolYearDirectoryList({
           </div>
         </Card>
       ) : (
-        <Card className="rounded-2xl border-border bg-card overflow-hidden shadow-xs divide-y divide-border/60">
+        <Card className="rounded-md border-border bg-card overflow-hidden shadow-xs divide-y divide-border/60">
           {schoolYears.map((sy, index) => {
             const stats = statsMap[sy] || { count: 0, completedCount: 0 };
             const isFirst = index === 0;
@@ -80,7 +80,7 @@ export function SchoolYearDirectoryList({
               >
                 {/* Left: Icon & Title */}
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="size-10 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <Calendar className="size-5" />
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -113,7 +113,7 @@ export function SchoolYearDirectoryList({
                         e.stopPropagation();
                         onEditSchoolYear(sy);
                       }}
-                      className="size-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                      className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                       title={`Edit School Year ${sy}`}
                     >
                       <Pencil className="size-3.5" />
@@ -126,7 +126,7 @@ export function SchoolYearDirectoryList({
                         e.stopPropagation();
                         onDeleteSchoolYear(sy);
                       }}
-                      className="size-8 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                      className="size-8 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                       title={`Delete School Year ${sy}`}
                     >
                       <Trash2 className="size-3.5" />

@@ -41,7 +41,7 @@ export default function FastReviewQuestionCard({
   } = extractQuestionDisplayData(question);
 
   return (
-    <div className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-card border border-border rounded-md shadow-xs overflow-hidden flex flex-col">
       {/* Question Card Header */}
       <FastReviewQuestionHeader
         questionId={question.id}
@@ -71,11 +71,11 @@ export default function FastReviewQuestionCard({
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Question Image Attachment
             </span>
-            <div className="p-2 bg-muted/20 border border-border rounded-xl flex items-center justify-center max-h-[280px] overflow-hidden">
+            <div className="p-2 bg-muted/20 border border-border rounded-md flex items-center justify-center max-h-[280px] overflow-hidden">
               <img
                 src={imageUrl}
                 alt="Question attachment"
-                className="max-h-[260px] w-auto max-w-full rounded-lg object-contain border border-border"
+                className="max-h-[260px] w-auto max-w-full rounded-md object-contain border border-border"
               />
             </div>
           </div>
@@ -90,7 +90,7 @@ export default function FastReviewQuestionCard({
 
         {/* Rationale / Explanation */}
         {rationale && (
-          <div className="mt-2 p-3.5 rounded-xl bg-primary/5 border border-primary/20 space-y-1.5">
+          <div className="mt-2 p-3.5 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
             <div className="flex items-center gap-1.5 text-primary">
               <Sparkles size={14} />
               <span className="text-xs font-bold uppercase tracking-wider">

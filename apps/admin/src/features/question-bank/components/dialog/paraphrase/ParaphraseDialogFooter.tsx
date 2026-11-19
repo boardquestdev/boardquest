@@ -45,7 +45,7 @@ export default function ParaphraseDialogFooter({
           size="sm"
           onClick={onClose}
           disabled={isSaving}
-          className="text-xs h-8 px-3.5 rounded-xl border-border cursor-pointer font-semibold"
+          className="text-xs h-8 px-3.5 rounded-md border-border cursor-pointer font-semibold"
         >
           Cancel
         </Button>
@@ -55,7 +55,7 @@ export default function ParaphraseDialogFooter({
           size="sm"
           onClick={onApply}
           disabled={isSaving || isBulkLoading || changedCount === 0}
-          className="text-xs h-8 px-4 rounded-xl gap-1.5 font-bold shadow-xs cursor-pointer disabled:opacity-50"
+          className="text-xs h-8 px-4 rounded-md gap-1.5 font-bold shadow-xs cursor-pointer disabled:opacity-50"
         >
           {isSaving ? (
             <>

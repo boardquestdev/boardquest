@@ -72,7 +72,7 @@ export default function BulkActionsToolbar({
               variant="outline"
               size="sm"
               onClick={onParaphrase}
-              className={`h-auto inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+              className={`h-auto inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
                 selectedCount > 5
                   ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
                   : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
@@ -100,7 +100,7 @@ export default function BulkActionsToolbar({
               size="sm"
               onClick={onApprove}
               disabled={isApprovePending}
-              className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
+              className="h-auto inline-flex items-center gap-1.5 rounded-md border border-emerald-600/30 bg-emerald-600/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 size={13} />
               Approve
@@ -113,7 +113,7 @@ export default function BulkActionsToolbar({
             size="sm"
             onClick={onDelete}
             disabled={isDeletePending}
-            className="h-auto inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50"
+            className="h-auto inline-flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer disabled:opacity-50"
           >
             <Trash2 size={13} />
             Delete

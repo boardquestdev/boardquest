@@ -42,7 +42,7 @@ export function ReviewFiltersToolbar({
   hasQuestions,
 }: ReviewFiltersToolbarProps) {
   return (
-    <div className="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-xl shadow-2xs font-sans">
+    <div className="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3 rounded-md shadow-2xs font-sans">
       {/* Search Bar */}
       <div className="relative flex-1 min-w-0">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
@@ -51,7 +51,7 @@ export function ReviewFiltersToolbar({
           placeholder="Search by question, topic, difficulty, or question type..."
           value={searchTerm}
           onChange={(e) => onSearchTermChange(e.target.value)}
-          className="pl-8 pr-3 h-8 bg-muted/30 border border-border rounded-lg text-xs text-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground w-full"
+          className="pl-8 pr-3 h-8 bg-muted/30 border border-border rounded-md text-xs text-foreground focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary placeholder:text-muted-foreground w-full"
         />
       </div>
 
@@ -59,7 +59,7 @@ export function ReviewFiltersToolbar({
       <div className="flex flex-wrap items-center gap-2">
         {/* Status Filter */}
         <Select value={selectedStatus} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-8 w-full sm:w-[140px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-lg text-[11px] font-semibold text-foreground cursor-pointer">
+          <SelectTrigger className="h-8 w-full sm:w-[140px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent position="popper">
@@ -74,7 +74,7 @@ export function ReviewFiltersToolbar({
           value={selectedDifficulty}
           onValueChange={onDifficultyChange}
         >
-          <SelectTrigger className="h-8 w-full sm:w-[120px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-lg text-[11px] font-semibold text-foreground cursor-pointer">
+          <SelectTrigger className="h-8 w-full sm:w-[120px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
             <SelectValue placeholder="Difficulty" />
           </SelectTrigger>
           <SelectContent position="popper">
@@ -87,7 +87,7 @@ export function ReviewFiltersToolbar({
 
         {/* Question Type */}
         <Select value={selectedType} onValueChange={onTypeChange}>
-          <SelectTrigger className="h-8 w-full sm:w-[130px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-lg text-[11px] font-semibold text-foreground cursor-pointer">
+          <SelectTrigger className="h-8 w-full sm:w-[130px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
             <SelectValue placeholder="Question Type" />
           </SelectTrigger>
           <SelectContent position="popper">
@@ -104,7 +104,7 @@ export function ReviewFiltersToolbar({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg gap-1 cursor-pointer px-2.5"
+            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5"
           >
             <RotateCcw size={12} />
             Reset
@@ -112,7 +112,7 @@ export function ReviewFiltersToolbar({
         )}
 
         {/* View Mode Switcher Toggle */}
-        <div className="flex items-center p-0.5 rounded-lg bg-muted/60 border border-border shrink-0 ml-auto">
+        <div className="flex items-center p-0.5 rounded-md bg-muted/60 border border-border shrink-0 ml-auto">
           <Button
             type="button"
             variant="ghost"

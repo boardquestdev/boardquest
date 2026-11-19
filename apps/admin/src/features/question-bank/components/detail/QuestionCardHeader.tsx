@@ -48,7 +48,7 @@ export function QuestionCardHeader({
           variant="outline"
           size="sm"
           onClick={onToggleComments}
-          className={`cursor-pointer font-semibold px-3 py-1 rounded-lg h-7.5 text-xs flex items-center gap-1.5 transition-all ${
+          className={`cursor-pointer font-semibold px-3 py-1 rounded-md h-7.5 text-xs flex items-center gap-1.5 transition-all ${
             showComments
               ? "bg-primary text-primary-foreground hover:bg-primary/90 border-primary shadow-xs"
               : "border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
