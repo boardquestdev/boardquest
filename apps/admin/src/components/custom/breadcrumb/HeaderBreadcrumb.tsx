@@ -152,23 +152,25 @@ export default function HeaderBreadcrumb() {
     ) {
       return false;
     }
-    // Skip 'shared-library' or 'bank' when under 'question-bank' to avoid duplicate 'All Questions > All Questions'
+    // Skip 'shared-library', 'bank', 'my-questions', or 'questions' when under 'question-bank' to avoid duplicate breadcrumbs
     if (
       pathSegments[0] === "question-bank" &&
-      (seg === "shared-library" || seg === "bank") &&
+      (seg === "shared-library" ||
+        seg === "bank" ||
+        seg === "my-questions" ||
+        seg === "questions") &&
       index === 1
     ) {
       return false;
     }
-    // Omit 'question-bank' prefix for peer top-level pages (review-questions, my-questions, encoding-tracker)
+    // Omit 'question-bank' prefix for peer top-level pages (review-questions, encoding-tracker)
     if (
       pathSegments[0] === "question-bank" &&
       index === 0 &&
       (pathSegments[1] === "review-questions" ||
         pathSegments[1] === "review" ||
         pathSegments[1] === "encoding-tracker" ||
-        pathSegments[1] === "tracker" ||
-        pathSegments[1] === "my-questions")
+        pathSegments[1] === "tracker")
     ) {
       return false;
     }
@@ -237,6 +239,37 @@ export default function HeaderBreadcrumb() {
               `${studentData.firstName || ""} ${studentData.lastName || ""}`.trim() ||
               studentData.email ||
               segment;
+          }
+
+          const settingsTab =
+            segment.toLowerCase() === "settings"
+              ? new URLSearchParams(location.search).get("tab")
+              : null;
+          const settingsTabLabel =
+            settingsTab === "users"
+              ? "Users"
+              : settingsTab === "add-subject" || settingsTab === "subjects"
+                ? "Add Subject"
+                : settingsTab === "add-student" || settingsTab === "students"
+                  ? "Add Student"
+                  : settingsTab === "game-management" || settingsTab === "games"
+                    ? "Game Management"
+                    : null;
+
+          if (settingsTabLabel && isLast) {
+            return (
+              <Fragment key={url}>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/settings">Settings</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{settingsTabLabel}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </Fragment>
+            );
           }
 
           return (

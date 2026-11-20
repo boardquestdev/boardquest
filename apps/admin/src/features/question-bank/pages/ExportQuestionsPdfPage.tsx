@@ -372,7 +372,7 @@ export default function ExportQuestionsPdfPage() {
             onClick={() =>
               window.history.length > 1
                 ? navigate(-1)
-                : navigate("/question-bank/shared-library")
+                : navigate("/question-bank")
             }
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer group h-auto p-0 hover:bg-transparent"
           >

@@ -30,14 +30,9 @@ export const teacherNavItem: NavItemProps[] = [
     sideBarCategoryName: "QUESTION BANK",
     content: [
       {
-        title: "My Questions",
-        path: "/question-bank/my-questions",
-        icon: "FileText",
-      },
-      {
         title: "All Questions",
-        path: "/question-bank/shared-library",
-        icon: "Library",
+        path: "/question-bank",
+        icon: "FileQuestion",
       },
     ],
   },

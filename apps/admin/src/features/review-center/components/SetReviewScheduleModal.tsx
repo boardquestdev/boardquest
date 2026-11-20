@@ -280,7 +280,7 @@ export default function SetReviewScheduleModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full p-3 bg-muted/40 border border-border rounded-md text-xs font-medium text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition-all"
+              className="w-full p-3 bg-muted/40 border border-border rounded-md text-xs font-medium text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition-colors"
             />
           </div>
 
@@ -297,7 +297,7 @@ export default function SetReviewScheduleModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-5 cursor-pointer shadow-md flex items-center gap-2 transition-all"
+              className="h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-5 cursor-pointer shadow-md flex items-center gap-2 transition-colors"
             >
               {isSubmitting && <Spinner size="sm" variant="current" />}
               {isEditing ? "Save Date Changes" : "Set Final Review Period"}

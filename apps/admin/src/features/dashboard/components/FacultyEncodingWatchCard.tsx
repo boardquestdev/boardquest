@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useEncodingTrackerOverview } from "@/features/question-bank/api/useEncodingTracker";
-import type { FacultyTrackItem } from "@/features/question-bank/types/encodingTracker.types";
+import { useEncodingTrackerOverview } from "@/features/encoding-tracker";
+import type { FacultyTrackItem } from "@/features/encoding-tracker";
 import {
   WatchlistCard,
   WatchlistCardItem,

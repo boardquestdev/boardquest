@@ -1,0 +1,71 @@
+import type { ModalQuestionType } from "../CreateQuestionModal";
+export type { ModalQuestionType };
+
+export interface StagedOptionItem {
+  id: string;
+  text: string;
+  imageUrl?: string;
+  isCorrect: boolean;
+}
+
+export interface StagedQuestion {
+  id: string;
+  question: string;
+  imageUrl?: string;
+  questionType: ModalQuestionType;
+  type: string; // "MCQ" | "SHORT_ANSWER" | "TRUE_FALSE"
+  categoryId: string;
+  categoryName?: string;
+  topic: string;
+  difficulty: string; // "EASY" | "MEDIUM" | "HARD"
+  cognitiveLevel?: string;
+  correctAnswer: string;
+  choices: string[];
+  choiceImages?: string[];
+  options?: StagedOptionItem[];
+  textCorrectAnswer?: string;
+  feedback?: string;
+  description?: string;
+}
+
+export interface AddQuestionsDialogProps {
+  open: boolean;
+  onClose: () => void;
+  defaultCategoryId?: string;
+  defaultCategoryName?: string;
+  onSuccess?: () => void;
+}
+
+export interface AddQuestionsDialogHeaderProps {
+  stagedCount: number;
+  categoryName?: string;
+  showFileImport: boolean;
+  onToggleFileImport: () => void;
+  onClose: () => void;
+}
+
+export interface AddQuestionsRowsListProps {
+  questions: StagedQuestion[];
+  categoryName?: string;
+  onAddQuestion: () => void;
+  onEditQuestion: (question: StagedQuestion) => void;
+  onDeleteQuestion: (id: string) => void;
+  onReorderQuestions?: (questions: StagedQuestion[]) => void;
+  onSwitchToFileImport: () => void;
+}
+
+export interface AddQuestionsFileImportDropzoneProps {
+  categoryId?: string;
+  isExtracting: boolean;
+  onImportQuestions: (parsedQuestions: StagedQuestion[]) => void;
+  onManualEntry: () => void;
+}
+
+export interface AddQuestionsDialogFooterProps {
+  showFileImport: boolean;
+  isPending: boolean;
+  stagedCount: number;
+  onClose: () => void;
+  onAddAnother: () => void;
+  onUploadAll: () => void;
+}

@@ -13,7 +13,10 @@ export function useUserDirectory() {
   const currentUserId = currentUser?.id;
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabParam = searchParams.get("tab") || searchParams.get("type");
+  const tabParam =
+    searchParams.get("type") ||
+    searchParams.get("userType") ||
+    (searchParams.get("tab") === "external" ? "external" : null);
   const initialTab: "internal" | "external" =
     tabParam === "external" ? "external" : "internal";
   const [activeTab, setActiveTab] = useState<"internal" | "external">(initialTab);

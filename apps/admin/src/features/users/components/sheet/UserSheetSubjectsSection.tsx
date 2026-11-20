@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { showFeedback } from "@/components/modal";
 import { useSubjects, useUpdateUserSubjects } from "@/features/users/api/useUsers";
-import { getCategoryIcon } from "@/features/question-bank/components/IconPicker";
+import { getCategoryIcon } from "@/features/subjects";
 import type { UserMember } from "@/features/users/types/types";
 import { cn } from "@/lib/utils";
 

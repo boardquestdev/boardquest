@@ -1,8 +1,8 @@
 import React from "react";
-import { useCategories } from "@/features/question-bank";
+import { useCategories } from "@/features/subjects";
 import { useExtractedQuestionsStore } from "@/store/QuestionBankStore";
 import UploadZone from "../UploadZone";
-import ExtractedFilePreview from "../../pages/ExtractedFilePreview";
+import ExtractedFilePreview from "../extracted/ExtractedFilePreview";
 
 export function BulkImportQuestionsTab() {
   const { data: categories = [] } = useCategories();

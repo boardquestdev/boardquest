@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Shield, Building2 } from "lucide-react";
 import { showFeedback } from "@/components/modal";
+import { cn } from "@/lib/utils";
 import {
   getAllowedRolesToCreate,
   isAllowedToManageRole,
 } from "@/features/users/utils/userUtils";
 import { useUserDirectory } from "../api/useUserDirectory";
 import UserHeader from "../components/UserHeader";
-import UserDirectoryKpis from "../components/UserDirectoryKpis";
 import UserTable from "../components/user-table";
 import UserSearchFiltersBar from "../components/UserSearchFiltersBar";
 import BulkToggleStatusDialog from "../components/BulkToggleStatusDialog";
@@ -22,7 +22,11 @@ import { DataTablePagination } from "@/components/custom/pagination";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/reui/badge";
 
-export default function UserManagement() {
+export default function UserManagement({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const {
     currentUserRole,
     currentUserId,
@@ -151,22 +155,17 @@ export default function UserManagement() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground pb-12">
+    <div
+      className={cn(
+        "flex flex-col gap-6 w-full min-h-full font-sans bg-background text-foreground pb-12",
+        embedded ? "p-0 pb-6" : "p-4 md:p-6"
+      )}
+    >
       {/* Page Header */}
       <UserHeader
         canAddUser={canAddUser}
         activeTab={activeTab}
         onAddUserClick={() => setIsAddUserModalOpen(true)}
-      />
-
-      {/* KPI Directory Overview */}
-      <UserDirectoryKpis
-        users={users}
-        totalUsers={totalUsers}
-        internalCount={internalCount}
-        externalCount={externalCount}
-        activeTab={activeTab}
-        isLoading={isUsersLoading}
       />
 
       {/* Directory Management Surface */}

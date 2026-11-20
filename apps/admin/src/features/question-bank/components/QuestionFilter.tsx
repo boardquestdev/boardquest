@@ -13,7 +13,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useQuestionBankFilterStore } from "@/store/QuestionBankStore";
-import { useTopics } from "../api/useTopics";
+import { useTopics } from "@/features/subjects";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {

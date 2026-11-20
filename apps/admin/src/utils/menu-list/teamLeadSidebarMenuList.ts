@@ -12,16 +12,6 @@ export const teamLeadNavItem: NavItemProps[] = [
     ],
   },
   {
-    sideBarCategoryName: "User Management",
-    content: [
-      {
-        title: "Users",
-        path: "/faculty-management",
-        icon: "Users",
-      },
-    ],
-  },
-  {
     sideBarCategoryName: "LEARNING MANAGEMENT",
     content: [
       {
@@ -50,19 +40,14 @@ export const teamLeadNavItem: NavItemProps[] = [
         icon: "ClipboardCheck",
       },
       {
-        title: "My Questions",
-        path: "/question-bank/my-questions",
-        icon: "FileText",
+        title: "All Questions",
+        path: "/question-bank",
+        icon: "FileQuestion",
       },
       {
         title: "Review Questions",
         path: "/question-bank/review-questions",
         icon: "CheckSquare",
-      },
-      {
-        title: "All Questions",
-        path: "/question-bank/shared-library",
-        icon: "Library",
       },
     ],
   },
@@ -88,6 +73,24 @@ export const teamLeadNavItem: NavItemProps[] = [
         title: "Settings",
         path: "/settings",
         icon: "Settings",
+        subItems: [
+          {
+            title: "General",
+            path: "/settings",
+          },
+          {
+            title: "Users",
+            path: "/settings?tab=users",
+          },
+          {
+            title: "Add Subject",
+            path: "/settings?tab=add-subject",
+          },
+          {
+            title: "Add Student",
+            path: "/settings?tab=add-student",
+          },
+        ],
       },
     ],
   },

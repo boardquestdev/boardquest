@@ -1,74 +1,87 @@
-import { useMemo } from 'react';
-import { type Question } from '@/types/question';
-import { useNavigate } from 'react-router-dom';
-import useAuth from '@/hooks/useAuth';
+import React, { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   useReactTable,
   getCoreRowModel,
   flexRender,
-} from '@tanstack/react-table';
+} from "@tanstack/react-table";
 import {
   Table,
   TableHeader,
-  TableHead,
   TableBody,
+  TableHead,
   TableRow,
   TableCell,
-} from '@/components/ui/table';
-import { getQuestionColumns } from './columns';
-import BulkActionsToolbar from './BulkActionsToolbar';
+} from "@/components/ui/table";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { cn } from "@/lib/utils";
+import type { Question } from "@/types/question";
+import { getQuestionColumns } from "./columns";
+import { QuestionTableSkeleton } from "./QuestionTableSkeleton";
+import { QuestionTableEmpty } from "./QuestionTableEmpty";
+import { QuestionTableError } from "./QuestionTableError";
 
-interface QuestionTableProps {
+export interface QuestionTableProps {
   questions: Question[];
+  isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   onView?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onParaphrase?: (question: Question) => void;
   rowSelection: Record<string, boolean>;
-  onRowSelectionChange: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  itemsPerPage: number;
-  onItemsPerPageChange: (val: number) => void;
-  canManageBulk: boolean;
-  onApprove?: () => void;
-  onBulkDelete: () => void;
-  onClear: () => void;
-  isApprovePending?: boolean;
-  isDeletePending: boolean;
-  isBankView?: boolean;
-  onParaphrase?: () => void;
+  onRowSelectionChange: React.Dispatch<
+    React.SetStateAction<Record<string, boolean>>
+  >;
+  currentUserId?: string;
+  currentUserRole?: string;
   pagination?: React.ReactNode;
+  onResetFilters?: () => void;
+  hasActiveFilters?: boolean;
+  showSubjectBadge?: boolean;
 }
 
-export default function QuestionTable({
+export function QuestionTable({
   questions,
+  isLoading,
+  isError = false,
+  onRetry,
   onView,
   onDelete,
+  onParaphrase,
   rowSelection,
   onRowSelectionChange,
-  itemsPerPage,
-  onItemsPerPageChange,
-  canManageBulk,
-  onApprove,
-  onBulkDelete,
-  onClear,
-  isApprovePending,
-  isDeletePending,
-  isBankView = false,
-  onParaphrase,
+  currentUserId,
+  currentUserRole,
   pagination,
+  onResetFilters,
+  hasActiveFilters = false,
+  showSubjectBadge = true,
 }: QuestionTableProps) {
   const navigate = useNavigate();
-  const { auth } = useAuth();
 
-  const currentUserId = (auth as any)?.data?.user?.id;
-  const currentUserRole = (auth as any)?.data?.user?.role;
-
-  // Get Columns
-  const columns = useMemo(() => getQuestionColumns({
-    currentUserId,
-    currentUserRole,
-    onView,
-    onDelete,
-    navigate,
-  }), [currentUserId, currentUserRole, onView, onDelete, navigate]);
+  const columns = useMemo(
+    () =>
+      getQuestionColumns({
+        currentUserId,
+        currentUserRole,
+        onView,
+        onDelete,
+        onParaphrase,
+        navigate,
+        showSubjectBadge,
+      }),
+    [
+      currentUserId,
+      currentUserRole,
+      onView,
+      onDelete,
+      onParaphrase,
+      navigate,
+      showSubjectBadge,
+    ]
+  );
 
   const table = useReactTable({
     data: questions,
@@ -81,80 +94,108 @@ export default function QuestionTable({
     getRowId: (row) => row.id,
   });
 
-  const selectedRows = table.getSelectedRowModel().rows;
-
   return (
-    <div className="relative w-full flex flex-col gap-0 font-sans text-foreground">
-      <div className="w-full bg-card border border-border shadow-sm rounded-md overflow-hidden">
-        {/* Datagrid Top Header Toolbar */}
-        <BulkActionsToolbar
-          totalCount={questions.length}
-          selectedCount={selectedRows.length}
-          canManageBulk={canManageBulk}
-          itemsPerPage={itemsPerPage}
-          onItemsPerPageChange={onItemsPerPageChange}
-          onApprove={onApprove}
-          onDelete={onBulkDelete}
-          onClear={onClear}
-          isApprovePending={isApprovePending}
-          isDeletePending={isDeletePending}
-          isBankView={isBankView}
-          onParaphrase={onParaphrase}
-        />
-
-        <Table className="w-full table-fixed">
-          <TableHeader className="bg-muted/40 border-b border-border" data-shimmer-ignore>
-            {table.getHeaderGroups().map(headerGroup => (
-              <TableRow key={headerGroup.id} className="border-b border-border hover:bg-transparent">
-                {headerGroup.headers.map(header => {
-                  const meta = header.column.columnDef.meta as { className?: string } | undefined;
-                  return (
-                    <TableHead 
-                      key={header.id} 
-                      className={`text-[9.5px] font-bold text-muted-foreground uppercase tracking-wider py-2.5 px-3 ${meta?.className ?? ""}`}
+    <TooltipProvider delayDuration={150}>
+      <Frame variant="default" className="w-full p-0 rounded-none border-none font-sans">
+        <FramePanel className="p-0">
+          {isError ? (
+            <QuestionTableError onRetry={onRetry} />
+          ) : !isLoading && questions.length === 0 ? (
+            <QuestionTableEmpty
+              onResetFilters={onResetFilters}
+              hasActiveFilters={hasActiveFilters}
+            />
+          ) : (
+            <div className="overflow-x-auto w-full">
+              <Table className="w-full text-left text-xs">
+                <TableHeader className="bg-muted/40">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow
+                      key={headerGroup.id}
+                      className="hover:bg-transparent border-b border-foreground/10"
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody className="divide-y divide-border">
-            {table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map(row => (
-                <TableRow 
-                  key={row.id} 
-                  className={`border-b border-border hover:bg-accent/40 transition-colors ${
-                    row.getIsSelected() ? 'bg-accent/70' : ''
-                  }`}
-                >
-                  {row.getVisibleCells().map(cell => {
-                    const meta = cell.column.columnDef.meta as { className?: string } | undefined;
-                    return (
-                      <TableCell 
-                        key={cell.id} 
-                        className={`py-2 px-3 ${meta?.className ?? ""}`}
+                      {headerGroup.headers.map((header) => {
+                        const isSelect = header.id === "select";
+                        const isActions = header.id === "actions";
+                        const isMetaCol =
+                          header.id === "type" ||
+                          header.id === "difficulty" ||
+                          header.id === "status";
+
+                        return (
+                          <TableHead
+                            key={header.id}
+                            className={cn(
+                              "h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none",
+                              isSelect && "w-10 px-4",
+                              isActions && "text-right",
+                              isMetaCol && "hidden sm:table-cell"
+                            )}
+                          >
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
+                          </TableHead>
+                        );
+                      })}
+                    </TableRow>
+                  ))}
+                </TableHeader>
+                <TableBody className="divide-y divide-foreground/10">
+                  {isLoading ? (
+                    <QuestionTableSkeleton rowCount={5} />
+                  ) : (
+                    table.getRowModel().rows.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        data-state={row.getIsSelected() ? "selected" : undefined}
+                        className={cn(
+                          "hover:bg-muted/40 transition-colors group border-b border-foreground/10",
+                          row.getIsSelected() && "bg-muted/40"
+                        )}
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground font-medium">
-                  No questions found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        {pagination}
-      </div>
-    </div>
+                        {row.getVisibleCells().map((cell) => {
+                          const isSelect = cell.column.id === "select";
+                          const isActions = cell.column.id === "actions";
+                          const isMetaCol =
+                            cell.column.id === "type" ||
+                            cell.column.id === "difficulty" ||
+                            cell.column.id === "status";
+
+                          return (
+                            <TableCell
+                              key={cell.id}
+                              className={cn(
+                                "py-2.5 px-4 text-xs",
+                                isSelect && "w-10 px-4",
+                                isActions && "text-right",
+                                isMetaCol && "hidden sm:table-cell"
+                              )}
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          {/* Integrated Pagination Footer */}
+          {pagination}
+        </FramePanel>
+      </Frame>
+    </TooltipProvider>
   );
 }
+
+export default QuestionTable;

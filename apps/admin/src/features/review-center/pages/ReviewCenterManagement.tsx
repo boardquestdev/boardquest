@@ -80,6 +80,11 @@ export default function ReviewCenterManagement() {
     setIsAddEditOpen(true);
   };
 
+  const handleOpenAdd = () => {
+    setEditingItem(null);
+    setIsAddEditOpen(true);
+  };
+
   const handleOpenView = (item: ReviewCenterRepresentative) => {
     navigate(`/review-center/${item.id}`);
   };
@@ -87,30 +92,70 @@ export default function ReviewCenterManagement() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground pb-12">
       {/* Header */}
-      <ReviewCenterHeader />
-
-      {/* Search & Filters Bar Component with View Mode Toggle */}
-      <ReviewCenterFilters
-        searchTerm={searchTerm}
-        onSearchChange={handleSearchChange}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={resetFilters}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
+      <ReviewCenterHeader
+        totalCount={totalItems}
+        onAddClick={handleOpenAdd}
       />
 
-      {/* Main Content: Table List View (Default) or Cards Grid View */}
-      {viewMode === "list" ? (
-        <ReviewCenterTable
-          items={paginatedReviewCenters}
-          isLoading={isCentersLoading}
+      {/* Directory Frame: Integrated Search/Filters Toolbar + Table/Grid + Pagination */}
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
+        {/* Integrated Toolbar */}
+        <ReviewCenterFilters
+          searchTerm={searchTerm}
+          onSearchChange={handleSearchChange}
           hasActiveFilters={hasActiveFilters}
           onResetFilters={resetFilters}
-          onView={handleOpenView}
-          onEdit={handleOpenEdit}
-          onDelete={handleDelete}
-          pagination={
-            !isCentersLoading && totalItems > 0 ? (
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
+
+        {/* Content: List (Table) vs Grid View */}
+        {viewMode === "list" ? (
+          <ReviewCenterTable
+            items={paginatedReviewCenters}
+            isLoading={isCentersLoading}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
+            onView={handleOpenView}
+            onEdit={handleOpenEdit}
+            onDelete={handleDelete}
+            onAddClick={handleOpenAdd}
+            pagination={
+              !isCentersLoading && totalItems > 0 ? (
+                <DataTablePagination
+                  currentPage={currentPage}
+                  hasNextPage={hasNextPage}
+                  hasPreviousPage={currentPage > 1}
+                  onNext={handleNextPage}
+                  onPrevious={handlePreviousPage}
+                  onPageSelect={handlePageSelect}
+                  totalPages={totalPages}
+                  totalItems={totalItems}
+                  pageSize={pageSize}
+                  pageSizeOptions={[6, 8, 10, 20, 50]}
+                  onPageSizeChange={handlePageSizeChange}
+                  itemLabel="review centers"
+                  variant="table-footer"
+                />
+              ) : null
+            }
+          />
+        ) : (
+          <>
+            <div className="p-4 md:p-6 bg-muted/10">
+              <ReviewCenterGrid
+                items={paginatedReviewCenters}
+                isLoading={isCentersLoading}
+                hasActiveFilters={hasActiveFilters}
+                onResetFilters={resetFilters}
+                onView={handleOpenView}
+                onEdit={handleOpenEdit}
+                onDelete={handleDelete}
+              />
+            </div>
+
+            {/* Pinned Frame Pagination for Grid View */}
+            {!isCentersLoading && totalItems > 0 && (
               <DataTablePagination
                 currentPage={currentPage}
                 hasNextPage={hasNextPage}
@@ -126,41 +171,10 @@ export default function ReviewCenterManagement() {
                 itemLabel="review centers"
                 variant="table-footer"
               />
-            ) : null
-          }
-        />
-      ) : (
-        <>
-          <ReviewCenterGrid
-            items={paginatedReviewCenters}
-            isLoading={isCentersLoading}
-            hasActiveFilters={hasActiveFilters}
-            onResetFilters={resetFilters}
-            onView={handleOpenView}
-            onEdit={handleOpenEdit}
-            onDelete={handleDelete}
-          />
-
-          {/* Grid View Pagination Bar */}
-          {!isCentersLoading && totalItems > 0 && (
-            <DataTablePagination
-              currentPage={currentPage}
-              hasNextPage={hasNextPage}
-              hasPreviousPage={currentPage > 1}
-              onNext={handleNextPage}
-              onPrevious={handlePreviousPage}
-              onPageSelect={handlePageSelect}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              pageSize={pageSize}
-              pageSizeOptions={[6, 8, 10, 20, 50]}
-              onPageSizeChange={handlePageSizeChange}
-              itemLabel="review centers"
-              variant="card"
-            />
-          )}
-        </>
-      )}
+            )}
+          </>
+        )}
+      </div>
 
       {/* Modals & Dialogs */}
       <AddEditReviewCenterModal

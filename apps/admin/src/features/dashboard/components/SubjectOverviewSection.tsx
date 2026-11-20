@@ -229,10 +229,10 @@ export function SubjectOverviewSection() {
         ? cat.questionCount
         : typeof matchedDbCat?.questionCount === "number"
           ? matchedDbCat.questionCount
-          : typeof cat._count?.questions === "number"
-            ? cat._count.questions
-            : Array.isArray(cat.questions)
-              ? cat.questions.length
+          : typeof (cat as any)._count?.questions === "number"
+            ? (cat as any)._count.questions
+            : Array.isArray((cat as any).questions)
+              ? (cat as any).questions.length
               : 0;
 
     const matchedAnalytics = analyticsSubjects.find(

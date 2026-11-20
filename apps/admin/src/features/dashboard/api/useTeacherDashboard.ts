@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useAuth from "@/hooks/useAuth";
 import { useStudents } from "@/features/students";
-import { useSubjectsTotalCount } from "@/features/question-bank";
+import { useSubjectsTotalCount } from "@/features/subjects";
 
 export function useTeacherDashboard() {
   const axiosPrivate = useAxiosPrivate();

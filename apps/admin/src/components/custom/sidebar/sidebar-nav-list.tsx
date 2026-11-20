@@ -47,11 +47,18 @@ export function SidebarNavList({
                             s.path === "/question-bank/review",
                         ));
 
-                    const isMyQuestionsItem =
+                    const isQuestionsItem =
+                      content.path === "/question-bank" ||
+                      content.path === "/question-bank/questions" ||
                       content.path === "/question-bank/my-questions" ||
+                      content.path === "/question-bank/shared-library" ||
                       (content.subItems &&
                         content.subItems.some(
-                          (s) => s.path === "/question-bank/my-questions",
+                          (s) =>
+                            s.path === "/question-bank" ||
+                            s.path === "/question-bank/questions" ||
+                            s.path === "/question-bank/my-questions" ||
+                            s.path === "/question-bank/shared-library",
                         ));
 
                     let itemBadge = content.badge;
@@ -62,10 +69,10 @@ export function SidebarNavList({
                       if (authorsCount > 0) {
                         itemTooltip = `Review Questions (${authorsCount} ${authorsCount === 1 ? "author" : "authors"} • ${totalQuestions} ${totalQuestions === 1 ? "question" : "questions"} pending)`;
                       }
-                    } else if (isMyQuestionsItem) {
+                    } else if (isQuestionsItem) {
                       itemBadge = pendingRevisionCount;
                       if (pendingRevisionCount > 0) {
-                        itemTooltip = `My Questions (${pendingRevisionCount} ${pendingRevisionCount === 1 ? "question" : "questions"} pending revision)`;
+                        itemTooltip = `Questions (${pendingRevisionCount} ${pendingRevisionCount === 1 ? "question" : "questions"} pending revision)`;
                       }
                     }
 

@@ -55,7 +55,7 @@ export function RecentQuestionsCard({
 
   const content = appContent.dashboard.recentQuestions;
   const displayQuestions = rawQuestions.slice(0, 5);
-  const targetLink = isTeacher ? "/question-bank/my-questions" : "/question-bank";
+  const targetLink = "/question-bank";
 
   return (
     <Card className="lg:col-span-2 bg-card border border-border rounded-md p-3.5 sm:p-4 shadow-2xs flex flex-col gap-3 font-sans">

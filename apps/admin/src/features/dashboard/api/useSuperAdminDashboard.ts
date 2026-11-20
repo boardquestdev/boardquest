@@ -3,7 +3,7 @@ import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useAuth from "@/hooks/useAuth";
 import { useUsers } from "@/features/users";
 import { useStudents } from "@/features/students";
-import { useSubjectsTotalCount } from "@/features/question-bank";
+import { useSubjectsTotalCount } from "@/features/subjects";
 
 export function useSuperAdminDashboard() {
   const axiosPrivate = useAxiosPrivate();

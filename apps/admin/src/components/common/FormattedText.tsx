@@ -7,15 +7,16 @@ export interface FormattedTextProps {
 }
 
 /**
- * Safely parses bold (**text**), italic (*text*), underline (<u>text</u>),
- * strikethrough (~~text~~), highlight (==text==), subscript (<sub>text</sub>),
- * and superscript (<sup>text</sup>) markdown formatting into native React elements
+ * Safely parses bold (**text**, <b>, <strong>), italic (*text*, <i>, <em>),
+ * underline (<u>text</u>), strikethrough (~~text~~, <s>, <del>),
+ * highlight (==text==, <mark>), subscript (<sub>text</sub>),
+ * and superscript (<sup>text</sup>) formatting into native React elements
  * without dangerouslySetInnerHTML.
  */
 export function parseFormattedText(text: string): React.ReactNode[] {
   if (!text) return [];
 
-  const regex = /(\*\*\*[^*]+?\*\*\*|\*\*[^*]+?\*\*|\*[^*]+?\*|<u>[\s\S]+?<\/u>|~~[^~]+?~~|==[^=]+?==|<sub>[\s\S]+?<\/sub>|<sup>[\s\S]+?<\/sup>)/g;
+  const regex = /(\*\*\*[^*]+?\*\*\*|\*\*[^*]+?\*\*|\*[^*]+?\*|<b>[\s\S]+?<\/b>|<strong>[\s\S]+?<\/strong>|<i>[\s\S]+?<\/i>|<em>[\s\S]+?<\/em>|<u>[\s\S]+?<\/u>|~~[^~]+?~~|<s>[\s\S]+?<\/s>|<del>[\s\S]+?<\/del>|==[^=]+?==|<mark[\s\S]*?>[\s\S]+?<\/mark>|<sub>[\s\S]+?<\/sub>|<sup>[\s\S]+?<\/sup>)/g;
   const parts = text.split(regex);
 
   return parts.map((part, index) => {
@@ -39,8 +40,32 @@ export function parseFormattedText(text: string): React.ReactNode[] {
       );
     }
 
+    if (
+      (part.startsWith("<b>") && part.endsWith("</b>") && part.length > 7) ||
+      (part.startsWith("<strong>") && part.endsWith("</strong>") && part.length > 17)
+    ) {
+      const inner = part.startsWith("<b>") ? part.slice(3, -4) : part.slice(8, -9);
+      return (
+        <strong key={index} className="font-bold text-foreground">
+          {inner}
+        </strong>
+      );
+    }
+
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
       const inner = part.slice(1, -1);
+      return (
+        <em key={index} className="italic text-foreground">
+          {inner}
+        </em>
+      );
+    }
+
+    if (
+      (part.startsWith("<i>") && part.endsWith("</i>") && part.length > 7) ||
+      (part.startsWith("<em>") && part.endsWith("</em>") && part.length > 9)
+    ) {
+      const inner = part.startsWith("<i>") ? part.slice(3, -4) : part.slice(4, -5);
       return (
         <em key={index} className="italic text-foreground">
           {inner}
@@ -66,8 +91,33 @@ export function parseFormattedText(text: string): React.ReactNode[] {
       );
     }
 
+    if (
+      (part.startsWith("<s>") && part.endsWith("</s>") && part.length > 7) ||
+      (part.startsWith("<del>") && part.endsWith("</del>") && part.length > 11)
+    ) {
+      const inner = part.startsWith("<s>") ? part.slice(3, -4) : part.slice(5, -6);
+      return (
+        <del key={index} className="line-through text-muted-foreground">
+          {inner}
+        </del>
+      );
+    }
+
     if (part.startsWith("==") && part.endsWith("==") && part.length > 4) {
       const inner = part.slice(2, -2);
+      return (
+        <mark
+          key={index}
+          className="bg-amber-400/25 dark:bg-amber-500/30 text-foreground px-1 py-0.5 rounded font-medium"
+        >
+          {inner}
+        </mark>
+      );
+    }
+
+    if (part.startsWith("<mark") && part.endsWith("</mark>")) {
+      const innerMatch = part.match(/<mark[\s\S]*?>([\s\S]+?)<\/mark>/i);
+      const inner = innerMatch ? innerMatch[1] : "";
       return (
         <mark
           key={index}

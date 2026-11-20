@@ -1,8 +1,11 @@
 import { ScrollText, RefreshCw, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/reui/badge";
+import { cn } from "@/lib/utils";
 
 interface LogsHeaderProps {
   isLoading: boolean;
+  totalLogs?: number;
   onRefresh: () => void;
   onExportCSV: () => void;
   onOpenClearDialog: () => void;
@@ -10,53 +13,61 @@ interface LogsHeaderProps {
 
 export default function LogsHeader({
   isLoading,
+  totalLogs,
   onRefresh,
   onExportCSV,
   onOpenClearDialog,
 }: LogsHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 bg-background/95 backdrop-blur-md pb-3 pt-3.5 -mt-4 -mx-4 md:-mt-6 md:-mx-6 px-4 md:px-6 border-b border-border z-10 font-sans">
-      <div>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col gap-0.5">
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-          <ScrollText className="text-primary size-5" />
-          Activity Logs
+          <ScrollText className="size-5 text-primary" aria-hidden="true" />
+          <span>Activity Logs</span>
+          {typeof totalLogs === "number" && (
+            <Badge variant="secondary" className="font-mono text-xs">
+              {totalLogs} {totalLogs === 1 ? "Entry" : "Entries"}
+            </Badge>
+          )}
         </h1>
-        <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
-          Monitor system events and user activity trail:
-          <span className="inline-flex items-center gap-1 font-semibold text-foreground text-[11px]">
-            <span className="size-1.5 rounded-full bg-blue-500" /> INFO
-            <span className="size-1.5 rounded-full bg-amber-500 ml-1" /> WARN
-            <span className="size-1.5 rounded-full bg-red-600 ml-1" /> ERROR
-            <span className="size-1.5 rounded-full bg-destructive ml-1" /> FATAL
-          </span>
+        <p className="text-xs text-muted-foreground">
+          Monitor real-time system events, authentication attempts, and audit trail.
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
         <Button
+          type="button"
           variant="outline"
+          size="sm"
           onClick={onRefresh}
-          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="h-8 text-xs font-semibold gap-1.5 cursor-pointer shadow-2xs"
+          disabled={isLoading}
         >
-          <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
-          Refresh
+          <RefreshCw className={cn("size-3.5", isLoading && "animate-spin")} aria-hidden="true" />
+          <span>Refresh</span>
         </Button>
 
         <Button
+          type="button"
           variant="outline"
+          size="sm"
           onClick={onExportCSV}
-          className="h-8 text-xs font-semibold bg-card border-border text-foreground hover:bg-accent rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="h-8 text-xs font-semibold gap-1.5 cursor-pointer shadow-2xs"
         >
-          <Download size={13} />
-          Export CSV
+          <Download className="size-3.5" aria-hidden="true" />
+          <span>Export CSV</span>
         </Button>
 
         <Button
+          type="button"
+          variant="destructive"
+          size="sm"
           onClick={onOpenClearDialog}
-          className="h-8 text-xs font-semibold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-md px-3 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+          className="h-8 text-xs font-semibold gap-1.5 cursor-pointer shadow-2xs"
         >
-          <Trash2 size={13} />
-          Clear Logs
+          <Trash2 className="size-3.5" aria-hidden="true" />
+          <span>Clear Logs</span>
         </Button>
       </div>
     </div>

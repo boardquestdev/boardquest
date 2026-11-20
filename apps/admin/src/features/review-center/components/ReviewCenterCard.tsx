@@ -7,10 +7,11 @@ import {
   Eye, 
   Edit3, 
   CheckCircle2, 
-  Copy,
-  Check
+  Copy, 
+  Check 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/reui/badge";
 import { showFeedback } from "@/components/modal";
 import type { ReviewCenterRepresentative } from "../types/types";
 
@@ -54,7 +55,7 @@ export default function ReviewCenterCard({
     : "Recent";
 
   return (
-    <div className="bg-card border border-border hover:border-primary/30 rounded-md p-3.5 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between group relative overflow-hidden font-sans">
+    <div className="bg-card border border-border/80 hover:border-primary/40 rounded-md p-3.5 shadow-2xs transition-colors flex flex-col justify-between group relative overflow-hidden font-sans">
       {/* Decorative Top Accent Bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary/80 to-amber-500 opacity-80 group-hover:opacity-100 transition-opacity" />
 
@@ -62,13 +63,19 @@ export default function ReviewCenterCard({
       <div className="space-y-3 pt-0.5">
         {/* Company Header & Badge */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0 cursor-pointer" onClick={() => onView(reviewCenter)}>
+          <div
+            className="flex items-center gap-2.5 min-w-0 cursor-pointer"
+            onClick={() => onView(reviewCenter)}
+          >
             {/* Center Logo/Avatar */}
-            <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
+            <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
               {getInitials(reviewCenter.companyName)}
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors" title={reviewCenter.companyName}>
+              <h3
+                className="text-xs font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors"
+                title={reviewCenter.companyName}
+              >
                 {reviewCenter.companyName}
               </h3>
               <span className="inline-block mt-0.5 text-[9.5px] font-mono font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border">
@@ -77,10 +84,10 @@ export default function ReviewCenterCard({
             </div>
           </div>
 
-          <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-            <CheckCircle2 size={10} className="text-emerald-500" />
+          <Badge variant="success-light" className="gap-1 shrink-0">
+            <CheckCircle2 className="size-3" aria-hidden="true" />
             Partner
-          </span>
+          </Badge>
         </div>
 
         {/* Representative Details Section */}
@@ -88,7 +95,10 @@ export default function ReviewCenterCard({
           {/* Rep Name */}
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground font-medium">Representative</span>
-            <span className="font-semibold text-foreground truncate max-w-[150px]" title={reviewCenter.name}>
+            <span
+              className="font-semibold text-foreground truncate max-w-[150px]"
+              title={reviewCenter.name}
+            >
               {reviewCenter.name}
             </span>
           </div>
@@ -96,11 +106,14 @@ export default function ReviewCenterCard({
           {/* Email */}
           <div className="flex items-center justify-between group/email">
             <span className="text-muted-foreground font-medium flex items-center gap-1">
-              <Mail size={11} className="text-muted-foreground/70 shrink-0" />
+              <Mail className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
               Email
             </span>
             <div className="flex items-center gap-1 min-w-0">
-              <span className="font-medium text-foreground/90 truncate max-w-[125px]" title={reviewCenter.email}>
+              <span
+                className="font-medium text-foreground/90 truncate max-w-[125px]"
+                title={reviewCenter.email}
+              >
                 {reviewCenter.email}
               </span>
               <Button
@@ -110,8 +123,13 @@ export default function ReviewCenterCard({
                 onClick={handleCopyEmail}
                 className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Copy Email"
+                aria-label="Copy Email"
               >
-                {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                {copied ? (
+                  <Check className="size-3 text-emerald-500" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-3" aria-hidden="true" />
+                )}
               </Button>
             </div>
           </div>
@@ -120,7 +138,7 @@ export default function ReviewCenterCard({
           {reviewCenter.phonenumber && (
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground font-medium flex items-center gap-1">
-                <Phone size={11} className="text-muted-foreground/70 shrink-0" />
+                <Phone className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
                 Phone
               </span>
               <span className="font-medium text-foreground/90">
@@ -132,10 +150,13 @@ export default function ReviewCenterCard({
           {/* Location */}
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground font-medium flex items-center gap-1">
-              <MapPin size={11} className="text-muted-foreground/70 shrink-0" />
+              <MapPin className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
               Location
             </span>
-            <span className="font-medium text-foreground/90 truncate max-w-[140px]" title={reviewCenter.location || "Philippines"}>
+            <span
+              className="font-medium text-foreground/90 truncate max-w-[140px]"
+              title={reviewCenter.location || "Philippines"}
+            >
               {reviewCenter.location || "Philippines"}
             </span>
           </div>
@@ -143,7 +164,7 @@ export default function ReviewCenterCard({
           {/* Joined Date */}
           <div className="flex items-center justify-between pt-0.5">
             <span className="text-muted-foreground font-medium flex items-center gap-1">
-              <Calendar size={11} className="text-muted-foreground/70 shrink-0" />
+              <Calendar className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
               Registered
             </span>
             <span className="text-muted-foreground font-normal text-[10px]">
@@ -159,10 +180,10 @@ export default function ReviewCenterCard({
           variant="outline"
           size="sm"
           onClick={() => onView(reviewCenter)}
-          className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1 px-2.5 cursor-pointer"
+          className="h-7 text-xs font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1.5 px-2.5 cursor-pointer shadow-2xs"
         >
-          <Eye size={12} className="text-muted-foreground" />
-          View Details
+          <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span>View Details</span>
         </Button>
 
         <div className="flex items-center gap-0.5">
@@ -172,8 +193,9 @@ export default function ReviewCenterCard({
             onClick={() => onEdit(reviewCenter)}
             className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
             title="Edit Details"
+            aria-label="Edit review center"
           >
-            <Edit3 size={13} />
+            <Edit3 className="size-3.5" aria-hidden="true" />
           </Button>
         </div>
       </div>

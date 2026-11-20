@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { CheckCircle2, PlusCircleIcon } from "lucide-react";
 import MarronButton from "./MarronButton";
 import useRoleFlags from "@/hooks/useRoleFlags";
-import { useMyEncodingProgress } from "@/features/question-bank";
+import { useMyEncodingProgress } from "@/features/encoding-tracker";
 import { showFeedback } from "@/components/modal";
-import CreateQuestionModal from "@/features/question-bank/components/dialog/CreateQuestionModal";
+import AddQuestionsDialog from "@/features/question-bank/components/dialog/add-questions-dialog/AddQuestionsDialog";
 
 interface AddQuestionButtonProps {
   categoryId?: string;
@@ -59,12 +59,12 @@ export default function AddQuestionButton({
         />
       )}
 
-      <CreateQuestionModal
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
+      <AddQuestionsDialog
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         defaultCategoryId={categoryId}
         defaultCategoryName={categoryName}
-        onQuestionCreated={onQuestionCreated}
+        onSuccess={onQuestionCreated}
       />
     </>
   );

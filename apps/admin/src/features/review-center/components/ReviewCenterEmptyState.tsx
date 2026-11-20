@@ -1,38 +1,62 @@
 import { Building2 } from "lucide-react";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { Button } from "@/components/ui/button";
 
 interface ReviewCenterEmptyStateProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
+  onAddClick?: () => void;
 }
 
 export default function ReviewCenterEmptyState({
   hasActiveFilters,
   onResetFilters,
+  onAddClick,
 }: ReviewCenterEmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-12 bg-card border border-border rounded-md md:rounded-md text-center space-y-3 min-h-[300px] shadow-2xs font-sans">
-      <div className="size-16 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground">
-        <Building2 size={30} />
-      </div>
-      <div className="max-w-sm space-y-1">
-        <h3 className="text-base font-bold text-foreground">No Review Centers Found</h3>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {hasActiveFilters
-            ? "No partner review centers match your active search filters. Try adjusting your query or resetting filters."
-            : "No review centers registered in the directory yet. External accounts can be created from the Users page."}
-        </p>
-      </div>
-      {hasActiveFilters && (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onResetFilters}
-          className="mt-2 text-xs font-semibold text-foreground border-border rounded-md px-4 cursor-pointer hover:bg-accent"
-        >
-          Clear Filters
-        </Button>
-      )}
+    <div className="py-12 px-4">
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Building2 className="size-4" aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle className="text-xs font-semibold">
+            {hasActiveFilters ? "No Matching Review Centers" : "No Review Centers Registered"}
+          </EmptyTitle>
+          <EmptyDescription className="text-xs">
+            {hasActiveFilters
+              ? "No partner review centers match your search criteria. Try resetting your query."
+              : "No review centers are currently registered in the partner directory."}
+          </EmptyDescription>
+        </EmptyHeader>
+        {hasActiveFilters ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onResetFilters}
+            className="cursor-pointer text-xs mt-2"
+          >
+            Reset filters
+          </Button>
+        ) : onAddClick ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={onAddClick}
+            className="cursor-pointer text-xs mt-2 gap-1.5"
+          >
+            <Building2 className="size-3.5" aria-hidden="true" />
+            <span>Add Review Center</span>
+          </Button>
+        ) : null}
+      </Empty>
     </div>
   );
 }

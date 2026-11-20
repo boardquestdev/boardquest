@@ -1,6 +1,7 @@
 import { Search, RotateCcw, X, LayoutGrid, List } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ReviewCenterFiltersProps {
   searchTerm: string;
@@ -20,81 +21,99 @@ export default function ReviewCenterFilters({
   onViewModeChange,
 }: ReviewCenterFiltersProps) {
   return (
-    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 bg-card border border-border p-2.5 px-3.5 rounded-md shadow-2xs font-sans">
+    <div
+      role="toolbar"
+      aria-label="Review center directory toolbar"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] bg-card transition-colors"
+    >
       {/* Search Input */}
-      <div className="relative flex-1 max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
-        <Input
-          type="text"
-          placeholder="Search review center, representative, email..."
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 pr-8 h-8 bg-muted/30 border border-border rounded-md text-xs focus-visible:ring-1 focus-visible:ring-ring/20 focus-visible:border-primary text-foreground placeholder:text-muted-foreground"
-        />
-        {searchTerm && (
+      <div className="flex flex-1 flex-wrap items-center gap-2">
+        <InputGroup className="flex-1 min-w-[200px] max-w-full sm:max-w-md h-8 bg-background border-border">
+          <InputGroupAddon align="inline-start">
+            <Search
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="text"
+            placeholder="Search review center, representative, email..."
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="text-xs md:text-xs"
+          />
+          {searchTerm && (
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onSearchChange("")}
+                className="size-5 text-muted-foreground hover:text-foreground cursor-pointer p-0"
+                aria-label="Clear search"
+              >
+                <X className="size-3" aria-hidden="true" />
+              </Button>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+
+        {/* Reset Active Filters */}
+        {hasActiveFilters && (
           <Button
-            variant="ghost"
-            size="icon-xs"
             type="button"
-            onClick={() => onSearchChange("")}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
+            variant="ghost"
+            size="sm"
+            onClick={onResetFilters}
+            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer px-2.5"
           >
-            <X size={13} />
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset filters</span>
           </Button>
         )}
       </div>
 
-      {/* Filter Controls & View Mode */}
-      <div className="flex flex-wrap items-center gap-2">
-        {/* View Mode Toggle */}
-        {onViewModeChange && (
-          <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40 shadow-2xs">
+      {/* Right Controls: View Mode Switcher */}
+      {onViewModeChange && (
+        <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+          <div className="flex items-center border border-border rounded-md p-0.5 bg-muted/40">
             <Button
               variant="ghost"
               size="icon-xs"
               type="button"
               onClick={() => onViewModeChange("list")}
-              className={`p-1.5 size-7 rounded-md transition-all cursor-pointer ${
+              className={cn(
+                "px-2 py-1 h-7 text-xs rounded gap-1.5 transition-colors cursor-pointer",
                 viewMode === "list"
-                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card"
+                  ? "bg-card text-foreground font-semibold shadow-2xs border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
+              )}
               title="Table List View"
               aria-label="Table List View"
             >
-              <List size={14} />
+              <List className="size-3.5" aria-hidden="true" />
+              <span>Table</span>
             </Button>
             <Button
               variant="ghost"
               size="icon-xs"
               type="button"
               onClick={() => onViewModeChange("grid")}
-              className={`p-1.5 size-7 rounded-md transition-all cursor-pointer ${
+              className={cn(
+                "px-2 py-1 h-7 text-xs rounded gap-1.5 transition-colors cursor-pointer",
                 viewMode === "grid"
-                  ? "bg-card text-primary shadow-2xs font-bold border border-border/60 hover:bg-card"
+                  ? "bg-card text-foreground font-semibold shadow-2xs border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
+              )}
               title="Cards Grid View"
               aria-label="Cards Grid View"
             >
-              <LayoutGrid size={14} />
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
+              <span>Grid</span>
             </Button>
           </div>
-        )}
-
-        {/* Reset Filters */}
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onResetFilters}
-            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5"
-          >
-            <RotateCcw size={12} />
-            Reset
-          </Button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

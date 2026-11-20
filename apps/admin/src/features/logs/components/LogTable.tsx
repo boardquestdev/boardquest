@@ -13,10 +13,16 @@ import {
   AlertTriangle,
   Info,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { showFeedback } from "@/components/modal";
 import { DataTablePagination } from "@/components/custom/pagination";
 import type { LogItem, LogLevelType } from "@/features/logs";
@@ -35,6 +41,7 @@ interface LogTableProps {
   searchTerm: string;
   pageSize?: number;
   onPageSizeChange?: (size: number) => void;
+  onResetFilters?: () => void;
 }
 
 export default function LogTable({
@@ -51,6 +58,7 @@ export default function LogTable({
   searchTerm,
   pageSize = 20,
   onPageSizeChange,
+  onResetFilters,
 }: LogTableProps) {
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -70,72 +78,106 @@ export default function LogTable({
     switch (level) {
       case "FATAL":
         return (
-          <Badge className="bg-destructive/10 text-destructive border border-destructive/20 font-bold text-[9px] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <Flame size={10} className="text-destructive" />
+          <Badge variant="destructive" className="font-bold text-[10px] gap-1 shrink-0">
+            <Flame className="size-3" aria-hidden="true" />
             FATAL
           </Badge>
         );
       case "ERROR":
         return (
-          <Badge className="bg-primary/10 text-primary border border-primary/20 font-bold text-[9px] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <AlertCircle size={10} className="text-primary" />
+          <Badge variant="destructive-light" className="font-bold text-[10px] gap-1 shrink-0">
+            <AlertCircle className="size-3" aria-hidden="true" />
             ERROR
           </Badge>
         );
       case "WARN":
         return (
-          <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold text-[9px] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <AlertTriangle size={10} className="text-amber-500" />
+          <Badge variant="warning-light" className="font-bold text-[10px] gap-1 shrink-0">
+            <AlertTriangle className="size-3" aria-hidden="true" />
             WARN
           </Badge>
         );
       case "INFO":
       default:
         return (
-          <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-bold text-[9px] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <Info size={10} className="text-blue-500" />
+          <Badge variant="secondary" className="font-bold text-[10px] gap-1 shrink-0">
+            <Info className="size-3 text-blue-500" aria-hidden="true" />
             INFO
           </Badge>
         );
     }
   };
 
-  const startIdx = totalLogs === 0 ? 0 : (currentPage - 1) * 20 + 1;
-  const endIdx = Math.min(currentPage * 20, totalLogs);
+  const startIdx = totalLogs === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const endIdx = Math.min(currentPage * pageSize, totalLogs);
 
   return (
-    <Card className="bg-card border border-border rounded-md overflow-hidden shadow-xs font-sans p-0 flex flex-col">
-      {/* Table Header */}
-      <div className="p-2.5 px-4 border-b border-border bg-muted/50 flex items-center justify-between shrink-0">
-        <span className="text-[9.5px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-          <Terminal size={14} className="text-primary" />
+    <div className="flex flex-col font-sans w-full">
+      {/* Stream Sub-Header */}
+      <div className="p-2.5 px-4 border-b border-foreground/10 bg-muted/40 flex items-center justify-between shrink-0">
+        <span className="text-[10px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5 font-mono">
+          <Terminal className="size-3.5 text-primary" aria-hidden="true" />
           Live Audit Stream ({startIdx}–{endIdx} of {totalLogs} Entries)
         </span>
 
-        <span className="text-[10px] font-mono font-medium text-muted-foreground">
-          Auto-refresh active (5s)
+        <span className="text-[10px] font-mono text-muted-foreground">
+          Showing {selectedLevel} events
         </span>
       </div>
 
       {isLoading ? (
-        <div className="p-6 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-9 w-full bg-muted rounded-md" />
+        <div className="p-4 space-y-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="p-3 border border-border/60 rounded-md bg-card flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <Skeleton className="h-5 w-14 rounded-full bg-muted" />
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex gap-2">
+                    <Skeleton className="h-3.5 w-28 bg-muted" />
+                    <Skeleton className="h-3.5 w-16 bg-muted" />
+                    <Skeleton className="h-3.5 w-32 bg-muted" />
+                  </div>
+                  <Skeleton className="h-3 w-3/4 bg-muted" />
+                </div>
+              </div>
+              <Skeleton className="size-7 rounded-md bg-muted" />
+            </div>
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <div className="py-16 text-center flex flex-col items-center justify-center gap-2">
-          <ScrollText size={32} className="text-muted-foreground/40" />
-          <h3 className="text-xs font-bold text-foreground">
-            No Log Entries Found
-          </h3>
-          <p className="text-[11px] text-muted-foreground max-w-xs">
-            There are no audit logs matching level filter "{selectedLevel}" and
-            search term "{searchTerm}".
-          </p>
+        <div className="py-12 px-4">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ScrollText className="size-4" aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle className="text-xs font-semibold">
+                No Log Entries Found
+              </EmptyTitle>
+              <EmptyDescription className="text-xs">
+                {searchTerm || selectedLevel !== "ALL"
+                  ? `No audit logs match level filter "${selectedLevel}" and search query "${searchTerm}".`
+                  : "No audit events recorded yet in the system stream."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {(searchTerm || selectedLevel !== "ALL") && onResetFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onResetFilters}
+                className="cursor-pointer text-xs mt-2"
+              >
+                Reset filters
+              </Button>
+            )}
+          </Empty>
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-y-auto max-h-[460px] md:max-h-[520px] xl:max-h-[600px] scroll-smooth">
+        <div className="divide-y divide-foreground/10 overflow-y-auto max-h-[480px] md:max-h-[560px] xl:max-h-[640px]">
           {logs.map((log: LogItem) => {
             const isExpanded = expandedLogId === log.id;
             const formattedDate = new Date(log.createdAt).toLocaleString(
@@ -153,20 +195,12 @@ export default function LogTable({
             return (
               <div
                 key={log.id}
-                className={`transition-colors ${
-                  log.level === "FATAL"
-                    ? "bg-purple-950/10 hover:bg-purple-950/20"
-                    : log.level === "ERROR"
-                      ? "bg-primary/5 hover:bg-primary/10"
-                      : log.level === "WARN"
-                        ? "bg-amber-500/5 hover:bg-amber-500/10"
-                        : "hover:bg-accent/50"
-                }`}
+                className="hover:bg-muted/30 transition-colors"
               >
                 {/* Main Row Summary */}
                 <div
                   onClick={() => handleToggleExpand(log.id)}
-                  className="py-2 px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer select-none"
+                  className="py-2.5 px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
                     <div className="shrink-0">
@@ -179,19 +213,16 @@ export default function LogTable({
                           {log.action}
                         </span>
                         {log.source && (
-                          <Badge
-                            variant="outline"
-                            className="text-[9px] font-semibold text-muted-foreground bg-muted border-border px-1.5 py-0"
-                          >
+                          <span className="text-[10px] font-mono font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border">
                             {log.source}
-                          </Badge>
+                          </span>
                         )}
                         <span className="text-[10px] font-mono text-muted-foreground">
                           {formattedDate}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-foreground/90 font-medium truncate">
+                      <p className="text-xs text-foreground/90 font-medium truncate" title={log.message}>
                         {log.message}
                       </p>
                     </div>
@@ -199,28 +230,30 @@ export default function LogTable({
 
                   <div className="flex items-center gap-3 shrink-0 justify-between md:justify-end">
                     {log.userEmail && (
-                      <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                        <User size={11} className="text-muted-foreground/70" />
-                        {log.userEmail}
+                      <span className="text-xs font-medium text-muted-foreground flex items-center gap-1 max-w-[200px] truncate" title={log.userEmail}>
+                        <User className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{log.userEmail}</span>
                       </span>
                     )}
 
                     {log.ipAddress && (
                       <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1">
-                        <Globe size={11} className="text-muted-foreground/70" />
+                        <Globe className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
                         {log.ipAddress}
                       </span>
                     )}
 
                     <Button
+                      type="button"
                       size="icon"
                       variant="ghost"
-                      className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent"
+                      className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                      aria-label={isExpanded ? "Collapse metadata" : "Expand metadata"}
                     >
                       {isExpanded ? (
-                        <ChevronUp size={14} />
+                        <ChevronUp className="size-3.5" aria-hidden="true" />
                       ) : (
-                        <ChevronDown size={14} />
+                        <ChevronDown className="size-3.5" aria-hidden="true" />
                       )}
                     </Button>
                   </div>
@@ -228,32 +261,33 @@ export default function LogTable({
 
                 {/* Expandable Stack Trace / JSON Metadata Viewer */}
                 {isExpanded && (
-                  <div className="p-3 px-4 bg-slate-900 text-slate-100 border-t border-slate-800 text-xs font-mono animate-in slide-in-from-top-1 duration-150">
-                    <div className="flex items-center justify-between pb-1.5 border-b border-slate-800 mb-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                        <Terminal size={12} className="text-emerald-400" />
+                  <div className="p-3 px-4 bg-muted/40 text-foreground border-t border-foreground/10 text-xs font-mono">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-foreground/10 mb-2">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                        <Terminal className="size-3.5 text-primary" aria-hidden="true" />
                         Metadata Inspector & Stack Trace
                       </span>
 
                       {log.metadata && (
                         <Button
+                          type="button"
                           size="sm"
                           variant="ghost"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleCopyMetadata(log.id, log.metadata!);
                           }}
-                          className="h-6 text-[10px] text-slate-300 hover:text-white hover:bg-slate-800 rounded-md px-2 flex items-center gap-1 cursor-pointer"
+                          className="h-6 text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted rounded-md px-2 flex items-center gap-1 cursor-pointer"
                         >
                           {copiedId === log.id ? (
                             <>
-                              <Check size={11} className="text-emerald-400" />
-                              Copied!
+                              <Check className="size-3 text-emerald-500" aria-hidden="true" />
+                              <span>Copied!</span>
                             </>
                           ) : (
                             <>
-                              <Copy size={11} />
-                              Copy JSON
+                              <Copy className="size-3" aria-hidden="true" />
+                              <span>Copy JSON</span>
                             </>
                           )}
                         </Button>
@@ -262,15 +296,15 @@ export default function LogTable({
 
                     <div className="space-y-1.5 overflow-x-auto text-[11px]">
                       <div>
-                        <span className="text-slate-500">Log ID: </span>
-                        <span className="text-slate-300">{log.id}</span>
+                        <span className="text-muted-foreground">Log ID: </span>
+                        <span className="text-foreground font-mono">{log.id}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500">Message: </span>
-                        <span className="text-amber-200">{log.message}</span>
+                        <span className="text-muted-foreground">Message: </span>
+                        <span className="text-foreground">{log.message}</span>
                       </div>
                       {log.metadata ? (
-                        <pre className="p-2.5 bg-slate-950 rounded-md border border-slate-800 text-emerald-300 text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                        <pre className="p-2.5 bg-background rounded-md border border-border text-foreground font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
                           {(() => {
                             try {
                               return JSON.stringify(
@@ -284,7 +318,7 @@ export default function LogTable({
                           })()}
                         </pre>
                       ) : (
-                        <span className="text-slate-500 italic text-[10px]">
+                        <span className="text-muted-foreground italic text-[10px]">
                           No extra metadata attached.
                         </span>
                       )}
@@ -297,8 +331,8 @@ export default function LogTable({
         </div>
       )}
 
-      {/* Pagination Bar */}
-      {!isLoading && totalPages > 1 && (
+      {/* Integrated Table Footer Pagination */}
+      {!isLoading && totalLogs > 0 && (
         <DataTablePagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -314,6 +348,6 @@ export default function LogTable({
           variant="table-footer"
         />
       )}
-    </Card>
+    </div>
   );
 }

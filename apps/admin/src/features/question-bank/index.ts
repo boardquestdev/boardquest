@@ -1,41 +1,42 @@
+// Core Question Bank Pages
+export { default as QuestionBankPage } from "./pages/QuestionBankPage";
+export { default as ReviewQuestions } from "./pages/ReviewQuestions";
+export { default as AddQuestion } from "./pages/AddQuestion";
+export { default as ExportQuestionsPdfPage } from "./pages/ExportQuestionsPdfPage";
 
-export { default as MyQuestions } from './pages/MyQuestions';
-export { default as ReviewQuestions } from './pages/ReviewQuestions';
-export { default as SharedLibrary } from './pages/SharedLibrary';
-export { default as AddQuestion } from './pages/AddQuestion';
-export { default as ViewQuestionSheet } from './components/ViewQuestionSheet';
-export { default as AddedQuestionUsingCSV } from './pages/AddedQuestionUsingCSV';
-export { default as SubjectManagement } from './pages/SubjectManagement';
-export { default as SubjectDetailsPage } from './pages/SubjectDetailsPage';
-export { default as SubjectTopicsPage } from './pages/SubjectTopicsPage';
-export { default as FastReviewWorkspace } from './components/review/FastReviewWorkspace';
-export { default as FastReviewShortcutsModal } from './components/review/FastReviewShortcutsModal';
-export { default as ReviewQuestionsTable } from './components/review/ReviewQuestionsTable';
-export { default as QuestionCommentsPanel } from './components/QuestionCommentsPanel';
-export * from './api/useQuestionBank';
-export * from './api/useQuestionQualityCheck';
-export * from './api/useQuestionListActions';
-export * from './api/useQuestionPermissions';
-export * from './api/useCategories';
-export * from './api/useCategoryDetail';
-export * from './api/useUpdateCategory';
-export * from './api/useLearningModules';
-export * from './api/useTopics';
-export * from './api/useQuestionComments';
-export * from './api/useSaveQuestion';
-export * from './api/useApproveAuthorQuestions';
-export * from './api/useQuestionDetailActions';
-export * from './api/useSubjectNavCategories';
-export * from './components/form';
-export * from './components/categories';
-export * from './components/review';
-export * from './components/detail';
-export * from './components/sidebar';
-export { default as FacultyEncodingTracker } from './pages/FacultyEncodingTracker';
-export * from './api/useEncodingTracker';
-export * from './types/encodingTracker.types';
-export * from './components/tracker';
-export * from './services/questionPdfExportService';
-export * from './api/useExportQuestionsToPdf';
-export { default as ExportPdfButton } from './components/button/ExportPdfButton';
-export { default as ExportQuestionsPdfPage } from './pages/ExportQuestionsPdfPage';
+// Core Question Bank Components
+export { default as ViewQuestionSheet } from "./components/ViewQuestionSheet";
+export { default as FastReviewWorkspace } from "./components/review/FastReviewWorkspace";
+export { default as FastReviewShortcutsModal } from "./components/review/FastReviewShortcutsModal";
+export { default as ReviewQuestionsTable } from "./components/review/ReviewQuestionsTable";
+export { default as QuestionCommentsPanel } from "./components/QuestionCommentsPanel";
+export { default as ExportPdfButton } from "./components/button/ExportPdfButton";
+
+// Core Question Bank APIs
+export * from "./api/useQuestionBank";
+export * from "./api/useQuestionQualityCheck";
+export * from "./api/useQuestionListActions";
+export * from "./api/useQuestionPermissions";
+export * from "./api/useQuestionComments";
+export * from "./api/useSaveQuestion";
+export * from "./api/useApproveAuthorQuestions";
+export * from "./api/useQuestionDetailActions";
+export * from "./api/useExportQuestionsToPdf";
+
+// Core Question Bank Services
+export * from "./services/questionPdfExportService";
+export * from "./services/questionImageUploadService";
+
+// Core Question Bank Component Folders
+export * from "./components/form";
+export * from "./components/review";
+export * from "./components/detail";
+export * from "./components/sidebar";
+export * from "./components/header";
+export * from "./components/list";
+
+// Question Dialogs
+export { default as AddQuestionsDialog } from "./components/dialog/add-questions-dialog/AddQuestionsDialog";
+export { default as CreateQuestionModal } from "./components/dialog/CreateQuestionModal";
+
+

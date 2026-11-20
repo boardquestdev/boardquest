@@ -5,7 +5,7 @@ import {
   BulkImportQuestionsTab,
 } from "../components/form";
 import useRoleFlags from "@/hooks/useRoleFlags";
-import { useMyEncodingProgress } from "../api/useEncodingTracker";
+import { useMyEncodingProgress } from "@/features/encoding-tracker";
 import { CheckCircle2 } from "lucide-react";
 
 export default function AddQuestion() {

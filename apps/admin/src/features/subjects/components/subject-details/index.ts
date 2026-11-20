@@ -1,0 +1,16 @@
+export * from "./AssignFacultyModal";
+export { default as EditSubjectModal } from "./EditSubjectModal";
+export * from "./EditSubjectModal";
+export * from "./ModuleModals";
+export * from "./PdfPreviewModal";
+export { default as SubjectDetailHeader } from "./SubjectHeader";
+export * from "./SubjectHeader";
+export { default as SubjectTabs } from "./SubjectTabs";
+export * from "./SubjectTabs";
+export { default as SubjectModulesTab } from "./SubjectModulesTab";
+export * from "./SubjectModulesTab";
+export { default as SubjectOverviewTab } from "./SubjectOverviewTab";
+export * from "./SubjectOverviewTab";
+export { default as SubjectQuestionsTab } from "./SubjectQuestionsTab";
+export * from "./SubjectQuestionsTab";
+export * from "./modules";

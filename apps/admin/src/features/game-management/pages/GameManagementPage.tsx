@@ -5,21 +5,37 @@ import { RanksManagementTab } from "../components/RanksManagementTab";
 import GameManagementHeader from "../components/GameManagementHeader";
 import { Award, Crown } from "lucide-react";
 import { StandardNavTabs } from "@/components/custom/tabs";
+import { cn } from "@/lib/utils";
 
-export function GameManagementPage() {
+interface GameManagementPageProps {
+  embedded?: boolean;
+}
+
+export function GameManagementPage({
+  embedded = false,
+}: GameManagementPageProps = {}) {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isRanksRoute = location.pathname.includes("rank");
-  const tabParam = searchParams.get("tab");
-  const initialTab =
-    tabParam === "ranks" || isRanksRoute ? "ranks" : "badges";
 
-  const [activeTab, setActiveTab] = useState<"badges" | "ranks">(
-    initialTab
-  );
+  const gameTabParam =
+    searchParams.get("gameTab") ||
+    searchParams.get("subTab") ||
+    (!location.pathname.includes("settings") ? searchParams.get("tab") : null);
+
+  const initialTab =
+    gameTabParam === "ranks" || isRanksRoute ? "ranks" : "badges";
+
+  const [activeTab, setActiveTab] = useState<"badges" | "ranks">(initialTab);
 
   useEffect(() => {
-    const p = searchParams.get("tab");
+    const p =
+      searchParams.get("gameTab") ||
+      searchParams.get("subTab") ||
+      (!location.pathname.includes("settings")
+        ? searchParams.get("tab")
+        : null);
+
     if (p === "ranks" || location.pathname.includes("rank")) {
       setActiveTab("ranks");
     } else if (p === "badges") {
@@ -31,15 +47,24 @@ export function GameManagementPage() {
     setActiveTab(tab);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set("tab", tab);
+      if (location.pathname.includes("settings")) {
+        next.set("gameTab", tab);
+      } else {
+        next.set("tab", tab);
+      }
       return next;
     });
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground">
+    <div
+      className={cn(
+        "flex flex-col gap-4 w-full min-h-full font-sans bg-background text-foreground",
+        embedded ? "p-0 pb-6" : "p-4 md:p-6"
+      )}
+    >
       {/* Header */}
-      <GameManagementHeader />
+      <GameManagementHeader embedded={embedded} />
 
       {/* Main Tabs Navigation */}
       <StandardNavTabs
@@ -61,4 +86,3 @@ export function GameManagementPage() {
 }
 
 export default GameManagementPage;
-

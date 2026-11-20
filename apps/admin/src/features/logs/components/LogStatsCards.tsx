@@ -6,23 +6,28 @@ interface LogStatsCardsProps {
   stats?: LogStats;
   isStatsLoading: boolean;
   totalLogsFallback: number;
+  selectedLevel?: string;
+  onSelectLevel?: (level: string) => void;
 }
 
 export default function LogStatsCards({
   stats,
   isStatsLoading,
   totalLogsFallback,
+  selectedLevel,
+  onSelectLevel,
 }: LogStatsCardsProps) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-2.5 font-sans">
-      {/* Total Logs */}
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 font-sans">
+      {/* Total Volume */}
       <KpiCard
         icon={ScrollText}
         title="Total Volume"
         value={stats?.total ?? totalLogsFallback ?? 0}
         subtitle="Recorded log streams"
         isLoading={isStatsLoading}
-        className="col-span-2 sm:col-span-1"
+        onClick={onSelectLevel ? () => onSelectLevel("ALL") : undefined}
+        className={selectedLevel === "ALL" ? "ring-1 ring-primary/40" : undefined}
       />
 
       {/* INFO Logs */}
@@ -32,6 +37,8 @@ export default function LogStatsCards({
         value={stats?.info ?? 0}
         subtitle="Operational events"
         isLoading={isStatsLoading}
+        onClick={onSelectLevel ? () => onSelectLevel("INFO") : undefined}
+        className={selectedLevel === "INFO" ? "ring-1 ring-blue-500/40" : undefined}
       />
 
       {/* WARN Logs */}
@@ -41,8 +48,10 @@ export default function LogStatsCards({
         value={stats?.warn ?? 0}
         subtitle="Rate & system warnings"
         isLoading={isStatsLoading}
+        onClick={onSelectLevel ? () => onSelectLevel("WARN") : undefined}
+        className={selectedLevel === "WARN" ? "ring-1 ring-amber-500/40" : undefined}
       />
-  
+
       {/* ERROR Logs */}
       <KpiCard
         icon={AlertCircle}
@@ -50,8 +59,10 @@ export default function LogStatsCards({
         value={stats?.error ?? 0}
         subtitle="Handled exceptions"
         isLoading={isStatsLoading}
+        onClick={onSelectLevel ? () => onSelectLevel("ERROR") : undefined}
+        className={selectedLevel === "ERROR" ? "ring-1 ring-destructive/40" : undefined}
       />
-  
+
       {/* FATAL Logs */}
       <KpiCard
         icon={Flame}
@@ -59,6 +70,8 @@ export default function LogStatsCards({
         value={stats?.fatal ?? 0}
         subtitle="Critical outages"
         isLoading={isStatsLoading}
+        onClick={onSelectLevel ? () => onSelectLevel("FATAL") : undefined}
+        className={selectedLevel === "FATAL" ? "ring-1 ring-destructive/40" : undefined}
       />
     </div>
   );

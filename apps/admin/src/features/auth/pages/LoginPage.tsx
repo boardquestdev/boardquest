@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   Mail,
   Lock,
@@ -51,7 +51,12 @@ import {
 
 export function LoginPage() {
   const { auth, login, loginMutation } = useAuth();
+  const location = useLocation();
   const isAuthenticated = Boolean(auth?.accessToken);
+
+  const stateFrom = (location.state as any)?.from;
+  const rawFrom = typeof stateFrom === "string" ? stateFrom : stateFrom?.pathname;
+  const target = (!rawFrom || rawFrom === "/login" || rawFrom.startsWith("/login")) ? "/" : rawFrom;
 
   const [loginInputs, setLoginInputs] = useState<LoginRequest>({
     email: "",
@@ -80,7 +85,7 @@ export function LoginPage() {
     if (isFacultyRole && currentUser?.mustChangePassword === true) {
       return <Navigate to="/onboarding" replace />;
     }
-    return <Navigate to="/" replace />;
+    return <Navigate to={target} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

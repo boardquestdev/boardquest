@@ -11,6 +11,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/reui/badge";
 import {
   Table,
   TableHeader,
@@ -32,6 +33,7 @@ interface ReviewCenterTableProps {
   onView: (item: ReviewCenterRepresentative) => void;
   onEdit: (item: ReviewCenterRepresentative) => void;
   onDelete?: (item: ReviewCenterRepresentative) => void;
+  onAddClick?: () => void;
   pagination?: React.ReactNode;
 }
 
@@ -43,6 +45,7 @@ export default function ReviewCenterTable({
   onView,
   onEdit,
   onDelete,
+  onAddClick,
   pagination,
 }: ReviewCenterTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -79,29 +82,29 @@ export default function ReviewCenterTable({
 
   if (isLoading) {
     return (
-      <div className="border border-border/80 rounded-md bg-card overflow-hidden shadow-2xs font-sans">
+      <div className="overflow-x-auto w-full">
         <Table className="w-full text-left border-collapse">
-          <TableHeader className="bg-muted/40 border-b border-border/80">
-            <TableRow className="border-b border-border/80 hover:bg-transparent">
-              <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <TableHeader className="bg-muted/40 border-b border-foreground/10">
+            <TableRow className="border-b border-foreground/10 hover:bg-transparent">
+              <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
                 Institution / Review Center
               </TableHead>
-              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
                 Representative
               </TableHead>
-              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Contact
+              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                Contact Details
               </TableHead>
-              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Status & Registered
+              <TableHead className="py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
+                Partnership
               </TableHead>
-              <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-right">
+              <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-right h-auto">
                 Actions
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-border/60">
-            {Array.from({ length: 6 }).map((_, idx) => (
+          <TableBody className="divide-y divide-foreground/10">
+            {Array.from({ length: 5 }).map((_, idx) => (
               <TableRow key={idx} className="hover:bg-transparent">
                 <TableCell className="py-3 px-4">
                   <div className="flex items-center gap-3">
@@ -149,16 +152,17 @@ export default function ReviewCenterTable({
       <ReviewCenterEmptyState
         hasActiveFilters={hasActiveFilters}
         onResetFilters={onResetFilters}
+        onAddClick={onAddClick}
       />
     );
   }
 
   return (
-    <div className="border border-border/80 rounded-md bg-card overflow-hidden shadow-2xs font-sans">
+    <>
       <div className="overflow-x-auto w-full">
         <Table className="w-full text-left border-collapse">
-          <TableHeader className="bg-muted/40 border-b border-border/80">
-            <TableRow className="border-b border-border/80 hover:bg-transparent">
+          <TableHeader className="bg-muted/40 border-b border-foreground/10">
+            <TableRow className="border-b border-foreground/10 hover:bg-transparent">
               <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
                 Institution / Review Center
               </TableHead>
@@ -176,11 +180,11 @@ export default function ReviewCenterTable({
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-border/60">
+          <TableBody className="divide-y divide-foreground/10">
             {items.map((item) => (
               <TableRow
                 key={item.id}
-                className="hover:bg-muted/30 transition-colors group border-b border-border/60"
+                className="hover:bg-muted/30 transition-colors group border-b border-foreground/10 last:border-b-0"
               >
                 {/* Review Center / Institution */}
                 <TableCell className="py-2.5 px-4">
@@ -188,7 +192,7 @@ export default function ReviewCenterTable({
                     className="flex items-center gap-3 cursor-pointer group/center"
                     onClick={() => onView(item)}
                   >
-                    <div className="size-8.5 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 group-hover/center:scale-105 transition-transform">
+                    <div className="size-8.5 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
                       {getInitials(item.companyName)}
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -227,8 +231,8 @@ export default function ReviewCenterTable({
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-1.5 text-xs">
                       <Mail
-                        size={11}
-                        className="text-muted-foreground/70 shrink-0"
+                        className="size-3 text-muted-foreground/70 shrink-0"
+                        aria-hidden="true"
                       />
                       <span
                         className="text-[11px] font-medium text-foreground/90 truncate max-w-[150px]"
@@ -243,19 +247,20 @@ export default function ReviewCenterTable({
                         onClick={(e) => handleCopyEmail(e, item.email)}
                         className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                         title="Copy Email"
+                        aria-label="Copy Email"
                       >
                         {copiedId === item.email ? (
-                          <Check size={11} className="text-emerald-500" />
+                          <Check className="size-3 text-emerald-500" aria-hidden="true" />
                         ) : (
-                          <Copy size={11} />
+                          <Copy className="size-3" aria-hidden="true" />
                         )}
                       </Button>
                     </div>
                     {item.phonenumber && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <Phone
-                          size={11}
-                          className="text-muted-foreground/70 shrink-0"
+                          className="size-3 text-muted-foreground/70 shrink-0"
+                          aria-hidden="true"
                         />
                         <span>{item.phonenumber}</span>
                       </div>
@@ -266,14 +271,14 @@ export default function ReviewCenterTable({
                 {/* Partnership Status & Date */}
                 <TableCell className="py-2.5 px-3">
                   <div className="flex flex-col gap-1 items-start">
-                    <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                      <CheckCircle2 size={10} className="text-emerald-500" />
+                    <Badge variant="success-light" className="gap-1">
+                      <CheckCircle2 className="size-3" aria-hidden="true" />
                       Partner
-                    </span>
+                    </Badge>
                     <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-normal">
                       <Calendar
-                        size={10}
-                        className="text-muted-foreground/70 shrink-0"
+                        className="size-3 text-muted-foreground/70 shrink-0"
+                        aria-hidden="true"
                       />
                       {formatDate(item.createdAt)}
                     </span>
@@ -287,10 +292,10 @@ export default function ReviewCenterTable({
                       variant="outline"
                       size="sm"
                       onClick={() => onView(item)}
-                      className="h-7 text-[11px] font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1 px-2.5 cursor-pointer shadow-2xs"
+                      className="h-7 text-xs font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1.5 px-2.5 cursor-pointer shadow-2xs"
                     >
-                      <Eye size={12} className="text-muted-foreground" />
-                      View Details
+                      <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                      <span>View Details</span>
                     </Button>
 
                     <Button
@@ -299,8 +304,9 @@ export default function ReviewCenterTable({
                       onClick={() => onEdit(item)}
                       className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
                       title="Edit Details"
+                      aria-label="Edit review center"
                     >
-                      <Edit3 size={13} />
+                      <Edit3 className="size-3.5" aria-hidden="true" />
                     </Button>
 
                     {onDelete && (
@@ -310,8 +316,9 @@ export default function ReviewCenterTable({
                         onClick={() => onDelete(item)}
                         className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md cursor-pointer"
                         title="Remove Partner"
+                        aria-label="Remove review center"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 className="size-3.5" aria-hidden="true" />
                       </Button>
                     )}
                   </div>
@@ -322,6 +329,6 @@ export default function ReviewCenterTable({
         </Table>
       </div>
       {pagination}
-    </div>
+    </>
   );
 }

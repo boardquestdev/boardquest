@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { KeyRound } from "lucide-react";
-import { FormattedText } from "./FormattedText";
+import { FormattedText } from "@/components/common/FormattedText";
 
 interface ShortAnswerInputProps {
   saCorrectAnswer: string;

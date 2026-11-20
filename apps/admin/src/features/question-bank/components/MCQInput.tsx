@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { uploadQuestionImage, fileToBase64 } from "../services/questionImageUploadService";
 import { showFeedback } from "@/components/modal";
-import { FormattedText } from "./FormattedText";
+import { FormattedText } from "@/components/common/FormattedText";
 
 interface MultipleChoiceInputProps {
   mcqChoices: string[];

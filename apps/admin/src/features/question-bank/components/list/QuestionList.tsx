@@ -1,17 +1,26 @@
-import { AlertCircle, FileQuestion } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useMemo } from "react";
+import useAuth from "@/hooks/useAuth";
+import { useQueryClient, useIsFetching } from "@tanstack/react-query";
+import { showFeedback } from "@/components/modal";
+import { useQuestionBankFilterStore } from "@/store/QuestionBankStore";
+import { useTopics } from "@/features/subjects";
 import { type QuestionFilters } from "@/features/question-bank";
-import QuestionTable from "./QuestionTable";
-import { DataTablePagination } from "@/components/custom/pagination";
 import { useQuestionListActions } from "@/features/question-bank";
+import { DataTablePagination } from "@/components/custom/pagination";
 import BulkParaphraseDialog from "../dialog/BulkParaphraseDialog";
 import ViewQuestionSheet from "../ViewQuestionSheet";
+import QuestionTable from "./QuestionTable";
+import QuestionBankSearchFiltersBar from "./QuestionBankSearchFiltersBar";
+import type { Question } from "@/types/question";
 
 interface QuestionListProps {
   filters?: QuestionFilters;
   isBankView?: boolean;
   overrideQuestions?: any[];
   isLoadingOverride?: boolean;
+  categories?: any[];
+  totalQuestionsCount?: number;
+  getQuestionCount?: (cat: any) => number;
 }
 
 export default function QuestionList({
@@ -19,7 +28,49 @@ export default function QuestionList({
   isBankView,
   overrideQuestions,
   isLoadingOverride,
+  categories = [],
+  totalQuestionsCount,
+  getQuestionCount,
 }: QuestionListProps) {
+  const { auth } = useAuth();
+  const currentUserId = (auth as any)?.data?.user?.id;
+  const currentUserRole = (auth as any)?.data?.user?.role;
+
+  const queryClient = useQueryClient();
+  const isFetchingQuestions = useIsFetching({ queryKey: ["questions"] }) > 0;
+
+  const {
+    search,
+    setSearch,
+    selectedCategory,
+    setSelectedCategory,
+    selectedTopic,
+    setSelectedTopic,
+    selectedDifficulty,
+    setSelectedDifficulty,
+    selectedType,
+    setSelectedType,
+    selectedCaseStudy,
+    setSelectedCaseStudy,
+  } = useQuestionBankFilterStore();
+
+  const { data: rawTopics = [] } = useTopics(selectedCategory);
+
+  const topics = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { id: string; name: string }[] = [];
+    for (const t of rawTopics) {
+      const name = (t.name || "").trim();
+      if (!name) continue;
+      const lower = name.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        list.push({ id: t.id || name, name });
+      }
+    }
+    return list;
+  }, [rawTopics]);
+
   const {
     questions: hookQuestions,
     hasNextPage,
@@ -28,7 +79,6 @@ export default function QuestionList({
     error,
     fetchQuestions,
     currentPageIndex,
-    cursorsStack,
     itemsPerPage,
     rowSelection,
     selectedQuestions,
@@ -54,92 +104,130 @@ export default function QuestionList({
 
   const questions = overrideQuestions ?? hookQuestions;
   const loading = isLoadingOverride ?? hookLoading;
-
   const isBank = isBankView || filters?.status === "APPROVED";
 
+  const selectedQuestionsCount = Object.keys(rowSelection).filter(
+    (id) => rowSelection[id]
+  ).length;
+
+  const handleResetAllFilters = () => {
+    setSearch("");
+    setSelectedCategory("ALL");
+    setSelectedTopic("");
+    setSelectedDifficulty("");
+    setSelectedType("");
+    setSelectedCaseStudy?.("ALL");
+    setRowSelection({});
+  };
+
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    (selectedCategory !== "" && selectedCategory !== "ALL") ||
+    (selectedTopic !== "" && selectedTopic !== "ALL") ||
+    (selectedDifficulty !== "" && selectedDifficulty !== "ALL") ||
+    (selectedType !== "" && selectedType !== "ALL") ||
+    (selectedCaseStudy !== undefined && selectedCaseStudy !== "ALL");
+
+  const handleReload = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["questions"] });
+    showFeedback.success("Question bank data reloaded!");
+  };
+
+  const handleOpenParaphraseSingle = (question: Question) => {
+    setRowSelection({ [question.id]: true });
+    setIsParaphraseOpen(true);
+  };
+
   return (
-    <>
-      {/* ── Error state ── */}
-      {error && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-md border border-destructive/20 bg-destructive/10 py-16 text-center text-foreground font-sans">
-          <AlertCircle size={36} className="text-destructive" />
-          <div>
-            <p className="font-semibold text-foreground">
-              Something went wrong
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              {error instanceof Error
-                ? error.message
-                : "Failed to fetch questions."}
-            </p>
-          </div>
-          <Button
-            type="button"
-            onClick={() => fetchQuestions()}
-            className="mt-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer shadow-xs"
-          >
-            Try again
-          </Button>
-        </div>
-      )}
+    <div className="w-full font-sans">
+      {/* Directory Frame: Integrated Search/Filters Toolbar + Table + Pagination */}
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
+        {/* Dynamic Toolbar: Swaps to selection mode controls when items are selected */}
+        <QuestionBankSearchFiltersBar
+          searchTerm={search}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setRowSelection({});
+          }}
+          selectedCategory={selectedCategory}
+          onCategoryChange={(val) => {
+            setSelectedCategory(val);
+            setRowSelection({});
+          }}
+          categories={categories}
+          totalQuestionsCount={totalQuestionsCount}
+          getQuestionCount={getQuestionCount}
+          selectedTopic={selectedTopic}
+          onTopicChange={(val) => {
+            setSelectedTopic(val);
+            setRowSelection({});
+          }}
+          topics={topics}
+          selectedDifficulty={selectedDifficulty}
+          onDifficultyChange={(val) => {
+            setSelectedDifficulty(val);
+            setRowSelection({});
+          }}
+          selectedType={selectedType}
+          onTypeChange={(val) => {
+            setSelectedType(val);
+            setRowSelection({});
+          }}
+          onResetFilters={handleResetAllFilters}
+          selectedCount={selectedQuestionsCount}
+          onClearSelection={() => setRowSelection({})}
+          onBulkApprove={handleBulkApprove}
+          onBulkDelete={handleBulkDelete}
+          onBulkParaphrase={handleOpenParaphrase}
+          canManageBulk={canManageBulk}
+          isApprovePending={bulkApproveMutation.isPending}
+          isDeletePending={bulkDeleteMutation.isPending}
+          isBankView={isBank}
+          onReload={handleReload}
+          isReloading={isFetchingQuestions}
+        />
 
-      {/* ── Data layout ── */}
-      <phantom-ui loading={loading}>
-        <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300 font-sans">
-          {/* ── Empty state ── */}
-          {questions.length === 0 && !loading && !error && (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-md border border-border bg-card py-16 text-center shadow-xs">
-              <FileQuestion size={36} className="text-muted-foreground/40" />
-              <p className="font-semibold text-foreground">No questions yet</p>
-              <p className="text-sm text-muted-foreground">
-                Add your first question to get started.
-              </p>
-            </div>
-          )}
-
-          {/* Data Table with Integrated Datagrid Header Toolbar & Footer */}
-          {questions.length > 0 && !loading && !error && (
-            <QuestionTable
-              questions={questions}
-              onView={handleView}
-              onDelete={handleDelete}
-              rowSelection={rowSelection}
-              onRowSelectionChange={setRowSelection}
-              itemsPerPage={itemsPerPage}
-              onItemsPerPageChange={handleItemsPerPageChange}
-              canManageBulk={canManageBulk}
-              onApprove={handleBulkApprove}
-              onBulkDelete={handleBulkDelete}
-              onClear={() => setRowSelection({})}
-              isApprovePending={bulkApproveMutation.isPending}
-              isDeletePending={bulkDeleteMutation.isPending}
-              isBankView={isBank}
-              onParaphrase={handleOpenParaphrase}
-              pagination={
-                <DataTablePagination
-                  currentPage={currentPageIndex + 1}
-                  totalItems={total}
-                  totalPages={
-                    total !== undefined
-                      ? Math.max(1, Math.ceil(total / itemsPerPage))
-                      : undefined
-                  }
-                  hasNextPage={!!hasNextPage}
-                  hasPreviousPage={currentPageIndex > 0}
-                  onNext={handleNext}
-                  onPrevious={handlePrevious}
-                  onPageSelect={handlePageSelect}
-                  pageSize={itemsPerPage}
-                  pageSizeOptions={[10, 20, 30, 40, 50]}
-                  onPageSizeChange={handleItemsPerPageChange}
-                  itemLabel="questions"
-                  variant="table-footer"
-                />
-              }
-            />
-          )}
-        </div>
-      </phantom-ui>
+        {/* Datagrid Table */}
+        <QuestionTable
+          questions={questions}
+          isLoading={loading}
+          isError={!!error}
+          onRetry={() => fetchQuestions()}
+          onView={handleView}
+          onDelete={handleDelete}
+          onParaphrase={handleOpenParaphraseSingle}
+          rowSelection={rowSelection}
+          onRowSelectionChange={setRowSelection}
+          currentUserId={currentUserId}
+          currentUserRole={currentUserRole}
+          onResetFilters={handleResetAllFilters}
+          hasActiveFilters={hasActiveFilters}
+          showSubjectBadge={!selectedCategory || selectedCategory === "ALL"}
+          pagination={
+            (total !== undefined ? total > 0 : questions.length > 0) && (
+              <DataTablePagination
+                currentPage={currentPageIndex + 1}
+                totalItems={total}
+                totalPages={
+                  total !== undefined
+                    ? Math.max(1, Math.ceil(total / itemsPerPage))
+                    : undefined
+                }
+                hasNextPage={!!hasNextPage}
+                hasPreviousPage={currentPageIndex > 0}
+                onNext={handleNext}
+                onPrevious={handlePrevious}
+                onPageSelect={handlePageSelect}
+                pageSize={itemsPerPage}
+                pageSizeOptions={[10, 20, 30, 40, 50]}
+                onPageSizeChange={handleItemsPerPageChange}
+                itemLabel="questions"
+                variant="table-footer"
+              />
+            )
+          }
+        />
+      </div>
 
       {/* Bulk Paraphrase Dialog */}
       <BulkParaphraseDialog
@@ -149,12 +237,12 @@ export default function QuestionList({
         onSuccess={handleParaphraseSuccess}
       />
 
-      {/* Slide-over Question Detail Sheet Drawer */}
+      {/* View Question Detail Sheet Drawer */}
       <ViewQuestionSheet
         questionId={viewingQuestionId}
-        open={Boolean(viewingQuestionId)}
-        onClose={handleCloseView}
+        open={!!viewingQuestionId}
+        onOpenChange={(open) => !open && handleCloseView()}
       />
-    </>
+    </div>
   );
 }

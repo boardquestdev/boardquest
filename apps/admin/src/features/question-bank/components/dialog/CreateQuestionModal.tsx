@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -17,12 +17,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Disc,
   CheckSquare2,
+  CheckCircle2,
   Image as ImageIcon,
-  ChevronDownSquare,
   TextCursorInput,
   GripVertical,
   Plus,
@@ -34,41 +33,28 @@ import {
   Strikethrough,
   Highlighter,
   Baseline,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  List,
-  ListOrdered,
   Subscript,
   Superscript,
   Link as LinkIcon,
-  Eye,
-  PenLine,
   Maximize2,
   Loader2,
 } from "lucide-react";
-import { useCategories } from "@/features/question-bank/api/useCategories";
-import { useTopics } from "@/features/question-bank/api/useTopics";
+import { Badge } from "@/components/reui/badge";
+import { useCategories, useTopics } from "@/features/subjects";
 import { useCreateQuestion } from "@/features/question-bank/api/useSaveQuestion";
 import {
   uploadQuestionImage,
   fileToBase64,
 } from "@/features/question-bank/services/questionImageUploadService";
 import { showFeedback } from "@/components/modal";
-import { FormattedText } from "@/features/question-bank/components/FormattedText";
 import {
   Sortable,
   SortableItem,
   SortableItemHandle,
 } from "@/components/reui/sortable";
+import type { StagedQuestion } from "./add-questions-dialog/types";
 
-export type ModalQuestionType =
-  | "RADIO"
-  | "CHECKBOX"
-  | "IMAGE"
-  | "DROPDOWN"
-  | "TEXT_INPUT";
+export type ModalQuestionType = "MCQ" | "TRUE_FALSE" | "SHORT_ANSWER";
 
 interface OptionItem {
   id: string;
@@ -83,6 +69,8 @@ interface CreateQuestionModalProps {
   defaultCategoryId?: string;
   defaultCategoryName?: string;
   onQuestionCreated?: () => void;
+  initialData?: StagedQuestion | null;
+  onSaveStagedQuestion?: (question: StagedQuestion, keepOpen: boolean) => void;
 }
 
 const QUESTION_TYPE_CONFIGS: {
@@ -92,32 +80,20 @@ const QUESTION_TYPE_CONFIGS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
-    type: "RADIO",
-    title: "Radio Button",
-    subtitle: "(Single Choice)",
-    icon: Disc,
-  },
-  {
-    type: "CHECKBOX",
-    title: "Check Box",
-    subtitle: "(Multiple Choice)",
+    type: "MCQ",
+    title: "Multiple Choice",
+    subtitle: "(Multiple Options)",
     icon: CheckSquare2,
   },
   {
-    type: "IMAGE",
-    title: "Image",
-    subtitle: "(Single Choice)",
-    icon: ImageIcon,
+    type: "TRUE_FALSE",
+    title: "True or False",
+    subtitle: "(Binary Key)",
+    icon: CheckCircle2,
   },
   {
-    type: "DROPDOWN",
-    title: "Drop Down",
-    subtitle: "(Single Choice)",
-    icon: ChevronDownSquare,
-  },
-  {
-    type: "TEXT_INPUT",
-    title: "Text Input",
+    type: "SHORT_ANSWER",
+    title: "Short Answer",
     subtitle: "(Input Correct Text)",
     icon: TextCursorInput,
   },
@@ -132,19 +108,56 @@ const INITIAL_DEFAULT_OPTIONS: OptionItem[] = [
   { id: "opt-3", text: "Volcanic ash", isCorrect: false },
 ];
 
+/**
+ * Converts rich HTML from contentEditable editor into clean structured text
+ */
+function htmlToFormattedString(html: string): string {
+  if (!html) return "";
+  let text = html;
+  text = text.replace(/<(?:strong|b)\b[^>]*>(.*?)<\/(?:strong|b)>/gi, "**$1**");
+  text = text.replace(/<(?:em|i)\b[^>]*>(.*?)<\/(?:em|i)>/gi, "*$1*");
+  text = text.replace(/<(?:strike|del|s)\b[^>]*>(.*?)<\/(?:strike|del|s)>/gi, "~~$1~~");
+  text = text.replace(/<mark\b[^>]*>(.*?)<\/mark>/gi, "==$1==");
+  text = text.replace(/<br\s*\/?>/gi, "\n");
+  text = text.replace(/<\/div><div>/gi, "\n");
+  text = text.replace(/<div>/gi, "\n");
+  text = text.replace(/<\/div>/gi, "");
+  text = text.replace(/<\/p><p>/gi, "\n\n");
+  text = text.replace(/<p\b[^>]*>(.*?)<\/p>/gi, "$1\n");
+  return text.trim();
+}
+
+/**
+ * Converts structured formatted text into HTML for the contentEditable editor
+ */
+function formattedStringToHtml(text: string): string {
+  if (!text) return "";
+  let html = text;
+  html = html.replace(/\*\*\*(.*?)\*\*\*/g, "<strong><em>$1</em></strong>");
+  html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/\*([^*]+?)\*/g, "<em>$1</em>");
+  html = html.replace(/~~(.*?)~~/g, "<del>$1</del>");
+  html = html.replace(/==(.*?)==/g, "<mark>$1</mark>");
+  html = html.replace(/\n/g, "<br>");
+  return html;
+}
+
 export default function CreateQuestionModal({
   isOpen,
   onOpenChange,
   defaultCategoryId,
   defaultCategoryName,
   onQuestionCreated,
+  initialData,
+  onSaveStagedQuestion,
 }: CreateQuestionModalProps) {
   // Queries & Mutations
   const { data: categories = [], isLoading: isCategoriesLoading } = useCategories();
   const createQuestionMutation = useCreateQuestion();
 
   // Form State
-  const [questionType, setQuestionType] = useState<ModalQuestionType>("RADIO");
+  const [questionType, setQuestionType] = useState<ModalQuestionType>("MCQ");
+  const [tfCorrect, setTfCorrect] = useState<"True" | "False">("True");
   const [difficulty, setDifficulty] = useState<string>("MEDIUM");
   const [topic, setTopic] = useState<string>("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
@@ -154,15 +167,17 @@ export default function CreateQuestionModal({
   const [description, setDescription] = useState("");
   const [promptImageUrl, setPromptImageUrl] = useState("");
   const [isPromptUploading, setIsPromptUploading] = useState(false);
-  const [editorMode, setEditorMode] = useState<"write" | "preview">("write");
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  // Live WYSIWYG ContentEditable State
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [isEditorEmpty, setIsEditorEmpty] = useState(true);
 
   // Options State
   const [options, setOptions] = useState<OptionItem[]>(INITIAL_DEFAULT_OPTIONS);
   const [textCorrectAnswer, setTextCorrectAnswer] = useState("");
 
   // Refs
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const promptFileInputRef = useRef<HTMLInputElement>(null);
   const optionFileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -187,22 +202,111 @@ export default function CreateQuestionModal({
     }
   }, [defaultCategoryId, categories, selectedCategoryId]);
 
-  // Reset form when modal opens fresh
+  // Reset form when modal opens fresh or populate when editing
   useEffect(() => {
     if (isOpen) {
-      if (defaultCategoryId) {
-        setSelectedCategoryId(defaultCategoryId);
+      if (initialData) {
+        const rawType = initialData.type || initialData.questionType;
+        let resolvedType: ModalQuestionType = "MCQ";
+        if (rawType === "TRUE_FALSE") resolvedType = "TRUE_FALSE";
+        else if (rawType === "SHORT_ANSWER" || rawType === "TEXT_INPUT") resolvedType = "SHORT_ANSWER";
+
+        setQuestionType(resolvedType);
+        if (resolvedType === "TRUE_FALSE") {
+          setTfCorrect(initialData.correctAnswer?.trim().toLowerCase() === "false" ? "False" : "True");
+        }
+        setDifficulty(initialData.difficulty || "MEDIUM");
+        setTopic(initialData.topic || "");
+        setSelectedCategoryId(initialData.categoryId || defaultCategoryId || "");
+        setQuestionText(initialData.question || "");
+        setDescription(initialData.description || initialData.feedback || "");
+        setPromptImageUrl(initialData.imageUrl || "");
+        setTextCorrectAnswer(
+          initialData.textCorrectAnswer ||
+            (resolvedType === "SHORT_ANSWER" ? initialData.correctAnswer : "")
+        );
+        if (editorRef.current) {
+          editorRef.current.innerHTML = formattedStringToHtml(initialData.question || "");
+        }
+        setIsEditorEmpty(!initialData.question?.trim());
+
+        if (initialData.options && initialData.options.length > 0) {
+          setOptions(initialData.options);
+        } else if (initialData.choices && initialData.choices.length > 0) {
+          const reconstructed: OptionItem[] = initialData.choices.map((c, i) => {
+            const isCorr = initialData.correctAnswer
+              ?.split(",")
+              .map((s) => s.trim().toLowerCase())
+              .includes(c.trim().toLowerCase());
+            return {
+              id: getUniqueOptionId(),
+              text: c,
+              imageUrl: initialData.choiceImages?.[i] || undefined,
+              isCorrect: Boolean(isCorr),
+            };
+          });
+          setOptions(reconstructed);
+        }
+      } else {
+        if (defaultCategoryId) {
+          setSelectedCategoryId(defaultCategoryId);
+        }
+        resetFormFields();
       }
     }
-  }, [isOpen, defaultCategoryId]);
+  }, [isOpen, initialData, defaultCategoryId]);
+
+  // Sync WYSIWYG Editor content with questionText state
+  useEffect(() => {
+    if (editorRef.current) {
+      const targetHtml = formattedStringToHtml(questionText);
+      if (
+        editorRef.current.innerHTML !== targetHtml &&
+        !editorRef.current.contains(document.activeElement)
+      ) {
+        editorRef.current.innerHTML = targetHtml;
+        setIsEditorEmpty(!editorRef.current.innerText.trim());
+      }
+    }
+  }, [questionText, isOpen]);
+
+  const handleEditorInput = useCallback(() => {
+    if (!editorRef.current) return;
+    const html = editorRef.current.innerHTML;
+    const plainText = editorRef.current.innerText || "";
+    setIsEditorEmpty(!plainText.trim());
+    setQuestionText(htmlToFormattedString(html));
+  }, []);
+
+  const executeCommand = useCallback((command: string, value: string | undefined = undefined) => {
+    if (!editorRef.current) return;
+    editorRef.current.focus();
+    try {
+      if (command === "highlight") {
+        if (!document.execCommand("hiliteColor", false, "#fef08a")) {
+          document.execCommand("backColor", false, "#fef08a");
+        }
+      } else {
+        document.execCommand(command, false, value);
+      }
+    } catch {
+      // Ignored
+    }
+    handleEditorInput();
+  }, [handleEditorInput]);
 
   const resetFormFields = () => {
     setQuestionText("");
     setDescription("");
     setPromptImageUrl("");
     setTextCorrectAnswer("");
+    setTfCorrect("True");
     setDifficulty("MEDIUM");
     setTopic(topics[0]?.name || "General");
+    if (editorRef.current) {
+      editorRef.current.innerHTML = "";
+    }
+    setIsEditorEmpty(true);
     setOptions([
       { id: getUniqueOptionId(), text: "", isCorrect: true },
       { id: getUniqueOptionId(), text: "", isCorrect: false },
@@ -218,18 +322,11 @@ export default function CreateQuestionModal({
   };
 
   const handleOptionCorrectToggle = (id: string, checked: boolean) => {
-    setOptions((prev) => {
-      if (questionType === "CHECKBOX") {
-        return prev.map((opt) =>
-          opt.id === id ? { ...opt, isCorrect: checked } : opt
-        );
-      } else {
-        return prev.map((opt) => ({
-          ...opt,
-          isCorrect: opt.id === id ? checked : false,
-        }));
-      }
-    });
+    setOptions((prev) =>
+      prev.map((opt) =>
+        opt.id === id ? { ...opt, isCorrect: checked } : opt
+      )
+    );
   };
 
   const handleAddOption = () => {
@@ -295,41 +392,10 @@ export default function CreateQuestionModal({
     }
   };
 
-  // Formatting actions
-  const applyFormatting = (prefix: string, suffix: string, defaultText: string) => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart ?? 0;
-    const end = textarea.selectionEnd ?? 0;
-    const val = textarea.value;
-    const selected = val.substring(start, end);
-
-    let newText: string;
-    let newCursorStart = start;
-    let newCursorEnd = end;
-
-    if (selected.length > 0) {
-      newText = val.substring(0, start) + prefix + selected + suffix + val.substring(end);
-      newCursorStart = start + prefix.length;
-      newCursorEnd = end + prefix.length;
-    } else {
-      newText =
-        val.substring(0, start) + prefix + defaultText + suffix + val.substring(end);
-      newCursorStart = start + prefix.length;
-      newCursorEnd = start + prefix.length + defaultText.length;
-    }
-
-    setQuestionText(newText);
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(newCursorStart, newCursorEnd);
-    }, 0);
-  };
-
   // Save / Submit logic
   const handleSaveQuestion = async (keepOpen: boolean) => {
-    if (!questionText.trim()) {
+    const rawContent = editorRef.current?.innerText?.trim() || questionText.trim();
+    if (!rawContent) {
       showFeedback.warning("Question text cannot be empty.");
       return;
     }
@@ -343,13 +409,18 @@ export default function CreateQuestionModal({
     let finalChoices: string[] = [];
     let finalChoiceImages: string[] = [];
 
-    if (questionType === "TEXT_INPUT") {
+    if (questionType === "SHORT_ANSWER") {
       if (!textCorrectAnswer.trim()) {
         showFeedback.warning("Please enter the correct text answer.");
         return;
       }
       computedCorrectAnswer = textCorrectAnswer.trim();
       finalChoices = [];
+      finalChoiceImages = [];
+    } else if (questionType === "TRUE_FALSE") {
+      computedCorrectAnswer = tfCorrect;
+      finalChoices = ["True", "False"];
+      finalChoiceImages = [];
     } else {
       const validOptions = options.map((opt, i) => {
         const text = opt.text.trim();
@@ -361,7 +432,7 @@ export default function CreateQuestionModal({
 
       const nonEmptyTexts = validOptions.filter((o) => o.text.trim().length > 0);
       if (nonEmptyTexts.length < 2) {
-        showFeedback.warning("Please provide at least 2 options.");
+        showFeedback.warning("Please provide at least 2 options for Multiple Choice.");
         return;
       }
 
@@ -374,7 +445,7 @@ export default function CreateQuestionModal({
         return;
       }
 
-      if (questionType === "CHECKBOX") {
+      if (correctOptions.length > 1) {
         computedCorrectAnswer = correctOptions.map((o) => o.text.trim()).join(", ");
       } else {
         computedCorrectAnswer = correctOptions[0].text.trim();
@@ -386,10 +457,39 @@ export default function CreateQuestionModal({
 
     const resolvedDifficulty = difficulty || "MEDIUM";
 
+    if (onSaveStagedQuestion) {
+      const stagedItem: StagedQuestion = {
+        id: initialData?.id || `staged-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        question: questionText.trim() || rawContent,
+        imageUrl: promptImageUrl.trim() || undefined,
+        questionType,
+        type: questionType,
+        categoryId: selectedCategoryId,
+        categoryName:
+          categories.find((c) => c.id === selectedCategoryId)?.name || defaultCategoryName,
+        topic: resolvedTopic,
+        difficulty: resolvedDifficulty,
+        cognitiveLevel: resolvedDifficulty === "HARD" ? "HOTS" : "LOTS",
+        correctAnswer: computedCorrectAnswer,
+        choices: finalChoices,
+        choiceImages: finalChoiceImages,
+        options: questionType === "MCQ" ? options : undefined,
+        textCorrectAnswer: questionType === "SHORT_ANSWER" ? computedCorrectAnswer : undefined,
+        feedback: description.trim(),
+        description: description.trim(),
+      };
+
+      onSaveStagedQuestion(stagedItem, keepOpen);
+      if (keepOpen) {
+        resetFormFields();
+      }
+      return;
+    }
+
     const payload = {
-      question: questionText.trim(),
+      question: questionText.trim() || rawContent,
       imageUrl: promptImageUrl.trim() || undefined,
-      type: questionType === "TEXT_INPUT" ? "SHORT_ANSWER" : "MCQ",
+      type: questionType,
       categoryId: selectedCategoryId,
       topic: resolvedTopic,
       difficulty: resolvedDifficulty,
@@ -424,8 +524,15 @@ export default function CreateQuestionModal({
           {/* Header */}
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/70 flex flex-row items-center justify-between shrink-0">
             <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
-              Create New Question
+              {initialData ? "Edit Question" : "Create New Question"}
             </DialogTitle>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+            >
+              <X size={18} />
+            </button>
           </DialogHeader>
 
           {/* Scrollable Form Body */}
@@ -437,7 +544,7 @@ export default function CreateQuestionModal({
                 <Label className="text-xs font-semibold text-foreground">
                   Question Type
                 </Label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {QUESTION_TYPE_CONFIGS.map((cfg) => {
                     const isSelected = questionType === cfg.type;
                     const IconComp = cfg.icon;
@@ -473,7 +580,7 @@ export default function CreateQuestionModal({
                         <span className="text-xs font-semibold text-foreground leading-tight text-center">
                           {cfg.title}
                         </span>
-                        <span className="text-[10px] text-muted-foreground leading-tight mt-1 text-center">
+                        <span className="text-xs text-muted-foreground leading-tight mt-1 text-center">
                           {cfg.subtitle}
                         </span>
                       </div>
@@ -575,314 +682,297 @@ export default function CreateQuestionModal({
               </div>
             </div>
 
-            {/* Question Stem Section */}
+            {/* Question Stem Section with Live WYSIWYG Document Editor */}
             <div className="space-y-1.5">
               <Label htmlFor="question-text-editor" className="text-xs font-semibold text-foreground">
                 Question
               </Label>
               <div className="rounded-md border border-border bg-card overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs">
-                {/* Toolbar */}
+                {/* WYSIWYG Toolbar */}
                 <div className="bg-muted/40 border-b border-border/80 px-2.5 py-1.5 flex flex-wrap items-center gap-0.5 text-muted-foreground select-none">
                   <button
                     type="button"
-                    onClick={() => applyFormatting("**", "**", "bold text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("bold");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Bold"
+                    title="Bold (Ctrl+B)"
                   >
                     <Bold size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("*", "*", "italic text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("italic");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Italic"
+                    title="Italic (Ctrl+I)"
                   >
                     <Italic size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("<u>", "</u>", "underlined text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("underline");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Underline"
+                    title="Underline (Ctrl+U)"
                   >
-                    <Underline size={13} className="stroke-[2.2]" />
+                    <Underline size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("~~", "~~", "strikethrough text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("strikeThrough");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Strikethrough"
                   >
-                    <Strikethrough size={13} className="stroke-[2.2]" />
+                    <Strikethrough size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("<span style='color: #dc2626;'>", "</span>", "colored text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("foreColor", "#dc2626");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Text Color"
                   >
-                    <Baseline size={13} className="stroke-[2.2]" />
+                    <Baseline size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("==", "==", "highlighted text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("highlight");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Highlight"
                   >
-                    <Highlighter size={13} className="stroke-[2.2]" />
+                    <Highlighter size={13} className="stroke-[2.5]" />
                   </button>
 
-                  <div className="h-4 w-px bg-border mx-1 shrink-0" />
+                  <div className="h-4 w-px bg-border/80 mx-1" />
 
-                  {/* Alignment options */}
+                  {/* Sub/Superscript */}
                   <button
                     type="button"
-                    onClick={() => applyFormatting("<p align='left'>", "</p>", "left text")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Align Left"
-                  >
-                    <AlignLeft size={13} className="stroke-[2.2]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("<p align='center'>", "</p>", "centered text")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Align Center"
-                  >
-                    <AlignCenter size={13} className="stroke-[2.2]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("<p align='right'>", "</p>", "right text")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Align Right"
-                  >
-                    <AlignRight size={13} className="stroke-[2.2]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("<p align='justify'>", "</p>", "justified text")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Align Justify"
-                  >
-                    <AlignJustify size={13} className="stroke-[2.2]" />
-                  </button>
-
-                  <div className="h-4 w-px bg-border mx-1 shrink-0" />
-
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("- ", "", "bullet item")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Bullet List"
-                  >
-                    <List size={13} className="stroke-[2.2]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("1. ", "", "numbered item")}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Numbered List"
-                  >
-                    <ListOrdered size={13} className="stroke-[2.2]" />
-                  </button>
-
-                  <div className="h-4 w-px bg-border mx-1 shrink-0" />
-
-                  <button
-                    type="button"
-                    onClick={() => applyFormatting("<sub>", "</sub>", "subscript")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("subscript");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Subscript"
                   >
-                    <Subscript size={13} className="stroke-[2.2]" />
+                    <Subscript size={13} className="stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyFormatting("<sup>", "</sup>", "superscript")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      executeCommand("superscript");
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Superscript"
                   >
-                    <Superscript size={13} className="stroke-[2.2]" />
+                    <Superscript size={13} className="stroke-[2.5]" />
                   </button>
 
-                  <div className="h-4 w-px bg-border mx-1 shrink-0" />
+                  <div className="h-4 w-px bg-border/80 mx-1" />
 
+                  {/* Link & Image Upload */}
                   <button
                     type="button"
-                    onClick={() => applyFormatting("[", "](https://)", "link text")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      const url = prompt("Enter URL:", "https://");
+                      if (url) executeCommand("createLink", url);
+                    }}
                     className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
                     title="Insert Link"
                   >
-                    <LinkIcon size={13} className="stroke-[2.2]" />
+                    <LinkIcon size={13} className="stroke-[2.5]" />
                   </button>
 
-                  {/* Attach Image */}
+                  <input
+                    ref={promptFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handlePromptImageUpload(file);
+                      e.target.value = "";
+                    }}
+                  />
                   <button
                     type="button"
                     onClick={() => promptFileInputRef.current?.click()}
                     disabled={isPromptUploading}
-                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-primary hover:bg-muted cursor-pointer flex items-center justify-center transition-colors"
-                    title="Attach Diagram or Image"
+                    className="size-7 p-0 rounded-md text-foreground/80 hover:text-foreground hover:bg-muted cursor-pointer flex items-center justify-center transition-colors disabled:opacity-50"
+                    title="Attach Image to Prompt"
                   >
                     {isPromptUploading ? (
                       <Loader2 size={13} className="animate-spin text-primary" />
                     ) : (
-                      <ImageIcon size={13} className="stroke-[2.2]" />
+                      <ImageIcon size={13} className="stroke-[2.5]" />
                     )}
                   </button>
-
-                  {/* Mode Toggle */}
-                  <div className="ml-auto flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setEditorMode(editorMode === "write" ? "preview" : "write")}
-                      className={`h-6 px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
-                        editorMode === "preview"
-                          ? "bg-primary text-primary-foreground shadow-2xs"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {editorMode === "write" ? (
-                        <>
-                          <Eye size={12} />
-                          <span>Preview</span>
-                        </>
-                      ) : (
-                        <>
-                          <PenLine size={12} />
-                          <span>Write</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </div>
 
-                <input
-                  ref={promptFileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handlePromptImageUpload(file);
-                    e.target.value = "";
-                  }}
-                />
-
-                {/* Editor Content */}
-                {editorMode === "write" ? (
-                  <Textarea
-                    ref={textareaRef}
+                {/* Live WYSIWYG Document Editor (Direct In-Place Preview like Google Docs) */}
+                <div className="relative min-h-[115px] bg-background">
+                  {isEditorEmpty && (
+                    <div
+                      onClick={() => editorRef.current?.focus()}
+                      className="absolute top-3.5 left-3.5 text-sm text-muted-foreground/60 pointer-events-none select-none font-sans"
+                    >
+                      What is the primary source of coral calcium?
+                    </div>
+                  )}
+                  <div
                     id="question-text-editor"
-                    rows={4}
-                    placeholder="What is the primary source of coral calcium?"
-                    value={questionText}
-                    onChange={(e) => setQuestionText(e.target.value)}
-                    className="w-full p-3.5 text-sm bg-transparent border-0 focus-visible:ring-0 focus:outline-none text-foreground placeholder:text-muted-foreground resize-y leading-relaxed min-h-[108px] shadow-none"
+                    ref={editorRef}
+                    contentEditable
+                    role="textbox"
+                    aria-multiline="true"
+                    suppressContentEditableWarning
+                    onInput={handleEditorInput}
+                    onBlur={handleEditorInput}
+                    className="min-h-[115px] p-3.5 text-sm leading-relaxed outline-none focus:outline-none font-sans [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_mark]:bg-amber-400/25 [&_mark]:dark:bg-amber-500/30 [&_mark]:px-1 [&_mark]:rounded [&_u]:underline [&_u]:underline-offset-2 [&_del]:line-through [&_del]:text-muted-foreground [&_a]:text-primary [&_a]:underline"
                   />
-                ) : (
-                  <div className="min-h-[108px] p-4 text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words bg-muted/15 flex flex-col justify-center">
-                    {questionText.trim() ? (
-                      <div className="pl-3 border-l-2 border-primary/50 text-foreground font-medium text-sm">
-                        <FormattedText text={questionText} />
-                      </div>
-                    ) : (
-                      <span className="text-muted-foreground italic text-xs">
-                        Nothing to preview yet. Switch back to Write mode and enter question text.
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {/* Attached Prompt Image Preview */}
-                {promptImageUrl && (
-                  <div className="p-2.5 px-3 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-3 animate-in fade-in duration-200">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        onClick={() => setIsZoomOpen(true)}
-                        className="relative h-10 w-14 rounded-md border border-border bg-black/20 shrink-0 flex items-center justify-center cursor-pointer group hover:border-primary transition-colors overflow-hidden"
-                      >
-                        <img
-                          src={promptImageUrl}
-                          alt="Prompt Attachment"
-                          className="h-full w-full object-contain"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                          <Maximize2 size={12} />
-                        </div>
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-foreground flex items-center gap-1 truncate">
-                          <ImageIcon size={12} className="text-primary shrink-0" />
-                          Image Attached
-                        </span>
-                        <span className="text-[10px] text-muted-foreground truncate block">
-                          Visible alongside question prompt
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        onClick={() => setIsZoomOpen(true)}
-                        className="h-6 px-2 text-[10px] rounded-md"
-                      >
-                        Zoom
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => setPromptImageUrl("")}
-                        className="h-6 px-1.5 text-[10px] text-destructive hover:bg-destructive/10 rounded-md"
-                      >
-                        <X size={11} className="mr-0.5" />
-                        Remove
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
+
+              {/* Prompt Image Preview Banner */}
+              {promptImageUrl && (
+                <div className="relative rounded-md border border-border bg-muted/30 p-2 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="relative size-12 rounded-md overflow-hidden border border-border bg-card shrink-0">
+                      <img
+                        src={promptImageUrl}
+                        alt="Question prompt attachment"
+                        className="size-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-semibold text-foreground">
+                        Question Prompt Image Attached
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Will appear alongside the question wording for examinees
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => setIsZoomOpen(true)}
+                      className="size-7 rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
+                      title="Preview large image"
+                    >
+                      <Maximize2 size={13} />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => setPromptImageUrl("")}
+                      className="size-7 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                      title="Remove image"
+                    >
+                      <X size={14} />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Description (Optional) */}
             <div className="space-y-1.5">
-              <div className="rounded-md border border-border bg-card p-0 overflow-hidden focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/10 transition-colors shadow-2xs">
-                <Input
-                  id="question-description-input"
-                  placeholder="Description (Optional)"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border-0 focus-visible:ring-0 focus:outline-none text-foreground placeholder:text-muted-foreground shadow-none h-10"
-                />
-              </div>
+              <Input
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Description (Optional)"
+                className="h-10 rounded-md bg-background border-input text-xs placeholder:text-muted-foreground/70"
+              />
             </div>
 
             {/* Options Section */}
-            <div className="space-y-3">
-              <Label className="text-xs font-semibold text-foreground">
-                Options
+            <div className="space-y-3 pt-1">
+              <Label className="text-xs font-semibold text-foreground block">
+                {questionType === "SHORT_ANSWER"
+                  ? "Correct Text Answer"
+                  : questionType === "TRUE_FALSE"
+                    ? "Evaluation Key (Binary Choice)"
+                    : "Multiple Choice Options"}
               </Label>
 
-              {questionType === "TEXT_INPUT" ? (
-                /* Text Input View */
-                <div className="rounded-md border border-border bg-card p-4 space-y-2">
-                  <span className="text-xs text-muted-foreground block">
-                    Define the correct expected text answer that students must input:
-                  </span>
+              {questionType === "SHORT_ANSWER" ? (
+                /* Text Input Correct Answer Key */
+                <div className="space-y-2">
                   <Input
                     value={textCorrectAnswer}
                     onChange={(e) => setTextCorrectAnswer(e.target.value)}
-                    placeholder="Enter correct text answer"
-                    className="h-9 rounded-md bg-background border-input text-sm max-w-lg"
+                    placeholder="Enter the exact correct text answer (e.g., Coral reefs)..."
+                    className="h-10 rounded-md bg-background border-input text-xs placeholder:text-muted-foreground/60"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    Examinees will be scored by exact match with this text key (case-insensitive).
+                  </p>
+                </div>
+              ) : questionType === "TRUE_FALSE" ? (
+                /* True / False Binary Cards */
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(["True", "False"] as const).map((val) => {
+                      const isSelected = tfCorrect === val;
+                      return (
+                        <div
+                          key={val}
+                          onClick={() => setTfCorrect(val)}
+                          className={`flex items-center justify-between p-4 rounded-md border cursor-pointer transition-colors ${
+                            isSelected
+                              ? "bg-primary/10 border-primary text-primary font-bold shadow-2xs"
+                              : "bg-card border-border text-foreground hover:bg-muted/40 font-medium"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className={`size-4 rounded-full border-2 flex items-center justify-center transition-colors ${
+                                isSelected
+                                  ? "border-primary bg-primary text-primary-foreground"
+                                  : "border-muted-foreground/40"
+                              }`}
+                            >
+                              {isSelected && <Check className="size-2.5 stroke-[3]" />}
+                            </div>
+                            <span className="text-sm font-semibold">{val}</span>
+                          </div>
+                          {isSelected && (
+                            <Badge variant="success-light" className="gap-1 font-semibold">
+                              <Check className="size-2.5 stroke-[3]" />
+                              Correct Key
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Select which answer is the designated evaluation key for examinees.
+                  </p>
                 </div>
               ) : (
-                /* Choice Based Options List using ReUI Sortable */
-                <div className="space-y-2.5">
+                /* Sortable Multiple Choice Options */
+                <div className="space-y-2">
                   <Sortable
                     value={options}
                     onValueChange={setOptions}
@@ -902,11 +992,7 @@ export default function CreateQuestionModal({
                           </SortableItemHandle>
 
                           {/* Shape Indicator */}
-                          {questionType === "CHECKBOX" ? (
-                            <div className="size-4 rounded-[4px] border border-muted-foreground/40 flex items-center justify-center shrink-0" />
-                          ) : (
-                            <div className="size-4 rounded-full border border-muted-foreground/40 flex items-center justify-center shrink-0" />
-                          )}
+                          <div className="size-4 rounded-full border border-muted-foreground/40 flex items-center justify-center shrink-0" />
 
                           {/* Text Field */}
                           <Input
@@ -916,57 +1002,53 @@ export default function CreateQuestionModal({
                             className="flex-1 h-9 rounded-md bg-background border-input text-sm"
                           />
 
-                          {/* If Image Type: Option Image Upload */}
-                          {questionType === "IMAGE" && (
-                            <>
-                              <input
-                                ref={(el) => {
-                                  optionFileInputRefs.current[option.id] = el;
-                                }}
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) handleOptionImageUpload(option.id, file);
-                                  e.target.value = "";
-                                }}
+                          {/* Option Image Upload */}
+                          <input
+                            ref={(el) => {
+                              optionFileInputRefs.current[option.id] = el;
+                            }}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleOptionImageUpload(option.id, file);
+                              e.target.value = "";
+                            }}
+                          />
+                          {option.imageUrl ? (
+                            <div className="relative size-9 rounded-md border border-border bg-muted overflow-hidden shrink-0 group/img">
+                              <img
+                                src={option.imageUrl}
+                                alt="Option thumbnail"
+                                className="size-full object-cover"
                               />
-                              {option.imageUrl ? (
-                                <div className="relative size-9 rounded-md border border-border bg-muted overflow-hidden shrink-0 group/img">
-                                  <img
-                                    src={option.imageUrl}
-                                    alt="Option thumbnail"
-                                    className="size-full object-cover"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setOptions((prev) =>
-                                        prev.map((opt) =>
-                                          opt.id === option.id ? { ...opt, imageUrl: undefined } : opt
-                                        )
-                                      )
-                                    }
-                                    className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer"
-                                    title="Remove option image"
-                                  >
-                                    <X size={12} />
-                                  </button>
-                                </div>
-                              ) : (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="icon-xs"
-                                  onClick={() => optionFileInputRefs.current[option.id]?.click()}
-                                  className="size-9 rounded-md border-border text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                                  title="Attach option image"
-                                >
-                                  <ImageIcon size={14} />
-                                </Button>
-                              )}
-                            </>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOptions((prev) =>
+                                    prev.map((opt) =>
+                                      opt.id === option.id ? { ...opt, imageUrl: undefined } : opt
+                                    )
+                                  )
+                                }
+                                className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer"
+                                title="Remove option image"
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon-xs"
+                              onClick={() => optionFileInputRefs.current[option.id]?.click()}
+                              className="size-9 rounded-md border-border text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                              title="Attach option image"
+                            >
+                              <ImageIcon size={14} />
+                            </Button>
                           )}
 
                           {/* Correct Checkbox */}
@@ -1026,23 +1108,25 @@ export default function CreateQuestionModal({
             >
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={isSubmitting}
-              onClick={() => handleSaveQuestion(true)}
-              className="rounded-md font-semibold text-xs h-8 px-4 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 cursor-pointer shadow-2xs"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={13} className="animate-spin mr-1.5" />
-                  Saving...
-                </>
-              ) : (
-                "Save and Add Another"
-              )}
-            </Button>
+            {!initialData && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={isSubmitting}
+                onClick={() => handleSaveQuestion(true)}
+                className="rounded-md font-semibold text-xs h-8 px-4 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 cursor-pointer shadow-2xs"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={13} className="animate-spin mr-1.5" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save and Add Another"
+                )}
+              </Button>
+            )}
             <Button
               type="button"
               variant="default"
@@ -1056,6 +1140,8 @@ export default function CreateQuestionModal({
                   <Loader2 size={13} className="animate-spin mr-1.5" />
                   Saving...
                 </>
+              ) : initialData ? (
+                "Update Question"
               ) : (
                 "Save"
               )}

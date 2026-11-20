@@ -20,7 +20,7 @@ export const kpiContentForTeachers = (
     count: teacherAuthoredCount,
     subtitle: "Authored in draft & review",
     icon: HelpCircle,
-    link: "/question-bank/my-questions",
+    link: "/question-bank",
   },
   {
     id: "curriculum",
@@ -44,7 +44,7 @@ export const kpiContentForTeachers = (
     count: totalFaculties,
     subtitle: "Active teaching staff",
     icon: Users,
-    link: "/faculty-management",
+    link: "/settings?tab=users",
   },
 ];
 
@@ -59,7 +59,7 @@ export const kpiContentForAdmin = (
         count: totalQuestions,
         subtitle: "In question repository",
         icon: HelpCircle,
-        link: "/question-bank/shared-library",
+        link: "/question-bank",
       },
       {
         id: "curriculum",
@@ -83,7 +83,7 @@ export const kpiContentForAdmin = (
         count: totalFaculties,
         subtitle: "Active teaching staff",
         icon: Users,
-        link: "/faculty-management",
+        link: "/settings?tab=users",
       },
 ];
     

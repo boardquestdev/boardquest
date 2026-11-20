@@ -60,23 +60,20 @@ const NotificationsPage = lazy(
 );
 
 const SubjectManagement = lazy(
-  () => import("@/features/question-bank/pages/SubjectManagement"),
+  () => import("@/features/subjects/pages/SubjectManagement"),
 );
 const SubjectDetailsPage = lazy(
-  () => import("@/features/question-bank/pages/SubjectDetailsPage"),
+  () => import("@/features/subjects/pages/SubjectDetailsPage"),
 );
 const SubjectTopicsPage = lazy(
-  () => import("@/features/question-bank/pages/SubjectTopicsPage"),
+  () => import("@/features/subjects/pages/SubjectTopicsPage"),
 );
 
-const MyQuestions = lazy(
-  () => import("@/features/question-bank/pages/MyQuestions"),
+const QuestionBankPage = lazy(
+  () => import("@/features/question-bank/pages/QuestionBankPage"),
 );
 const ReviewQuestions = lazy(
   () => import("@/features/question-bank/pages/ReviewQuestions"),
-);
-const SharedLibrary = lazy(
-  () => import("@/features/question-bank/pages/SharedLibrary"),
 );
 const AddQuestion = lazy(
   () => import("@/features/question-bank/pages/AddQuestion"),
@@ -90,11 +87,8 @@ function QuestionViewRedirect() {
     />
   );
 }
-const AddedQuestionUsingCSV = lazy(
-  () => import("@/features/question-bank/pages/AddedQuestionUsingCSV"),
-);
 const FacultyEncodingTracker = lazy(
-  () => import("@/features/question-bank/pages/FacultyEncodingTracker"),
+  () => import("@/features/encoding-tracker/pages/FacultyEncodingTracker"),
 );
 const ExportQuestionsPdfPage = lazy(
   () => import("@/features/question-bank/pages/ExportQuestionsPdfPage"),
@@ -184,19 +178,19 @@ function App() {
                 >
                   <Route
                     path="faculty-management"
-                    element={<FacultyManagement />}
+                    element={<Navigate to="/settings?tab=users" replace />}
                   />
                   <Route
                     path="faculty-management/create"
-                    element={<Navigate to="/faculty-management?create=true" replace />}
+                    element={<Navigate to="/settings?tab=users&create=true" replace />}
                   />
                   <Route
                     path="faculty-management/view/:facultyId"
-                    element={<Navigate to="/faculty-management" replace />}
+                    element={<Navigate to="/settings?tab=users" replace />}
                   />
                   <Route
                     path="faculty-management/import"
-                    element={<Navigate to="/faculty-management?create=true" replace />}
+                    element={<Navigate to="/settings?tab=users&create=true" replace />}
                   />
                 </Route>
 
@@ -250,13 +244,13 @@ function App() {
                 >
                   <Route
                     path="student-management/create"
-                    element={<EnrollStudentPage />}
+                    element={<Navigate to="/settings?tab=add-student" replace />}
                   />
                   <Route
                     path="student-management/import"
                     element={
                       <Navigate
-                        to="/student-management/create?tab=bulk"
+                        to="/settings?tab=add-student&mode=bulk"
                         replace
                       />
                     }
@@ -379,10 +373,14 @@ function App() {
                     path="subject-management/view/:categoryId/topics"
                     element={<SubjectTopicsPage />}
                   />
-                  <Route path="question-bank" element={<SharedLibrary />} />
+                  <Route path="question-bank" element={<QuestionBankPage />} />
+                  <Route
+                    path="question-bank/questions"
+                    element={<QuestionBankPage />}
+                  />
                   <Route
                     path="question-bank/my-questions"
-                    element={<MyQuestions />}
+                    element={<QuestionBankPage />}
                   />
                   <Route
                     element={
@@ -411,14 +409,18 @@ function App() {
                       path="question-bank/tracker"
                       element={<FacultyEncodingTracker />}
                     />
+                    <Route
+                      path="encoding-tracker"
+                      element={<FacultyEncodingTracker />}
+                    />
                   </Route>
                   <Route
                     path="question-bank/bank"
-                    element={<SharedLibrary />}
+                    element={<QuestionBankPage />}
                   />
                   <Route
                     path="question-bank/shared-library"
-                    element={<SharedLibrary />}
+                    element={<QuestionBankPage />}
                   />
                   <Route
                     path="question-bank/export-pdf"
@@ -442,7 +444,7 @@ function App() {
                   />
                   <Route
                     path="question-bank/import"
-                    element={<AddedQuestionUsingCSV />}
+                    element={<Navigate to="/question-bank/create?tab=bulk" replace />}
                   />
                   <Route
                     path="question-bank/add"
@@ -476,7 +478,15 @@ function App() {
                 >
                   <Route
                     path="game-management"
-                    element={<GameManagementPage />}
+                    element={<Navigate to="/settings?tab=game-management" replace />}
+                  />
+                  <Route
+                    path="game-management/ranks"
+                    element={<Navigate to="/settings?tab=game-management&gameTab=ranks" replace />}
+                  />
+                  <Route
+                    path="game-management/badges"
+                    element={<Navigate to="/settings?tab=game-management&gameTab=badges" replace />}
                   />
                 </Route>
 
@@ -523,6 +533,22 @@ function App() {
                   }
                 >
                   <Route path="settings" element={<Settings />} />
+                  <Route
+                    path="settings/users"
+                    element={<Navigate to="/settings?tab=users" replace />}
+                  />
+                  <Route
+                    path="settings/add-subject"
+                    element={<Navigate to="/settings?tab=add-subject" replace />}
+                  />
+                  <Route
+                    path="settings/add-student"
+                    element={<Navigate to="/settings?tab=add-student" replace />}
+                  />
+                  <Route
+                    path="settings/game-management"
+                    element={<Navigate to="/settings?tab=game-management" replace />}
+                  />
                 </Route>
 
                 <Route path="profile-settings" element={<ProfileSettings />} />

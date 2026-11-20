@@ -2,7 +2,7 @@ import React from "react";
 import { Check, KeyRound, MessageSquareText, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getInitials } from "@/utils/style";
-import { FormattedText } from "../FormattedText";
+import { FormattedText } from "@/components/common/FormattedText";
 import type { Question } from "@/types/question";
 
 interface QuestionContentBodyProps {

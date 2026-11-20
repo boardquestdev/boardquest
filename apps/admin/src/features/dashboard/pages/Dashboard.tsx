@@ -8,9 +8,9 @@ import { SystemAuditLogsCard } from "../components/SystemAuditLogsCard";
 import { FacultyEncodingWatchCard } from "../components/FacultyEncodingWatchCard";
 import { InactiveStudentsWatchCard } from "../components/InactiveStudentsWatchCard";
 import { CalendarPaceLagCard } from "../components/CalendarPaceLagCard";
-import { NudgeTeacherModal } from "@/features/question-bank/components/tracker/NudgeTeacherModal";
+import { NudgeTeacherModal } from "@/features/encoding-tracker";
 import { AssignGuidanceModal } from "@/features/students/components/AssignGuidanceModal";
-import type { FacultyTrackItem } from "@/features/question-bank/types/encodingTracker.types";
+import type { FacultyTrackItem } from "@/features/encoding-tracker";
 import type { Student } from "@/features/students/types/types";
 
 export default function Dashboard() {

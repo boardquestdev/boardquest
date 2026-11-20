@@ -63,7 +63,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const stateFrom = (location.state as any)?.from;
+  const rawFrom = typeof stateFrom === "string" ? stateFrom : stateFrom?.pathname;
+  const from = (!rawFrom || rawFrom === "/login" || rawFrom.startsWith("/login")) ? "/" : rawFrom;
 
   // Automatically keep cached user profile in sync with auth state
   useEffect(() => {

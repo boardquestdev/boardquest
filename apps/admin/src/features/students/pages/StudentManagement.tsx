@@ -1,32 +1,35 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  Search,
-  RotateCcw,
-  X,
   GraduationCap,
   UserCheck,
   Users,
   AlertTriangle,
   Clock,
+  AlertCircle,
 } from "lucide-react";
 import { showFeedback } from "@/components/modal";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { useStudents } from "@/features/students";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import StudentHeader from "../components/StudentHeader";
 import StudentTable from "../components/StudentTable";
+import StudentSearchFiltersBar from "../components/StudentSearchFiltersBar";
 import GuidanceAssignmentsDesk from "../components/GuidanceAssignmentsDesk";
 import AssignGuidanceModal from "../components/AssignGuidanceModal";
 import EmailStudentModal from "../components/EmailStudentModal";
+import AddStudentDialog from "../components/AddStudentDialog";
 import { DataTablePagination } from "@/components/custom/pagination";
-import { StandardNavTabs } from "@/components/custom/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/reui/badge";
+import { cn } from "@/lib/utils";
 
 const ITEMS_PER_PAGE = 25;
 
-export default function StudentManagement() {
+export default function StudentManagement({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const { isTeacher, isAdminOrSuperAdmin, isTeamLead, currentUser } = useRoleFlags();
   const canAssignGuidance = isAdminOrSuperAdmin || isTeamLead;
 
@@ -62,8 +65,20 @@ export default function StudentManagement() {
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [isGuidanceModalOpen, setIsGuidanceModalOpen] = useState(false);
   const [emailTargetStudent, setEmailTargetStudent] = useState<any>(null);
+  const [isAddStudentModalOpen, setIsAddStudentModalOpen] = useState(false);
 
-  // Pagination State (offset-based, mirrors FacultyManagement cursor-stack pattern)
+  // Auto-open add student modal if requested via URL query params
+  useEffect(() => {
+    if (
+      searchParams.get("create") === "true" ||
+      searchParams.get("add") === "true" ||
+      searchParams.get("enroll") === "true"
+    ) {
+      setIsAddStudentModalOpen(true);
+    }
+  }, [searchParams]);
+
+  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
   const skip = (currentPage - 1) * pageSize;
@@ -106,7 +121,7 @@ export default function StudentManagement() {
       (s.guidanceAssignments || []).find(
         (g: any) =>
           String(g.status).toUpperCase() === "PENDING" ||
-          String(g.status).toUpperCase() === "IN_PROGRESS",
+          String(g.status).toUpperCase() === "IN_PROGRESS"
       );
     return !active;
   };
@@ -236,10 +251,18 @@ export default function StudentManagement() {
                 : activeTab;
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 w-full font-sans bg-background text-foreground pb-12">
-      {/* 1. Header Bar */}
+    <div
+      className={cn(
+        "flex flex-col gap-6 w-full min-h-full font-sans bg-background text-foreground pb-12",
+        embedded ? "p-0 pb-6" : "p-4 md:p-6"
+      )}
+    >
+      {/* Page Header */}
       <StudentHeader
         canAddStudent={true}
+        onAddStudentClick={() => setIsAddStudentModalOpen(true)}
+        embedded={embedded}
+        totalCount={total}
         title={
           filterMyAdviseesOnly
             ? "My Advisees"
@@ -257,192 +280,144 @@ export default function StudentManagement() {
         currentEngagement={selectedEngagement}
       />
 
-      {/* 2. Unified Primary Navigation Tabs */}
-      <StandardNavTabs
-        tabs={[
-          {
-            id: "ALL",
-            label: "All Students",
-            icon: GraduationCap,
-            badgeCount: activeTabId === "ALL" ? total : undefined,
-          },
-          ...(isTeacher
-            ? [
-                {
-                  id: "MY_ADVISEES",
-                  label: "My Advisees",
-                  icon: Users,
-                  tone: "primary" as const,
-                  badgeCount: activeTabId === "MY_ADVISEES" ? total : undefined,
-                },
-              ]
-            : []),
-          {
-            id: "FAILING",
-            label: "At-Risk & Failing",
-            icon: AlertTriangle,
-            tone: "danger" as const,
-            badgeCount: activeTabId === "FAILING" ? total : undefined,
-          },
-          {
-            id: "BEHIND",
-            label: "Behind Schedule",
-            icon: Clock,
-            tone: "warning" as const,
-            badgeCount: activeTabId === "BEHIND" ? total : undefined,
-          },
-          {
-            id: "DORMANT",
-            label: "Dormant",
-            tone: "neutral" as const,
-            badgeCount: activeTabId === "DORMANT" ? total : undefined,
-          },
-          {
-            id: "GUIDANCE",
-            label: "Academic Guidance Desk",
-            icon: UserCheck,
-            tone: "primary" as const,
-          },
-        ]}
-        activeTab={activeTabId}
-        onTabChange={handleTabChange}
-        rightContent={
-          <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span>{activeTabId === "ALL" ? "Total Registered:" : "Students Found:"}</span>
-            {isLoading ? (
-              <Skeleton className="h-4 w-6 rounded inline-block" />
-            ) : (
-              <span className="text-foreground font-bold">{total}</span>
-            )}
-          </div>
-        }
-      />
-
-      {activeTabId !== "GUIDANCE" ? (
-        <>
-
-          {/* Search & Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 bg-card border border-border/80 p-2.5 px-3 rounded-md shadow-2xs w-full">
-            {/* Search Input */}
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
-              <Input
-                type="text"
-                placeholder="Search students by name or email..."
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  resetPagination();
-                }}
-                className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-md text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
-              />
-              {searchTerm && (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  type="button"
-                  onClick={() => {
-                    setSearchTerm("");
-                    resetPagination();
-                  }}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
+      {/* Directory Management Surface: Line Tabs + Unified DataGrid Frame */}
+      <div className="flex flex-col gap-3">
+        {/* Navigation Tabs */}
+        <div className="flex items-center justify-between">
+          <Tabs
+            value={activeTabId}
+            onValueChange={handleTabChange}
+          >
+            <TabsList variant="line" className="h-9">
+              <TabsTrigger
+                value="ALL"
+                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              >
+                <GraduationCap className="size-3.5 stroke-[2]" aria-hidden="true" />
+                <span>All Students</span>
+                <Badge variant="secondary">
+                  {total}
+                </Badge>
+              </TabsTrigger>
+              {isTeacher && (
+                <TabsTrigger
+                  value="MY_ADVISEES"
+                  className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 >
-                  <X size={13} />
-                </Button>
+                  <Users className="size-3.5 stroke-[2]" aria-hidden="true" />
+                  <span>My Advisees</span>
+                  {activeTabId === "MY_ADVISEES" && (
+                    <Badge variant="secondary">
+                      {total}
+                    </Badge>
+                  )}
+                </TabsTrigger>
               )}
-            </div>
-
-            {/* Reset Filters */}
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={resetFilters}
-                className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5 shrink-0"
+              <TabsTrigger
+                value="FAILING"
+                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
               >
-                <RotateCcw size={12} />
-                Reset Filters
-              </Button>
-            )}
-          </div>
-
-          {/* Bulk Selection Action Bar */}
-          {canAssignGuidance && selectedStudentIds.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 p-2.5 px-4 rounded-md shadow-2xs animate-in fade-in duration-200">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-primary">
-                  {selectedStudentIds.length} student{selectedStudentIds.length > 1 ? "s" : ""} selected
-                </span>
-                <span className="text-muted-foreground">•</span>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  type="button"
-                  onClick={() => setSelectedStudentIds([])}
-                  className="h-auto p-0 text-muted-foreground hover:text-foreground text-xs underline cursor-pointer hover:bg-transparent"
-                >
-                  Clear selection
-                </Button>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleOpenBulkAssignGuidance}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3.5 text-xs font-bold rounded-md shadow-xs flex items-center gap-1.5 cursor-pointer"
+                <AlertTriangle className="size-3.5 stroke-[2]" aria-hidden="true" />
+                <span>At-Risk & Failing</span>
+                {activeTabId === "FAILING" && (
+                  <Badge variant="secondary">
+                    {total}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger
+                value="BEHIND"
+                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
               >
-                <UserCheck size={14} />
-                <span>Bulk Assign Guidance ({selectedStudentIds.length})</span>
-              </Button>
-            </div>
-          )}
+                <Clock className="size-3.5 stroke-[2]" aria-hidden="true" />
+                <span>Behind Schedule</span>
+                {activeTabId === "BEHIND" && (
+                  <Badge variant="secondary">
+                    {total}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger
+                value="DORMANT"
+                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              >
+                <AlertCircle className="size-3.5 stroke-[2]" aria-hidden="true" />
+                <span>Dormant</span>
+                {activeTabId === "DORMANT" && (
+                  <Badge variant="secondary">
+                    {total}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger
+                value="GUIDANCE"
+                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              >
+                <UserCheck className="size-3.5 stroke-[2]" aria-hidden="true" />
+                <span>Academic Guidance Desk</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
 
-          {/* 4. Student Directory Table with Integrated Footer */}
-          <StudentTable
-            students={studentsList}
-            isLoading={isLoading}
-            onAssignGuidance={handleOpenAssignGuidance}
-            onReachOut={(student) => setEmailTargetStudent(student)}
-            selectedIds={selectedStudentIds}
-            onToggleSelect={handleToggleSelect}
-            onToggleSelectAll={handleToggleSelectAll}
-            isAllSelected={isAllSelected}
-            canSelect={canAssignGuidance}
-            selectedAcademicStanding={selectedAcademicStanding}
-            onAcademicStandingChange={(v) => {
-              setSelectedAcademicStanding(v);
-              resetPagination();
-            }}
-            selectedPaceStatus={selectedPaceStatus}
-            onPaceStatusChange={(v) => {
-              setSelectedPaceStatus(v);
-              resetPagination();
-            }}
-            selectedEngagement={selectedEngagement}
-            onEngagementChange={(v) => {
-              setSelectedEngagement(v);
-              resetPagination();
-            }}
-            emptyTitle={
-              filterMyAdviseesOnly
-                ? "No Assigned Advisees"
-                : "No Enrolled Students Registered"
-            }
-            emptyDescription={
-              filterMyAdviseesOnly
-                ? "You currently do not have any students assigned to you for academic guidance."
-                : "No students match the selected filter criteria."
-            }
-            pagination={
-              isLoading ? (
-                <div className="border-t border-border/60 p-2.5 px-4 bg-muted/20 flex items-center justify-between">
-                  <Skeleton className="h-4 w-32 rounded" />
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-7 w-20 rounded-md" />
-                    <Skeleton className="size-7 rounded-md" />
-                    <Skeleton className="size-7 rounded-md" />
-                  </div>
-                </div>
-              ) : (
+        {activeTabId !== "GUIDANCE" ? (
+          /* Unified DataGrid Frame */
+          <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
+            {/* Dynamic Search & Filters Toolbar */}
+            <StudentSearchFiltersBar
+              searchTerm={searchTerm}
+              onSearchChange={(val) => {
+                setSearchTerm(val);
+                resetPagination();
+              }}
+              selectedAcademicStanding={selectedAcademicStanding}
+              onAcademicStandingChange={(v) => {
+                setSelectedAcademicStanding(v);
+                resetPagination();
+              }}
+              selectedPaceStatus={selectedPaceStatus}
+              onPaceStatusChange={(v) => {
+                setSelectedPaceStatus(v);
+                resetPagination();
+              }}
+              selectedEngagement={selectedEngagement}
+              onEngagementChange={(v) => {
+                setSelectedEngagement(v);
+                resetPagination();
+              }}
+              onResetFilters={resetFilters}
+              hasActiveFilters={hasActiveFilters}
+              selectedCount={selectedStudentIds.length}
+              onClearSelection={() => setSelectedStudentIds([])}
+              onBulkAssignGuidance={handleOpenBulkAssignGuidance}
+              canAssignGuidance={canAssignGuidance}
+            />
+
+            {/* Student Directory Table with Integrated Footer */}
+            <StudentTable
+              students={studentsList}
+              isLoading={isLoading}
+              onAssignGuidance={handleOpenAssignGuidance}
+              onReachOut={(student) => setEmailTargetStudent(student)}
+              selectedIds={selectedStudentIds}
+              onToggleSelect={handleToggleSelect}
+              onToggleSelectAll={handleToggleSelectAll}
+              isAllSelected={isAllSelected}
+              canSelect={canAssignGuidance}
+              emptyTitle={
+                filterMyAdviseesOnly
+                  ? "No Assigned Advisees"
+                  : "No Enrolled Students Registered"
+              }
+              emptyDescription={
+                filterMyAdviseesOnly
+                  ? "You currently do not have any students assigned to you for academic guidance."
+                  : "No students match the selected filter criteria."
+              }
+              onResetFilters={resetFilters}
+              hasActiveFilters={hasActiveFilters}
+              onAddStudentClick={() => setIsAddStudentModalOpen(true)}
+              pagination={
                 total > 0 && (
                   <DataTablePagination
                     currentPage={currentPage}
@@ -463,14 +438,15 @@ export default function StudentManagement() {
                     variant="table-footer"
                   />
                 )
-              )
-            }
-          />
-        </>
-      ) : (
-        <GuidanceAssignmentsDesk />
-      )}
+              }
+            />
+          </div>
+        ) : (
+          <GuidanceAssignmentsDesk />
+        )}
+      </div>
 
+      {/* Guidance Assignment Modal */}
       {(selectedStudentForGuidance || selectedStudentsForGuidance.length > 0) && (
         <AssignGuidanceModal
           isOpen={isGuidanceModalOpen}
@@ -487,6 +463,7 @@ export default function StudentManagement() {
         />
       )}
 
+      {/* Outreach Email Modal */}
       {emailTargetStudent && (
         <EmailStudentModal
           isOpen={!!emailTargetStudent}
@@ -495,6 +472,12 @@ export default function StudentManagement() {
           defaultSubjectCategory={emailTargetStudent.failingSubjects?.[0]}
         />
       )}
+
+      {/* Enroll New Students Modal Dialog */}
+      <AddStudentDialog
+        open={isAddStudentModalOpen}
+        onClose={() => setIsAddStudentModalOpen(false)}
+      />
     </div>
   );
 }

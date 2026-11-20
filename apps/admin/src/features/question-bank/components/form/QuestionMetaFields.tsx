@@ -11,9 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import CustomSelectWithLabel from "@/components/custom/select/Select";
-import { useCategories } from "@/features/question-bank";
-import { useTopics } from "@/features/question-bank/api/useTopics";
-import { TopicCMSModal } from "@/features/question-bank/components/dialog/TopicCMSModal";
+import { useCategories, useTopics, TopicCMSModal } from "@/features/subjects";
 import { BookOpen, Brain, Check, ChevronDown, Plus, Settings2 } from "lucide-react";
 import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 

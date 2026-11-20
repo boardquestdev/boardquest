@@ -1,14 +1,24 @@
 import { Trophy } from "lucide-react";
+import { Badge } from "@/components/reui/badge";
 
-export default function LeaderboardHeader() {
+interface LeaderboardHeaderProps {
+  totalCount?: number;
+}
+
+export default function LeaderboardHeader({ totalCount }: LeaderboardHeaderProps) {
   return (
-    <div className="flex items-center justify-between sticky top-0 bg-background/95 backdrop-blur-md pb-3 pt-3.5 -mt-4 -mx-4 md:-mt-6 md:-mx-6 px-4 md:px-6 border-b border-border z-10 font-sans">
-      <div>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col gap-0.5">
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-          <Trophy className="text-primary size-5" />
-          Leaderboards
+          <Trophy className="size-5 text-primary" aria-hidden="true" />
+          <span>Leaderboards</span>
+          {typeof totalCount === "number" && (
+            <Badge variant="secondary" className="font-mono text-xs">
+              {totalCount} Candidate{totalCount === 1 ? "" : "s"}
+            </Badge>
+          )}
         </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs text-muted-foreground">
           Real-time student rankings compiled from activity and quiz performance.
         </p>
       </div>

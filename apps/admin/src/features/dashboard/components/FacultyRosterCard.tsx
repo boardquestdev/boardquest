@@ -38,7 +38,7 @@ export function FacultyRosterCard({ faculties: propFaculties }: FacultyRosterCar
           <span>Active Faculty Roster</span>
         </CardTitle>
         <Link
-          to="/faculty-management"
+          to="/settings?tab=users"
           className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
         >
           Manage Users <ArrowRight className="size-3" />

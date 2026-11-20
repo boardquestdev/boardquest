@@ -12,16 +12,6 @@ export const superAdminNavItem: NavItemProps[] = [
     ],
   },
   {
-    sideBarCategoryName: "USER MANAGEMENT",
-    content: [
-      {
-        title: "Users",
-        path: "/faculty-management",
-        icon: "Users",
-      },
-    ],
-  },
-  {
     sideBarCategoryName: "LEARNING MANAGEMENT",
     content: [
       {
@@ -50,19 +40,14 @@ export const superAdminNavItem: NavItemProps[] = [
         icon: "ClipboardCheck",
       },
       {
-        title: "My Questions",
-        path: "/question-bank/my-questions",
-        icon: "FileText",
+        title: "All Questions",
+        path: "/question-bank",
+        icon: "FileQuestion",
       },
       {
         title: "Review Questions",
         path: "/question-bank/review-questions",
         icon: "CheckSquare",
-      },
-      {
-        title: "All Questions",
-        path: "/question-bank/shared-library",
-        icon: "Library",
       },
     ],
   },
@@ -73,11 +58,6 @@ export const superAdminNavItem: NavItemProps[] = [
         title: "Students",
         path: "/student-management",
         icon: "GraduationCap",
-      },
-      {
-        title: "Game Management",
-        path: "/game-management",
-        icon: "Gamepad2",
       },
       {
         title: "Leaderboards",
@@ -94,15 +74,32 @@ export const superAdminNavItem: NavItemProps[] = [
         path: "/logs-management",
         icon: "ScrollText",
       },
-      // {
-      //   title: "System Settings",
-      //   path: "/system-settings",
-      //   icon: "Sliders",
-      // },
       {
         title: "Settings",
         path: "/settings",
         icon: "Settings",
+        subItems: [
+          {
+            title: "General",
+            path: "/settings",
+          },
+          {
+            title: "Users",
+            path: "/settings?tab=users",
+          },
+          {
+            title: "Add Subject",
+            path: "/settings?tab=add-subject",
+          },
+          {
+            title: "Add Student",
+            path: "/settings?tab=add-student",
+          },
+          {
+            title: "Game Management",
+            path: "/settings?tab=game-management",
+          },
+        ],
       },
     ],
   },

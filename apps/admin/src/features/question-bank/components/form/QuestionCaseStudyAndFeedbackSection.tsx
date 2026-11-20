@@ -12,7 +12,7 @@ import {
   Eye,
   PenLine,
 } from "lucide-react";
-import { FormattedText } from "../FormattedText";
+import { FormattedText } from "@/components/common/FormattedText";
 
 interface QuestionCaseStudyToggleProps {
   isCaseStudy: boolean;

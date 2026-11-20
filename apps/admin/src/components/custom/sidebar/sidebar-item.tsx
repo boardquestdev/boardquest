@@ -41,12 +41,28 @@ export function SidebarItem({
     }
   };
 
+  const isSubItemActive = (subPath: string) => {
+    if (location.pathname + location.search === subPath) return true;
+    if (subPath.includes("?")) {
+      const [subBase, subQuery] = subPath.split("?");
+      if (location.pathname !== subBase) return false;
+      const subParams = new URLSearchParams(subQuery);
+      const currentParams = new URLSearchParams(location.search);
+      let match = true;
+      subParams.forEach((val, key) => {
+        if (currentParams.get(key) !== val) match = false;
+      });
+      return match;
+    }
+    if (location.pathname !== subPath) return false;
+    const currentTab = new URLSearchParams(location.search).get("tab");
+    return !currentTab || currentTab === "general";
+  };
+
   // Check if any sub-item is currently active (pathname + query search match)
   const isAnySubActive =
     hasSubItems &&
-    content.subItems!.some(
-      (sub) => location.pathname + location.search === sub.path,
-    );
+    content.subItems!.some((sub) => isSubItemActive(sub.path));
 
   const { setShowCalendarSubSidebar } = useCalendarStore();
   const [isOpen, setIsOpen] = useState(isAnySubActive);
@@ -70,6 +86,13 @@ export function SidebarItem({
 
     const isActive =
       location.pathname === content.path ||
+      (content.path === "/question-bank" &&
+        (location.pathname === "/question-bank" ||
+          location.pathname === "/question-bank/" ||
+          location.pathname === "/question-bank/questions" ||
+          location.pathname === "/question-bank/my-questions" ||
+          location.pathname === "/question-bank/shared-library" ||
+          location.pathname === "/question-bank/bank")) ||
       (content.path === "/question-bank/shared-library" &&
         (location.pathname === "/question-bank" ||
           location.pathname === "/question-bank/"));
@@ -157,8 +180,7 @@ export function SidebarItem({
         <CollapsibleContent>
           <SidebarMenuSub>
             {content.subItems!.map((sub, idx) => {
-              const isSubActive =
-                location.pathname + location.search === sub.path;
+              const isSubActive = isSubItemActive(sub.path);
               return (
                 <SidebarMenuSubItem key={idx}>
                   <SidebarMenuSubButton asChild isActive={isSubActive}>

@@ -113,19 +113,19 @@ export function KpiCard({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
+        ) : onClick ? (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              if (onClick) onClick();
+              onClick();
             }}
             className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 rounded-md -mr-1 shrink-0 cursor-pointer"
             aria-label={`Options for ${title}`}
           >
             <MoreHorizontal className="size-4" aria-hidden="true" />
           </button>
-        )}
+        ) : null}
       </CardHeader>
 
       {/* Middle Row: Large Value / Progress */}

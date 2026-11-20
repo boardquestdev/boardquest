@@ -1,6 +1,12 @@
-import { Card } from "@/components/ui/card";
+import { Trophy } from "lucide-react";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { Button } from "@/components/ui/button";
-import { UserX, RotateCcw } from "lucide-react";
 
 interface LeaderboardEmptyStateProps {
   searchTerm?: string;
@@ -12,30 +18,33 @@ export default function LeaderboardEmptyState({
   onResetSearch,
 }: LeaderboardEmptyStateProps) {
   return (
-    <Card className="border-border p-16 flex flex-col items-center justify-center text-center gap-3 bg-card rounded-md">
-      <div className="p-3.5 rounded-md bg-muted/60 text-muted-foreground/60 border border-border">
-        <UserX className="w-8 h-8" />
-      </div>
-      <h3 className="text-sm font-bold text-foreground">
-        No Candidate Rankings Available
-      </h3>
-      <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
-        {searchTerm
-          ? `No student matching "${searchTerm}" was found.`
-          : "Enrolled student candidates will automatically appear on the live leaderboard as they complete evaluation quests."}
-      </p>
-      {searchTerm && onResetSearch && (
-        <Button
-          variant="ghost"
-          size="xs"
-          type="button"
-          onClick={onResetSearch}
-          className="mt-2 text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer h-auto py-1"
-        >
-          <RotateCcw size={12} />
-          Reset Search
-        </Button>
-      )}
-    </Card>
+    <div className="py-12 px-4">
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Trophy className="size-4" aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle className="text-xs font-semibold">
+            {searchTerm ? "No Matching Candidates Found" : "No Candidate Rankings Available"}
+          </EmptyTitle>
+          <EmptyDescription className="text-xs">
+            {searchTerm
+              ? `No student matching "${searchTerm}" was found. Try resetting your search query.`
+              : "Enrolled student candidates will automatically appear on the live leaderboard as they complete evaluation quests."}
+          </EmptyDescription>
+        </EmptyHeader>
+        {searchTerm && onResetSearch && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onResetSearch}
+            className="cursor-pointer text-xs mt-2"
+          >
+            Reset search
+          </Button>
+        )}
+      </Empty>
+    </div>
   );
 }

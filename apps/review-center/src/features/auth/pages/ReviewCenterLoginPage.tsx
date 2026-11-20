@@ -46,7 +46,9 @@ import {
 export function ReviewCenterLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as any)?.from?.pathname || "/";
+  const stateFrom = (location.state as any)?.from;
+  const rawFrom = typeof stateFrom === "string" ? stateFrom : stateFrom?.pathname;
+  const target = (!rawFrom || rawFrom === "/login" || rawFrom.startsWith("/login")) ? "/" : rawFrom;
   const { user, login, isLoading } = useReviewCenterAuth();
 
   const [loginInputs, setLoginInputs] = useState({
@@ -63,16 +65,16 @@ export function ReviewCenterLoginPage() {
 
   useEffect(() => {
     if (user && !isLoading) {
-      navigate(from, { replace: true });
+      navigate(target, { replace: true });
     }
-  }, [user, isLoading, navigate, from]);
+  }, [user, isLoading, navigate, target]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
     try {
       await login(loginInputs);
-      navigate(from, { replace: true });
+      navigate(target, { replace: true });
     } catch (err: unknown) {
       const errorObj = err as {
         response?: { status?: number; data?: { message?: string } };

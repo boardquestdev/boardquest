@@ -1,5 +1,3 @@
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendingUp } from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -32,27 +30,28 @@ export default function LeaderboardTable({
   onPageSizeChange,
 }: LeaderboardTableProps) {
   return (
-    <Card className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden w-full p-0">
-
-      <Table>
-        <TableHeader className="bg-muted/50 border-b border-border text-muted-foreground uppercase font-bold text-[10px] tracking-wider">
-          <TableRow>
-            <TableHead className="py-3 px-4 w-16 text-center">Rank</TableHead>
-            <TableHead className="py-3 px-4">Candidate</TableHead>
-            <TableHead className="py-3 px-4">Level</TableHead>
-            <TableHead className="py-3 px-4">Total XP</TableHead>
-            <TableHead className="py-3 px-4">Accuracy</TableHead>
-            <TableHead className="py-3 px-4">Streak</TableHead>
-            <TableHead className="py-3 px-4">Top Subject</TableHead>
-            <TableHead className="py-3 px-4 text-right">Trend</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="divide-y divide-border">
-          {students.map((student) => (
-            <LeaderboardTableRow key={student.id} student={student} />
-          ))}
-        </TableBody>
-      </Table>
+    <>
+      <div className="overflow-x-auto w-full">
+        <Table className="w-full text-left border-collapse">
+          <TableHeader className="bg-muted/40 border-b border-foreground/10 text-muted-foreground uppercase font-bold text-[10px] tracking-wider">
+            <TableRow className="border-b border-foreground/10 hover:bg-transparent">
+              <TableHead className="py-3 px-4 w-16 text-center h-auto">Rank</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Candidate</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Level</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Total XP</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Accuracy</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Streak</TableHead>
+              <TableHead className="py-3 px-4 h-auto">Top Subject</TableHead>
+              <TableHead className="py-3 px-4 text-right h-auto">Trend</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-foreground/10">
+            {students.map((student) => (
+              <LeaderboardTableRow key={student.id} student={student} />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
       {totalCount > 0 && (
         <LeaderboardPagination
@@ -64,6 +63,6 @@ export default function LeaderboardTable({
           onPageSizeChange={onPageSizeChange}
         />
       )}
-    </Card>
+    </>
   );
 }

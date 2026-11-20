@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, RotateCcw, LayoutList, Columns2 } from "lucide-react";
+import { Search, RotateCcw, LayoutList, Columns2, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,10 +9,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { PendingReviewAuthor } from "../../api/useQuestionBank";
 
 interface ReviewFiltersToolbarProps {
   searchTerm: string;
   onSearchTermChange: (value: string) => void;
+  authors?: PendingReviewAuthor[];
+  selectedAuthorId?: string;
+  onSelectAuthor?: (authorId: string) => void;
+  totalPendingAcrossAuthors?: number;
   selectedStatus: string;
   onStatusChange: (value: string) => void;
   selectedDifficulty: string;
@@ -29,6 +34,10 @@ interface ReviewFiltersToolbarProps {
 export function ReviewFiltersToolbar({
   searchTerm,
   onSearchTermChange,
+  authors = [],
+  selectedAuthorId = "",
+  onSelectAuthor,
+  totalPendingAcrossAuthors = 0,
   selectedStatus,
   onStatusChange,
   selectedDifficulty,
@@ -57,57 +66,140 @@ export function ReviewFiltersToolbar({
 
       {/* Filter Dropdowns & Mode Toggle */}
       <div className="flex flex-wrap items-center gap-2">
+        {/* Submitting Users Dropdown */}
+        <div className="w-full sm:w-[170px] lg:w-[185px]">
+          <Select
+            value={selectedAuthorId || "ALL"}
+            onValueChange={(val) => onSelectAuthor?.(val === "ALL" ? "" : val)}
+          >
+            <SelectTrigger
+              size="sm"
+              className="w-full bg-muted/30 border-border text-xs font-semibold text-foreground cursor-pointer"
+            >
+              <div className="flex items-center gap-1.5 truncate flex-1 min-w-0 mr-1">
+                <Users className="size-3.5 text-primary shrink-0" />
+                <SelectValue placeholder="All Submitting Users" />
+              </div>
+            </SelectTrigger>
+            <SelectContent align="start" position="popper" className="max-h-64 font-sans">
+              <SelectItem value="ALL" className="text-xs cursor-pointer">
+                <div className="flex items-center justify-between w-full gap-2">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <Users className="size-3 text-primary shrink-0" />
+                    <span className="font-semibold truncate">All Submitting Users</span>
+                  </div>
+                  {totalPendingAcrossAuthors !== undefined && (
+                    <span className="text-[10px] font-mono text-muted-foreground tabular-nums shrink-0">
+                      ({totalPendingAcrossAuthors})
+                    </span>
+                  )}
+                </div>
+              </SelectItem>
+              {authors.map((author) => (
+                <SelectItem
+                  key={author.id}
+                  value={author.id}
+                  className="text-xs cursor-pointer truncate"
+                >
+                  <div className="flex items-center justify-between w-full gap-2">
+                    <span className="truncate">{author.name}</span>
+                    <span className="text-[10px] font-mono text-muted-foreground tabular-nums shrink-0">
+                      ({author.pendingCount})
+                    </span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {/* Status Filter */}
-        <Select value={selectedStatus} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-8 w-full sm:w-[140px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            <SelectItem value="ALL">All Statuses</SelectItem>
-            <SelectItem value="PENDING_REVIEW">Pending Review</SelectItem>
-            <SelectItem value="PENDING_REVISION">Pending Revision</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="w-full sm:w-[135px]">
+          <Select value={selectedStatus} onValueChange={onStatusChange}>
+            <SelectTrigger
+              size="sm"
+              className="w-full bg-muted/30 border-border text-xs font-semibold text-foreground cursor-pointer"
+            >
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent align="start" position="popper">
+              <SelectItem value="ALL" className="text-xs cursor-pointer">
+                All Statuses
+              </SelectItem>
+              <SelectItem value="PENDING_REVIEW" className="text-xs cursor-pointer">
+                Pending Review
+              </SelectItem>
+              <SelectItem value="PENDING_REVISION" className="text-xs cursor-pointer">
+                Pending Revision
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         {/* Difficulty */}
-        <Select
-          value={selectedDifficulty}
-          onValueChange={onDifficultyChange}
-        >
-          <SelectTrigger className="h-8 w-full sm:w-[120px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
-            <SelectValue placeholder="Difficulty" />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            <SelectItem value="ALL">All Difficulty</SelectItem>
-            <SelectItem value="EASY">Easy</SelectItem>
-            <SelectItem value="MEDIUM">Medium</SelectItem>
-            <SelectItem value="HARD">Hard</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="w-full sm:w-[125px]">
+          <Select value={selectedDifficulty} onValueChange={onDifficultyChange}>
+            <SelectTrigger
+              size="sm"
+              className="w-full bg-muted/30 border-border text-xs font-semibold text-foreground cursor-pointer"
+            >
+              <SelectValue placeholder="Difficulty" />
+            </SelectTrigger>
+            <SelectContent align="start" position="popper">
+              <SelectItem value="ALL" className="text-xs cursor-pointer">
+                All Difficulty
+              </SelectItem>
+              <SelectItem value="EASY" className="text-xs cursor-pointer">
+                Easy
+              </SelectItem>
+              <SelectItem value="MEDIUM" className="text-xs cursor-pointer">
+                Medium
+              </SelectItem>
+              <SelectItem value="HARD" className="text-xs cursor-pointer">
+                Hard
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         {/* Question Type */}
-        <Select value={selectedType} onValueChange={onTypeChange}>
-          <SelectTrigger className="h-8 w-full sm:w-[130px] flex-1 sm:flex-initial bg-muted/30 border-border rounded-md text-[11px] font-semibold text-foreground cursor-pointer">
-            <SelectValue placeholder="Question Type" />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            <SelectItem value="ALL">All Types</SelectItem>
-            <SelectItem value="MCQ">Multiple Choice</SelectItem>
-            <SelectItem value="TRUE_FALSE">True / False</SelectItem>
-            <SelectItem value="SHORT_ANSWER">Identification</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="w-full sm:w-[130px]">
+          <Select value={selectedType} onValueChange={onTypeChange}>
+            <SelectTrigger
+              size="sm"
+              className="w-full bg-muted/30 border-border text-xs font-semibold text-foreground cursor-pointer"
+            >
+              <SelectValue placeholder="Question Type" />
+            </SelectTrigger>
+            <SelectContent align="start" position="popper">
+              <SelectItem value="ALL" className="text-xs cursor-pointer">
+                All Types
+              </SelectItem>
+              <SelectItem value="MCQ" className="text-xs cursor-pointer">
+                Multiple Choice
+              </SelectItem>
+              <SelectItem value="TRUE_FALSE" className="text-xs cursor-pointer">
+                True / False
+              </SelectItem>
+              <SelectItem value="SHORT_ANSWER" className="text-xs cursor-pointer">
+                Identification
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        {/* Reset */}
+        {/* Reset Active Filters */}
         {hasActiveFilters && (
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5"
+            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer px-2.5"
+            title="Reset all filters"
           >
-            <RotateCcw size={12} />
-            Reset
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset</span>
           </Button>
         )}
 

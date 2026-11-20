@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
-import { Eye, UserCheck, AlertTriangle, CheckCircle2, Mail } from "lucide-react";
+import { Eye, UserCheck, AlertTriangle, CheckCircle2, Mail, Clock } from "lucide-react";
 import type { Student } from "@/features/students";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import useRoleFlags from "@/hooks/useRoleFlags";
+import { cn } from "@/lib/utils";
 
 interface StudentTableRowProps {
   student: Student & {
@@ -36,7 +37,7 @@ export default function StudentTableRow({
     (student.guidanceAssignments || []).find(
       (g: any) =>
         String(g.status).toUpperCase() === "PENDING" ||
-        String(g.status).toUpperCase() === "IN_PROGRESS",
+        String(g.status).toUpperCase() === "IN_PROGRESS"
     );
   const isAlreadyAssigned = Boolean(activeGuidance);
 
@@ -51,7 +52,7 @@ export default function StudentTableRow({
     if (!student.lastContactedAt) return null;
     const diffDays = Math.floor(
       (new Date().getTime() - new Date(student.lastContactedAt).getTime()) /
-        (1000 * 60 * 60 * 24),
+        (1000 * 60 * 60 * 24)
     );
     if (diffDays === 0)
       return {
@@ -86,12 +87,13 @@ export default function StudentTableRow({
 
   return (
     <TableRow
-      className={`hover:bg-accent/40 transition-colors group border-b border-border ${
-        isSelected ? "bg-primary/5" : ""
-      }`}
+      className={cn(
+        "hover:bg-muted/40 transition-colors group border-b border-foreground/10",
+        isSelected && "bg-muted/40"
+      )}
     >
       {canSelect && (
-        <TableCell className="w-10 py-2 px-3 text-center">
+        <TableCell className="w-10 py-2.5 px-4 text-center">
           <Checkbox
             checked={!!isSelected}
             disabled={isAlreadyAssigned}
@@ -105,31 +107,32 @@ export default function StudentTableRow({
           />
         </TableCell>
       )}
+
       {/* Student Profile */}
-      <TableCell className="py-2 px-4">
-        <div className="flex items-center gap-2.5">
-          <Avatar className="h-7 w-7 border border-primary/20 bg-primary/10 text-primary shrink-0">
+      <TableCell className="py-2.5 px-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Avatar className="size-7 border border-primary/20 shrink-0">
             <AvatarFallback className="font-bold text-[10px] bg-primary/10 text-primary uppercase">
               {student.name.slice(0, 2)}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-bold text-foreground text-xs group-hover:text-primary transition-colors truncate max-w-[140px]">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-semibold text-foreground text-xs group-hover:text-primary transition-colors truncate max-w-[160px]">
                 {student.name}
               </span>
               {isMyAdvisee ? (
                 <Badge
                   variant="outline"
-                  className="text-[9px] px-1.5 py-0 rounded-full bg-primary/15 text-primary border-primary/30 font-bold"
+                  className="text-[9px] px-1.5 py-0 font-semibold bg-primary/10 text-primary border-primary/30"
                   title="Your assigned advisee for academic guidance"
                 >
                   My Advisee
                 </Badge>
               ) : activeGuidance ? (
                 <Badge
-                  variant="outline"
-                  className="text-[9px] px-1.5 py-0 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 font-bold"
+                  variant="secondary"
+                  className="text-[9px] px-1.5 py-0 font-medium"
                   title={
                     activeGuidance.advisor?.name
                       ? `Assigned to ${activeGuidance.advisor.name} (${activeGuidance.status})`
@@ -140,7 +143,7 @@ export default function StudentTableRow({
                 </Badge>
               ) : null}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-medium truncate max-w-[160px]">
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-medium truncate max-w-[180px]">
               <span className="truncate">{student.email}</span>
               {contactRecency ? (
                 <>
@@ -169,28 +172,28 @@ export default function StudentTableRow({
       </TableCell>
 
       {/* Academic Standing */}
-      <TableCell className="py-2 px-3">
+      <TableCell className="py-2.5 px-3">
         {student.academicStanding === "FAILING" || student.isFailing ? (
           <Badge
-            variant="destructive"
-            className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[9.5px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 cursor-default"
+            variant="destructive-light"
+            className="text-[10px] font-semibold gap-1 shrink-0"
             title={
               student.failingSubjects && student.failingSubjects.length > 0
-                ? `Failing benchmark (<75%) · Weak/unattempted subjects: ${student.failingSubjects.join(", ")}`
+                ? `Failing benchmark (<75%) · Weak subjects: ${student.failingSubjects.join(", ")}`
                 : `Failing benchmark (<75%) · Discipline average: ${student.avgAccuracy ?? 0}%`
             }
           >
-            <AlertTriangle size={10} className="shrink-0" />
-            Failing · {student.avgAccuracy ?? 0}%
+            <AlertTriangle className="size-3 text-destructive" />
+            <span>Failing · {student.avgAccuracy ?? 0}%</span>
           </Badge>
         ) : student.academicStanding === "PASSING" ? (
           <Badge
-            variant="outline"
-            className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[9.5px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 cursor-default"
-            title={`Passing benchmark (≥75%) · Overall discipline average: ${student.avgAccuracy ?? 0}% across all licensure domains`}
+            variant="success-light"
+            className="text-[10px] font-semibold gap-1 shrink-0"
+            title={`Passing benchmark (≥75%) · Overall discipline average: ${student.avgAccuracy ?? 0}%`}
           >
-            <CheckCircle2 size={10} className="shrink-0" />
-            Passing · {student.avgAccuracy ?? 0}%
+            <CheckCircle2 className="size-3 text-emerald-500" />
+            <span>Passing · {student.avgAccuracy ?? 0}%</span>
           </Badge>
         ) : (
           <span
@@ -203,11 +206,11 @@ export default function StudentTableRow({
       </TableCell>
 
       {/* Calendar Pace */}
-      <TableCell className="py-2 px-3">
+      <TableCell className="py-2.5 px-3">
         {student.calendarPace?.status === "ON_TRACK" && (
           <Badge
-            variant="outline"
-            className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[9.5px] font-bold px-2 py-0.5 rounded-full cursor-default"
+            variant="success-light"
+            className="text-[10px] font-semibold shrink-0"
             title={
               student.calendarPace.activeSubject
                 ? `${student.calendarPace.activeSubject}: ${student.calendarPace.actualPercent}% completed`
@@ -219,8 +222,8 @@ export default function StudentTableRow({
         )}
         {student.calendarPace?.status === "BEHIND" && (
           <Badge
-            variant="outline"
-            className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 text-[9.5px] font-bold px-2 py-0.5 rounded-full cursor-default"
+            variant="warning-light"
+            className="text-[10px] font-semibold shrink-0"
             title={
               student.calendarPace.activeSubject
                 ? `${student.calendarPace.activeSubject}: ${student.calendarPace.actualPercent}% actual vs ${student.calendarPace.expectedPercent}% expected`
@@ -232,8 +235,8 @@ export default function StudentTableRow({
         )}
         {student.calendarPace?.status === "CRITICAL" && (
           <Badge
-            variant="destructive"
-            className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[9.5px] font-bold px-2 py-0.5 rounded-full cursor-default"
+            variant="destructive-light"
+            className="text-[10px] font-semibold shrink-0"
             title={
               student.calendarPace.activeSubject
                 ? `Overdue in ${student.calendarPace.activeSubject} (Lagging by ${student.calendarPace.lagPercent}%)`
@@ -251,12 +254,12 @@ export default function StudentTableRow({
       </TableCell>
 
       {/* Engagement Cadence */}
-      <TableCell className="py-2 px-3">
+      <TableCell className="py-2.5 px-3">
         {student.engagement?.status === "ACTIVE" && (
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10.5px] font-bold text-foreground">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              <span className="text-[10.5px] font-semibold text-foreground">
                 {student.engagement.daysSinceLastActive === 0 ? "Active Today" : `${student.engagement.daysSinceLastActive}d ago`}
               </span>
             </div>
@@ -269,7 +272,7 @@ export default function StudentTableRow({
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-amber-500" />
-              <span className="text-[10.5px] font-bold text-amber-600 dark:text-amber-400">
+              <span className="text-[10.5px] font-semibold text-amber-600 dark:text-amber-400">
                 {student.engagement.daysSinceLastActive}d inactive
               </span>
             </div>
@@ -282,7 +285,7 @@ export default function StudentTableRow({
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-rose-500" />
-              <span className="text-[10.5px] font-bold text-rose-600 dark:text-rose-400">
+              <span className="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">
                 Dormant ({student.engagement.daysSinceLastActive}d+)
               </span>
             </div>
@@ -292,64 +295,56 @@ export default function StudentTableRow({
           </div>
         )}
         {!student.engagement && (
-          <span className="text-[10px] text-muted-foreground/60">No activity</span>
+          <span className="text-[10px] text-muted-foreground/60 italic">No activity</span>
         )}
       </TableCell>
 
       {/* Actions */}
-      <TableCell className="py-2 px-4 text-right">
+      <TableCell className="py-2.5 px-4 text-right whitespace-nowrap">
         <div className="flex items-center justify-end gap-1.5">
           {canAssignGuidance && (
             <Button
-              variant="ghost"
-              size="xs"
+              variant="outline"
+              size="sm"
               type="button"
               onClick={() => onAssignGuidance(student)}
-              className={
+              className={cn(
+                "h-7 px-2 text-xs font-medium rounded-md gap-1 cursor-pointer transition-colors",
                 student.isFailing
-                  ? "hidden sm:inline-flex h-7 px-2.5 text-[10.5px] font-bold rounded-md border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition-all cursor-pointer items-center gap-1 shadow-xs"
-                  : "hidden sm:inline-flex h-7 px-2 text-[10.5px] font-bold rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-all cursor-pointer items-center gap-1"
-              }
+                  ? "text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/10"
+                  : "text-primary border-primary/30 hover:bg-primary/10"
+              )}
               title={student.isFailing ? "Assign Immediate Academic Intervention" : "Assign Guidance Advisor"}
             >
-              <UserCheck size={12} className={student.isFailing ? "text-rose-500" : ""} />
-              {student.isFailing ? "Intervene" : "Assign Guidance"}
+              <UserCheck className="size-3" />
+              <span>{student.isFailing ? "Intervene" : "Assign"}</span>
             </Button>
           )}
+
           {onReachOut && (
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
               type="button"
               onClick={() => onReachOut(student)}
-              className="size-7 p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
-              title={
-                student.lastContactedAt
-                  ? `Reach out to ${student.name} via email (Last: ${contactRecency?.label || "previously"})`
-                  : activeGuidance || student.isFailing
-                  ? `Reach out to ${student.name} via email (Advise / Check-in)`
-                  : `Reach out to ${student.name} via email`
-              }
+              className="size-7 text-muted-foreground hover:text-primary hover:bg-muted cursor-pointer transition-colors"
+              title={`Reach out to ${student.name} via email`}
+              aria-label={`Email ${student.name}`}
             >
-              <Mail
-                size={14}
-                className={
-                  (student.isFailing || activeGuidance) && !student.lastContactedAt
-                    ? "text-primary"
-                    : ""
-                }
-              />
+              <Mail className="size-3.5" />
             </Button>
           )}
+
           <Button
             asChild
             variant="ghost"
-            size="icon-xs"
-            className="size-7 p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-all cursor-pointer flex items-center justify-center"
+            size="icon"
+            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
             title="View Student Profile & Performance"
+            aria-label={`View profile of ${student.name}`}
           >
             <Link to={`/student-management/${student.id}`}>
-              <Eye size={14} />
+              <Eye className="size-3.5" />
             </Link>
           </Button>
         </div>
