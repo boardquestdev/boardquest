@@ -77,7 +77,7 @@ export function EncodingTrackerFiltersBar({
 
         {/* Subject Filter Dropdown */}
         {subjects.length > 0 && (
-          <div className="w-[155px] sm:w-[175px]">
+          <div className="w-auto min-w-[130px] max-w-[180px]">
             <Select
               value={selectedSubject || "ALL"}
               onValueChange={onSubjectChange}

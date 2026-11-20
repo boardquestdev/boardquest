@@ -22,8 +22,6 @@ import {
   Upload,
   Layers,
   Award,
-  ArrowRight,
-  CornerDownLeft,
   X,
   Sparkles,
 } from "lucide-react";
@@ -32,9 +30,16 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
+import { cn } from "@/lib/utils";
 import useAuth from "@/hooks/useAuth";
 
 export type SearchCategory = "all" | "component" | "page" | "action";
@@ -550,21 +555,21 @@ export function SystemSearchBar() {
     switch (category) {
       case "component":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <Badge variant="secondary" className="font-semibold text-[10px] px-1.5 py-0">
             Component
-          </span>
+          </Badge>
         );
       case "page":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <Badge variant="outline" className="font-semibold text-[10px] px-1.5 py-0">
             Page
-          </span>
+          </Badge>
         );
       case "action":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <Badge variant="warning-light" className="font-semibold text-[10px] px-1.5 py-0">
             Action
-          </span>
+          </Badge>
         );
     }
   };
@@ -576,15 +581,15 @@ export function SystemSearchBar() {
         variant="outline"
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center justify-start gap-2 h-7.5 sm:h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border/70 hover:border-border transition-all cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
+        className="group relative flex items-center justify-start gap-2 h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-border transition-colors cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
         title="Search components, pages, actions (Ctrl+K)"
       >
         <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
-        <span className="truncate text-left text-[11px] sm:text-xs font-normal">
+        <span className="truncate text-left text-xs font-normal">
           <span className="hidden sm:inline">Search components...</span>
           <span className="sm:hidden">Search...</span>
         </span>
-        <kbd className="ml-auto pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border/80 bg-background px-1 font-mono text-[9px] font-medium text-muted-foreground/80 group-hover:text-foreground transition-colors">
+        <kbd className="ml-auto pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border bg-background px-1 font-mono text-[9px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
           <span className="text-[10px]">⌘</span>K
         </kbd>
       </Button>
@@ -593,115 +598,131 @@ export function SystemSearchBar() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-2xl font-sans"
+          className="p-0 max-w-xl sm:max-w-2xl gap-0 overflow-hidden rounded-md border border-foreground/10 bg-card text-card-foreground shadow-2xl font-sans"
           onKeyDown={handleDialogKeyDown}
         >
           <DialogTitle className="sr-only">System Component & Page Search</DialogTitle>
 
           {/* Search Input Bar */}
-          <div className="p-2.5 px-3 border-b border-border bg-card">
-            <InputGroup className="h-10 border-0 bg-transparent shadow-none ring-0 focus-within:ring-0 gap-2">
-              <InputGroupAddon align="inline-start">
-                <Search className="size-4 text-primary shrink-0" />
-              </InputGroupAddon>
-              <InputGroupInput
-                ref={inputRef}
-                autoFocus
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search components, pages, sections, actions... (e.g. 'Overview', 'Badges', 'CSV')"
-                className="text-sm font-medium"
-              />
-              {searchQuery && (
-                <InputGroupAddon align="inline-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setSearchQuery("")}
-                    className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
-                    title="Clear input"
-                  >
-                    <X className="size-3.5" />
-                  </Button>
-                </InputGroupAddon>
-              )}
-              <InputGroupAddon align="inline-end">
-                <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-muted/60 px-1.5 font-mono text-[10px] text-muted-foreground">
-                  ESC
-                </kbd>
-              </InputGroupAddon>
-            </InputGroup>
+          <div className="flex items-center px-4 py-3 border-b border-foreground/10 bg-card gap-2.5">
+            <Search className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              autoFocus
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search components, pages, sections, actions... (e.g. 'Overview', 'Badges', 'CSV')"
+              className="flex-1 bg-transparent text-sm font-medium text-foreground placeholder:text-muted-foreground outline-none border-none"
+            />
+            {searchQuery && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setSearchQuery("")}
+                className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </Button>
+            )}
+            <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-muted/60 px-1.5 font-mono text-[10px] text-muted-foreground">
+              ESC
+            </kbd>
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/80 bg-muted/30 overflow-x-auto text-xs">
+          <div className="flex items-center gap-1.5 px-3 py-2 border-b border-foreground/10 bg-muted/20 overflow-x-auto text-xs">
             <Button
               type="button"
-              size="xs"
-              variant={activeCategory === "all" ? "default" : "ghost"}
+              size="sm"
+              variant={activeCategory === "all" ? "secondary" : "ghost"}
               onClick={() => setActiveCategory("all")}
-              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              className={cn(
+                "h-7 text-xs font-semibold cursor-pointer gap-1.5 px-2.5 rounded-md transition-colors",
+                activeCategory === "all"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              )}
             >
-              <Sparkles className="size-3" />
-              All
-              <span className="text-[10px] opacity-80">({counts.all})</span>
+              <Sparkles className="size-3" aria-hidden="true" />
+              <span>All</span>
+              <span className="text-[10px] opacity-80 font-mono">({counts.all})</span>
             </Button>
 
             <Button
               type="button"
-              size="xs"
-              variant={activeCategory === "component" ? "default" : "ghost"}
+              size="sm"
+              variant={activeCategory === "component" ? "secondary" : "ghost"}
               onClick={() => setActiveCategory("component")}
-              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              className={cn(
+                "h-7 text-xs font-semibold cursor-pointer gap-1.5 px-2.5 rounded-md transition-colors",
+                activeCategory === "component"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              )}
             >
-              <Layers className="size-3" />
-              Components
-              <span className="text-[10px] opacity-80">({counts.component})</span>
+              <Layers className="size-3" aria-hidden="true" />
+              <span>Components</span>
+              <span className="text-[10px] opacity-80 font-mono">({counts.component})</span>
             </Button>
 
             <Button
               type="button"
-              size="xs"
-              variant={activeCategory === "page" ? "default" : "ghost"}
+              size="sm"
+              variant={activeCategory === "page" ? "secondary" : "ghost"}
               onClick={() => setActiveCategory("page")}
-              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              className={cn(
+                "h-7 text-xs font-semibold cursor-pointer gap-1.5 px-2.5 rounded-md transition-colors",
+                activeCategory === "page"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              )}
             >
-              <LayoutDashboard className="size-3" />
-              Pages
-              <span className="text-[10px] opacity-80">({counts.page})</span>
+              <LayoutDashboard className="size-3" aria-hidden="true" />
+              <span>Pages</span>
+              <span className="text-[10px] opacity-80 font-mono">({counts.page})</span>
             </Button>
 
             <Button
               type="button"
-              size="xs"
-              variant={activeCategory === "action" ? "default" : "ghost"}
+              size="sm"
+              variant={activeCategory === "action" ? "secondary" : "ghost"}
               onClick={() => setActiveCategory("action")}
-              className="text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              className={cn(
+                "h-7 text-xs font-semibold cursor-pointer gap-1.5 px-2.5 rounded-md transition-colors",
+                activeCategory === "action"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              )}
             >
-              <PlusCircle className="size-3" />
-              Quick Actions
-              <span className="text-[10px] opacity-80">({counts.action})</span>
+              <PlusCircle className="size-3" aria-hidden="true" />
+              <span>Quick Actions</span>
+              <span className="text-[10px] opacity-80 font-mono">({counts.action})</span>
             </Button>
           </div>
 
           {/* Results List */}
           <div
             ref={listRef}
-            className="max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-border/30 scroll-smooth"
+            className="max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-foreground/5 scroll-smooth"
           >
             {filteredItems.length === 0 ? (
-              <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2">
-                <div className="p-3 rounded-md bg-muted/60 text-muted-foreground border border-border">
-                  <Search className="size-5" />
-                </div>
-                <span className="text-xs font-bold text-foreground">
-                  No components or pages found
-                </span>
-                <span className="text-[11px] text-muted-foreground max-w-sm">
-                  We couldn't find anything matching &quot;{searchQuery}&quot;. Try searching for &quot;Subjects&quot;, &quot;Graphs&quot;, &quot;Badges&quot;, or &quot;CSV&quot;.
-                </span>
+              <div className="py-10 px-4">
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <Search className="size-4" aria-hidden="true" />
+                    </EmptyMedia>
+                    <EmptyTitle className="text-xs font-semibold">
+                      No components or pages found
+                    </EmptyTitle>
+                    <EmptyDescription className="text-xs">
+                      We couldn&apos;t find anything matching &quot;{searchQuery}&quot;. Try searching for &quot;Subjects&quot;, &quot;Questions&quot;, &quot;Students&quot;, or &quot;Logs&quot;.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               </div>
             ) : (
               filteredItems.map((item, index) => {
@@ -714,43 +735,47 @@ export function SystemSearchBar() {
                     data-index={index}
                     onClick={() => handleSelectItem(item)}
                     onMouseEnter={() => setSelectedIndex(index)}
-                    className={`flex items-center gap-3 p-2.5 rounded-md cursor-pointer transition-colors ${
+                    className={cn(
+                      "flex items-center gap-3 p-2.5 rounded-md cursor-pointer transition-colors select-none",
                       isSelected
-                        ? "bg-accent text-accent-foreground shadow-2xs"
+                        ? "bg-accent text-accent-foreground ring-1 ring-primary/20"
                         : "hover:bg-muted/50 text-foreground"
-                    }`}
+                    )}
                   >
-                    {/* Icon */}
+                    {/* Icon Box */}
                     <div
-                      className={`p-2 rounded-md shrink-0 transition-colors ${
+                      className={cn(
+                        "size-8 rounded-md flex items-center justify-center shrink-0 transition-colors",
                         isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
+                          ? "bg-primary text-primary-foreground shadow-2xs"
+                          : "bg-muted/80 text-muted-foreground border border-border/60"
+                      )}
                     >
-                      <IconComponent className="size-4" />
+                      <IconComponent className="size-4" aria-hidden="true" />
                     </div>
 
                     {/* Content */}
                     <div className="flex flex-col min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold truncate">
+                        <span className={cn("text-xs font-semibold truncate", isSelected && "text-primary font-bold")}>
                           {item.title}
                         </span>
                         {getCategoryBadge(item.category)}
                       </div>
-                      <span className="text-[11px] text-muted-foreground truncate leading-snug">
+                      <span className="text-xs text-muted-foreground truncate leading-snug">
                         {item.description}
                       </span>
                     </div>
 
-                    {/* Page reference & action arrow */}
+                    {/* Page reference & action affordance */}
                     <div className="hidden sm:flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-medium text-muted-foreground/70 bg-muted/60 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-medium text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border/60">
                         {item.pageName}
                       </span>
                       {isSelected && (
-                        <CornerDownLeft className="size-3.5 text-primary animate-pulse" />
+                        <kbd className="size-5 rounded border border-border bg-background flex items-center justify-center font-mono text-[10px] text-primary shrink-0 shadow-2xs">
+                          ↵
+                        </kbd>
                       )}
                     </div>
                   </div>
@@ -760,8 +785,8 @@ export function SystemSearchBar() {
           </div>
 
           {/* Footer Keyboard Hints */}
-          <div className="px-4 py-2.5 border-t border-border bg-muted/20 flex items-center justify-between text-[11px] text-muted-foreground">
-            <div className="flex items-center gap-3">
+          <div className="px-4 py-2.5 border-t border-foreground/10 bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center gap-3 select-none">
               <span className="flex items-center gap-1">
                 <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[9px]">↑</kbd>
                 <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[9px]">↓</kbd>
@@ -772,12 +797,12 @@ export function SystemSearchBar() {
                 Select
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[9px]">ESC</kbd>
+                <kbd className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[9px]">ESC</kbd>
                 Close
               </span>
             </div>
 
-            <div className="text-[10px] font-mono text-muted-foreground/70">
+            <div className="text-[10px] font-mono text-muted-foreground">
               {filteredItems.length} {filteredItems.length === 1 ? "result" : "results"}
             </div>
           </div>
