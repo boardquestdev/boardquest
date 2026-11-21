@@ -120,33 +120,30 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   });
 });
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
 
 export default app;
 
-// Only bind HTTP listener & background queues when running as standalone server (not on Vercel Serverless)
-if (!process.env.VERCEL) {
-  const server = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-    // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
-    ensureSuperAdminExists().catch((err) =>
-      console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err)
-    );
-    startQueue().catch((err) =>
-      console.error("❌ [Queue] Failed to start queue:", err?.message || err)
-    );
+const server = app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
+  ensureSuperAdminExists().catch((err) =>
+    console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err)
+  );
+  startQueue().catch((err) =>
+    console.error("❌ [Queue] Failed to start queue:", err?.message || err)
+  );
+});
+
+// Graceful shutdown handling for Agenda and Express
+const gracefulShutdown = async () => {
+  console.log("Received kill signal, shutting down gracefully...");
+  server.close(async () => {
+    console.log("HTTP server closed.");
+    await stopQueue();
+    process.exit(0);
   });
+};
 
-  // Graceful shutdown handling for Agenda and Express
-  const gracefulShutdown = async () => {
-    console.log("Received kill signal, shutting down gracefully...");
-    server.close(async () => {
-      console.log("HTTP server closed.");
-      await stopQueue();
-      process.exit(0);
-    });
-  };
-
-  process.on("SIGTERM", gracefulShutdown);
-  process.on("SIGINT", gracefulShutdown);
-}
+process.on("SIGTERM", gracefulShutdown);
+process.on("SIGINT", gracefulShutdown);
