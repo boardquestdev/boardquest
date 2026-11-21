@@ -3,6 +3,9 @@ FROM node:22-slim AS builder
 
 WORKDIR /app
 
+# Disable pnpm pre-execution dependency status checks that fail in Docker/CI
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
 # Install OpenSSL & certificates required for Prisma and network requests
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -10,11 +13,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 # Install pnpm reliably
 RUN npm install -g pnpm@11.20.0
 
-# Copy root workspace configs and package manifests
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+# Copy root workspace configs, .npmrc, and package manifests
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json .npmrc ./
 COPY apps/api/package.json apps/api/
 COPY apps/admin/package.json apps/admin/
 COPY apps/review-center/package.json apps/review-center/
+COPY packages/ui/package.json packages/ui/
 
 # Install workspace dependencies (utilizing precompiled glibc binaries on Debian)
 RUN pnpm install --frozen-lockfile
@@ -33,6 +37,7 @@ FROM node:22-slim AS runner
 
 WORKDIR /app
 ENV NODE_ENV=production
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
 
 # Install OpenSSL for Prisma engine runtime
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
@@ -41,7 +46,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 # Install pnpm
 RUN npm install -g pnpm@11.20.0
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api/src ./apps/api/src

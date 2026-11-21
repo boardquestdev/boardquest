@@ -1,8 +1,7 @@
-import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import apiRoutes, { v1Router } from "./routes/index";
+import apiRoutes, { v1Router } from "./routes/index.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware";
 import { ensureSuperAdminExists } from "./services/admin/bootstrap.service";
 import { startQueue, stopQueue } from "./services/queue.service";
@@ -24,54 +23,38 @@ app.use((_req, res, next) => {
     }
     next();
 });
+const allowedOrigins = [
+    process.env.CLIENT_URL,
+    process.env.ADMIN_URL,
+    process.env.REVIEW_CENTER_URL,
+    process.env.FRONTEND_URL,
+].filter(Boolean);
 const isOriginAllowed = (origin) => {
-    if (!origin)
+    if (allowedOrigins.includes(origin))
         return true;
-    // Normalized origin without trailing slash
-    const normOrigin = origin.trim().replace(/\/+$/, "");
-    // Always allow boardquest.online apex and all subdomains (e.g. www, rc, www.rc, api-v1, admin)
-    if (/^https?:\/\/([a-zA-Z0-9_-]+\.)*boardquest\.online(:\d+)?$/.test(normOrigin)) {
+    // Allow localhost during development/testing
+    if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
         return true;
     }
     // Allow authorized preview deployment domains
-    if (/^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.vercel\.app$/.test(normOrigin) ||
-        /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.onrender\.com$/.test(normOrigin)) {
-        return true;
-    }
-    // Allow localhost during development/testing
-    if (process.env.NODE_ENV !== "production" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normOrigin)) {
-        return true;
-    }
-    // Check dynamically configured URLs from env (stripping any trailing slashes)
-    const dynamicAllowed = [
-        process.env.CLIENT_URL,
-        process.env.ADMIN_URL,
-        process.env.REVIEW_CENTER_URL,
-        process.env.FRONTEND_URL,
-    ]
-        .filter(Boolean)
-        .map((url) => String(url).trim().replace(/\/+$/, ""));
-    if (dynamicAllowed.includes(normOrigin)) {
+    if (/^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.vercel\.app$/.test(origin) ||
+        /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.onrender\.com$/.test(origin)) {
         return true;
     }
     return false;
 };
-const corsOptions = {
+app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (mobile apps, server-to-server, health probes)
         if (!origin || isOriginAllowed(origin)) {
             callback(null, true);
         }
         else {
-            callback(null, false);
+            callback(new Error(`Origin ${origin} not allowed by CORS`));
         }
     },
     credentials: true,
-    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-};
-app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
+}));
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(cookieParser());
@@ -101,20 +84,23 @@ app.use((err, _req, res, _next) => {
 });
 const PORT = process.env.PORT || 5000;
 export default app;
-const server = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-    // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
-    ensureSuperAdminExists().catch((err) => console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err));
-    startQueue().catch((err) => console.error("❌ [Queue] Failed to start queue:", err?.message || err));
-});
-// Graceful shutdown handling for Agenda and Express
-const gracefulShutdown = async () => {
-    console.log("Received kill signal, shutting down gracefully...");
-    server.close(async () => {
-        console.log("HTTP server closed.");
-        await stopQueue();
-        process.exit(0);
+// Only bind HTTP listener & background queues when running as standalone server (not on Vercel Serverless)
+if (!process.env.VERCEL) {
+    const server = app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+        // Asynchronously initialize bootstrap & background worker without blocking port binding / health checks
+        ensureSuperAdminExists().catch((err) => console.error("❌ [Bootstrap] Failed to ensure superadmin:", err?.message || err));
+        startQueue().catch((err) => console.error("❌ [Queue] Failed to start queue:", err?.message || err));
     });
-};
-process.on("SIGTERM", gracefulShutdown);
-process.on("SIGINT", gracefulShutdown);
+    // Graceful shutdown handling for Agenda and Express
+    const gracefulShutdown = async () => {
+        console.log("Received kill signal, shutting down gracefully...");
+        server.close(async () => {
+            console.log("HTTP server closed.");
+            await stopQueue();
+            process.exit(0);
+        });
+    };
+    process.on("SIGTERM", gracefulShutdown);
+    process.on("SIGINT", gracefulShutdown);
+}

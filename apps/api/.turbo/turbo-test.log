@@ -1,24 +1,7 @@
 $ jest
-PASS src/__tests__/rcNotification.test.ts (9.392 s)
-PASS src/__tests__/systemSettings.test.ts (9.57 s)
-PASS src/__tests__/schedule.test.ts (9.819 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts (10.044 s)
-PASS src/__tests__/user.test.ts (10.172 s)
-PASS src/__tests__/candidate.test.ts (10.181 s)
-PASS src/__tests__/analytics.test.ts (10.171 s)
-PASS src/__tests__/reviewCenter.test.ts (10.246 s)
-PASS src/__tests__/upload.test.ts
-PASS src/__tests__/game.test.ts
-PASS src/__tests__/reviewCenterAuth.test.ts
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/auth.test.ts (10.643 s)
-PASS src/__tests__/notification.test.ts
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/student.test.ts (10.766 s)
-PASS src/__tests__/assessment.test.ts
-PASS src/__tests__/reviewCenterSubject.test.ts
-PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/assessmentRoute.test.ts
+PASS src/__tests__/schedule.test.ts (28.15 s)
+PASS src/__tests__/assessmentRoute.test.ts (29.852 s)
+PASS src/__tests__/calendar.test.ts (29.871 s)
 PASS src/__tests__/superAdminBootstrap.test.ts
   ● Console
 
@@ -27,14 +10,31 @@ PASS src/__tests__/superAdminBootstrap.test.ts
 
       at ensureSuperAdminExists (src/services/admin/bootstrap.service.ts:79:13)
 
+PASS src/__tests__/candidate.test.ts (30.024 s)
+PASS src/__tests__/questionCommentReview.test.ts (30.063 s)
+PASS src/__tests__/reviewCenter.test.ts (30.249 s)
+PASS src/__tests__/reviewCenterSubject.test.ts
+PASS src/__tests__/game.test.ts (31.188 s)
+PASS src/__tests__/statsCalculator.test.ts
+PASS src/__tests__/user.test.ts (31.256 s)
+PASS src/__tests__/assessment.test.ts
+PASS src/__tests__/rcNotification.test.ts
+PASS src/__tests__/encodingQuotaRestriction.test.ts
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/student.test.ts (33.388 s)
+PASS src/__tests__/systemSettings.test.ts
+PASS src/__tests__/analytics.test.ts
 PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/questionCommentReview.test.ts
-PASS src/__tests__/question.test.ts (10.974 s)
-PASS src/__tests__/calendar.test.ts
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/question.test.ts (34.651 s)
+PASS src/__tests__/auth.test.ts (34.896 s)
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts
 
 Test Suites: 25 passed, 25 total
-Tests:       253 passed, 253 total
+Tests:       256 passed, 256 total
 Snapshots:   0 total
-Time:        12.091 s, estimated 27 s
+Time:        39.026 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+verifyDepsBeforeRun: false
 allowBuilds:
   "@firebase/util": true
   "@prisma/client": true
