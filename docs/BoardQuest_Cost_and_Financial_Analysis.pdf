@@ -1,0 +1,355 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 7 0 R /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 8 0 R /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 9 0 R /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 10 0 R /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 5619 >>
+stream
+0.01 0.52 0.78 rg 0 836 595.28 6 re f
+BT /F2 9 Tf 0.01 0.52 0.78 rg 40 818 Td (BOARDQUEST PLATFORM) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 165 818 Td (EXECUTIVE FINANCIAL & CLOUD COST ANALYSIS) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 510 818 Td (Page 1 of 4) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 810 m 555 810 l S
+0.85 0.88 0.92 RG 0.97 0.98 0.99 rg 40 725 515 75 re B
+BT /F2 16 Tf 0.06 0.09 0.16 rg 52 775 Td (BoardQuest: System Architecture & Cost Analysis) Tj ET
+BT /F1 10 Tf 0.39 0.45 0.55 rg 52 758 Td (Financial Feasibility, Infrastructure Allocation, and Unit Economics Breakdown) Tj ET
+BT /F2 8.5 Tf 0.01 0.52 0.78 rg 52 740 Td (Coverage: Institutional Admin Portal  |  Review Center Portal  |  BoardQuesters Client App) Tj ET
+0.85 0.88 0.92 RG 0.95 0.97 0.99 rg 40 668 122 46 re B
+BT /F2 7.5 Tf 0.39 0.45 0.55 rg 48 700 Td (DEFENSE / PROTOTYPE) Tj ET
+BT /F2 11 Tf 0.06 0.09 0.16 rg 48 684 Td (PHP 705 / mo) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 674 Td ($12.20 / mo \(Capstone\)) Tj ET
+0.85 0.88 0.92 RG 0.95 0.97 0.99 rg 171 668 122 46 re B
+BT /F2 7.5 Tf 0.39 0.45 0.55 rg 179 700 Td (PILOT DEPLOYMENT) Tj ET
+BT /F2 11 Tf 0.01 0.52 0.78 rg 179 684 Td (PHP 15,776 / mo) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 179 674 Td (1,000 Examinees + Centers) Tj ET
+0.85 0.88 0.92 RG 0.95 0.97 0.99 rg 302 668 122 46 re B
+BT /F2 7.5 Tf 0.39 0.45 0.55 rg 310 700 Td (COST / BOARDQUESTER) Tj ET
+BT /F2 11 Tf 0.09 0.64 0.29 rg 310 684 Td (PHP 8.12 / student) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 310 674 Td (vs PHP 25-50/paper mock) Tj ET
+0.85 0.88 0.92 RG 0.95 0.97 0.99 rg 433 668 122 46 re B
+BT /F2 7.5 Tf 0.39 0.45 0.55 rg 441 700 Td (PILOT NET SURPLUS) Tj ET
+BT /F2 11 Tf 0.09 0.64 0.29 rg 441 684 Td (+PHP 96,120) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 441 674 Td (Self-funding 5-mo cycle) Tj ET
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 642 Td (1. Executive Summary & Purpose) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 626 Td (BoardQuest is a gamified licensure examination preparation and competency analytics platform engineered for) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 613 Td (allied health sciences, specifically Medical Technology licensure review \(e.g., Southwestern University PHINMA\).) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 600 Td (This financial analysis presents exact resource consumption and operating expenditures \(OpEx\) for university) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 587 Td (stakeholders and partner review centers, incorporating the dedicated BoardQuesters examinee client.) Tj ET
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 560 Td (2. The Three System Pillars & Resource Distribution) Tj ET
+0.91 0.94 0.97 rg 40 538 515 20 re f
+BT /F2 8 Tf 0.06 0.09 0.16 rg 48 544 Td (SYSTEM PILLAR) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 155 544 Td (TARGET STAKEHOLDERS) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 285 544 Td (KEY CAPABILITIES & WORKLOAD) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 495 544 Td (SHARE) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 485 515 53 re B
+BT /F2 9 Tf 0.06 0.09 0.16 rg 48 523 Td (1. Institutional Admin) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 48 511 Td (apps/admin) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 523 Td (Super Admin, Dean,) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 511 Td (Team Leads, Faculty) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 523 Td (Master question bank management, Bloom's taxonomy,) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 511 Td (AI question paraphrasing, roster audits & analytics.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 500 517 Td (31%) Tj ET
+0.88 0.91 0.94 RG 0.98 0.99 1 rg 40 432 515 53 re B
+BT /F2 9 Tf 0.06 0.09 0.16 rg 48 470 Td (2. Review Center) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 48 458 Td (apps/review-center) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 470 Td (Review Center Admins,) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 458 Td (Partner Instructors) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 470 Td (External cohort roster management, mock exam calendar) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 458 Td (scheduling, batch CSV onboarding, diagnostic reports.) Tj ET
+BT /F2 9 Tf 0.55 0.36 0.96 rg 500 464 Td (17%) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 379 515 53 re B
+BT /F2 9 Tf 0.06 0.09 0.16 rg 48 417 Td (3. BoardQuesters) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 48 405 Td (apps/game \(Learner Client\)) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 417 Td (Students, Examinees,) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 155 405 Td (Licensure Candidates) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 417 Td (Gamified review arena, mock exams, quests, XP, combat) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 285 405 Td (rating, streaks, anti-cheat telemetry & AI topic mastery.) Tj ET
+BT /F2 9 Tf 0.09 0.64 0.29 rg 500 411 Td (52%) Tj ET
+0.09 0.64 0.29 RG 0.96 0.98 0.95 rg 40 290 515 75 re B
+BT /F2 9 Tf 0.08 0.45 0.21 rg 52 348 Td (CRITICAL ARCHITECTURE FINDING: BOARDQUESTERS LOAD DRIVER) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 332 Td (During high-stakes board exam preparation cycles, BoardQuesters generate 52% of total operational resource demand.) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 320 Td (Every mock exam question answered, XP level-up, daily streak calculation, anti-cheat tab-switching flag, and AI topic mastery) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 308 Td (report is dynamically executed and cached in real time, shifting resource demands heavily toward the learner interface.) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 42 m 555 42 l S
+BT /F1 7.5 Tf 0.47 0.53 0.62 rg 40 30 Td (BoardQuest Capstone Development Team  |  Document Ref: BQ-FIN-2026-V2  |  Confidential & Proprietary) Tj ET
+BT /F2 7.5 Tf 0.25 0.32 0.42 rg 425 30 Td (Medical Technology Licensure Ecosystem) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Length 7320 >>
+stream
+0.01 0.52 0.78 rg 0 836 595.28 6 re f
+BT /F2 9 Tf 0.01 0.52 0.78 rg 40 818 Td (BOARDQUEST PLATFORM) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 165 818 Td (EXECUTIVE FINANCIAL & CLOUD COST ANALYSIS) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 510 818 Td (Page 2 of 4) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 810 m 555 810 l S
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 780 Td (3. Production Pilot Financial Analysis \(Tier B: 1,000 Active Examinees\)) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 764 Td (Reflects full deployment for a university medical technology department with 1,000 examinees, 30 faculty, and 3 partner centers.) Tj ET
+0.91 0.94 0.97 rg 40 735 515 20 re f
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 48 741 Td (INFRASTRUCTURE COMPONENT) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 170 741 Td (SPECIFICATION / SERVICE) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 332 741 Td (ADMIN) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 372 741 Td (REVIEW) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 412 741 Td (LEARNER) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 465 741 Td (TOTAL USD) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 512 741 Td (TOTAL PHP) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 707 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 723 Td (API Compute) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 713 Td (Dedicated Node.js Instance \(2 vCPU, 4GB RAM\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 717 Td ($8.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 717 Td ($5.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 717 Td ($13.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 717 Td ($26.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 717 Td (PHP 1,508) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 679 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 695 Td (Frontend CDN) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 685 Td (Edge Static Distribution & Game Asset Delivery) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 689 Td ($6.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 689 Td ($4.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 689 Td ($15.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 689 Td ($25.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 689 Td (PHP 1,450) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 651 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 667 Td (MongoDB Atlas) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 657 Td (M10 Dedicated Cluster \(High IOPS + Backups\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 661 Td ($20.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 661 Td ($12.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 661 Td ($28.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 661 Td ($60.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 661 Td (PHP 3,480) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 623 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 639 Td (Redis Cache) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 629 Td (Upstash Redis \(Session & Leaderboard Cache\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 633 Td ($3.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 633 Td ($2.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 633 Td ($7.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 633 Td ($12.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 633 Td (PHP 696) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 595 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 611 Td (Object Storage) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 601 Td (Supabase Cloud Storage \(Question media & badges\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 605 Td ($8.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 605 Td ($4.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 605 Td ($13.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 605 Td ($25.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 605 Td (PHP 1,450) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 567 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 583 Td (Google Gemini AI) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 573 Td (Paraphraser \(Admin\) + Topic Mastery \(Learner\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 577 Td ($15.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 577 Td ($3.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 577 Td ($17.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 577 Td ($35.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 577 Td (PHP 2,030) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 539 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 555 Td (WebSockets \(Pusher\)) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 545 Td (Startup Plan \(500 simultaneous sockets / timers\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 549 Td ($12.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 549 Td ($8.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 549 Td ($29.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 549 Td ($49.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 549 Td (PHP 2,842) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 511 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 527 Td (Transactional Email) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 517 Td (Resend Pro \(Account provisioning & scorecards\)) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 521 Td ($8.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 521 Td ($5.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 521 Td ($12.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 521 Td ($25.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 521 Td (PHP 1,450) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 483 515 28 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 499 Td (DevOps & Monitoring) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 489 Td (Sentry Error Tracking + Daily Disaster Recovery) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 334 493 Td ($6.00) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 374 493 Td ($3.00) Tj ET
+BT /F1 8 Tf 0.09 0.64 0.29 rg 414 493 Td ($6.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 470 493 Td ($15.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 512 493 Td (PHP 870) Tj ET
+0.82 0.85 0.89 RG 0.95 0.97 0.99 rg 40 455 515 26 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 464 Td (TOTAL MONTHLY OPEX) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 325 464 Td ($86 \(31%\)) Tj ET
+BT /F2 8 Tf 0.55 0.36 0.96 rg 368 464 Td ($46 \(17%\)) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 408 464 Td ($140 \(52%\)) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 465 464 Td ($272.00) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 510 464 Td (PHP 15,776) Tj ET
+0.82 0.85 0.89 RG 0.91 0.94 0.97 rg 40 429 515 24 re B
+BT /F2 8 Tf 0.06 0.09 0.16 rg 48 437 Td (ANNUAL RUN-RATE \(12 MOS\)) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 326 437 Td (P59,850) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 369 437 Td (P32,030) Tj ET
+BT /F2 7.5 Tf 0.09 0.64 0.29 rg 410 437 Td (P97,440) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 465 437 Td ($3,264.00) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 510 437 Td (PHP 189,320) Tj ET
+BT /F2 10.5 Tf 0.06 0.09 0.16 rg 40 389 Td (Key Operational Highlights for Production Pilot:) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 45 375 Td (1. Gemini AI Efficiency: Prompt-caching and schema-bounded JSON output control Gemini API costs to just $35.00/mo.) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 45 362 Td (2. Pusher Socket Scalability: 500 simultaneous socket connections accommodate full-department synchronized mock exams.) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 45 349 Td (3. Database Capacity: MongoDB Atlas M10 handles 1,000 concurrent examinee answer writes without query latency spikes.) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 42 m 555 42 l S
+BT /F1 7.5 Tf 0.47 0.53 0.62 rg 40 30 Td (BoardQuest Capstone Development Team  |  Document Ref: BQ-FIN-2026-V2  |  Confidential & Proprietary) Tj ET
+BT /F2 7.5 Tf 0.25 0.32 0.42 rg 425 30 Td (Medical Technology Licensure Ecosystem) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Length 4828 >>
+stream
+0.01 0.52 0.78 rg 0 836 595.28 6 re f
+BT /F2 9 Tf 0.01 0.52 0.78 rg 40 818 Td (BOARDQUEST PLATFORM) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 165 818 Td (EXECUTIVE FINANCIAL & CLOUD COST ANALYSIS) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 510 818 Td (Page 3 of 4) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 810 m 555 810 l S
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 780 Td (4. Multi-Tier Scaling Scenarios & Trajectory) Tj ET
+0.91 0.94 0.97 rg 40 745 515 20 re f
+BT /F2 8 Tf 0.06 0.09 0.16 rg 48 751 Td (METRIC / WORKLOAD) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 180 751 Td (TIER A: DEFENSE / MVP) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 315 751 Td (TIER B: PILOT DEPLOYMENT) Tj ET
+BT /F2 7.5 Tf 0.06 0.09 0.16 rg 445 751 Td (TIER C: COMMERCIAL SCALE) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 721 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 728 Td (Active BoardQuesters) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 728 Td (50 - 100 Students) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 728 Td (500 - 1,500 Students) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 728 Td (5,000+ Examinees) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 697 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 704 Td (Faculty & Subject Experts) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 704 Td (5 - 10 Accounts) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 704 Td (30+ Department Faculty) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 704 Td (150+ Faculty across Schools) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 673 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 680 Td (Partner Review Centers) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 680 Td (1 Test Partner) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 680 Td (3 - 5 Accredited Centers) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 680 Td (15+ Commercial Centers) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 649 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 656 Td (Monthly Operating Cost) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 656 Td (PHP 705 / mo \(PHP 12.20\)) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 656 Td (PHP 15,776 / mo \($272.00\)) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 656 Td (PHP 45,182 / mo \($779.00\)) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 625 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 632 Td (Annual Operating Cost) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 632 Td (PHP 8,460 / yr) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 632 Td (PHP 189,320 / yr) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 632 Td (PHP 542,190 / yr) Tj ET
+0.88 0.91 0.94 RG 0.98 0.98 0.98 rg 40 601 515 24 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 608 Td (Cost / Active Examinee) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 180 608 Td (PHP 7.05 / student) Tj ET
+BT /F2 8 Tf 0.01 0.52 0.78 rg 315 608 Td (PHP 8.12 / student) Tj ET
+BT /F2 8 Tf 0.09 0.64 0.29 rg 445 608 Td (PHP 4.65 / student) Tj ET
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 542 Td (5. BoardQuester Unit Economics & Value Proposition) Tj ET
+BT /F1 9 Tf 0.39 0.45 0.55 rg 40 526 Td (The cost per student drops dramatically as the cohort grows, demonstrating exceptional economies of scale.) Tj ET
+0.09 0.64 0.29 RG 0.96 0.98 0.95 rg 40 436 515 80 re B
+BT /F2 9 Tf 0.08 0.45 0.21 rg 52 498 Td (DIGITAL BOARDQUEST VS TRADITIONAL PAPER-BASED MOCK REVIEWS) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 482 Td (Traditional Review Expenses: Printing, collating, distributing, and optical machine grading of a single 100-item) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 470 Td (paper exam costs approximately PHP 25.00 to PHP 50.00 per student per mock exam.) Tj ET
+BT /F2 8.5 Tf 0.09 0.64 0.29 rg 52 456 Td (BoardQuest Digital Cost: For only PHP 8.12 per student PER MONTH, each candidate receives UNLIMITED drills, daily) Tj ET
+BT /F1 8.5 Tf 0.15 0.23 0.18 rg 52 444 Td (gamified quests, Arena battles, cheating telemetry logs, and instantaneous AI topic mastery diagnostic reports.) Tj ET
+0.82 0.85 0.89 RG 0.98 0.99 1 rg 40 326 515 95 re B
+BT /F2 9 Tf 0.01 0.52 0.78 rg 52 403 Td (INCORPORATED INTEGRITY & ANTI-CHEAT TELEMETRY) Tj ET
+BT /F1 8.5 Tf 0.25 0.32 0.42 rg 52 387 Td (Unlike generic quiz software, BoardQuesters captures granular exam proctoring signals:) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 52 373 Td (- Real-time tab-switching detection \(window blur & focus loss telemetry\)) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 52 361 Td (- Copy-paste violation tracking and answer timing anomaly flags) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 52 349 Td (- Combat power calculation matching student historical consistency and response speed) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 52 337 Td (- Instantaneous incident escalation to the Faculty and Dean via the Admin Audit Dashboard) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 42 m 555 42 l S
+BT /F1 7.5 Tf 0.47 0.53 0.62 rg 40 30 Td (BoardQuest Capstone Development Team  |  Document Ref: BQ-FIN-2026-V2  |  Confidential & Proprietary) Tj ET
+BT /F2 7.5 Tf 0.25 0.32 0.42 rg 425 30 Td (Medical Technology Licensure Ecosystem) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Length 3984 >>
+stream
+0.01 0.52 0.78 rg 0 836 595.28 6 re f
+BT /F2 9 Tf 0.01 0.52 0.78 rg 40 818 Td (BOARDQUEST PLATFORM) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 165 818 Td (EXECUTIVE FINANCIAL & CLOUD COST ANALYSIS) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 510 818 Td (Page 4 of 4) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 810 m 555 810 l S
+BT /F2 12 Tf 0.06 0.09 0.16 rg 40 780 Td (6. Self-Funding Monetization & Cash Flow Model) Tj ET
+BT /F1 9.5 Tf 0.25 0.32 0.42 rg 40 764 Td (Projected financial model for a 5-month licensure review season \(1,000 BoardQuesters + 3 Partner Review Centers\).) Tj ET
+0.91 0.94 0.97 rg 40 735 515 20 re f
+BT /F2 8 Tf 0.06 0.09 0.16 rg 48 741 Td (REVENUE / INFLOW CHANNEL) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 200 741 Td (FEE STRUCTURE) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 340 741 Td (VOLUME \(5-MONTH SEASON\)) Tj ET
+BT /F2 8 Tf 0.06 0.09 0.16 rg 480 741 Td (TOTAL \(PHP\)) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 709 515 26 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 723 Td (Institutional Tech Fee) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 713 Td (Subsidized in review tuition) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 200 718 Td (PHP 100.00 / examinee) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 340 718 Td (1,000 BoardQuesters) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 480 718 Td (PHP 100,000) Tj ET
+0.88 0.91 0.94 RG 0.98 0.99 1 rg 40 683 515 26 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 697 Td (Review Center SaaS License) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 48 687 Td (Cohort roster & mock calendar) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 200 692 Td (PHP 5,000.00 / center / mo) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 340 692 Td (3 Centers x 5 Months) Tj ET
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 480 692 Td (PHP 75,000) Tj ET
+0.82 0.85 0.89 RG 0.95 0.97 0.99 rg 40 657 515 26 re B
+BT /F2 8.5 Tf 0.06 0.09 0.16 rg 48 666 Td (GROSS 5-MONTH REVENUE) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 215 666 Td (Total Inflow Across Channels) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 340 666 Td (1,000 Examinees + 3 Centers) Tj ET
+BT /F2 9 Tf 0.09 0.64 0.29 rg 480 666 Td (PHP 175,000) Tj ET
+0.88 0.91 0.94 RG 1 1 1 rg 40 631 515 26 re B
+BT /F1 8.5 Tf 0.39 0.45 0.55 rg 48 640 Td (Less: Infrastructure Operating Cost) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 215 640 Td (PHP 15,776.00 / month) Tj ET
+BT /F1 8 Tf 0.39 0.45 0.55 rg 340 640 Td (5 Months Active Season) Tj ET
+BT /F2 8.5 Tf 0.86 0.15 0.15 rg 480 640 Td (-PHP 78,880) Tj ET
+0.09 0.64 0.29 RG 0.92 0.98 0.93 rg 40 603 515 28 re B
+BT /F2 8.5 Tf 0.08 0.45 0.21 rg 48 613 Td (NET OPERATIONAL SURPLUS) Tj ET
+BT /F1 7.5 Tf 0.08 0.45 0.21 rg 215 613 Td (100% Self-Funding \(Covers entire 5-mo review cycle\)) Tj ET
+BT /F2 10.5 Tf 0.08 0.45 0.21 rg 475 613 Td (+PHP 96,120) Tj ET
+BT /F2 11 Tf 0.06 0.09 0.16 rg 40 563 Td (7. Operational Risk Management & Cost Governance Controls) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 45 548 Td (A. Gemini AI Token Quotas: Automated rate-limiting caps AI question paraphrasing to authorized faculty accounts.) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 45 535 Td (B. Database Connection Pooling: Prisma ORM and Agenda.js background job queues prevent connection exhaustion.) Tj ET
+BT /F1 8 Tf 0.25 0.32 0.42 rg 45 522 Td (C. ITIL Escalation Governance: Documented incident response matrix ensures 99.9% uptime during scheduled mock exams.) Tj ET
+1 w 0.5 0.5 0.5 RG 40 467 m 260 467 l S
+1 w 0.5 0.5 0.5 RG 315 467 m 555 467 l S
+BT /F2 9 Tf 0.06 0.09 0.16 rg 40 453 Td (Berndt Dennis F. Canaya) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 315 453 Td (Client / Department Representative) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 40 442 Td (Lead Developer & Maintainer | BoardQuest Capstone Team) Tj ET
+BT /F1 7.5 Tf 0.39 0.45 0.55 rg 315 442 Td (Medical Technology Licensure Review Committee) Tj ET
+0.8 w 0.88 0.91 0.94 RG 40 42 m 555 42 l S
+BT /F1 7.5 Tf 0.47 0.53 0.62 rg 40 30 Td (BoardQuest Capstone Development Team  |  Document Ref: BQ-FIN-2026-V2  |  Confidential & Proprietary) Tj ET
+BT /F2 7.5 Tf 0.25 0.32 0.42 rg 425 30 Td (Medical Technology Licensure Ecosystem) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+12 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+13 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000133 00000 n 
+0000000288 00000 n 
+0000000443 00000 n 
+0000000598 00000 n 
+0000000754 00000 n 
+0000006425 00000 n 
+00000013797 00000 n 
+0000018677 00000 n 
+0000022714 00000 n 
+0000022812 00000 n 
+0000022915 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+23021
+%%EOF

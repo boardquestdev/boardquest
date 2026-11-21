@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoardQuest - System Cost & Financial Analysis Report</title>
+  <style>
+    /* =====================================================================
+       EXECUTIVE DOCUMENT THEME & TYPOGRAPHY
+       ===================================================================== */
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --foreground: #0f172a;
+      --muted: #64748b;
+      --muted-light: #f1f5f9;
+      --border: #e2e8f0;
+      --card-bg: #ffffff;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --destructive: #dc2626;
+      --destructive-light: #fee2e2;
+      --accent: #8b5cf6;
+      --accent-light: #f3e8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: var(--foreground);
+      line-height: 1.5;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .report-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 40px 48px;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
+       FLOATING ACTIONS BAR (HIDDEN IN PRINT)
+       ===================================================================== */
+    .action-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin-bottom: 24px;
+    }
+
+    .action-bar .brand-label {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-bar .brand-badge {
+      background: #0284c7;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-print {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: #0369a1;
+    }
+
+    /* =====================================================================
+       HEADER SECTION
+       ===================================================================== */
+    .header-section {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header-brand h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--foreground);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .header-brand .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .meta-card {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .meta-card strong {
+      color: var(--foreground);
+    }
+
+    /* =====================================================================
+       CARDS & KPI STATS
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .kpi-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--foreground);
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       SECTIONS & HEADINGS
+       ===================================================================== */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--foreground);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+      margin: 28px 0 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    /* =====================================================================
+       DATA TABLES
+       ===================================================================== */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      color: var(--foreground);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    table.data-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: #334155;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #fafafa;
+    }
+
+    table.data-table .text-right {
+      text-align: right;
+    }
+
+    table.data-table .text-center {
+      text-align: center;
+    }
+
+    table.data-table tr.total-row td {
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--foreground);
+      border-top: 2px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       BADGES & LABELS
+       ===================================================================== */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .badge-primary { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-success { background: var(--success-light); color: #15803d; }
+    .badge-warning { background: var(--warning-light); color: #b45309; }
+    .badge-accent { background: var(--accent-light); color: #6d28d9; }
+
+    /* =====================================================================
+       HIGHLIGHT CALLOUTS
+       ===================================================================== */
+    .callout {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .callout.success {
+      background: #f0fdf4;
+      border-left-color: var(--success);
+      color: #14532d;
+    }
+
+    .callout strong {
+      color: var(--foreground);
+    }
+
+    /* =====================================================================
+       SIGN-OFF FOOTER
+       ===================================================================== */
+    .signature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .sig-line {
+      border-bottom: 1px solid #94a3b8;
+      height: 40px;
+      margin-bottom: 8px;
+    }
+
+    .sig-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .sig-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       PRINT STYLES (@media print)
+       ===================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        font-size: 11px;
+      }
+
+      .action-bar {
+        display: none !important;
+      }
+
+      .report-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .no-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      table.data-table th {
+        background: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .callout {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING ACTION BAR FOR EASY BROWSER EXPORT -->
+  <div class="action-bar">
+    <div class="brand-label">
+      <span>BoardQuest Executive Brief</span>
+      <span class="brand-badge">Financial Analysis</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <div class="report-container">
+    
+    <!-- DOCUMENT HEADER -->
+    <div class="header-section">
+      <div class="header-brand">
+        <h1>BoardQuest Platform</h1>
+        <div class="subtitle">System Architecture, Cloud Infrastructure & Financial Feasibility Analysis</div>
+        <div style="margin-top: 6px;">
+          <span class="badge badge-primary">Institutional Admin</span>
+          <span class="badge badge-accent">Review Center Portal</span>
+          <span class="badge badge-success">BoardQuesters Client</span>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div>Document Ref: <strong>BQ-FIN-2026-V2</strong></div>
+        <div>Date: <strong>November 21, 2026</strong></div>
+        <div>Target: <strong>Medical Technology Licensure Review</strong></div>
+        <div>Exchange Rate: <strong>1.00 USD ≈ 58.00 PHP</strong></div>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE SUMMARY CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Prototyping / MVP</div>
+        <div class="kpi-value">&#8369;705 <span style="font-size:11px;font-weight:500;color:var(--muted);">&#47;mo</span></div>
+        <div class="kpi-sub">$12.20 / mo (Capstone Defense)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Production Pilot</div>
+        <div class="kpi-value">&#8369;15,776 <span style="font-size:11px;font-weight:500;color:var(--muted);">&#47;mo</span></div>
+        <div class="kpi-sub">1,000 Examinees + 3-5 Centers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Cost Per Examinee</div>
+        <div class="kpi-value">&#8369;8.12 <span style="font-size:11px;font-weight:500;color:var(--muted);">&#47;mo</span></div>
+        <div class="kpi-sub">vs &#8369;25-50 / paper mock exam</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Pilot Net Surplus</div>
+        <div class="kpi-value" style="color:var(--success);">+&#8369;21,120</div>
+        <div class="kpi-sub">100% Self-Sustaining Model</div>
+      </div>
+    </div>
+
+    <!-- 1. SYSTEM PILLARS -->
+    <div class="section-title">
+      <span>1. Ecosystem Scope & The Three Interconnected Pillars</span>
+      <span style="font-size:11px;font-weight:normal;color:var(--muted);">Multi-Tenant Monorepo Architecture</span>
+    </div>
+    <p class="section-desc">
+      BoardQuest is engineered as a unified, data-driven licensure exam preparation ecosystem serving three distinct user cohorts across dedicated interfaces and a unified backend.
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">System Pillar</th>
+          <th style="width: 25%;">Target Stakeholders</th>
+          <th style="width: 38%;">Core Responsibilities & Capabilities</th>
+          <th style="width: 15%; text-align: right;">System Load</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Institutional Admin</strong><br><span style="font-size:10px;color:var(--muted);">apps/admin</span></td>
+          <td>Super Admin, Dean, Team Leads, Faculty/Subject Experts</td>
+          <td>Master question bank management, Bloom's taxonomy tagging, AI paraphrasing, faculty roster governance, and institutional analytics.</td>
+          <td class="text-right"><span class="badge badge-primary">31% Load</span></td>
+        </tr>
+        <tr>
+          <td><strong>2. Review Center Portal</strong><br><span style="font-size:10px;color:var(--muted);">apps/review-center</span></td>
+          <td>Partner Review Center Admins, Review Instructors</td>
+          <td>External cohort roster management, mock exam calendar scheduling, batch student CSV onboarding, and comparative diagnostic reporting.</td>
+          <td class="text-right"><span class="badge badge-accent">17% Load</span></td>
+        </tr>
+        <tr>
+          <td><strong>3. BoardQuesters Client</strong><br><span style="font-size:10px;color:var(--muted);">apps/game / Client App</span></td>
+          <td>Enrolled Student Examinees, Licensure Candidates</td>
+          <td>Gamified review arena, mock exam drills, XP progression, streaks, combat power, anti-cheat telemetry, and personalized AI Topic Mastery.</td>
+          <td class="text-right"><span class="badge badge-success">52% Load</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Architecture Note:</strong> During active licensure preparation seasons, <strong>BoardQuesters</strong> generate the vast majority of real-time WebSocket traffic (Pusher), database write I/O (answers & telemetry), and image asset requests (question diagrams & combat badges).
+    </div>
+
+    <!-- 2. PILOT COST BREAKDOWN -->
+    <div class="section-title no-break">
+      <span>2. Production Pilot Cost Analysis (Tier B: 1,000 Active Examinees)</span>
+      <span style="font-size:11px;font-weight:normal;color:var(--muted);">Monthly & Annual Allocation</span>
+    </div>
+    <p class="section-desc">
+      Reflects a full academic department deployment (e.g., Southwestern University PHINMA Medical Technology) with 1,000 active candidates, 30 faculty members, and 3 accredited partner review centers.
+    </p>
+
+    <table class="data-table no-break">
+      <thead>
+        <tr>
+          <th>Infrastructure Component</th>
+          <th>Service Provider & Specification</th>
+          <th class="text-center">Admin (31%)</th>
+          <th class="text-center">Review Center (17%)</th>
+          <th class="text-center">BoardQuesters (52%)</th>
+          <th class="text-right">Total (USD)</th>
+          <th class="text-right">Total (PHP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>API Compute</strong></td>
+          <td>Dedicated Node.js Instance (2 vCPU, 4GB RAM)</td>
+          <td class="text-center">$8.00</td>
+          <td class="text-center">$5.00</td>
+          <td class="text-center">$13.00</td>
+          <td class="text-right">$26.00</td>
+          <td class="text-right">&#8369;1,508</td>
+        </tr>
+        <tr>
+          <td><strong>Frontend CDN</strong></td>
+          <td>Edge Static Distribution & Game Asset Delivery</td>
+          <td class="text-center">$6.00</td>
+          <td class="text-center">$4.00</td>
+          <td class="text-center">$15.00</td>
+          <td class="text-right">$25.00</td>
+          <td class="text-right">&#8369;1,450</td>
+        </tr>
+        <tr>
+          <td><strong>MongoDB Database</strong></td>
+          <td>MongoDB Atlas M10 Dedicated (High IOPS)</td>
+          <td class="text-center">$20.00</td>
+          <td class="text-center">$12.00</td>
+          <td class="text-center">$28.00</td>
+          <td class="text-right">$60.00</td>
+          <td class="text-right">&#8369;3,480</td>
+        </tr>
+        <tr>
+          <td><strong>Redis Cache</strong></td>
+          <td>Upstash Redis (Session & Leaderboard Cache)</td>
+          <td class="text-center">$3.00</td>
+          <td class="text-center">$2.00</td>
+          <td class="text-center">$7.00</td>
+          <td class="text-right">$12.00</td>
+          <td class="text-right">&#8369;696</td>
+        </tr>
+        <tr>
+          <td><strong>Object Storage</strong></td>
+          <td>Supabase Cloud Storage (Question media & badges)</td>
+          <td class="text-center">$8.00</td>
+          <td class="text-center">$4.00</td>
+          <td class="text-center">$13.00</td>
+          <td class="text-right">$25.00</td>
+          <td class="text-right">&#8369;1,450</td>
+        </tr>
+        <tr>
+          <td><strong>Google Gemini AI</strong></td>
+          <td>Question Paraphraser + Student Topic Mastery</td>
+          <td class="text-center">$15.00</td>
+          <td class="text-center">$3.00</td>
+          <td class="text-center">$17.00</td>
+          <td class="text-right">$35.00</td>
+          <td class="text-right">&#8369;2,030</td>
+        </tr>
+        <tr>
+          <td><strong>WebSockets (Pusher)</strong></td>
+          <td>Startup Plan (500 simultaneous sockets / exam timers)</td>
+          <td class="text-center">$12.00</td>
+          <td class="text-center">$8.00</td>
+          <td class="text-center">$29.00</td>
+          <td class="text-right">$49.00</td>
+          <td class="text-right">&#8369;2,842</td>
+        </tr>
+        <tr>
+          <td><strong>Transactional Email</strong></td>
+          <td>Resend Pro (Account provisioning & score alerts)</td>
+          <td class="text-center">$8.00</td>
+          <td class="text-center">$5.00</td>
+          <td class="text-center">$12.00</td>
+          <td class="text-right">$25.00</td>
+          <td class="text-right">&#8369;1,450</td>
+        </tr>
+        <tr>
+          <td><strong>DevOps & Monitoring</strong></td>
+          <td>Sentry Error Tracking + Daily Cloud Backups</td>
+          <td class="text-center">$6.00</td>
+          <td class="text-center">$3.00</td>
+          <td class="text-center">$6.00</td>
+          <td class="text-right">$15.00</td>
+          <td class="text-right">&#8369;870</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="2">TOTAL MONTHLY OPERATING EXPENSE (OpEx)</td>
+          <td class="text-center">$86.00</td>
+          <td class="text-center">$46.00</td>
+          <td class="text-center">$140.00</td>
+          <td class="text-right">$272.00</td>
+          <td class="text-right">&#8369;15,776</td>
+        </tr>
+        <tr class="total-row" style="background:#f1f5f9;">
+          <td colspan="2">ANNUALIZED RUN-RATE (12 MONTHS)</td>
+          <td class="text-center">&#8369;59,850</td>
+          <td class="text-center">&#8369;32,030</td>
+          <td class="text-center">&#8369;97,440</td>
+          <td class="text-right">$3,264.00</td>
+          <td class="text-right">&#8369;189,320</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PAGE BREAK FOR CLEAN PRINTING -->
+    <div class="page-break"></div>
+
+    <!-- 3. SCALING SCENARIOS COMPARISON -->
+    <div class="section-title">
+      <span>3. Multi-Tier Scaling Scenarios & Trajectory</span>
+      <span style="font-size:11px;font-weight:normal;color:var(--muted);">Prototyping vs Pilot vs Commercial</span>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">Metric / Scope</th>
+          <th style="width: 25%;">Tier A: Defense / MVP</th>
+          <th style="width: 25%;">Tier B: Pilot Deployment</th>
+          <th style="width: 25%;">Tier C: Commercial Consortium</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Active BoardQuesters</strong></td>
+          <td>50 – 100 Students</td>
+          <td>500 – 1,500 Students</td>
+          <td>5,000+ Examinees</td>
+        </tr>
+        <tr>
+          <td><strong>Faculty & Admins</strong></td>
+          <td>5 – 10 Staff</td>
+          <td>30+ Department Faculty</td>
+          <td>150+ Faculty across Schools</td>
+        </tr>
+        <tr>
+          <td><strong>Partner Review Centers</strong></td>
+          <td>1 Test Partner</td>
+          <td>3 – 5 Accredited Centers</td>
+          <td>15+ Commercial Partners</td>
+        </tr>
+        <tr>
+          <td><strong>Monthly Operating Cost</strong></td>
+          <td><strong>&#8369;705 / mo</strong> ($12.20)</td>
+          <td><strong>&#8369;15,776 / mo</strong> ($272.00)</td>
+          <td><strong>&#8369;45,182 / mo</strong> ($779.00)</td>
+        </tr>
+        <tr>
+          <td><strong>Annual Operating Cost</strong></td>
+          <td>&#8369;8,460 / yr</td>
+          <td>&#8369;189,320 / yr</td>
+          <td>&#8369;542,190 / yr</td>
+        </tr>
+        <tr>
+          <td><strong>Monthly Cost / BoardQuester</strong></td>
+          <td>&#8369;7.05 / student</td>
+          <td><strong>&#8369;8.12 / student</strong></td>
+          <td><strong>&#8369;4.65 / student</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 4. UNIT ECONOMICS & ROI -->
+    <div class="section-title no-break">
+      <span>4. BoardQuester Unit Economics & Financial Sustainability</span>
+      <span style="font-size:11px;font-weight:normal;color:var(--muted);">Self-Funding Business Model</span>
+    </div>
+
+    <div class="callout success no-break">
+      <h4 style="font-size:13px;margin-bottom:6px;">Digital Platform Efficiency vs. Traditional Paper Review</h4>
+      <p>
+        In traditional review setups, printing, distributing, and manually grading a single 100-item paper mock exam costs an institution between <strong>&#8369;25.00 to &#8369;50.00 per student per exam</strong>. With BoardQuest:
+      </p>
+      <ul style="margin: 8px 0 8px 20px;">
+        <li>A BoardQuester costs only <strong>&#8369;8.12 per month</strong> for <em>unlimited</em> quizzes, practice drills, and scheduled full-length mock examinations.</li>
+        <li>Automated cheating detection, real-time timer sync, and instant AI analytics eliminate thousands of hours of manual faculty grading labor.</li>
+      </ul>
+    </div>
+
+    <table class="data-table no-break" style="margin-top:16px;">
+      <thead>
+        <tr>
+          <th>Revenue Stream & Cost Recovery Channel</th>
+          <th>Fee Structure</th>
+          <th>Projected Volume (5-Mo Review Season)</th>
+          <th class="text-right">Projected Inflow (PHP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Institutional Reviewee Tech Fee</strong><br><span style="font-size:10px;color:var(--muted);">Subsidized within university review / lab fee</span></td>
+          <td>&#8369;100.00 / examinee / season</td>
+          <td>1,000 BoardQuesters</td>
+          <td class="text-right">&#8369;100,000</td>
+        </tr>
+        <tr>
+          <td><strong>Review Center Partner Licensing</strong><br><span style="font-size:10px;color:var(--muted);">Cohort management portal & diagnostic reporting</span></td>
+          <td>&#8369;5,000.00 / center / month</td>
+          <td>3 Accredited Centers &times; 5 Months</td>
+          <td class="text-right">&#8369;75,000</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="3">TOTAL REVENUE INFLOW (5-MONTH REVIEW CYCLE)</td>
+          <td class="text-right" style="color:var(--success);">&#8369;175,000</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="color:var(--muted);">Less: Total 5-Month Infrastructure Operating Cost (&#8369;15,776 &times; 5 mos)</td>
+          <td class="text-right" style="color:var(--destructive);">-&#8369;78,880</td>
+        </tr>
+        <tr class="total-row" style="background:#dcfce7;">
+          <td colspan="3"><strong>NET OPERATIONAL SURPLUS (RETAINED EARNINGS)</strong></td>
+          <td class="text-right" style="color:#15803d;font-size:13px;"><strong>+&#8369;96,120</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 5. SIGN-OFF BLOCK -->
+    <div class="signature-grid no-break">
+      <div>
+        <div class="sig-line"></div>
+        <div class="sig-title">Prepared by: Berndt Dennis F. Canaya</div>
+        <div class="sig-sub">Lead Developer & Maintainer &bull; BoardQuest Capstone Team</div>
+      </div>
+      <div>
+        <div class="sig-line"></div>
+        <div class="sig-title">Acknowledged by: Client / Department Representative</div>
+        <div class="sig-sub">Medical Technology Department &bull; Academic Review Board</div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
