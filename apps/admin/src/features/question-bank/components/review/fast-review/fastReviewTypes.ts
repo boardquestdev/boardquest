@@ -2,7 +2,7 @@ import type { Question } from "@/types/question";
 
 export interface FastReviewWorkspaceProps {
   questions: Question[];
-  isLoading: boolean;
+  isLoading?: boolean;
   onRefresh?: () => void;
   selectedAuthor?: any;
   initialQuestionId?: string | null;

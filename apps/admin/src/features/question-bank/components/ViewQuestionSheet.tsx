@@ -36,7 +36,8 @@ import QuestionCommentsPanel from "./QuestionCommentsPanel";
 export interface ViewQuestionSheetProps {
   questionId?: string | null;
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   initialQuestion?: Question | null;
 }
 
@@ -58,6 +59,7 @@ export default function ViewQuestionSheet({
   questionId,
   open,
   onClose,
+  onOpenChange,
   initialQuestion,
 }: ViewQuestionSheetProps) {
   const [showComments, setShowComments] = useState(false);
@@ -80,7 +82,15 @@ export default function ViewQuestionSheet({
   if (!open) return null;
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet
+      open={open}
+      onOpenChange={(isOpen) => {
+        onOpenChange?.(isOpen);
+        if (!isOpen) {
+          onClose?.();
+        }
+      }}
+    >
       <SheetContent
         side="right"
         className="w-full data-[side=right]:w-full data-[side=right]:max-w-lg data-[side=right]:sm:max-w-lg data-[side=right]:md:max-w-lg sm:max-w-lg md:max-w-lg flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground"

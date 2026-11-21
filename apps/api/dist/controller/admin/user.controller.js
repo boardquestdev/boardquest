@@ -166,7 +166,14 @@ export const updateUserSubjects = asyncHandler(async (req, res) => {
         throw new ApiError(400, "subjectIds or categoryIds must be an array of IDs.");
     }
     const user = await userService.updateUserCategories(id, ids, creatorRole);
-    return new ApiResponse(200, { user, faculty: user }, "Handled subjects updated successfully").send(res);
+    const formattedUser = {
+        ...user,
+        handledCategoryIds: user.handledSubjectIds || ids,
+        handledCategories: user.handledSubjects || [],
+        handledSubjectIds: user.handledSubjectIds || ids,
+        handledSubjects: user.handledSubjects || [],
+    };
+    return new ApiResponse(200, { user: formattedUser, faculty: formattedUser }, "Handled subjects updated successfully").send(res);
 });
 export const updateUserCategories = updateUserSubjects;
 export const updateFacultyCategories = updateUserSubjects;
@@ -187,3 +194,22 @@ export const updateUserRole = asyncHandler(async (req, res) => {
     return new ApiResponse(200, { user, faculty: user, replacedDean: result.replacedDean }, "User role updated successfully").send(res);
 });
 export const updateFacultyRole = updateUserRole;
+export const updateUser = asyncHandler(async (req, res) => {
+    const creatorRole = req.user?.role;
+    const creatorId = req.user?.id;
+    if (!creatorRole) {
+        throw new ApiError(401, "Unauthorized");
+    }
+    const { id } = req.params;
+    const result = await userService.updateUser(id, req.body, creatorRole, creatorId);
+    const { password, ...user } = result;
+    return new ApiResponse(200, { user, faculty: user, replacedDean: result.replacedDean }, "User updated successfully").send(res);
+});
+export const updateFaculty = updateUser;
+export const getUserById = asyncHandler(async (req, res) => {
+    const requesterRole = req.user?.role;
+    const { id } = req.params;
+    const user = await userService.getUserById(id, requesterRole);
+    return new ApiResponse(200, { user, faculty: user }, "User retrieved successfully").send(res);
+});
+export const getFacultyById = getUserById;

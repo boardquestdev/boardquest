@@ -361,6 +361,7 @@ export default function ReviewQuestions() {
         /* Fast Review Workspace */
         <FastReviewWorkspace
           questions={questions}
+          isLoading={isQuestionsLoading}
           initialQuestionId={selectedQuestionId}
           onBackToTable={handleBackToTable}
           onRefresh={refetchQuestions}

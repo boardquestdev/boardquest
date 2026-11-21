@@ -507,6 +507,10 @@ export class StudentService {
             if (paceStatus && paceStatus !== "ALL") {
                 if (paceStatus === "BEHIND") {
                     resultStudents = resultStudents.filter((s) => s.calendarPace?.status === "BEHIND" || s.calendarPace?.status === "CRITICAL");
+                    resultStudents.sort((a, b) => (a.calendarPace?.lagPercent ?? 0) - (b.calendarPace?.lagPercent ?? 0));
+                }
+                else if (paceStatus === "UNSCHEDULED" || paceStatus === "NOT_SCHEDULED") {
+                    resultStudents = resultStudents.filter((s) => !s.calendarPace || s.calendarPace?.status === "NOT_SCHEDULED");
                 }
                 else {
                     resultStudents = resultStudents.filter((s) => s.calendarPace?.status === paceStatus);

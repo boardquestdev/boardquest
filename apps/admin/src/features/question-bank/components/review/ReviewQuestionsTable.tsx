@@ -277,7 +277,7 @@ export function ReviewQuestionsTable({
                           ? "True / False"
                           : question.type === "SHORT_ANSWER"
                           ? "Short Answer"
-                          : (question.type || "Standard").replace(/_/g, " ");
+                          : String(question.type || "Standard").replace(/_/g, " ");
 
                       return (
                         <TableRow

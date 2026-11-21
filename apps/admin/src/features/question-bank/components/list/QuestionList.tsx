@@ -241,7 +241,8 @@ export default function QuestionList({
       <ViewQuestionSheet
         questionId={viewingQuestionId}
         open={!!viewingQuestionId}
-        onOpenChange={(open) => !open && handleCloseView()}
+        onClose={handleCloseView}
+        onOpenChange={(open: boolean) => !open && handleCloseView()}
       />
     </div>
   );

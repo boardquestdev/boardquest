@@ -27,8 +27,6 @@ const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",
     "http://localhost:5175",
-    "http://localhost:8080",
-    "http://localhost:8081",
     process.env.CLIENT_URL,
     process.env.ADMIN_URL,
     process.env.REVIEW_CENTER_URL,
