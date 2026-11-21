@@ -3,14 +3,17 @@ import { MongoBackend } from "@agendajs/mongo-backend";
 import { importQuestions, ImportedQuestion } from "./admin/question.service";
 
 const databaseUrl = process.env.DATABASE_URL || "";
+const isServerless = Boolean(process.env.VERCEL) || !databaseUrl;
 
-// Initialize Agenda using the MongoBackend adapter
-export const agenda = new Agenda({
-  backend: new MongoBackend({
-    address: databaseUrl,
-    collection: "agendaJobs",
-  }),
-});
+// Initialize Agenda using the MongoBackend adapter only when running as persistent server
+export const agenda: Agenda | null = isServerless
+  ? null
+  : new Agenda({
+      backend: new MongoBackend({
+        address: databaseUrl,
+        collection: "agendaJobs",
+      }),
+    });
 
 import { QuestionStatus } from "../types/prisma.types";
 
@@ -25,14 +28,15 @@ interface BulkUploadJobData {
 import { sseService } from "./admin/sse.service";
 
 // Define the bulk-question-upload job
-agenda.define("bulk-question-upload", async (job: Job) => {
-  const { questions, categoryId, authorId, status } = job.attrs
-    .data as BulkUploadJobData;
-  console.log(
-    `[Queue] Starting background bulk question upload for category: ${categoryId}. Importing ${questions.length} questions with status: ${status || "default"}...`,
-  );
+if (agenda) {
+  agenda.define("bulk-question-upload", async (job: Job) => {
+    const { questions, categoryId, authorId, status } = job.attrs
+      .data as BulkUploadJobData;
+    console.log(
+      `[Queue] Starting background bulk question upload for category: ${categoryId}. Importing ${questions.length} questions with status: ${status || "default"}...`,
+    );
 
-  try {
+    try {
     const imported = await importQuestions(
       questions,
       categoryId,
@@ -60,6 +64,7 @@ agenda.define("bulk-question-upload", async (job: Job) => {
     throw error; // Retransmit error for Agenda failure tracking
   }
 });
+}
 
 import prisma from "./prisma";
 import { sendWeeklyDigestEmail } from "./mail.service";
@@ -153,20 +158,29 @@ export async function dispatchWeeklyDigest(recipientUserId?: string) {
   return { success: true, recipientsCount: recipients.length, sentCount, metrics };
 }
 
-agenda.define("send-weekly-digest", async () => {
-  console.log("[Queue] Executing scheduled weekly performance digest job...");
-  await dispatchWeeklyDigest();
-});
+if (agenda) {
+  agenda.define("send-weekly-digest", async () => {
+    console.log("[Queue] Executing scheduled weekly performance digest job...");
+    await dispatchWeeklyDigest();
+  });
+}
 
 import { checkCalendarEventReminders } from "./admin/calendar.service";
 
-agenda.define("check-calendar-event-reminders", async () => {
-  console.log("[Queue] Executing scheduled 24-hour calendar event reminder check...");
-  await checkCalendarEventReminders();
-});
+if (agenda) {
+  agenda.define("check-calendar-event-reminders", async () => {
+    console.log("[Queue] Executing scheduled 24-hour calendar event reminder check...");
+    await checkCalendarEventReminders();
+  });
+}
 
 // Helper to start the queue
 export async function startQueue() {
+  if (!agenda) {
+    console.log("[Queue] Skipping Agenda job processor (serverless or missing DATABASE_URL).");
+    return;
+  }
+
   console.log("[Queue] Initializing background job processor...");
   await agenda.start();
   console.log("[Queue] Background job processor running.");
@@ -196,6 +210,7 @@ export async function startQueue() {
 
 // Helper to stop the queue gracefully
 export async function stopQueue() {
+  if (!agenda) return;
   console.log("[Queue] Stopping background job processor...");
   await agenda.stop();
   console.log("[Queue] Background job processor stopped.");

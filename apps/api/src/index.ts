@@ -1,7 +1,8 @@
+import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import apiRoutes, { v1Router } from "./routes/index.js";
+import apiRoutes, { v1Router } from "./routes/index";
 import { apiLimiter } from "./middleware/rateLimit.middleware";
 import { ensureSuperAdminExists } from "./services/admin/bootstrap.service";
 import { startQueue, stopQueue } from "./services/queue.service";
@@ -28,46 +29,63 @@ app.use((_req, res, next) => {
   next();
 });
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "http://localhost:5175",
-
-  process.env.CLIENT_URL,
-  process.env.ADMIN_URL,
-  process.env.REVIEW_CENTER_URL,
-  process.env.FRONTEND_URL,
-].filter(Boolean) as string[];
-
 const isOriginAllowed = (origin: string): boolean => {
-  if (allowedOrigins.includes(origin)) return true;
-  // Allow localhost during development/testing
-  if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+  if (!origin) return true;
+
+  // Normalized origin without trailing slash
+  const normOrigin = origin.trim().replace(/\/+$/, "");
+
+  // Always allow boardquest.online apex and all subdomains (e.g. www, rc, www.rc, api-v1, admin)
+  if (/^https?:\/\/([a-zA-Z0-9_-]+\.)*boardquest\.online(:\d+)?$/.test(normOrigin)) {
     return true;
   }
+
   // Allow authorized preview deployment domains
   if (
-    /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.vercel\.app$/.test(origin) ||
-    /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.onrender\.com$/.test(origin)
+    /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.vercel\.app$/.test(normOrigin) ||
+    /^https:\/\/([a-zA-Z0-9_-]+-)*boardquest[a-zA-Z0-9_-]*\.onrender\.com$/.test(normOrigin)
   ) {
     return true;
   }
+
+  // Allow localhost during development/testing
+  if (process.env.NODE_ENV !== "production" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normOrigin)) {
+    return true;
+  }
+
+  // Check dynamically configured URLs from env (stripping any trailing slashes)
+  const dynamicAllowed = [
+    process.env.CLIENT_URL,
+    process.env.ADMIN_URL,
+    process.env.REVIEW_CENTER_URL,
+    process.env.FRONTEND_URL,
+  ]
+    .filter(Boolean)
+    .map((url) => String(url).trim().replace(/\/+$/, ""));
+
+  if (dynamicAllowed.includes(normOrigin)) {
+    return true;
+  }
+
   return false;
 };
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (mobile apps, server-to-server, health probes)
-      if (!origin || isOriginAllowed(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
-      }
-    },
-    credentials: true,
-  }),
-);
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, server-to-server, health probes)
+    if (!origin || isOriginAllowed(origin)) {
+      callback(null, true);
+    } else {
+      callback(null, false);
+    }
+  },
+  credentials: true,
+  methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(cookieParser());
@@ -102,7 +120,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT;
 
 export default app;
 
