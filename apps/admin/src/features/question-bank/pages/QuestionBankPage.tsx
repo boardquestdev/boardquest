@@ -25,7 +25,10 @@ export default function QuestionBankPage() {
 
   const currentUser = (auth as any)?.data?.user || (auth as any)?.user;
   const currentUserId =
-    currentUser?.id || (auth as any)?.data?.id || (auth as any)?.id;
+    currentUser?.id ||
+    currentUser?._id ||
+    (auth as any)?.data?.id ||
+    (auth as any)?.id;
 
   const {
     search,
@@ -59,6 +62,7 @@ export default function QuestionBankPage() {
   const { data: approvedData } = useQuestionBank({
     category: categoryParam,
     status: "APPROVED",
+    authorId: isTeacher ? currentUserId : undefined,
     limit: 1,
   });
 
@@ -119,7 +123,8 @@ export default function QuestionBankPage() {
             : undefined,
       authorId:
         isTeacher &&
-        (selectedStatus === "PENDING_REVISION" ||
+        (selectedStatus === "APPROVED" ||
+          selectedStatus === "PENDING_REVISION" ||
           selectedStatus === "NEEDS_REVISION" ||
           selectedStatus === "PENDING_REVIEW" ||
           selectedStatus === "PENDING")
@@ -155,7 +160,8 @@ export default function QuestionBankPage() {
         totalCount={allCount}
         selectedCategory={selectedCategory}
         categoryName={activeCategoryName}
-        totalApprovedCount={approvedData?.total ?? totalAllQuestionsCount}
+        selectedCaseStudy={selectedCaseStudy}
+        totalApprovedCount={approvedData?.total ?? (isTeacher ? 0 : totalAllQuestionsCount)}
         onQuestionCreated={handleRefresh}
       />
 

@@ -8,7 +8,9 @@ export interface LeaderboardPaginationProps {
   totalItems?: number;
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  onPageSelect?: (page: number) => void;
   pageSizeOptions?: number[];
+  isLoading?: boolean;
 }
 
 export default function LeaderboardPagination({
@@ -18,7 +20,9 @@ export default function LeaderboardPagination({
   totalItems,
   onPageChange,
   onPageSizeChange,
+  onPageSelect,
   pageSizeOptions = [10, 20, 30, 50],
+  isLoading = false,
 }: LeaderboardPaginationProps) {
   return (
     <DataTablePagination
@@ -32,7 +36,9 @@ export default function LeaderboardPagination({
       hasPreviousPage={currentPage > 1}
       onNext={() => onPageChange(currentPage + 1)}
       onPrevious={() => onPageChange(currentPage - 1)}
+      onPageSelect={onPageSelect || onPageChange}
       itemLabel="candidates"
+      isLoading={isLoading}
       variant="table-footer"
     />
   );

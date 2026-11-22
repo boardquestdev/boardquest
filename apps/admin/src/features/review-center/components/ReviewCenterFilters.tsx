@@ -83,7 +83,7 @@ export default function ReviewCenterFilters({
               type="button"
               onClick={() => onViewModeChange("list")}
               className={cn(
-                "px-2 py-1 h-7 text-xs rounded gap-1.5 transition-colors cursor-pointer",
+                "px-2 py-1 text-xs rounded transition-colors cursor-pointer",
                 viewMode === "list"
                   ? "bg-card text-foreground font-semibold shadow-2xs border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
@@ -91,8 +91,8 @@ export default function ReviewCenterFilters({
               title="Table List View"
               aria-label="Table List View"
             >
-              <List className="size-3.5" aria-hidden="true" />
-              <span>Table</span>
+              <List aria-hidden="true" />
+             
             </Button>
             <Button
               variant="ghost"
@@ -100,7 +100,7 @@ export default function ReviewCenterFilters({
               type="button"
               onClick={() => onViewModeChange("grid")}
               className={cn(
-                "px-2 py-1 h-7 text-xs rounded gap-1.5 transition-colors cursor-pointer",
+                "px-2 py-1 text-xs rounded gap-1.5 transition-colors cursor-pointer",
                 viewMode === "grid"
                   ? "bg-card text-foreground font-semibold shadow-2xs border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
@@ -108,8 +108,8 @@ export default function ReviewCenterFilters({
               title="Cards Grid View"
               aria-label="Cards Grid View"
             >
-              <LayoutGrid className="size-3.5" aria-hidden="true" />
-              <span>Grid</span>
+              <LayoutGrid  aria-hidden="true" />
+              
             </Button>
           </div>
         </div>

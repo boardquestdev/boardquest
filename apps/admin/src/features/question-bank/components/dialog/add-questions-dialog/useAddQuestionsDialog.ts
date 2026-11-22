@@ -10,6 +10,7 @@ export function useAddQuestionsDialog({
   onClose,
   defaultCategoryId = "",
   defaultCategoryName = "",
+  defaultIsCaseStudy = false,
   onSuccess,
 }: AddQuestionsDialogProps) {
   const axiosPrivate = useAxiosPrivate();
@@ -112,7 +113,7 @@ export function useAddQuestionsDialog({
           correctAnswer: q.correctAnswer,
           choices: q.choices,
           choiceImages: q.choiceImages || [],
-          isCaseStudy: false,
+          isCaseStudy: Boolean(q.isCaseStudy),
           feedback: q.feedback || q.description || "",
         }));
 

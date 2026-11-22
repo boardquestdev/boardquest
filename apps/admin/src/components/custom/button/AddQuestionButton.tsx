@@ -9,12 +9,14 @@ import AddQuestionsDialog from "@/features/question-bank/components/dialog/add-q
 interface AddQuestionButtonProps {
   categoryId?: string;
   categoryName?: string;
+  defaultIsCaseStudy?: boolean;
   onQuestionCreated?: () => void;
 }
 
 export default function AddQuestionButton({
   categoryId,
   categoryName,
+  defaultIsCaseStudy = false,
   onQuestionCreated,
 }: AddQuestionButtonProps = {}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,6 +66,7 @@ export default function AddQuestionButton({
         onClose={() => setIsModalOpen(false)}
         defaultCategoryId={categoryId}
         defaultCategoryName={categoryName}
+        defaultIsCaseStudy={defaultIsCaseStudy}
         onSuccess={onQuestionCreated}
       />
     </>

@@ -6,10 +6,12 @@ import type { LeaderboardStudent } from "../types/types";
 
 interface LeaderboardTableRowProps {
   student: LeaderboardStudent;
+  rank?: number;
 }
 
-export default function LeaderboardTableRow({ student }: LeaderboardTableRowProps) {
-  const isTop3 = student.rank <= 3;
+export default function LeaderboardTableRow({ student, rank }: LeaderboardTableRowProps) {
+  const displayRank = rank ?? student.rank;
+  const isTop3 = displayRank <= 3;
 
   return (
     <TableRow
@@ -18,24 +20,24 @@ export default function LeaderboardTableRow({ student }: LeaderboardTableRowProp
       }`}
     >
       <TableCell className="py-2.5 px-4 text-center">
-        {student.rank === 1 && (
+        {displayRank === 1 && (
           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold text-[11px] gap-1">
             <Crown className="size-3 fill-amber-500 text-amber-500" aria-hidden="true" /> #1
           </span>
         )}
-        {student.rank === 2 && (
+        {displayRank === 2 && (
           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-600 dark:text-slate-300 border border-slate-500/30 font-bold text-[11px] gap-0.5">
             🥈 #2
           </span>
         )}
-        {student.rank === 3 && (
+        {displayRank === 3 && (
           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/30 font-bold text-[11px] gap-0.5">
             🥉 #3
           </span>
         )}
-        {student.rank > 3 && (
+        {displayRank > 3 && (
           <span className="font-extrabold text-muted-foreground text-xs font-mono">
-            #{student.rank}
+            #{displayRank}
           </span>
         )}
       </TableCell>

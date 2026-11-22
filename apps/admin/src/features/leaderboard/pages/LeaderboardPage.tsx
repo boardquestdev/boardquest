@@ -2,13 +2,12 @@ import { useState, useMemo, useEffect } from "react";
 import { useLeaderboard } from "../api/useLeaderboard";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, Sparkles, Flame, ShieldCheck } from "lucide-react";
+import { DataTablePagination } from "@/components/custom/pagination";
 import {
   LeaderboardHeader,
   LeaderboardPodium,
   LeaderboardToolbar,
   LeaderboardTable,
-  LeaderboardEmptyState,
-  LeaderboardLoadingState,
 } from "../components";
 import type { LeaderboardCategory } from "../types/types";
 
@@ -47,6 +46,30 @@ export function LeaderboardPage() {
   const paginatedStudents = useMemo(() => {
     return students.slice(startIndex, startIndex + pageSize);
   }, [students, startIndex, pageSize]);
+
+  const hasNextPage = currentPage < totalPages;
+  const hasPreviousPage = currentPage > 1;
+
+  const handleNext = () => {
+    if (hasNextPage) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (hasPreviousPage) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const handlePageSelect = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newSize: number) => {
+    setPageSize(newSize);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground pb-12">
@@ -107,29 +130,41 @@ export function LeaderboardPage() {
           onTimeHorizonChange={setTimeHorizon}
         />
 
-        {/* Content Region: Skeleton vs Empty vs Table */}
-        {isLoading ? (
-          <LeaderboardLoadingState />
-        ) : students.length === 0 ? (
-          <LeaderboardEmptyState
-            searchTerm={searchTerm}
-            onResetSearch={() => setSearchTerm("")}
-          />
-        ) : (
-          <LeaderboardTable
-            students={paginatedStudents}
-            totalCount={totalCount}
-            startIndex={startIndex}
-            pageSize={pageSize}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={(newSize) => {
-              setPageSize(newSize);
-              setCurrentPage(1);
-            }}
-          />
-        )}
+        {/* Content Region: Unified DataGrid Table with Pinned Pagination Footer */}
+        <LeaderboardTable
+          students={paginatedStudents}
+          isLoading={isLoading}
+          searchTerm={searchTerm}
+          onResetSearch={() => setSearchTerm("")}
+          totalCount={totalCount}
+          startIndex={startIndex}
+          pageSize={pageSize}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={handlePageSizeChange}
+          onPageSelect={handlePageSelect}
+          pagination={
+            (totalCount > 0 || isLoading) && (
+              <DataTablePagination
+                currentPage={currentPage}
+                hasNextPage={hasNextPage}
+                hasPreviousPage={hasPreviousPage}
+                onNext={handleNext}
+                onPrevious={handlePrevious}
+                onPageSelect={handlePageSelect}
+                totalPages={totalPages}
+                totalItems={totalCount}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 30, 50]}
+                onPageSizeChange={handlePageSizeChange}
+                itemLabel="candidates"
+                isLoading={isLoading}
+                variant="table-footer"
+              />
+            )
+          }
+        />
       </div>
     </div>
   );

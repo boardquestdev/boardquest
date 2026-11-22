@@ -13,6 +13,7 @@ export function AddQuestionsDialog({
   onClose,
   defaultCategoryId = "",
   defaultCategoryName = "",
+  defaultIsCaseStudy = false,
   onSuccess,
 }: AddQuestionsDialogProps) {
   const {
@@ -35,6 +36,7 @@ export function AddQuestionsDialog({
     onClose,
     defaultCategoryId,
     defaultCategoryName,
+    defaultIsCaseStudy,
     onSuccess,
   });
 
@@ -98,6 +100,7 @@ export function AddQuestionsDialog({
         }}
         defaultCategoryId={defaultCategoryId}
         defaultCategoryName={defaultCategoryName}
+        defaultIsCaseStudy={defaultIsCaseStudy}
         initialData={editingQuestion}
         onSaveStagedQuestion={handleSaveStagedQuestion}
       />

@@ -10,6 +10,8 @@ export interface QuestionBankHeaderProps {
   totalCount?: number;
   selectedCategory?: string;
   categoryName?: string;
+  selectedCaseStudy?: string;
+  defaultIsCaseStudy?: boolean;
   totalApprovedCount?: number;
   onQuestionCreated?: () => void;
 }
@@ -20,9 +22,13 @@ export function QuestionBankHeader({
   totalCount,
   selectedCategory,
   categoryName = "All Subjects",
+  selectedCaseStudy,
+  defaultIsCaseStudy,
   totalApprovedCount,
   onQuestionCreated,
 }: QuestionBankHeaderProps) {
+  const isCaseStudyDefault =
+    defaultIsCaseStudy ?? (selectedCaseStudy === "YES");
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-sans pb-1">
       <div className="flex flex-col gap-0.5">
@@ -47,6 +53,7 @@ export function QuestionBankHeader({
         <AddQuestionButton
           categoryId={selectedCategory === "ALL" ? undefined : selectedCategory}
           categoryName={categoryName}
+          defaultIsCaseStudy={isCaseStudyDefault}
           onQuestionCreated={onQuestionCreated}
         />
       </div>

@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   TextCursorInput,
   GripVertical,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/reui/badge";
@@ -158,6 +159,15 @@ export function AddQuestionsRowsList({
               {q.topic && (
                 <Badge variant="outline" className="font-normal text-muted-foreground">
                   {q.topic}
+                </Badge>
+              )}
+              {q.isCaseStudy && (
+                <Badge
+                  variant="outline"
+                  className="font-semibold text-amber-700 dark:text-amber-300 border-amber-500/35 bg-amber-500/10 gap-1 text-[11px]"
+                >
+                  <BookOpen className="size-3 text-amber-600 dark:text-amber-400 stroke-[2.5]" />
+                  Case Study
                 </Badge>
               )}
             </div>

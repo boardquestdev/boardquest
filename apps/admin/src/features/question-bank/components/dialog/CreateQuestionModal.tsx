@@ -38,8 +38,10 @@ import {
   Link as LinkIcon,
   Maximize2,
   Loader2,
+  BookOpen,
 } from "lucide-react";
 import { Badge } from "@/components/reui/badge";
+import { QuestionCaseStudyToggle } from "@/features/question-bank/components/form/QuestionCaseStudyAndFeedbackSection";
 import { useCategories, useTopics } from "@/features/subjects";
 import { useCreateQuestion } from "@/features/question-bank/api/useSaveQuestion";
 import {
@@ -68,6 +70,7 @@ interface CreateQuestionModalProps {
   onOpenChange: (open: boolean) => void;
   defaultCategoryId?: string;
   defaultCategoryName?: string;
+  defaultIsCaseStudy?: boolean;
   onQuestionCreated?: () => void;
   initialData?: StagedQuestion | null;
   onSaveStagedQuestion?: (question: StagedQuestion, keepOpen: boolean) => void;
@@ -147,6 +150,7 @@ export default function CreateQuestionModal({
   onOpenChange,
   defaultCategoryId,
   defaultCategoryName,
+  defaultIsCaseStudy = false,
   onQuestionCreated,
   initialData,
   onSaveStagedQuestion,
@@ -163,6 +167,7 @@ export default function CreateQuestionModal({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
     defaultCategoryId || ""
   );
+  const [isCaseStudy, setIsCaseStudy] = useState(defaultIsCaseStudy);
   const [questionText, setQuestionText] = useState("");
   const [description, setDescription] = useState("");
   const [promptImageUrl, setPromptImageUrl] = useState("");
@@ -218,6 +223,7 @@ export default function CreateQuestionModal({
         setDifficulty(initialData.difficulty || "MEDIUM");
         setTopic(initialData.topic || "");
         setSelectedCategoryId(initialData.categoryId || defaultCategoryId || "");
+        setIsCaseStudy(Boolean(initialData.isCaseStudy));
         setQuestionText(initialData.question || "");
         setDescription(initialData.description || initialData.feedback || "");
         setPromptImageUrl(initialData.imageUrl || "");
@@ -254,7 +260,7 @@ export default function CreateQuestionModal({
         resetFormFields();
       }
     }
-  }, [isOpen, initialData, defaultCategoryId]);
+  }, [isOpen, initialData, defaultCategoryId, defaultIsCaseStudy]);
 
   // Sync WYSIWYG Editor content with questionText state
   useEffect(() => {
@@ -303,6 +309,7 @@ export default function CreateQuestionModal({
     setTfCorrect("True");
     setDifficulty("MEDIUM");
     setTopic(topics[0]?.name || "General");
+    setIsCaseStudy(defaultIsCaseStudy ?? false);
     if (editorRef.current) {
       editorRef.current.innerHTML = "";
     }
@@ -477,6 +484,7 @@ export default function CreateQuestionModal({
         textCorrectAnswer: questionType === "SHORT_ANSWER" ? computedCorrectAnswer : undefined,
         feedback: description.trim(),
         description: description.trim(),
+        isCaseStudy,
       };
 
       onSaveStagedQuestion(stagedItem, keepOpen);
@@ -497,7 +505,7 @@ export default function CreateQuestionModal({
       correctAnswer: computedCorrectAnswer,
       choices: finalChoices,
       choiceImages: finalChoiceImages,
-      isCaseStudy: false,
+      isCaseStudy: Boolean(isCaseStudy),
       feedback: description.trim(),
     };
 
@@ -523,9 +531,17 @@ export default function CreateQuestionModal({
         <DialogContent className="w-[96vw] max-w-5xl sm:max-w-5xl lg:max-w-6xl max-h-[92vh] flex flex-col p-0 gap-0 overflow-hidden font-sans border-border bg-card shadow-2xl rounded-md">
           {/* Header */}
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/70 flex flex-row items-center justify-between shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
-              {initialData ? "Edit Question" : "Create New Question"}
-            </DialogTitle>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
+                {initialData ? "Edit Question" : "Create New Question"}
+              </DialogTitle>
+              {isCaseStudy && (
+                <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 animate-in fade-in duration-150">
+                  <BookOpen size={12} className="stroke-[2.5]" />
+                  <span>Case Study Question</span>
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => onOpenChange(false)}
@@ -682,6 +698,13 @@ export default function CreateQuestionModal({
               </div>
             </div>
 
+            {/* Case Study Designation & Indicator Strip */}
+            <QuestionCaseStudyToggle
+              id="create-modal-case-study-toggle"
+              isCaseStudy={isCaseStudy}
+              onCaseStudyChange={setIsCaseStudy}
+            />
+
             {/* Question Stem Section with Live WYSIWYG Document Editor */}
             <div className="space-y-1.5">
               <Label htmlFor="question-text-editor" className="text-xs font-semibold text-foreground">
@@ -832,7 +855,9 @@ export default function CreateQuestionModal({
                       onClick={() => editorRef.current?.focus()}
                       className="absolute top-3.5 left-3.5 text-sm text-muted-foreground/60 pointer-events-none select-none font-sans"
                     >
-                      What is the primary source of coral calcium?
+                      {isCaseStudy
+                        ? "Formulate the case study scenario, patient history, clinical/lab findings, and question prompt..."
+                        : "What is the primary source of coral calcium?"}
                     </div>
                   )}
                   <div
@@ -900,7 +925,11 @@ export default function CreateQuestionModal({
               <Input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Description (Optional)"
+                placeholder={
+                  isCaseStudy
+                    ? "Description / Clinical Rationale (Optional) - Explain diagnostic reasoning for this case study..."
+                    : "Description (Optional)"
+                }
                 className="h-10 rounded-md bg-background border-input text-xs placeholder:text-muted-foreground/70"
               />
             </div>

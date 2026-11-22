@@ -119,6 +119,7 @@ export function AddQuestionsFileImportDropzone({
               correctAnswer: q.correctAnswer || "",
               choices: qType === "TRUE_FALSE" ? ["True", "False"] : rawChoices,
               choiceImages: [],
+              isCaseStudy: Boolean(q.isCaseStudy),
               options: rawChoices.map((choiceText: string, cIdx: number) => ({
                 id: `opt-${i}-${cIdx}`,
                 text: choiceText,

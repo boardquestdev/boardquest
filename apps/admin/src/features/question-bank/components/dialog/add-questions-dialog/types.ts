@@ -28,6 +28,7 @@ export interface StagedQuestion {
   textCorrectAnswer?: string;
   feedback?: string;
   description?: string;
+  isCaseStudy?: boolean;
 }
 
 export interface AddQuestionsDialogProps {
@@ -35,6 +36,7 @@ export interface AddQuestionsDialogProps {
   onClose: () => void;
   defaultCategoryId?: string;
   defaultCategoryName?: string;
+  defaultIsCaseStudy?: boolean;
   onSuccess?: () => void;
 }
 

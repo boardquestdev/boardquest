@@ -749,17 +749,46 @@ export class QuestionService {
             authorUser?.role === "DEAN") {
             resolvedStatus = defaultStatus || QuestionStatus.APPROVED;
         }
-        // Query all existing questions in this subject to check against duplicates
-        const existingInSubject = await this.db.question.findMany({
-            where: {
-                subjectId: categoryId.trim(),
-            },
-            select: {
-                question: true,
-            },
+        // Load available subjects to resolve per-question subject names/IDs
+        const allSubjects = await this.db.subject.findMany({
+            select: { id: true, name: true },
         });
+        const subjectMapById = new Map(allSubjects.map((s) => [s.id, s]));
+        const subjectMapByName = new Map(allSubjects.map((s) => [s.name.toLowerCase().replace(/[^a-z0-9]/g, ""), s]));
+        const resolveSubjectId = (q) => {
+            const directId = q.subjectId || q.categoryId;
+            if (directId && subjectMapById.has(directId)) {
+                return directId;
+            }
+            const subjName = q.subject || q.categoryName;
+            if (subjName) {
+                const cleanName = String(subjName).toLowerCase().replace(/[^a-z0-9]/g, "");
+                const matched = subjectMapByName.get(cleanName) ||
+                    allSubjects.find((s) => {
+                        const clean = s.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+                        return clean.includes(cleanName) || cleanName.includes(clean);
+                    });
+                if (matched) {
+                    return matched.id;
+                }
+            }
+            return categoryId?.trim() || "";
+        };
+        const targetSubjectIds = Array.from(new Set(questions.map(resolveSubjectId).filter(Boolean)));
+        // Query existing questions in all target subjects to check against duplicates
+        const existingInSubject = targetSubjectIds.length > 0
+            ? await this.db.question.findMany({
+                where: {
+                    subjectId: { in: targetSubjectIds },
+                },
+                select: {
+                    question: true,
+                    subjectId: true,
+                },
+            })
+            : [];
         const normalize = (str) => (str || "").toLowerCase().trim().replace(/\s+/g, " ");
-        const existingSet = new Set(existingInSubject.map((q) => normalize(q.question)));
+        const existingSet = new Set(existingInSubject.map((q) => `${q.subjectId}:${normalize(q.question)}`));
         const seenInBatch = new Set();
         const validQuestions = [];
         const skippedDuplicates = [];
@@ -767,22 +796,34 @@ export class QuestionService {
             const norm = normalize(q.question);
             if (!norm)
                 continue;
-            if (existingSet.has(norm)) {
+            const targetSubjId = resolveSubjectId(q);
+            if (!targetSubjId) {
+                skippedDuplicates.push({
+                    question: q.question,
+                    reason: "No target subject found for question",
+                });
+                continue;
+            }
+            const key = `${targetSubjId}:${norm}`;
+            if (existingSet.has(key)) {
                 skippedDuplicates.push({
                     question: q.question,
                     reason: "Already exists in this subject",
                 });
                 continue;
             }
-            if (seenInBatch.has(norm)) {
+            if (seenInBatch.has(key)) {
                 skippedDuplicates.push({
                     question: q.question,
                     reason: "Duplicate question within the upload batch",
                 });
                 continue;
             }
-            seenInBatch.add(norm);
-            validQuestions.push(q);
+            seenInBatch.add(key);
+            validQuestions.push({
+                ...q,
+                resolvedSubjectId: targetSubjId,
+            });
         }
         if (validQuestions.length === 0) {
             const result = [];
@@ -810,7 +851,7 @@ export class QuestionService {
                     question: q.question.trim(),
                     choices: choices.map((c) => c.trim()),
                     correctAnswer: q.correctAnswer.toLowerCase().trim(),
-                    subjectId: categoryId.trim(),
+                    subjectId: q.resolvedSubjectId,
                     authorId,
                     topic: q.topic.trim(),
                     difficulty: q.difficulty,

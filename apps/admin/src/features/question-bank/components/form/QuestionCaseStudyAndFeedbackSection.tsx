@@ -15,13 +15,17 @@ import {
 import { FormattedText } from "@/components/common/FormattedText";
 
 interface QuestionCaseStudyToggleProps {
+  id?: string;
   isCaseStudy: boolean;
   onCaseStudyChange: (val: boolean) => void;
+  className?: string;
 }
 
 export function QuestionCaseStudyToggle({
+  id = "case-study-toggle",
   isCaseStudy,
   onCaseStudyChange,
+  className = "",
 }: QuestionCaseStudyToggleProps) {
   return (
     <div
@@ -29,11 +33,11 @@ export function QuestionCaseStudyToggle({
         isCaseStudy
           ? "bg-amber-500/10 border-amber-500/35 shadow-2xs"
           : "bg-muted/20 border-border/80 hover:bg-muted/30"
-      }`}
+      } ${className}`}
     >
       <div className="flex items-start sm:items-center gap-3">
         <Checkbox
-          id="case-study-toggle"
+          id={id}
           checked={isCaseStudy}
           onCheckedChange={(checked) => onCaseStudyChange(Boolean(checked))}
           className="mt-0.5 sm:mt-0 data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
@@ -41,7 +45,7 @@ export function QuestionCaseStudyToggle({
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             <Label
-              htmlFor="case-study-toggle"
+              htmlFor={id}
               className="text-xs font-bold text-foreground cursor-pointer select-none"
             >
               Case Study Question
