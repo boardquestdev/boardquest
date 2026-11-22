@@ -20,11 +20,13 @@
     "dev:api": "pnpm --filter=./apps/api dev",
     "dev:admin": "pnpm --filter=./apps/admin dev",
     "dev:review-center": "pnpm --filter=./apps/review-center dev",
+    "dev:game": "pnpm --filter=./apps/game dev",
     
     "build": "turbo build",
     "build:api": "pnpm --filter=./apps/api build",
     "build:admin": "pnpm --filter=./apps/admin build",
     "build:review-center": "pnpm --filter=./apps/review-center build",
+    "build:game": "pnpm --filter=./apps/game build",
     "ui:add": "pnpm dlx shadcn@latest add -c packages/ui",
 
     "typecheck": "turbo typecheck",
@@ -34,6 +36,7 @@
     "test:api": "pnpm --filter=./apps/api test",
     "test:admin": "pnpm --filter=./apps/admin lint",
     "test:review-center": "pnpm --filter=./apps/review-center lint",
+    "test:game": "pnpm --filter=./apps/game lint",
 
     "prisma:generate": "pnpm --filter=./apps/api exec prisma generate",
     "prisma:migrate:dev": "pnpm --filter=./apps/api prisma migrate dev",

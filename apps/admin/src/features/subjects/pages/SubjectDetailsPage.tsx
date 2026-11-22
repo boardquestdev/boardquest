@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import useAuth from "@/hooks/useAuth";
+import useRoleFlags from "@/hooks/useRoleFlags";
 import {
   useCategoryDetail,
   useUpdateCategory,
@@ -33,11 +34,15 @@ export default function SubjectDetailsPage() {
 
   const currentUserRole =
     (auth as any)?.data?.user?.role || (auth as any)?.user?.role || (auth as any)?.role;
+  const { isTeacher, isSubjectAssigned } = useRoleFlags();
+  const isAssignedTeacher =
+    isTeacher && categoryId ? isSubjectAssigned(categoryId) : false;
   const canManageSubject =
     !currentUserRole ||
     currentUserRole === "SUPERADMIN" ||
     currentUserRole === "DEAN" ||
     currentUserRole === "TEAMLEAD";
+  const canManageQuestions = canManageSubject || isAssignedTeacher;
   const canManageModules =
     canManageSubject || currentUserRole === "TEACHER";
 
@@ -252,7 +257,7 @@ export default function SubjectDetailsPage() {
               categoryId={categoryId || ""}
               categoryName={category?.name || "Subject"}
               totalQuestions={totalQuestions}
-              canManage={canManageSubject}
+              canManage={canManageQuestions}
             />
           </div>
         ) : (

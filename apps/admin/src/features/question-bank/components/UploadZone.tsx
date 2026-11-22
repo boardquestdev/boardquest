@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import useAuth from "@/hooks/useAuth";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -37,6 +38,17 @@ export default function UploadZone({ categories }: UploadZoneProps) {
 
   const { handleDrag, handleDragLeave, handleDrop, handleFileChange, dragActive } = useUploadZoneState();
   const handleExtract = () => handleExtraction(axiosPrivate);
+
+  useEffect(() => {
+    if (
+      categories.length > 0 &&
+      (!selectedCategoryId || !categories.some((c: any) => c.id === selectedCategoryId))
+    ) {
+      setSelectedCategoryId(categories[0].id);
+    } else if (categories.length === 0 && selectedCategoryId) {
+      setSelectedCategoryId("");
+    }
+  }, [categories, selectedCategoryId, setSelectedCategoryId]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start w-full font-sans">
@@ -170,11 +182,17 @@ export default function UploadZone({ categories }: UploadZoneProps) {
                 onValueChange={setSelectedCategoryId}
                 label="Select Target Category"
               >
-                {categories.map((cat: any) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name}
+                {categories.length === 0 ? (
+                  <SelectItem value="none" disabled>
+                    {isTeacher ? "No subjects assigned" : "No subjects available"}
                   </SelectItem>
-                ))}
+                ) : (
+                  categories.map((cat: any) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </SelectItem>
+                  ))
+                )}
               </CustomSelectWithLabel>
             </div>
 
@@ -201,7 +219,7 @@ export default function UploadZone({ categories }: UploadZoneProps) {
               onDragOver={handleDrag}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-md p-6 text-center transition-all ${
+              className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-md p-6 text-center transition-colors ${
                 dragActive
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/40 bg-muted/20"

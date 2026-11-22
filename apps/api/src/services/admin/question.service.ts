@@ -158,8 +158,10 @@ export class QuestionService {
         where: { id: finalAuthorId },
       });
       const teacherHandled =
-        authorUser?.handledSubjectIds || authorUser?.handledCategoryIds || [];
-      if (authorUser?.role === "TEACHER" && teacherHandled.length > 0) {
+        authorUser?.handledSubjectIds ||
+        (authorUser as any)?.handledCategoryIds ||
+        [];
+      if (authorUser?.role === "TEACHER") {
         if (!teacherHandled.includes(categoryId)) {
           throw new ApiError(
             403,
@@ -348,6 +350,24 @@ export class QuestionService {
       type,
       status,
     } = parsed.data;
+
+    if (authorId) {
+      const authorUser = await this.db.adminUser.findUnique({
+        where: { id: authorId },
+      });
+      if (authorUser?.role === "TEACHER") {
+        const teacherHandled =
+          authorUser?.handledSubjectIds ||
+          (authorUser as any)?.handledCategoryIds ||
+          [];
+        if (!teacherHandled.includes(categoryId.trim())) {
+          throw new ApiError(
+            403,
+            "Teachers can only assign questions to subjects assigned to them.",
+          );
+        }
+      }
+    }
 
     if (status === QuestionStatus.APPROVED) {
       const existingQuestion = await this.db.question.findUnique({
@@ -866,6 +886,7 @@ export class QuestionService {
       teacherAuthoredCount,
       teacherPublishedCount,
       teacherDraftCount,
+      teacherAuthoredModulesCount,
     ] = await Promise.all([
       this.db.question.count(),
       this.db.question.count({
@@ -897,6 +918,11 @@ export class QuestionService {
             },
           })
         : Promise.resolve(0),
+      targetAuthorId
+        ? (this.db as any).learningModule.count({
+            where: { authorId: targetAuthorId },
+          })
+        : Promise.resolve(0),
     ]);
 
     return {
@@ -906,6 +932,7 @@ export class QuestionService {
       teacherAuthoredCount,
       teacherPublishedCount,
       teacherDraftCount,
+      teacherAuthoredModulesCount,
     };
   }
 
@@ -1052,6 +1079,22 @@ export class QuestionService {
     const targetSubjectIds = Array.from(
       new Set(questions.map(resolveSubjectId).filter(Boolean)),
     );
+
+    if (authorUser?.role === "TEACHER") {
+      const teacherHandled =
+        authorUser?.handledSubjectIds ||
+        (authorUser as any)?.handledCategoryIds ||
+        [];
+      const unassignedSubjects = targetSubjectIds.filter(
+        (id) => !teacherHandled.includes(id),
+      );
+      if (unassignedSubjects.length > 0) {
+        throw new ApiError(
+          403,
+          "Teachers can only import questions for subjects assigned to them.",
+        );
+      }
+    }
 
     // Query existing questions in all target subjects to check against duplicates
     const existingInSubject = targetSubjectIds.length > 0

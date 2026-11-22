@@ -18,6 +18,7 @@ import rcCandidateRoutes from "../review-center/candidate.routes.js";
 import rcAssessmentRoutes from "../review-center/assessment.routes.js";
 import rcNotificationRoutes from "../review-center/rcNotification.routes.js";
 import rcSubjectRoutes from "../review-center/subject.routes.js";
+import gameClientRoutes from "../game/index.js";
 
 const v1Router = Router();
 
@@ -55,5 +56,9 @@ v1Router.use("/review-center-app/subjects", rcSubjectRoutes);
 v1Router.use("/review-center/subjects", rcSubjectRoutes);
 v1Router.use("/review-center-app/notifications", rcNotificationRoutes);
 v1Router.use("/review-center/notifications", rcNotificationRoutes);
+
+// ── Game Client Routes (v1) ──
+v1Router.use("/game-app", gameClientRoutes);
+v1Router.use("/game-client", gameClientRoutes);
 
 export default v1Router;

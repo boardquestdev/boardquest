@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/reui/badge";
 import { QuestionCaseStudyToggle } from "@/features/question-bank/components/form/QuestionCaseStudyAndFeedbackSection";
+import useRoleFlags from "@/hooks/useRoleFlags";
 import { useCategories, useTopics } from "@/features/subjects";
 import { useCreateQuestion } from "@/features/question-bank/api/useSaveQuestion";
 import {
@@ -155,9 +156,17 @@ export default function CreateQuestionModal({
   initialData,
   onSaveStagedQuestion,
 }: CreateQuestionModalProps) {
+  // Role Flags
+  const { isTeacher, isSubjectAssigned } = useRoleFlags();
+
   // Queries & Mutations
-  const { data: categories = [], isLoading: isCategoriesLoading } = useCategories();
+  const { data: rawCategories = [], isLoading: isCategoriesLoading } = useCategories();
   const createQuestionMutation = useCreateQuestion();
+
+  const categories = React.useMemo(() => {
+    if (!isTeacher) return rawCategories;
+    return rawCategories.filter((cat) => isSubjectAssigned(cat.id));
+  }, [isTeacher, rawCategories, isSubjectAssigned]);
 
   // Form State
   const [questionType, setQuestionType] = useState<ModalQuestionType>("MCQ");
@@ -200,12 +209,17 @@ export default function CreateQuestionModal({
 
   // Set initial default category if changed or loaded
   useEffect(() => {
-    if (defaultCategoryId) {
+    if (defaultCategoryId && (!isTeacher || isSubjectAssigned(defaultCategoryId))) {
       setSelectedCategoryId(defaultCategoryId);
-    } else if (categories.length > 0 && !selectedCategoryId) {
+    } else if (
+      categories.length > 0 &&
+      (!selectedCategoryId || !categories.some((c) => c.id === selectedCategoryId))
+    ) {
       setSelectedCategoryId(categories[0].id);
+    } else if (categories.length === 0) {
+      setSelectedCategoryId("");
     }
-  }, [defaultCategoryId, categories, selectedCategoryId]);
+  }, [defaultCategoryId, categories, selectedCategoryId, isTeacher, isSubjectAssigned]);
 
   // Reset form when modal opens fresh or populate when editing
   useEffect(() => {
@@ -409,6 +423,11 @@ export default function CreateQuestionModal({
 
     if (!selectedCategoryId) {
       showFeedback.warning("Please assign a subject category.");
+      return;
+    }
+
+    if (isTeacher && !isSubjectAssigned(selectedCategoryId)) {
+      showFeedback.warning("Teachers can only create questions for subjects assigned to them.");
       return;
     }
 
@@ -624,11 +643,17 @@ export default function CreateQuestionModal({
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                     <SelectContent className="rounded-md">
-                      {categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id} className="text-xs">
-                          {cat.name}
+                      {categories.length === 0 ? (
+                        <SelectItem value="none" disabled className="text-xs">
+                          No Subjects Assigned
                         </SelectItem>
-                      ))}
+                      ) : (
+                        categories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id} className="text-xs">
+                            {cat.name}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

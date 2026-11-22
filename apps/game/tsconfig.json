@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "next/link": [ "./src/components/ui/link.tsx" ],
+      "next/image": [ "./src/components/ui/image.tsx" ],
+      "next/navigation": [ "./src/lib/navigation.ts" ],
+      "@/components/ui": [ "./src/components/ui" ],
+      "@/components/ui/*": [ "./src/components/ui/*" ],
+      "@/*": [ "./src/*" ],
+      "@repo/ui": [ "../../packages/ui/src" ],
+      "@repo/ui/*": [ "../../packages/ui/src/*" ],
+      "ui": [ "../../packages/ui/src" ],
+      "ui/*": [ "../../packages/ui/src/*" ]
+    }
+  }
+}

@@ -20,7 +20,7 @@ export default function AddQuestionButton({
   onQuestionCreated,
 }: AddQuestionButtonProps = {}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { isTeacher } = useRoleFlags();
+  const { isTeacher, isSubjectAssigned } = useRoleFlags();
   const { data: progress } = useMyEncodingProgress();
 
   const isQuotaMet =
@@ -32,6 +32,12 @@ export default function AddQuestionButton({
     );
 
   const handleAddQuestion = () => {
+    if (isTeacher && categoryId && !isSubjectAssigned(categoryId)) {
+      showFeedback.warning(
+        "Teachers can only create questions for subjects assigned to them.",
+      );
+      return;
+    }
     if (isQuotaMet) {
       showFeedback.info(
         "Authoring Quota Met: You have completed all question authoring goals.",

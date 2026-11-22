@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import useRoleFlags from "@/hooks/useRoleFlags";
+import { useDashboardQuestionStats } from "@/features/dashboard/api/useDashboardQuestions";
 import type { Category } from "../../api/useCategories";
 
 interface SubjectDirectoryKpisProps {
@@ -28,8 +30,20 @@ export function SubjectDirectoryKpis({
   isLoading,
 }: SubjectDirectoryKpisProps) {
   const navigate = useNavigate();
+  const { isTeacher, handledCategoryIds, currentUser } = useRoleFlags();
 
-  // Aggregate modules count across subjects
+  // For teachers: fetch personal authoring metrics
+  const { data: statsData, isLoading: isStatsLoading } = useDashboardQuestionStats(
+    isTeacher ? currentUser?.id : undefined,
+  );
+
+  const stats = (statsData as any)?.stats ?? statsData;
+  const teacherQuestionsCount = Number(stats?.teacherAuthoredCount ?? 0);
+  const teacherModulesCount = Number(stats?.teacherAuthoredModulesCount ?? 0);
+  const teacherAssignedSubjectsCount =
+    handledCategoryIds.length > 0 ? handledCategoryIds.length : subjects.length;
+
+  // Aggregate modules count across subjects (for admin / staff)
   const totalModulesCount = subjects.reduce((sum, s) => {
     const count =
       typeof s.modulesCount === "number"
@@ -40,7 +54,7 @@ export function SubjectDirectoryKpis({
     return sum + count;
   }, 0);
 
-  // Aggregate questions count across subjects
+  // Aggregate questions count across subjects (for admin / staff)
   const totalQuestionsCount = subjects.reduce((sum, s) => {
     const count =
       typeof s.questionCount === "number"
@@ -51,7 +65,7 @@ export function SubjectDirectoryKpis({
     return sum + count;
   }, 0);
 
-  // Count subjects with assigned faculty leads or handlers
+  // Count subjects with assigned faculty leads or handlers (for admin / staff)
   const assignedSubjectsCount = subjects.filter(
     (s) =>
       Boolean(
@@ -69,7 +83,7 @@ export function SubjectDirectoryKpis({
     return count.toLocaleString();
   };
 
-  const kpis = [
+  const adminKpis = [
     {
       id: "total",
       title: "Curriculum Subjects",
@@ -104,8 +118,44 @@ export function SubjectDirectoryKpis({
     },
   ];
 
+  const teacherKpis = [
+    {
+      id: "assigned-subjects",
+      title: "Assigned Subjects",
+      value: teacherAssignedSubjectsCount,
+      subtitle: "Subjects assigned to you",
+      icon: BookOpen,
+      link: "/subject-management",
+    },
+    {
+      id: "authored-modules",
+      title: "Learning Modules",
+      value: teacherModulesCount,
+      subtitle: "Study units you authored",
+      icon: Layers,
+      link: "/subject-management",
+    },
+    {
+      id: "authored-questions",
+      title: "Question Bank",
+      value: teacherQuestionsCount,
+      subtitle: "Questions you added",
+      icon: FileQuestion,
+      link: "/question-bank",
+    },
+  ];
+
+  const kpis = isTeacher ? teacherKpis : adminKpis;
+  const isCardLoading = isLoading || (isTeacher && isStatsLoading);
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-sans">
+    <div
+      className={
+        isTeacher
+          ? "grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 font-sans"
+          : "grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-sans"
+      }
+    >
       {kpis.map((card) => {
         const IconComponent = card.icon;
 
@@ -157,7 +207,7 @@ export function SubjectDirectoryKpis({
 
             {/* Middle & Bottom Rows: Large Value and Contextual Subtitle */}
             <CardContent className="p-0 space-y-1">
-              {isLoading ? (
+              {isCardLoading ? (
                 <Skeleton className="h-8 w-20 rounded" />
               ) : (
                 <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">

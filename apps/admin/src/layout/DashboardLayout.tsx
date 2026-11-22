@@ -63,7 +63,7 @@ function DashboardLayout() {
             <NotificationDropdown />
           </div>
         </div>
-        <div className="md:border md:border-border h-full rounded-md overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
+        <div className="md:border md:border-border rounded-md overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
           <div
             className={cn(
               "flex-1 min-h-0 min-w-0 flex flex-col [scrollbar-gutter:stable]",
@@ -73,8 +73,8 @@ function DashboardLayout() {
             <Suspense fallback={<DashboardContentFallback />}>
               <div
                 className={cn(
-                  "w-full max-w-7xl mx-auto flex-1 flex flex-col min-h-0 min-w-0",
-                  isCalendarRoute && "h-full overflow-hidden"
+                  "w-full max-w-7xl mx-auto flex-1 flex flex-col",
+                  isCalendarRoute && "h-full overflow-hidden min-h-0 min-w-0"
                 )}
               >
                 <Outlet />

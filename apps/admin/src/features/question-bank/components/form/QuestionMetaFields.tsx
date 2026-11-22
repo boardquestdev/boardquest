@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import useRoleFlags from "@/hooks/useRoleFlags";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SelectItem } from "@/components/ui/select";
@@ -32,7 +33,24 @@ export function QuestionMetaFields({
   difficulty,
   onDifficultyChange,
 }: QuestionMetaFieldsProps) {
-  const { data: categories = [], isLoading: isCategoriesLoading } = useCategories();
+  const { isTeacher, isSubjectAssigned } = useRoleFlags();
+  const { data: rawCategories = [], isLoading: isCategoriesLoading } = useCategories();
+
+  const categories = useMemo(() => {
+    if (!isTeacher) return rawCategories;
+    return rawCategories.filter((cat: any) => isSubjectAssigned(cat.id));
+  }, [isTeacher, rawCategories, isSubjectAssigned]);
+
+  useEffect(() => {
+    if (
+      categories.length > 0 &&
+      (!categoryId || !categories.some((c: any) => c.id === categoryId))
+    ) {
+      onCategoryChange(categories[0].id);
+      onTopicChange("");
+    }
+  }, [categories, categoryId, onCategoryChange, onTopicChange]);
+
   const { data: topics = [], isLoading: isTopicsLoading } = useTopics(categoryId);
 
   const [isCMSOpen, setIsCMSOpen] = useState(false);
@@ -68,7 +86,7 @@ export function QuestionMetaFields({
               </SelectItem>
             ) : categories.length === 0 ? (
               <SelectItem value="none" disabled>
-                No Subjects Available
+                {isTeacher ? "No Subjects Assigned" : "No Subjects Available"}
               </SelectItem>
             ) : (
               categories.map((cat: any) => (

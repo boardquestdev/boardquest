@@ -25,10 +25,21 @@ export const apiLimiter = rateLimit({
   store: createStore("rl:api:"),
   validate: { trustProxy: false, xForwardedForHeader: false },
   skip: (req) => {
-    const path = req.path || req.originalUrl || "";
-    // Skip in test environment, SSE stream, CORS preflights, health/ping, and auth routes
-    return (
+    // ALWAYS skip rate limiting in development/test or for localhost requests
+    if (
       process.env.NODE_ENV === "test" ||
+      process.env.NODE_ENV !== "production" ||
+      req.ip === "127.0.0.1" ||
+      req.ip === "::1" ||
+      req.ip === "::ffff:127.0.0.1" ||
+      req.hostname === "localhost"
+    ) {
+      return true;
+    }
+
+    const path = req.path || req.originalUrl || "";
+    // Skip SSE stream, CORS preflights, health/ping, and auth routes
+    return (
       req.method === "OPTIONS" ||
       path.includes("/health") ||
       path.includes("/ping") ||
@@ -61,11 +72,11 @@ export const authLimiter = rateLimit({
   validate: { trustProxy: false, xForwardedForHeader: false },
   skip: (req) =>
     process.env.NODE_ENV === "test" ||
-    (process.env.NODE_ENV !== "production" &&
-      (req.ip === "127.0.0.1" ||
-        req.ip === "::1" ||
-        req.ip === "::ffff:127.0.0.1" ||
-        req.hostname === "localhost")),
+    process.env.NODE_ENV !== "production" ||
+    req.ip === "127.0.0.1" ||
+    req.ip === "::1" ||
+    req.ip === "::ffff:127.0.0.1" ||
+    req.hostname === "localhost",
   message: {
     success: false,
     message:
@@ -85,7 +96,13 @@ export const passwordResetLimiter = rateLimit({
   legacyHeaders: false,
   store: createStore("rl:pwd:"),
   validate: { trustProxy: false, xForwardedForHeader: false },
-  skip: () => process.env.NODE_ENV === "test",
+  skip: (req) =>
+    process.env.NODE_ENV === "test" ||
+    process.env.NODE_ENV !== "production" ||
+    req.ip === "127.0.0.1" ||
+    req.ip === "::1" ||
+    req.ip === "::ffff:127.0.0.1" ||
+    req.hostname === "localhost",
   message: {
     success: false,
     message: "Too many password reset requests. Please try again after 1 hour.",

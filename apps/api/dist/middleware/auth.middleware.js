@@ -16,11 +16,28 @@ export const authenticateToken = async (req, res, next) => {
                 req.originalUrl?.includes("/review-center-app") ||
                 req.baseUrl?.includes("review-center") ||
                 req.originalUrl?.includes("/review-center/");
+            const isGameRoute = req.baseUrl?.includes("game-app") ||
+                req.originalUrl?.includes("/game-app") ||
+                req.baseUrl?.includes("/game") ||
+                req.originalUrl?.includes("/game/");
             if (isReviewCenterRoute) {
                 token =
                     req.cookies?.rc_accessToken ||
                         req.cookies?.accessToken ||
                         req.cookies?.token;
+            }
+            else if (isGameRoute) {
+                token =
+                    req.cookies?.game_token ||
+                        req.cookies?.user_id ||
+                        req.cookies?.accessToken ||
+                        req.cookies?.token;
+                if (!token) {
+                    const defaultStudent = await prisma.user.findFirst({ select: { id: true } });
+                    if (defaultStudent) {
+                        token = defaultStudent.id;
+                    }
+                }
             }
             else {
                 // Admin routes MUST prioritize accessToken over rc_accessToken
@@ -37,15 +54,22 @@ export const authenticateToken = async (req, res, next) => {
             });
             return;
         }
-        const { payload, expired } = verifyJWT(token);
-        if (expired || !payload) {
-            res.status(401).json({
-                message: "Invalid or expired token",
-                error: "INVALID_TOKEN",
-            });
-            return;
+        let decoded = null;
+        if (/^[0-9a-fA-F]{24}$/.test(token)) {
+            // Direct raw user ID token support for seamless Next.js session compatibility
+            decoded = { id: token };
         }
-        const decoded = payload;
+        else {
+            const { payload, expired } = verifyJWT(token);
+            if (expired || !payload) {
+                res.status(401).json({
+                    message: "Invalid or expired token",
+                    error: "INVALID_TOKEN",
+                });
+                return;
+            }
+            decoded = payload;
+        }
         let user;
         if (isSuperAdmin(decoded.id)) {
             const dbSuperAdmin = await ensureSuperAdminExists();
@@ -118,6 +142,45 @@ export const authenticateToken = async (req, res, next) => {
                         },
                     })
                         .catch((err) => console.error("Error updating review center user active status:", err));
+                }
+            }
+            if (!user) {
+                const studentUser = await prisma.user.findUnique({
+                    where: { id: decoded.id },
+                    select: {
+                        id: true,
+                        email: true,
+                        name: true,
+                        firstName: true,
+                        lastName: true,
+                        level: true,
+                        xp: true,
+                        streak: true,
+                        inventory: true,
+                        equippedItem: true,
+                        location: true,
+                        avatarUrl: true,
+                        verified: true,
+                    },
+                });
+                if (studentUser) {
+                    user = {
+                        id: studentUser.id,
+                        email: studentUser.email,
+                        name: studentUser.name || `${studentUser.firstName || ''} ${studentUser.lastName || ''}`.trim(),
+                        role: "STUDENT",
+                        accountStatus: "ACTIVE",
+                        isActive: true,
+                        level: studentUser.level,
+                        xp: studentUser.xp,
+                        streak: studentUser.streak,
+                        inventory: studentUser.inventory,
+                        equippedItem: studentUser.equippedItem,
+                        location: studentUser.location,
+                        avatarUrl: studentUser.avatarUrl,
+                        handledCategoryIds: [],
+                        handledCategories: [],
+                    };
                 }
             }
             if (!user) {

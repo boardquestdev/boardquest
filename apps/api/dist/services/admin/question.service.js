@@ -85,8 +85,10 @@ export class QuestionService {
             authorUser = await this.db.adminUser.findUnique({
                 where: { id: finalAuthorId },
             });
-            const teacherHandled = authorUser?.handledSubjectIds || authorUser?.handledCategoryIds || [];
-            if (authorUser?.role === "TEACHER" && teacherHandled.length > 0) {
+            const teacherHandled = authorUser?.handledSubjectIds ||
+                authorUser?.handledCategoryIds ||
+                [];
+            if (authorUser?.role === "TEACHER") {
                 if (!teacherHandled.includes(categoryId)) {
                     throw new ApiError(403, "Teachers can only create questions for subjects assigned to them.");
                 }
@@ -221,6 +223,19 @@ export class QuestionService {
             throw new ApiError(400, "Validation failed", [JSON.stringify(errors)]);
         }
         const { question, imageUrl, choices, choiceImages, correctAnswer, categoryId, authorId, topic, difficulty, type, status, } = parsed.data;
+        if (authorId) {
+            const authorUser = await this.db.adminUser.findUnique({
+                where: { id: authorId },
+            });
+            if (authorUser?.role === "TEACHER") {
+                const teacherHandled = authorUser?.handledSubjectIds ||
+                    authorUser?.handledCategoryIds ||
+                    [];
+                if (!teacherHandled.includes(categoryId.trim())) {
+                    throw new ApiError(403, "Teachers can only assign questions to subjects assigned to them.");
+                }
+            }
+        }
         if (status === QuestionStatus.APPROVED) {
             const existingQuestion = await this.db.question.findUnique({
                 where: { id: questionId },
@@ -618,7 +633,7 @@ export class QuestionService {
         targetAuthorId = isValidObjectId(targetAuthorId)
             ? targetAuthorId
             : undefined;
-        const [totalQuestions, publishedQuestions, pendingReviewQuestions, teacherAuthoredCount, teacherPublishedCount, teacherDraftCount,] = await Promise.all([
+        const [totalQuestions, publishedQuestions, pendingReviewQuestions, teacherAuthoredCount, teacherPublishedCount, teacherDraftCount, teacherAuthoredModulesCount,] = await Promise.all([
             this.db.question.count(),
             this.db.question.count({
                 where: {
@@ -649,6 +664,11 @@ export class QuestionService {
                     },
                 })
                 : Promise.resolve(0),
+            targetAuthorId
+                ? this.db.learningModule.count({
+                    where: { authorId: targetAuthorId },
+                })
+                : Promise.resolve(0),
         ]);
         return {
             totalQuestions,
@@ -657,6 +677,7 @@ export class QuestionService {
             teacherAuthoredCount,
             teacherPublishedCount,
             teacherDraftCount,
+            teacherAuthoredModulesCount,
         };
     }
     async getQuestionById(questionId) {
@@ -775,6 +796,15 @@ export class QuestionService {
             return categoryId?.trim() || "";
         };
         const targetSubjectIds = Array.from(new Set(questions.map(resolveSubjectId).filter(Boolean)));
+        if (authorUser?.role === "TEACHER") {
+            const teacherHandled = authorUser?.handledSubjectIds ||
+                authorUser?.handledCategoryIds ||
+                [];
+            const unassignedSubjects = targetSubjectIds.filter((id) => !teacherHandled.includes(id));
+            if (unassignedSubjects.length > 0) {
+                throw new ApiError(403, "Teachers can only import questions for subjects assigned to them.");
+            }
+        }
         // Query existing questions in all target subjects to check against duplicates
         const existingInSubject = targetSubjectIds.length > 0
             ? await this.db.question.findMany({
