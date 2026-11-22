@@ -5,21 +5,21 @@ import { createProgressToast } from "@/utils/toast";
 import { queryClient } from "@/lib/queryClient";
 
 export const downloadSampleCSV = () => {
-    const csvContent =
-      "data:text/csv;charset=utf-8,Question,Choices,CorrectAnswer,Topic,Difficulty,Type,Feedback\n" +
-      '"What is the primary function of insulin?","Promotes glucose uptake;Increases gluconeogenesis;Stimulates glycogenolysis;Enhances lipolysis","Promotes glucose uptake","Carbohydrate Metabolism","Medium","MCQ","Insulin promotes glucose uptake in muscle and adipose tissue."\n' +
-      '"Red blood cells contain nuclei.","","False","Hematology","Easy","True/False","Mature red blood cells are anucleated to pack maximum hemoglobin."\n' +
-      '"Which organ filters blood to produce urine?","","Kidney","Renal Physiology","Easy","Short Answer","Kidneys filter toxins, excess water, and solutes to produce urine."';
+  const csvContent =
+    "data:text/csv;charset=utf-8,Subject,Topic,Question,Choice A,Choice B,Choice C,Choice D,Correct Answer,Type,Difficulty,Feedback\n" +
+    '"Clinical Chemistry","Acid-Base Balance","What is the normal arterial blood pH range in healthy adults?","7.15-7.25","7.35-7.45","7.55-7.65","7.00-7.10","7.35-7.45","MCQ","MEDIUM","Arterial blood pH is strictly maintained between 7.35 and 7.45 by physiological buffer systems."\n' +
+    '"Immunology & Serology and Immunohematology","Primary Immune Response","Immunoglobulin M (IgM) is the first antibody isotype produced during a primary immune response.","True","False","","","True","TRUE_FALSE","EASY","IgM pentamers are the first immunoglobulins secreted following initial pathogen encounter."\n' +
+    '"Hematology","Bone Extracellular Matrix","What is the primary inorganic mineral crystal component of bone matrix?","","","","","Hydroxyapatite","SHORT_ANSWER","HARD","Hydroxyapatite [Ca10(PO4)6(OH)2] forms the rigid mineral constituent of bone extracellular matrix."\n';
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "boardquest_questions_sample.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showFeedback.info("Sample CSV template downloaded.");
-  };
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "boardquest_questions_sample.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showFeedback.info("Sample CSV template with Subject downloaded.");
+};
     
 export const extractQuestions = async (axiosPrivate: any) => {
   const { file, selectedCategoryId, setIsExtracting } = useBulkUploadQuestionStore.getState();
@@ -27,10 +27,6 @@ export const extractQuestions = async (axiosPrivate: any) => {
 
   if (!file) {
     showFeedback.error("Please select a file to parse.");
-    return;
-  }
-  if (!selectedCategoryId) {
-    showFeedback.error("Please select a target category.");
     return;
   }
 
@@ -69,7 +65,24 @@ export const extractQuestions = async (axiosPrivate: any) => {
         if (extracted.length === 0) {
           showFeedback.warning("No questions could be extracted from the file.");
         } else {
-          setExtractedQuestions(extracted);
+          const enriched = extracted.map((q: any) => ({
+            ...q,
+            categoryId: q.categoryId || q.subjectId || selectedCategoryId || "",
+            subjectId: q.subjectId || q.categoryId || selectedCategoryId || "",
+            subject: q.subject || q.categoryName || "",
+            categoryName: q.categoryName || q.subject || "",
+          }));
+
+          const hasMissingCategory = enriched.some(
+            (q: any) => !q.categoryId && !q.subject
+          );
+          if (hasMissingCategory && !selectedCategoryId) {
+            showFeedback.warning(
+              "Some questions are missing a Subject. Please assign subjects or select a default category.",
+            );
+          }
+
+          setExtractedQuestions(enriched);
           showFeedback.success(`Successfully parsed ${extracted.length} questions. Please review them below.`);
         }
       } catch (err: any) {
@@ -134,7 +147,7 @@ export const bulkUploadQuestions = async (axiosPrivate: any, navigate: any, from
 
       const res = await axiosPrivate.post("/questions/bulk-upload", {
         questions: chunk,
-        categoryId: selectedCategoryId,
+        categoryId: selectedCategoryId || chunk[0]?.categoryId || chunk[0]?.subjectId || "",
         silentNotification: !isLastChunk,
       });
 

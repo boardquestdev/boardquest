@@ -13,6 +13,7 @@ import { extractQuestionsFromCSV } from "../../extraction/extractQuestionFromCSV
 import { extractQuestionsFromExcel } from "../../extraction/extractQuestionFromExcel";
 import { logInfo } from "../../services/admin/logger.service";
 import { isSuperAdmin, superAdminCredentials } from "../../config/credentials";
+import prisma from "../../services/prisma";
 
 export const createQuestion = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
@@ -325,8 +326,14 @@ export const bulkUploadQuestions = asyncHandler(
     if (!Array.isArray(questions) || questions.length === 0) {
       throw new ApiError(400, "Questions list is required");
     }
-    if (!categoryId) {
-      throw new ApiError(400, "Category ID is required");
+
+    const hasCategoryFallback = Boolean(categoryId && String(categoryId).trim());
+    const hasPerQuestionCategory = questions.some(
+      (q: any) => q.categoryId || q.subjectId || q.subject || q.categoryName,
+    );
+
+    if (!hasCategoryFallback && !hasPerQuestionCategory) {
+      throw new ApiError(400, "Category ID or question subject is required");
     }
 
     let uploadStatus = status;
@@ -342,7 +349,7 @@ export const bulkUploadQuestions = asyncHandler(
     const isSilent = Boolean(req.body.silentNotification);
     const imported: any = await QuestionService.importQuestions(
       questions,
-      categoryId,
+      categoryId || "",
       user.id,
       uploadStatus,
       isSilent,
@@ -358,7 +365,7 @@ export const bulkUploadQuestions = asyncHandler(
 
     await logInfo(
       "BULK_UPLOAD_QUESTIONS",
-      `Uploaded and queued ${uploadedCount} question(s) into category ${categoryId} with status ${uploadStatus} (${skippedCount} duplicates skipped)`,
+      `Uploaded and queued ${uploadedCount} question(s) into category/subject ${categoryId || "multi-subject"} with status ${uploadStatus} (${skippedCount} duplicates skipped)`,
       "QuestionService",
       user.email,
       req.ip,
@@ -392,6 +399,44 @@ export const extractQuestions = asyncHandler(
       }
     } catch (err: any) {
       throw new ApiError(400, err.message || "Failed to parse file");
+    }
+
+    // Resolve subject information for extracted questions if subjects exist
+    try {
+      const allSubjects = await prisma.subject.findMany({
+        select: { id: true, name: true },
+      });
+
+      const normSubjects = allSubjects.map((s) => ({
+        id: s.id,
+        name: s.name,
+        cleanName: s.name.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      }));
+
+      questions = questions.map((q) => {
+        let matchedSubject: { id: string; name: string } | null = null;
+        if (q.subject) {
+          const cleanQSubject = q.subject.toLowerCase().replace(/[^a-z0-9]/g, "");
+          matchedSubject =
+            normSubjects.find((s) => s.cleanName === cleanQSubject) ||
+            normSubjects.find(
+              (s) =>
+                s.cleanName.includes(cleanQSubject) ||
+                cleanQSubject.includes(s.cleanName),
+            ) ||
+            null;
+        }
+
+        return {
+          ...q,
+          subject: matchedSubject ? matchedSubject.name : q.subject || "",
+          categoryName: matchedSubject ? matchedSubject.name : q.subject || "",
+          subjectId: matchedSubject ? matchedSubject.id : undefined,
+          categoryId: matchedSubject ? matchedSubject.id : undefined,
+        };
+      });
+    } catch {
+      // If DB subject lookup encounters an error, proceed with extracted subject text
     }
 
     return new ApiResponse(

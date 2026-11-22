@@ -16,6 +16,8 @@ export interface StagedQuestion {
   type: string; // "MCQ" | "SHORT_ANSWER" | "TRUE_FALSE"
   categoryId: string;
   categoryName?: string;
+  subject?: string;
+  subjectId?: string;
   topic: string;
   difficulty: string; // "EASY" | "MEDIUM" | "HARD"
   cognitiveLevel?: string;

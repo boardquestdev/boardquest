@@ -88,10 +88,18 @@ export default function ExtractedQuestionSummaryRow({
 
       {/* Topic Column */}
       <TableCell className="hidden lg:table-cell">
-        <span className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">
-          <Tag size={10} className="text-muted-foreground/60" />
-          {currentTopic}
-        </span>
+        <div className="flex flex-col gap-0.5">
+          {(question.categoryName || question.subject) && (
+            <span className="text-xs font-semibold text-primary inline-flex items-center gap-1">
+              <BookOpen size={10} className="text-primary/70 shrink-0" />
+              <span className="truncate max-w-[140px]">{question.categoryName || question.subject}</span>
+            </span>
+          )}
+          <span className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">
+            <Tag size={10} className="text-muted-foreground/60 shrink-0" />
+            <span className="truncate max-w-[140px]">{currentTopic}</span>
+          </span>
+        </div>
       </TableCell>
 
       {/* Type Column */}

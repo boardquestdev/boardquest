@@ -19,10 +19,10 @@ export function AddQuestionsFileImportDropzone({
 
   const handleDownloadTemplate = () => {
     const csvContent =
-      "data:text/csv;charset=utf-8,Question,Choice A,Choice B,Choice C,Choice D,Correct Answer,Type,Difficulty,Topic\n" +
-      '"What is the normal blood pH range?","7.15-7.25","7.35-7.45","7.55-7.65","7.00-7.10","7.35-7.45","MCQ","MEDIUM","Clinical Chemistry"\n' +
-      '"Immunoglobulin M is the first antibody produced during a primary immune response.","True","False","","","True","TRUE_FALSE","EASY","Immunology"\n' +
-      '"What is the primary mineral component of bone matrix?","","","","","Hydroxyapatite","SHORT_ANSWER","HARD","Hematology"\n';
+      "data:text/csv;charset=utf-8,Subject,Topic,Question,Choice A,Choice B,Choice C,Choice D,Correct Answer,Type,Difficulty,Feedback\n" +
+      '"Clinical Chemistry","Acid-Base Balance","What is the normal arterial blood pH range in healthy adults?","7.15-7.25","7.35-7.45","7.55-7.65","7.00-7.10","7.35-7.45","MCQ","MEDIUM","Arterial blood pH is strictly maintained between 7.35 and 7.45 by physiological buffer systems."\n' +
+      '"Immunology & Serology and Immunohematology","Primary Immune Response","Immunoglobulin M (IgM) is the first antibody isotype produced during a primary immune response.","True","False","","","True","TRUE_FALSE","EASY","IgM pentamers are the first immunoglobulins secreted following initial pathogen encounter."\n' +
+      '"Hematology","Bone Extracellular Matrix","What is the primary inorganic mineral crystal component of bone matrix?","","","","","Hydroxyapatite","SHORT_ANSWER","HARD","Hydroxyapatite [Ca10(PO4)6(OH)2] forms the rigid mineral constituent of bone extracellular matrix."\n';
 
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -31,7 +31,7 @@ export function AddQuestionsFileImportDropzone({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showFeedback.info("Sample questions CSV template downloaded.");
+    showFeedback.info("Questions CSV template with Subject downloaded.");
   };
 
   const processFile = async (file: File) => {
@@ -109,7 +109,10 @@ export function AddQuestionsFileImportDropzone({
               imageUrl: q.imageUrl,
               questionType: qType,
               type: qType,
-              categoryId: categoryId || q.categoryId || "",
+              categoryId: q.categoryId || q.subjectId || categoryId || "",
+              categoryName: q.categoryName || q.subject || "",
+              subject: q.subject || q.categoryName || "",
+              subjectId: q.subjectId || q.categoryId || categoryId || "",
               topic: q.topic || "General",
               difficulty: (q.difficulty || "MEDIUM").toUpperCase(),
               cognitiveLevel: q.cognitiveLevel || "LOTS",

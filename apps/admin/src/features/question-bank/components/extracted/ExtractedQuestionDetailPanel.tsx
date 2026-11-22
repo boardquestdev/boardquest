@@ -96,14 +96,19 @@ export default function ExtractedQuestionDetailPanel({
             />
           </div>
 
-          {/* 2. Metadata Grid: Type, Difficulty, Topic */}
+          {/* 2. Metadata Grid: Type, Difficulty, Subject, Topic */}
           <ExtractedQuestionMetadataEditor
             type={currentType}
             difficulty={currentDifficulty}
+            subject={question.categoryName || question.subject || ""}
             topic={currentTopic}
             isCaseStudy={Boolean(question.isCaseStudy)}
             onTypeChange={onTypeChange}
             onDifficultyChange={(val) => onFieldChange("difficulty", val)}
+            onSubjectChange={(val) => {
+              onFieldChange("subject", val);
+              onFieldChange("categoryName", val);
+            }}
             onTopicChange={(val) => onFieldChange("topic", val)}
             onCaseStudyChange={(val) => onFieldChange("isCaseStudy", val)}
           />

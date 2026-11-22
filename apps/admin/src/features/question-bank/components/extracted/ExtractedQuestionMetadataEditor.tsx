@@ -14,10 +14,12 @@ import { getCognitiveLevelMapping } from "@/utils/cognitiveLevel";
 interface ExtractedQuestionMetadataEditorProps {
   type: string;
   difficulty: string;
+  subject?: string;
   topic: string;
   isCaseStudy?: boolean;
   onTypeChange: (newType: string) => void;
   onDifficultyChange: (newDifficulty: string) => void;
+  onSubjectChange?: (newSubject: string) => void;
   onTopicChange: (newTopic: string) => void;
   onCaseStudyChange?: (val: boolean) => void;
 }
@@ -25,10 +27,12 @@ interface ExtractedQuestionMetadataEditorProps {
 export default function ExtractedQuestionMetadataEditor({
   type,
   difficulty,
+  subject,
   topic,
   isCaseStudy = false,
   onTypeChange,
   onDifficultyChange,
+  onSubjectChange,
   onTopicChange,
   onCaseStudyChange,
 }: ExtractedQuestionMetadataEditorProps) {
@@ -36,7 +40,7 @@ export default function ExtractedQuestionMetadataEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
         {/* Type */}
         <div className="flex flex-col gap-1.5">
           <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
@@ -86,15 +90,28 @@ export default function ExtractedQuestionMetadataEditor({
           </Select>
         </div>
 
-        {/* Topic / Subject */}
+        {/* Subject */}
         <div className="flex flex-col gap-1.5">
           <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-            Topic / Subject
+            Subject
+          </Label>
+          <Input
+            value={subject || ""}
+            onChange={(e) => onSubjectChange?.(e.target.value)}
+            placeholder="e.g. Clinical Chemistry"
+            className="h-8 text-xs bg-background w-full"
+          />
+        </div>
+
+        {/* Topic */}
+        <div className="flex flex-col gap-1.5">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+            Topic
           </Label>
           <Input
             value={topic}
             onChange={(e) => onTopicChange(e.target.value)}
-            placeholder="e.g. Fixatives, Physical Urinalysis"
+            placeholder="e.g. Acid-Base Balance"
             className="h-8 text-xs bg-background w-full"
           />
         </div>

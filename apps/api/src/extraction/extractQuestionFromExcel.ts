@@ -1,5 +1,6 @@
 import xlsx from "xlsx";
 import { QuestionImportRowSchema } from "./extractQuestionFromCSV";
+import { QuestionDifficulty } from "../types/prisma.types";
 
 export function extractQuestionsFromExcel(buffer: Buffer): any[] {
   const workbook = xlsx.read(buffer, { type: "buffer" });
@@ -13,17 +14,74 @@ export function extractQuestionsFromExcel(buffer: Buffer): any[] {
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      
-      // Normalize keys to support casing options
+
+      const getRowVal = (keys: string[]): string => {
+        for (const k of Object.keys(row)) {
+          const normK = k.toLowerCase().trim().replace(/["'\s_-]/g, "");
+          for (const key of keys) {
+            const normKey = key.toLowerCase().trim().replace(/["'\s_-]/g, "");
+            if (normK === normKey) {
+              const v = row[k];
+              return v !== undefined && v !== null ? String(v).trim() : "";
+            }
+          }
+        }
+        return "";
+      };
+
+      let extractedChoices: string[] = [];
+      const choicesStr = getRowVal(["choices", "options"]);
+      if (choicesStr) {
+        extractedChoices = choicesStr.split(/[;|]/).map(c => c.trim()).filter(Boolean);
+      } else {
+        const choiceSlots = [
+          ["choicea", "optiona", "choice1", "option1", "a"],
+          ["choiceb", "optionb", "choice2", "option2", "b"],
+          ["choicec", "optionc", "choice3", "option3", "c"],
+          ["choiced", "optiond", "choice4", "option4", "d"],
+          ["choicee", "optione", "choice5", "option5", "e"],
+          ["choicef", "optionf", "choice6", "option6", "f"],
+        ];
+        for (const slotKeys of choiceSlots) {
+          const val = getRowVal(slotKeys);
+          if (val) extractedChoices.push(val);
+        }
+      }
+
+      let rawCorrectAnswer = getRowVal(["correctanswer", "answer", "key", "correct"]);
+      if (extractedChoices.length > 0 && rawCorrectAnswer) {
+        const trimmed = rawCorrectAnswer.trim();
+        const match = trimmed.match(/^(?:choice|option)?\s*([a-fA-F1-6])$/i);
+        if (match) {
+          const char = match[1].toUpperCase();
+          let idx = -1;
+          if (char >= "A" && char <= "F") {
+            idx = char.charCodeAt(0) - 65;
+          } else if (char >= "1" && char <= "6") {
+            idx = parseInt(char, 10) - 1;
+          }
+          if (idx >= 0 && idx < extractedChoices.length && !extractedChoices.includes(trimmed)) {
+            rawCorrectAnswer = extractedChoices[idx];
+          }
+        }
+      }
+
+      const rawType = getRowVal(["type", "questiontype", "format"]);
+      const isTF = rawType.toUpperCase().replace(/[-\s]/g, "_").includes("TRUE") || rawType.toUpperCase() === "TF";
+      if (isTF && extractedChoices.length === 0) {
+        extractedChoices = ["True", "False"];
+      }
+
       const rawRow = {
-        question: (row.question || row.Question || row.text || row.Text || row.q || row.Q || "").toString().trim(),
-        choices: (row.choices || row.Choices || row.options || row.Options || "").toString().trim(),
-        correctAnswer: (row.correctAnswer || row.correct_answer || row.Answer || row.answer || "").toString().trim(),
-        topic: (row.topic || row.Topic || row.subject || row.Subject || "").toString().trim(),
-        difficulty: (row.difficulty || row.Difficulty || row.level || row.Level || "").toString().trim(),
-        cognitiveLevel: (row.cognitiveLevel || row.CognitiveLevel || row.cognitive || row.Cognitive || "").toString().trim(),
-        type: (row.type || row.Type || row.questionType || row.question_type || "").toString().trim(),
-        feedback: (row.feedback || row.Feedback || row.rationale || row.Rationale || row.explanation || row.Explanation || "").toString().trim(),
+        subject: getRowVal(["subject", "subjectname", "category", "categoryname"]),
+        topic: getRowVal(["topic", "subtopic", "topicname"]) || "General",
+        question: getRowVal(["question", "text", "q", "stem"]),
+        choices: extractedChoices,
+        correctAnswer: rawCorrectAnswer,
+        difficulty: getRowVal(["difficulty", "level"]),
+        cognitiveLevel: getRowVal(["cognitivelevel", "cognitive"]),
+        type: rawType,
+        feedback: getRowVal(["feedback", "rationale", "explanation", "description"]),
         isCaseStudy: row.isCaseStudy ?? row.is_case_study ?? row.caseStudy ?? row.case_study ?? row.CaseStudy ?? false,
       };
 
@@ -37,7 +95,7 @@ export function extractQuestionsFromExcel(buffer: Buffer): any[] {
         const itemDifficulty = parsed.data.difficulty;
         const itemCognitiveLevel =
           parsed.data.cognitiveLevel ||
-          (itemDifficulty === "HARD" ? "HOTS" : "LOTS");
+          (itemDifficulty === QuestionDifficulty.HARD ? "HOTS" : "LOTS");
 
         results.push({
           ...parsed.data,

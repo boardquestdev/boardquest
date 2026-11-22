@@ -59,24 +59,30 @@ export default function UploadZone({ categories }: UploadZoneProps) {
 
             <div className="space-y-2 bg-muted/40 p-3 rounded-md border border-border font-mono text-[10px] text-foreground">
               <div className="font-semibold text-foreground border-b border-border pb-1">
-                Required Headers:
+                CSV Headers Guide:
               </div>
               <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
+                <li>
+                  <strong className="text-foreground">Subject</strong>: Academic
+                  subject name (e.g. <code>Clinical Chemistry</code>,{" "}
+                  <code>Hematology</code>)
+                </li>
+                <li>
+                  <strong className="text-foreground">Topic</strong>: Topic tag
+                  within the subject
+                </li>
                 <li>
                   <strong className="text-foreground">Question</strong>:
                   Question wording string
                 </li>
                 <li>
-                  <strong className="text-foreground">Choices</strong>: Options
-                  list separated by a semicolon (<code>;</code>)
+                  <strong className="text-foreground">Choices</strong>: Columns{" "}
+                  <code>Choice A</code> through <code>Choice D</code>, or a{" "}
+                  <code>Choices</code> column separated by semicolon (<code>;</code>)
                 </li>
                 <li>
-                  <strong className="text-foreground">CorrectAnswer</strong>:
-                  Must match one option exactly
-                </li>
-                <li>
-                  <strong className="text-foreground">Topic</strong>: Topic tag
-                  name
+                  <strong className="text-foreground">Correct Answer</strong>:
+                  Must match the correct choice text or option letter
                 </li>
                 <li>
                   <strong className="text-foreground">Difficulty</strong>:{" "}

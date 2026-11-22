@@ -2,6 +2,9 @@ export interface ExtractedQuestionItem {
   question: string;
   choices?: string[] | string;
   correctAnswer: string;
+  subject?: string;
+  subjectId?: string;
+  categoryName?: string;
   topic?: string;
   difficulty?: "EASY" | "MEDIUM" | "HARD" | string;
   type?: "MCQ" | "TRUE_FALSE" | "SHORT_ANSWER" | string;

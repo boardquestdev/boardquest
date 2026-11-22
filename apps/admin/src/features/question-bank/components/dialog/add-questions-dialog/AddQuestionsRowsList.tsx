@@ -148,6 +148,11 @@ export function AddQuestionsRowsList({
               <Badge variant="outline" className="font-mono font-bold">
                 #{index + 1}
               </Badge>
+              {(q.categoryName || q.subject) && (
+                <Badge variant="outline" className="font-semibold text-primary border-primary/30 bg-primary/5">
+                  {q.categoryName || q.subject}
+                </Badge>
+              )}
               {getTypeBadge(q.questionType)}
               {getDifficultyBadge(q.difficulty)}
               {q.topic && (

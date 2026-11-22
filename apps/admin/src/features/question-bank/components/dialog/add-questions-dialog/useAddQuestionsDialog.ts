@@ -102,6 +102,10 @@ export function useAddQuestionsDialog({
           question: q.question,
           imageUrl: q.imageUrl,
           type: q.type || q.questionType || "MCQ",
+          subject: q.subject || q.categoryName,
+          subjectId: q.subjectId || q.categoryId,
+          categoryId: q.categoryId || q.subjectId || defaultCategoryId,
+          categoryName: q.categoryName || q.subject,
           topic: q.topic || "General",
           difficulty: q.difficulty || "MEDIUM",
           cognitiveLevel: q.cognitiveLevel || (q.difficulty === "HARD" ? "HOTS" : "LOTS"),
@@ -112,7 +116,7 @@ export function useAddQuestionsDialog({
           feedback: q.feedback || q.description || "",
         }));
 
-        const targetCatId = defaultCategoryId || chunk[0]?.categoryId;
+        const targetCatId = defaultCategoryId || chunk[0]?.categoryId || chunk[0]?.subjectId;
 
         await axiosPrivate.post("/questions/bulk-upload", {
           questions: payloadQuestions,

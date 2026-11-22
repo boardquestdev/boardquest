@@ -13,6 +13,7 @@ export const QuestionImportRowSchema = z.object({
     return [];
   }, z.array(z.string())),
   correctAnswer: z.string().min(1, "Correct answer cannot be empty"),
+  subject: z.string().optional().default(""),
   topic: z.string().optional().default("General"),
   difficulty: z.preprocess((val) => {
     const s = String(val).toUpperCase().trim();
@@ -43,16 +44,17 @@ export function extractQuestionsFromCSV(csvText: string): any[] {
   const results: any[] = [];
   if (lines.length <= 1) return [];
 
-  // Parse header to get column mappings
+  // Parse header to get column mappings (normalized without quotes, spaces, dashes, or underscores)
   const header = parseCSVLine(lines[0]);
   const colMap = new Map<string, number>();
   header.forEach((h, index) => {
-    colMap.set(h.toLowerCase().trim().replace(/["']/g, ""), index);
+    colMap.set(h.toLowerCase().trim().replace(/["'\s_-]/g, ""), index);
   });
 
   const getColVal = (parsedLine: string[], possibleNames: string[]): string => {
     for (const name of possibleNames) {
-      const idx = colMap.get(name.toLowerCase());
+      const normalizedName = name.toLowerCase().trim().replace(/["'\s_-]/g, "");
+      const idx = colMap.get(normalizedName);
       if (idx !== undefined && idx < parsedLine.length) {
         return parsedLine[idx].trim();
       }
@@ -69,16 +71,63 @@ export function extractQuestionsFromCSV(csvText: string): any[] {
     const parsedLine = parseCSVLine(line);
     if (parsedLine.length === 0) continue;
 
+    // Check single Choices column first
+    let extractedChoices: string[] = [];
+    const singleChoicesCol = getColVal(parsedLine, ["choices", "options"]);
+    if (singleChoicesCol) {
+      extractedChoices = singleChoicesCol.split(/[;|]/).map(c => c.trim()).filter(Boolean);
+    } else {
+      // Collect Choice A..F / Option A..F / Choice 1..6
+      const choiceSlots = [
+        ["choicea", "optiona", "choice1", "option1", "a"],
+        ["choiceb", "optionb", "choice2", "option2", "b"],
+        ["choicec", "optionc", "choice3", "option3", "c"],
+        ["choiced", "optiond", "choice4", "option4", "d"],
+        ["choicee", "optione", "choice5", "option5", "e"],
+        ["choicef", "optionf", "choice6", "option6", "f"],
+      ];
+      for (const slotKeys of choiceSlots) {
+        const val = getColVal(parsedLine, slotKeys);
+        if (val) extractedChoices.push(val);
+      }
+    }
+
+    let rawCorrectAnswer = getColVal(parsedLine, ["correctanswer", "answer", "key", "correct"]);
+    // Resolve letter keys like "Choice B" or "B" to choice text if not already verbatim matching
+    if (extractedChoices.length > 0 && rawCorrectAnswer) {
+      const trimmed = rawCorrectAnswer.trim();
+      const match = trimmed.match(/^(?:choice|option)?\s*([a-fA-F1-6])$/i);
+      if (match) {
+        const char = match[1].toUpperCase();
+        let idx = -1;
+        if (char >= "A" && char <= "F") {
+          idx = char.charCodeAt(0) - 65;
+        } else if (char >= "1" && char <= "6") {
+          idx = parseInt(char, 10) - 1;
+        }
+        if (idx >= 0 && idx < extractedChoices.length && !extractedChoices.includes(trimmed)) {
+          rawCorrectAnswer = extractedChoices[idx];
+        }
+      }
+    }
+
+    const rawType = getColVal(parsedLine, ["type", "questiontype", "format"]);
+    const isTF = rawType.toUpperCase().replace(/[-\s]/g, "_").includes("TRUE") || rawType.toUpperCase() === "TF";
+    if (isTF && extractedChoices.length === 0) {
+      extractedChoices = ["True", "False"];
+    }
+
     const rawRow = {
-      question: getColVal(parsedLine, ["question", "text", "q"]),
-      choices: getColVal(parsedLine, ["choices", "options"]),
-      correctAnswer: getColVal(parsedLine, ["correctanswer", "answer", "correct_answer"]),
-      topic: getColVal(parsedLine, ["topic", "subject"]),
+      question: getColVal(parsedLine, ["question", "text", "q", "stem"]),
+      choices: extractedChoices,
+      correctAnswer: rawCorrectAnswer,
+      subject: getColVal(parsedLine, ["subject", "subjectname", "category", "categoryname"]),
+      topic: getColVal(parsedLine, ["topic", "subtopic", "topicname"]) || "General",
       difficulty: getColVal(parsedLine, ["difficulty", "level"]),
-      cognitiveLevel: getColVal(parsedLine, ["cognitivelevel", "cognitive_level", "cognitive"]),
-      type: getColVal(parsedLine, ["type", "questiontype"]),
-      feedback: getColVal(parsedLine, ["feedback", "rationale", "explanation"]),
-      isCaseStudy: getColVal(parsedLine, ["iscasestudy", "casestudy", "case_study", "case study", "scenario"]),
+      cognitiveLevel: getColVal(parsedLine, ["cognitivelevel", "cognitive"]),
+      type: rawType,
+      feedback: getColVal(parsedLine, ["feedback", "rationale", "explanation", "description"]),
+      isCaseStudy: getColVal(parsedLine, ["iscasestudy", "casestudy", "scenario"]),
     };
 
     // If the question is completely empty, skip it quietly
@@ -116,7 +165,12 @@ function parseCSVLine(line: string): string[] {
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
     if (char === '"') {
-      inQuotes = !inQuotes;
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++; // skip escaped quote
+      } else {
+        inQuotes = !inQuotes;
+      }
     } else if (char === ',' && !inQuotes) {
       result.push(current);
       current = "";
