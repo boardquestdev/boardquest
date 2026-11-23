@@ -78,10 +78,23 @@ export default function StudentManagement({
     }
   }, [searchParams]);
 
-  // Pagination State
+  // Pagination & Sorting State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
+  const [sortBy, setSortBy] = useState<string | undefined>("academicStanding");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const skip = (currentPage - 1) * pageSize;
+
+  const handleSort = (column: string, order?: "asc" | "desc") => {
+    if (!order) {
+      setSortBy(undefined);
+      setSortOrder("desc");
+    } else {
+      setSortBy(column);
+      setSortOrder(order);
+    }
+    setCurrentPage(1);
+  };
 
   const { data, isLoading } = useStudents({
     search: searchTerm,
@@ -89,6 +102,8 @@ export default function StudentManagement({
     engagement: selectedEngagement,
     academicStanding: selectedAcademicStanding,
     advisorId: filterMyAdviseesOnly && currentUser?.id ? currentUser.id : undefined,
+    sortBy,
+    sortOrder,
     skip,
     take: pageSize,
   });
@@ -417,6 +432,9 @@ export default function StudentManagement({
               onResetFilters={resetFilters}
               hasActiveFilters={hasActiveFilters}
               onAddStudentClick={() => setIsAddStudentModalOpen(true)}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSort={handleSort}
               pagination={
                 total > 0 && (
                   <DataTablePagination

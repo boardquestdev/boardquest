@@ -8,10 +8,38 @@ import pusherService from "./pusher.service";
 
 // ============ Validation Schemas ============
 
+export const CANONICAL_BOARD_WEIGHTS: Record<string, number> = {
+  "Clinical Chemistry": 20,
+  "Microbiology": 20,
+  "Hematology": 20,
+  "Immunology & Serology and Immunohematology": 20,
+  "Clinical Microscopy & Parasitology": 10,
+  "Histopathology and Medtech Laws": 10,
+};
+
+export function normalizeSubjectDomain(name?: string): string {
+  if (!name) return "General";
+  const lower = name.toLowerCase().trim();
+  if (lower.includes("chem")) return "Clinical Chemistry";
+  if (lower.includes("microb")) return "Microbiology";
+  if (lower.includes("immuno") || lower.includes("serolog") || lower.includes("blood bank")) {
+    return "Immunology & Serology and Immunohematology";
+  }
+  if (lower.includes("hemat")) return "Hematology";
+  if (lower.includes("microscop") || lower.includes("parasit") || lower.includes("urinalysis")) {
+    return "Clinical Microscopy & Parasitology";
+  }
+  if (lower.includes("histo") || lower.includes("law")) {
+    return "Histopathology and Medtech Laws";
+  }
+  return name.trim();
+}
+
 export const createNewSubjectSchema = z.object({
   name: z.string().min(1, "Subject name is required"),
   authorId: z.string().optional().default(""),
   icon: z.string().optional().default("Folder"),
+  weightPercent: z.number().min(0).max(100).optional().default(0),
 });
 
 export const createNewCategorySchema = createNewSubjectSchema;
@@ -22,6 +50,7 @@ export const updateSubjectSchema = z
     subjectId: z.string().optional(),
     categoryId: z.string().optional(),
     icon: z.string().optional(),
+    weightPercent: z.number().min(0).max(100).optional(),
   })
   .refine((data) => Boolean(data.subjectId || data.categoryId), {
     message: "Subject ID is required",
@@ -73,7 +102,7 @@ export class SubjectService {
       throw new ApiError(400, "Validation failed", [JSON.stringify(errors)]);
     }
 
-    const { name, authorId, icon } = parsed.data;
+    const { name, authorId, icon, weightPercent } = parsed.data;
 
     // Check if subject with the same name (case-insensitive) already exists
     const existingSubject = await this.subjectModel.findFirst({
@@ -114,11 +143,17 @@ export class SubjectService {
       }
     }
 
+    const defaultCanonicalWeight = CANONICAL_BOARD_WEIGHTS[normalizeSubjectDomain(name)] || 0;
+    const finalWeight = typeof weightPercent === "number" && weightPercent > 0
+      ? weightPercent
+      : defaultCanonicalWeight;
+
     const newSubject = await this.subjectModel.create({
       data: {
         name: name.trim(),
         authorId: validAuthorId,
         icon: icon,
+        weightPercent: finalWeight,
       },
     });
 
@@ -221,6 +256,21 @@ export class SubjectService {
         },
       },
     });
+
+    // Auto-seed canonical board weights for official licensure disciplines if not yet set
+    for (const sub of subjects) {
+      if (sub.weightPercent == null || sub.weightPercent === 0) {
+        const canonical = normalizeSubjectDomain(sub.name);
+        const defaultWeight = CANONICAL_BOARD_WEIGHTS[canonical];
+        if (defaultWeight) {
+          sub.weightPercent = defaultWeight;
+          this.subjectModel.update({
+            where: { id: sub.id },
+            data: { weightPercent: defaultWeight },
+          }).catch(() => {});
+        }
+      }
+    }
 
     return subjects.map((sub: any) => ({
       ...sub,
@@ -329,7 +379,7 @@ export class SubjectService {
       throw new ApiError(400, "Validation failed", [JSON.stringify(errors)]);
     }
 
-    const { name, subjectId, categoryId, icon } = parsed.data;
+    const { name, subjectId, categoryId, icon, weightPercent } = parsed.data;
     const targetId = (subjectId || categoryId)!;
 
     const existingSubject = await this.subjectModel.findUnique({
@@ -362,6 +412,7 @@ export class SubjectService {
       data: {
         name: name.trim(),
         ...(icon !== undefined ? { icon } : {}),
+        ...(weightPercent !== undefined ? { weightPercent } : {}),
       },
     });
 

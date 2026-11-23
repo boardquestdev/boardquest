@@ -26,12 +26,14 @@ export function EditCategoryDialog({
 }: EditCategoryDialogProps) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("BookOpen");
+  const [weightPercent, setWeightPercent] = useState<number | string>(20);
   const updateCategoryMutation = useUpdateCategory();
 
   useEffect(() => {
     if (category) {
       setName(category.name || "");
       setIcon(category.icon || "BookOpen");
+      setWeightPercent(category.weightPercent ?? 20);
     }
   }, [category]);
 
@@ -47,6 +49,7 @@ export function EditCategoryDialog({
         subjectId: targetId,
         name: name.trim(),
         icon,
+        weightPercent: Number(weightPercent) || 0,
       });
       onClose();
     } catch {
@@ -84,6 +87,27 @@ export function EditCategoryDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-foreground">
+                  Board Exam Weight (%)
+                </Label>
+                <span className="text-[10px] text-muted-foreground">
+                  Official PRC weights: 20% major, 10% minor
+                </span>
+              </div>
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                placeholder="20"
+                value={weightPercent}
+                onChange={(e) => setWeightPercent(e.target.value)}
+                className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground tabular-nums"
               />
             </div>
 

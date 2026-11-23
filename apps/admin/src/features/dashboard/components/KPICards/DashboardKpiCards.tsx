@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { KpiInfoPopover } from "@/components/custom/kpi-card/KpiInfoPopover";
 import {
   kpiContentForAdmin,
   kpiContentForTeachers,
@@ -113,32 +114,35 @@ export function DashboardKpiCards() {
                 </CardDescription>
               </div>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    type="button"
+              <div className="flex items-center gap-1 shrink-0">
+                {card.info && <KpiInfoPopover info={card.info} />}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                      title="Options"
+                    >
+                      <MoreHorizontal className="size-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
                     onClick={(e) => e.stopPropagation()}
-                    className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
-                    title="Options"
                   >
-                    <MoreHorizontal className="size-3.5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <DropdownMenuItem
-                    onClick={() => navigate(card.link)}
-                    className="gap-2 text-xs cursor-pointer"
-                  >
-                    <ExternalLink className="size-3 text-muted-foreground" />
-                    <span>View details</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <DropdownMenuItem
+                      onClick={() => navigate(card.link)}
+                      className="gap-2 text-xs cursor-pointer"
+                    >
+                      <ExternalLink className="size-3 text-muted-foreground" />
+                      <span>View details</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </CardHeader>
 
             {/* Middle & Bottom Rows: Large Value and Contextual Subtitle */}

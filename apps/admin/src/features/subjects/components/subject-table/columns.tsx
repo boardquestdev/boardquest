@@ -158,6 +158,23 @@ export function getSubjectTableColumns({
       },
     },
     {
+      accessorKey: "weightPercent",
+      header: ({ column }) => (
+        <DataGridColumnHeader column={column} title="Board Weight" />
+      ),
+      cell: ({ row }) => {
+        const weight = row.original.weightPercent ?? 0;
+        return (
+          <Badge
+            variant={weight > 0 ? "outline" : "muted"}
+            className="inline-flex items-center gap-1 font-semibold text-xs tabular-nums"
+          >
+            {weight > 0 ? `${weight}%` : "0% (Elective)"}
+          </Badge>
+        );
+      },
+    },
+    {
       accessorKey: "updatedAt",
       header: ({ column }) => (
         <DataGridColumnHeader column={column} title="Last Updated" />

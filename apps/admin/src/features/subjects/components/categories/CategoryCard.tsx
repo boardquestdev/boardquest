@@ -7,6 +7,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/reui/badge";
 import { useConfirm } from "@/components/modal";
 import { useDeleteCategory, type Category } from "../../api/useCategories";
 import { getCategoryIcon } from "../IconPicker";
@@ -109,12 +110,23 @@ export function CategoryCard({
           })}
         </div>
         <div className="min-w-0 flex-1">
-          <h3
-            className="text-xs font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors"
-            title={category.name}
-          >
-            {category.name}
-          </h3>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <h3
+              className="text-xs font-bold text-foreground tracking-tight truncate group-hover:text-primary transition-colors"
+              title={category.name}
+            >
+              {category.name}
+            </h3>
+            {category.weightPercent ? (
+              <Badge
+                variant="outline"
+                className="text-[9px] px-1.5 py-0 font-bold tabular-nums"
+                title={`${category.weightPercent}% PRC Board Licensure Weight`}
+              >
+                {category.weightPercent}% Weight
+              </Badge>
+            ) : null}
+          </div>
         </div>
       </div>
 

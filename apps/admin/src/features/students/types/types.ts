@@ -147,6 +147,8 @@ export interface Student {
   avgAccuracy?: number;
   totalExamsTaken?: number;
   failingSubjects?: string[];
+  conditionFailed?: boolean;
+  conditionFailedSubjects?: string[];
   academicStanding?: "FAILING" | "PASSING" | "UNTESTED";
   lastContactedAt?: string | null;
   outreachLogs?: any[];

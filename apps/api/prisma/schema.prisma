@@ -180,6 +180,7 @@ model Subject {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name String
   icon String
+  weightPercent Float?   @default(0)
   questions Question[] 
   modules   LearningModule[]
   quotaAssignments QuestionQuotaAssignment[] @relation("SubjectQuotaAssignments")

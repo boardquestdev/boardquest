@@ -1,18 +1,21 @@
 $ jest
-PASS src/__tests__/game.test.ts (74.741 s)
-PASS src/__tests__/reviewCenter.test.ts (75.931 s)
-PASS src/__tests__/schedule.test.ts (76.49 s)
-PASS src/__tests__/calendar.test.ts (76.701 s)
-PASS src/__tests__/questionCommentReview.test.ts (77.217 s)
-PASS src/__tests__/assessmentRoute.test.ts (77.34 s)
-PASS src/__tests__/candidate.test.ts (78.354 s)
-PASS src/__tests__/user.test.ts (78.902 s)
+PASS src/__tests__/questionCommentReview.test.ts (33.119 s)
+PASS src/__tests__/candidate.test.ts (33.866 s)
+PASS src/__tests__/schedule.test.ts (34.284 s)
+PASS src/__tests__/user.test.ts (34.316 s)
+PASS src/__tests__/assessmentRoute.test.ts (34.986 s)
+PASS src/__tests__/reviewCenter.test.ts (34.849 s)
+PASS src/__tests__/game.test.ts (34.767 s)
+PASS src/__tests__/calendar.test.ts (35.519 s)
 PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/extractQuestion.test.ts
-PASS src/__tests__/student.test.ts (79.322 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts
-PASS src/__tests__/notification.test.ts (5.177 s)
 PASS src/__tests__/assessment.test.ts
+PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/student.test.ts (36.953 s)
+PASS src/__tests__/extractQuestion.test.ts
+PASS src/__tests__/analytics.test.ts
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/auth.test.ts (37.185 s)
 PASS src/__tests__/superAdminBootstrap.test.ts
   ● Console
 
@@ -21,22 +24,18 @@ PASS src/__tests__/superAdminBootstrap.test.ts
 
       at ensureSuperAdminExists (src/services/admin/bootstrap.service.ts:79:13)
 
-PASS src/__tests__/reviewCenterSubject.test.ts
 PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/rcNotification.test.ts
-PASS src/__tests__/auth.test.ts (82.919 s)
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/question.test.ts (83.243 s)
+PASS src/__tests__/encodingQuotaRestriction.test.ts
+PASS src/__tests__/reviewCenterSubject.test.ts
 PASS src/__tests__/systemSettings.test.ts
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/reviewCenterAuth.test.ts (6.792 s)
-PASS src/__tests__/upload.test.ts (6.984 s)
-PASS src/__tests__/analytics.test.ts (5.11 s)
-A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/rcNotification.test.ts
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/question.test.ts (38.162 s)
 
 Test Suites: 26 passed, 26 total
 Tests:       260 passed, 260 total
 Snapshots:   0 total
-Time:        89.217 s
+Time:        40.531 s, estimated 41 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

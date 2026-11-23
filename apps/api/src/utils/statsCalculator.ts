@@ -229,12 +229,13 @@ export function calculateSubjectProficiency(input: SubjectProficiencyInput): Sub
 
   let proficiency = 0;
 
-  if (dbMastery && typeof dbMastery.proficiency === "number" && dbMastery.proficiency > 0) {
-    proficiency = dbMastery.proficiency;
-  } else if (exams && exams.length > 0) {
-    const examAvgScore = Math.round(exams.reduce((acc, curr) => acc + (curr.score || 0), 0) / exams.length);
-    const examAvgAccuracy = Math.round(exams.reduce((acc, curr) => acc + (curr.accuracy ?? curr.score ?? 0), 0) / exams.length);
-    const examBase = Math.round(examAvgScore * 0.6 + examAvgAccuracy * 0.4);
+  if (exams && exams.length > 0) {
+    const totalScore = exams.reduce((acc, curr) => acc + (curr.score || 0), 0);
+    const totalQuestions = exams.reduce((acc, curr) => acc + (curr.total || 0), 0);
+    const examAccuracy = totalQuestions > 0
+      ? Math.round((totalScore / totalQuestions) * 100)
+      : Math.round(exams.reduce((acc, curr) => acc + (curr.accuracy ?? 0), 0) / exams.length);
+    const examBase = examAccuracy;
 
     if (actualLessonsDone > 0) {
       const lessonRatio = Math.round((actualLessonsDone / safeTotalLessons) * 100);
@@ -242,6 +243,8 @@ export function calculateSubjectProficiency(input: SubjectProficiencyInput): Sub
     } else {
       proficiency = examBase;
     }
+  } else if (dbMastery && typeof dbMastery.proficiency === "number" && dbMastery.proficiency > 0) {
+    proficiency = dbMastery.proficiency;
   } else if (actualLessonsDone > 0) {
     proficiency = Math.min(100, Math.round((actualLessonsDone / safeTotalLessons) * 100));
   } else if (dbMastery && typeof dbMastery.proficiency === "number") {
@@ -256,18 +259,18 @@ export function calculateSubjectProficiency(input: SubjectProficiencyInput): Sub
 
   // Derive standardized status
   let status = "Not Started";
-  if (dbMastery?.status) {
-    status = dbMastery.status;
-  } else if (exams.length === 0 && actualLessonsDone === 0 && proficiency === 0) {
+  if (exams.length === 0 && actualLessonsDone === 0 && (!dbMastery || dbMastery.proficiency === 0)) {
     status = "Not Started";
   } else if (proficiency >= 80) {
     status = "Mastered";
   } else if (proficiency >= 65) {
     status = "Proficient";
-  } else if (proficiency >= 35 || exams.length > 0 || actualLessonsDone > 0) {
+  } else if (proficiency >= 50) {
     status = "In Training";
-  } else {
+  } else if (proficiency > 0) {
     status = "Needs Focus";
+  } else if (dbMastery?.status) {
+    status = dbMastery.status;
   }
 
   return {

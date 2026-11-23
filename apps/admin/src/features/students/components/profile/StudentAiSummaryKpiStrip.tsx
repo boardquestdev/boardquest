@@ -1,6 +1,7 @@
 import { Sparkles, Heart, Trophy, Zap, Award, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { KpiInfoPopover } from "@/components/custom/kpi-card/KpiInfoPopover";
 import type { Student } from "../../types/types";
 
 interface StudentAiSummaryKpiStripProps {
@@ -66,9 +67,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-border/60 p-3.5 sm:p-4 gap-y-3 sm:gap-y-0">
         {/* KPI 1: Average Completion */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <Heart size={12} className="text-primary/70 shrink-0" />
-            <span>Average Completion</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <Heart size={12} className="text-primary/70 shrink-0" />
+              <span>Avg Completion</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Average Syllabus Completion",
+                whatItIs: "Mean percentage of curriculum lessons and module activities completed across all licensure subjects.",
+                whatItsFor: "To verify if the student is advancing through their assigned review syllabus on schedule.",
+                whereItComesFrom: "Lesson completion records and module milestone trackers.",
+              }}
+            />
           </div>
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs font-bold text-foreground">
@@ -84,9 +95,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
 
         {/* KPI 2: Total Earned Points (Replaced Current Focus) */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <Trophy size={12} className="text-primary/70 shrink-0" />
-            <span>Total Earned Points</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <Trophy size={12} className="text-primary/70 shrink-0" />
+              <span>Total Points</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Total Earned Points",
+                whatItIs: "Cumulative pointing score combined from correct question answers (25 pts/item) and module completion (6 pts/%).",
+                whatItsFor: "To measure study volume and practice drill depth beyond simple login time.",
+                whereItComesFrom: "BoardQuest pointing formula based on question attempts and discipline progress.",
+              }}
+            />
           </div>
           <div className="text-xs sm:text-[13px] font-extrabold text-foreground flex items-baseline gap-1">
             <span className="text-primary font-mono font-black text-sm sm:text-base">
@@ -103,9 +124,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
 
         {/* KPI 3: Aspirant Stats (Replaced Last Activity) */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <Zap size={12} className="text-amber-500 shrink-0" />
-            <span>Aspirant Stats</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <Zap size={12} className="text-amber-500 shrink-0" />
+              <span>Aspirant Stats</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Aspirant Streak & Stats",
+                whatItIs: "Consecutive daily study streak with active question practice and XP multiplier bonus.",
+                whatItsFor: "To reward habit consistency and daily review discipline leading up to the PRC board exam.",
+                whereItComesFrom: "Daily activity and login streaks.",
+              }}
+            />
           </div>
           <div className="flex items-center justify-between gap-1">
             <span className="text-xs sm:text-[13px] font-extrabold text-foreground truncate">
@@ -125,9 +156,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
 
         {/* KPI 4: Total XP (Replaced Next Intervention) */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <Sparkles size={12} className="text-purple-500 shrink-0" />
-            <span>Total XP</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <Sparkles size={12} className="text-purple-500 shrink-0" />
+              <span>Total XP</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Total Experience Points (XP)",
+                whatItIs: "Gamified experience points accumulated across all learning quests, games, and diagnostic drills.",
+                whatItsFor: "To measure overall platform engagement and unlock aspirant levels.",
+                whereItComesFrom: "User level progression system.",
+              }}
+            />
           </div>
           <div className="text-xs sm:text-[13px] font-extrabold text-foreground flex items-baseline gap-1">
             <span className="text-purple-600 dark:text-purple-400 font-mono font-black text-sm sm:text-base">
@@ -142,9 +183,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
 
         {/* KPI 5: Mastered Disciplines */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <Award size={12} className="text-amber-500 shrink-0" />
-            <span>Mastered Disciplines</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <Award size={12} className="text-amber-500 shrink-0" />
+              <span>Mastered Disciplines</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Mastered Disciplines",
+                whatItIs: "Number of MTLE board disciplines where the student has achieved ≥80% accuracy.",
+                whatItsFor: "To check how many of the 6 official licensure domains meet high mastery standards.",
+                whereItComesFrom: "Option 2 point-weighted subject calculations.",
+              }}
+            />
           </div>
           <div className="text-xs sm:text-[13px] font-extrabold text-foreground flex items-baseline gap-1">
             <span className="font-mono font-black text-sm sm:text-base text-foreground">
@@ -161,9 +212,19 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
 
         {/* KPI 6: Primary Risk */}
         <div className="px-2 sm:px-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-            <AlertTriangle size={12} className="text-rose-500 shrink-0" />
-            <span>Primary Risk</span>
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 truncate">
+              <AlertTriangle size={12} className="text-rose-500 shrink-0" />
+              <span>Primary Risk</span>
+            </div>
+            <KpiInfoPopover
+              info={{
+                title: "Primary Academic Risk",
+                whatItIs: "The candidate's weakest discipline domain or greatest schedule lag factor.",
+                whatItsFor: "To prioritize faculty outreach, assigned guidance, and targeted drill interventions.",
+                whereItComesFrom: "Option 2 discipline proficiency analysis.",
+              }}
+            />
           </div>
           <div>
             <Badge

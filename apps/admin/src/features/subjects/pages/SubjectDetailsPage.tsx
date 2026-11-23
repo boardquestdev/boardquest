@@ -115,6 +115,7 @@ export default function SubjectDetailsPage() {
   const [isEditSubjectOpen, setIsEditSubjectOpen] = useState(false);
   const [editSubjectName, setEditSubjectName] = useState("");
   const [editSubjectIcon, setEditSubjectIcon] = useState("BookOpen");
+  const [editSubjectWeight, setEditSubjectWeight] = useState<number | string>(20);
 
   const totalQuestions =
     typeof category?._count?.questions === "number"
@@ -129,6 +130,7 @@ export default function SubjectDetailsPage() {
     if (!category) return;
     setEditSubjectName(category.name);
     setEditSubjectIcon(category.icon || "BookOpen");
+    setEditSubjectWeight(category.weightPercent ?? 20);
     setIsEditSubjectOpen(true);
   };
 
@@ -141,6 +143,7 @@ export default function SubjectDetailsPage() {
         categoryId,
         name: editSubjectName.trim(),
         icon: editSubjectIcon,
+        weightPercent: Number(editSubjectWeight) || 0,
       },
       {
         onSuccess: () => setIsEditSubjectOpen(false),
@@ -282,6 +285,8 @@ export default function SubjectDetailsPage() {
           onSubjectNameChange={setEditSubjectName}
           subjectIcon={editSubjectIcon}
           onSubjectIconChange={setEditSubjectIcon}
+          subjectWeight={editSubjectWeight}
+          onSubjectWeightChange={setEditSubjectWeight}
           isSubmitting={updateCategoryMutation.isPending}
           onSubmit={handleUpdateSubjectSubmit}
         />

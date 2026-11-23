@@ -10,6 +10,8 @@ export function useStudents(params?: {
   paceStatus?: string;
   engagement?: string;
   academicStanding?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
   skip?: number;
   take?: number;
   enabled?: boolean;

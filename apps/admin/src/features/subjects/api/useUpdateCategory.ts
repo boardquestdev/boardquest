@@ -7,6 +7,7 @@ export interface UpdateCategoryParams {
   subjectId?: string;
   name: string;
   icon?: string;
+  weightPercent?: number;
 }
 
 export type UpdateSubjectParams = UpdateCategoryParams;
@@ -16,7 +17,7 @@ export function useUpdateCategory() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ categoryId, subjectId, name, icon }: UpdateCategoryParams) => {
+    mutationFn: async ({ categoryId, subjectId, name, icon, weightPercent }: UpdateCategoryParams) => {
       const targetId = subjectId || categoryId;
       const response = await axiosPrivate.put(
         `/questions/category/single/${targetId}`,
@@ -25,6 +26,7 @@ export function useUpdateCategory() {
           subjectId: targetId,
           name,
           icon,
+          weightPercent,
         }
       );
       return response.data;

@@ -9,6 +9,7 @@ export interface Category {
   code?: string;
   icon?: string;
   authorId?: string;
+  weightPercent?: number;
   createdAt?: string;
   updatedAt?: string;
   [key: string]: any;
@@ -63,15 +64,18 @@ export function useCreateCategory() {
       name,
       icon,
       authorId,
+      weightPercent,
     }: {
       name: string;
       icon?: string;
       authorId?: string;
+      weightPercent?: number;
     }) => {
       const response = await axiosPrivate.post("/questions/category/create", {
         name,
         icon,
         authorId,
+        weightPercent,
       });
       return response.data;
     },

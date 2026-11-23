@@ -22,6 +22,8 @@ export const getAllStudents = asyncHandler(async (req, res) => {
     const paceStatus = req.query.paceStatus;
     const engagement = req.query.engagement;
     const academicStanding = req.query.academicStanding;
+    const sortBy = req.query.sortBy;
+    const sortOrder = req.query.sortOrder || "desc";
     const skip = parseInt(req.query.skip) || 0;
     const take = parseInt(req.query.take) || 50;
     const result = await studentService.getAllStudents({
@@ -32,6 +34,8 @@ export const getAllStudents = asyncHandler(async (req, res) => {
         paceStatus,
         engagement,
         academicStanding,
+        sortBy,
+        sortOrder,
         skip,
         take,
     });

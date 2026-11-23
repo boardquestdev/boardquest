@@ -11,6 +11,136 @@ import { ExamResultService, recordExamResultSchema, } from "./examResult.service
 import { AchievementService, awardAchievementSchema, } from "./achievement.service";
 import { LessonCompletionService, recordLessonCompletionSchema, } from "./lessonCompletion.service";
 import { assessmentService } from "../review-center/assessment.service";
+// ============ Option 2: Point-Weighted Subject + PRC Board Weights ============
+export const CANONICAL_BOARD_WEIGHTS = {
+    "Clinical Chemistry": 20,
+    "Microbiology": 20,
+    "Hematology": 20,
+    "Immunology & Serology and Immunohematology": 20,
+    "Clinical Microscopy & Parasitology": 10,
+    "Histopathology and Medtech Laws": 10,
+};
+export function normalizeSubjectDomain(name) {
+    if (!name)
+        return "General";
+    const lower = name.toLowerCase().trim();
+    if (lower.includes("chem"))
+        return "Clinical Chemistry";
+    if (lower.includes("microb"))
+        return "Microbiology";
+    if (lower.includes("immuno") || lower.includes("serolog") || lower.includes("blood bank")) {
+        return "Immunology & Serology and Immunohematology";
+    }
+    if (lower.includes("hemat"))
+        return "Hematology";
+    if (lower.includes("microscop") || lower.includes("parasit") || lower.includes("urinalysis")) {
+        return "Clinical Microscopy & Parasitology";
+    }
+    if (lower.includes("histo") || lower.includes("law")) {
+        return "Histopathology and Medtech Laws";
+    }
+    return name.trim();
+}
+/**
+ * Computes Option 2 academic standing:
+ * 1. Subject Score = (Sum of Correct Questions in Subject / Sum of Total Questions in Subject) * 100
+ * 2. Overall GWA = Sum(Subject Score * Board Weight) / Sum(Tested Board Weights)
+ * 3. PRC Licensure Passing Benchmark:
+ *    - UNTESTED: 0 exams taken
+ *    - FAILING: Overall GWA < 75 OR any tested subject < 50% (PRC Condition Rule)
+ *    - PASSING: Overall GWA >= 75 AND all tested subjects >= 50%
+ */
+export function computeStudentOption2Standing(student, dbSubjects) {
+    const examResults = student.examResults || [];
+    const totalExamsTaken = examResults.length;
+    // Build subject map from DB subjects or canonical board subjects
+    const subjectMap = new Map();
+    if (Array.isArray(dbSubjects) && dbSubjects.length > 0) {
+        for (const sub of dbSubjects) {
+            const canonical = normalizeSubjectDomain(sub.name);
+            const weight = typeof sub.weightPercent === "number" && sub.weightPercent > 0
+                ? sub.weightPercent
+                : CANONICAL_BOARD_WEIGHTS[canonical] ?? 10;
+            subjectMap.set(canonical, { name: canonical, weight });
+        }
+    }
+    // Ensure all 6 canonical disciplines exist in subjectMap
+    for (const [canonName, defaultWeight] of Object.entries(CANONICAL_BOARD_WEIGHTS)) {
+        const key = normalizeSubjectDomain(canonName);
+        if (!subjectMap.has(key)) {
+            subjectMap.set(key, { name: key, weight: defaultWeight });
+        }
+    }
+    // Group exam questions and scores by subject domain
+    const subjectAggregates = new Map();
+    for (const exam of examResults) {
+        const domain = normalizeSubjectDomain(exam.subject || "");
+        const agg = subjectAggregates.get(domain) || {
+            totalCorrect: 0,
+            totalQuestions: 0,
+            examCount: 0,
+        };
+        agg.totalCorrect += exam.score || 0;
+        agg.totalQuestions += exam.total || 0;
+        agg.examCount += 1;
+        subjectAggregates.set(domain, agg);
+    }
+    // Option 2 Subject Score: (Total Correct in Subject / Total Questions in Subject) * 100
+    const evaluatedSubjects = [];
+    for (const [domainKey, meta] of subjectMap.entries()) {
+        const agg = subjectAggregates.get(domainKey);
+        const tested = Boolean(agg && agg.totalQuestions > 0);
+        const totalCorrect = agg?.totalCorrect || 0;
+        const totalQuestions = agg?.totalQuestions || 0;
+        const score = tested ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+        evaluatedSubjects.push({
+            subject: meta.name,
+            score,
+            weight: meta.weight,
+            tested,
+            totalCorrect,
+            totalQuestions,
+            examCount: agg?.examCount || 0,
+        });
+    }
+    // If no exams taken at all, standing is UNTESTED
+    if (totalExamsTaken === 0) {
+        return {
+            overallScore: 0,
+            academicStanding: "UNTESTED",
+            isFailing: false,
+            conditionFailed: false,
+            conditionFailedSubjects: [],
+            failingSubjects: [],
+            evaluatedSubjects,
+        };
+    }
+    // Full-Curriculum GWA Evaluation Across All 6 Domains
+    const weightedSum = evaluatedSubjects.reduce((acc, s) => acc + s.score * s.weight, 0);
+    const totalBoardWeight = evaluatedSubjects.reduce((acc, s) => acc + s.weight, 0);
+    const overallScore = totalBoardWeight > 0 ? Math.round(weightedSum / totalBoardWeight) : 0;
+    // PRC Section 19 condition rule: < 50% in any domain
+    const conditionFailedSubjects = evaluatedSubjects
+        .filter((s) => s.score < 50)
+        .map((s) => s.subject);
+    const conditionFailed = conditionFailedSubjects.length > 0;
+    // Failing subjects (<75% benchmark)
+    const failingSubjects = evaluatedSubjects
+        .filter((s) => s.score < 75)
+        .map((s) => s.subject);
+    // Student is failing if overall GWA < 75 OR condition failed (< 50% in any domain)
+    const isFailing = overallScore < 75 || conditionFailed;
+    const academicStanding = isFailing ? "FAILING" : "PASSING";
+    return {
+        overallScore,
+        academicStanding,
+        isFailing,
+        conditionFailed,
+        conditionFailedSubjects,
+        failingSubjects,
+        evaluatedSubjects,
+    };
+}
 // ============ Validation Schemas ============
 export const createStudentSchema = z
     .object({
@@ -235,7 +365,7 @@ export class StudentService {
      * Get all students with optional filters
      */
     async getAllStudents(options) {
-        const { search, level, location, advisorId, paceStatus, engagement, academicStanding, skip = 0, take = 50, } = options || {};
+        const { search, level, location, advisorId, paceStatus, engagement, academicStanding, sortBy, sortOrder = "desc", skip = 0, take = 50, } = options || {};
         const where = {};
         if (search && search.trim()) {
             const q = search.trim();
@@ -267,9 +397,14 @@ export class StudentService {
                 },
             };
         }
-        const hasCustomFilter = (paceStatus && paceStatus !== "ALL") ||
+        const hasCustomFilter = Boolean((search && search.trim()) ||
+            (level && level !== "ALL") ||
+            (location && location !== "ALL") ||
+            advisorId ||
+            (paceStatus && paceStatus !== "ALL") ||
             (engagement && engagement !== "ALL") ||
-            (academicStanding && academicStanding !== "ALL");
+            (academicStanding && academicStanding !== "ALL") ||
+            sortBy);
         const selectFields = {
             id: true,
             email: true,
@@ -305,7 +440,6 @@ export class StudentService {
             mastery: true,
             examResults: {
                 orderBy: { timestamp: "desc" },
-                take: 20,
             },
             lessonCompletions: {
                 select: {
@@ -432,7 +566,7 @@ export class StudentService {
         }
         // Fetch official curriculum subjects to calculate comprehensive subject metrics
         const dbSubjects = await this.db.subject.findMany({
-            select: { id: true, name: true, modules: { select: { id: true, isPublished: true } } },
+            select: { id: true, name: true, weightPercent: true, modules: { select: { id: true, isPublished: true } } },
             orderBy: { createdAt: "asc" },
         });
         // Ensure deactivated badges are stripped out and attach target period + pace + engagement + academic failure info
@@ -454,26 +588,18 @@ export class StudentService {
             const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(s, activeObj, s.lessonCompletions || [], s.questionAttempts || [], s.achievements || [], s.examResults || []);
             const activeGuidance = (s.guidanceAssignments || []).find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
+            // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
+            const option2 = computeStudentOption2Standing(s, dbSubjects);
+            const avgAccuracy = option2.overallScore;
+            const academicStanding = option2.academicStanding;
+            const isFailing = option2.isFailing;
+            const conditionFailed = option2.conditionFailed;
+            const conditionFailedSubjects = option2.conditionFailedSubjects;
+            const failingSubjects = option2.failingSubjects;
+            const totalExamsTaken = (s.examResults || []).length;
             // Comprehensive Subject Performance Calculation across ALL required subjects
             const performance = this.computePerformanceAndTargets(s, settings, dbSubjects);
             const subjectMetrics = performance.subjectMetrics || [];
-            const totalExamsTaken = (s.examResults || []).length;
-            const totalLessonsTaken = (s.lessonCompletions || []).length;
-            const totalAttempts = (s.questionAttempts || []).length;
-            const hasAnyActivity = totalExamsTaken > 0 || totalLessonsTaken > 0 || totalAttempts > 0;
-            // The canonical academic standing score is based on the average across ALL required subjects
-            const avgAccuracy = Math.round(performance.avgProficiency);
-            // Check failing / lacking subjects (proficiency < 75% in a subject domain)
-            const failingSubjects = subjectMetrics
-                .filter((m) => (m.proficiency ?? 0) < 75)
-                .map((m) => m.subject);
-            // In PRC Board exam standards: A candidate fails if their overall average across all subjects is < 75%
-            // OR if any required subjects are failing/lacking.
-            const isFailing = hasAnyActivity ? (avgAccuracy < 75 || failingSubjects.length > 0) : false;
-            let standing = "UNTESTED";
-            if (hasAnyActivity) {
-                standing = isFailing ? "FAILING" : "PASSING";
-            }
             return {
                 ...s,
                 studyPlans: rawPlans,
@@ -485,8 +611,10 @@ export class StudentService {
                 totalExamsTaken,
                 avgAccuracy,
                 failingSubjects,
+                conditionFailed,
+                conditionFailedSubjects,
                 isFailing,
-                academicStanding: standing,
+                academicStanding,
                 subjectMetrics,
                 scorecardSummary: performance.scorecardSummary,
                 userBadges: (s.userBadges || []).filter((ub) => !ub.badge || ub.badge.isActive !== false),
@@ -532,6 +660,40 @@ export class StudentService {
                 else if (academicStanding === "AT_RISK") {
                     resultStudents = resultStudents.filter((s) => s.isFailing === true || s.calendarPace?.status === "CRITICAL" || s.engagement?.status === "DORMANT");
                 }
+            }
+            if (sortBy) {
+                const order = sortOrder === "asc" ? "asc" : "desc";
+                resultStudents.sort((a, b) => {
+                    if (sortBy === "academicStanding") {
+                        const aUntested = a.academicStanding === "UNTESTED";
+                        const bUntested = b.academicStanding === "UNTESTED";
+                        if (aUntested && !bUntested)
+                            return 1;
+                        if (!aUntested && bUntested)
+                            return -1;
+                        if (aUntested && bUntested)
+                            return 0;
+                        const diff = (a.avgAccuracy ?? 0) - (b.avgAccuracy ?? 0);
+                        return order === "asc" ? diff : -diff;
+                    }
+                    if (sortBy === "student" || sortBy === "name") {
+                        const diff = (a.name || "").localeCompare(b.name || "");
+                        return order === "asc" ? diff : -diff;
+                    }
+                    if (sortBy === "calendarPace") {
+                        const diff = (a.calendarPace?.lagPercent ?? 0) - (b.calendarPace?.lagPercent ?? 0);
+                        return order === "asc" ? diff : -diff;
+                    }
+                    if (sortBy === "engagement") {
+                        const diff = (a.engagement?.daysSinceLastActive ?? 999) - (b.engagement?.daysSinceLastActive ?? 999);
+                        return order === "asc" ? diff : -diff;
+                    }
+                    if (sortBy === "createdAt") {
+                        const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                        return order === "asc" ? -diff : diff;
+                    }
+                    return 0;
+                });
             }
             total = resultStudents.length;
             resultStudents = resultStudents.slice(skip, skip + take);
@@ -600,23 +762,7 @@ export class StudentService {
             });
         }
         const normalize = (name) => {
-            const lower = (name || "").toLowerCase();
-            if (lower.includes("chem"))
-                return "Clinical Chemistry";
-            if (lower.includes("hemat"))
-                return "Hematology";
-            if (lower.includes("microb"))
-                return "Microbiology";
-            if (lower.includes("immuno") || lower.includes("serolog") || lower.includes("blood bank")) {
-                return "Immunology & Serology and Immunohematology";
-            }
-            if (lower.includes("microscop") || lower.includes("parasit") || lower.includes("urinalysis")) {
-                return "Clinical Microscopy & Parasitology";
-            }
-            if (lower.includes("histo") || lower.includes("law")) {
-                return "Histopathology and Medtech Laws";
-            }
-            return name;
+            return normalizeSubjectDomain(name);
         };
         const allCompletions = student.lessonCompletions || [];
         const allExamResults = student.examResults || [];
@@ -871,7 +1017,7 @@ export class StudentService {
             }
             // Fetch real subjects from database
             const dbSubjects = await this.db.subject.findMany({
-                select: { id: true, name: true, modules: { select: { id: true, isPublished: true } } },
+                select: { id: true, name: true, weightPercent: true, modules: { select: { id: true, isPublished: true } } },
                 orderBy: { createdAt: "asc" },
             });
             // Compute performance metrics and target periods matching BoardQuesters
@@ -898,24 +1044,15 @@ export class StudentService {
             const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(sanitizedStudent, performanceData.activeObjective, sanitizedStudent.lessonCompletions || [], sanitizedStudent.questionAttempts || [], sanitizedStudent.achievements || [], sanitizedStudent.examResults || []);
             const activeGuidance = (sanitizedStudent.guidanceAssignments || []).find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
-            // Comprehensive Subject Performance Calculation across ALL required subjects
-            const subjectMetrics = performanceData.subjectMetrics || [];
+            // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
             const totalExamsTaken = (sanitizedStudent.examResults || []).length;
-            const totalLessonsTaken = (sanitizedStudent.lessonCompletions || []).length;
-            const totalAttempts = (sanitizedStudent.questionAttempts || []).length;
-            const hasAnyActivity = totalExamsTaken > 0 || totalLessonsTaken > 0 || totalAttempts > 0;
-            // The canonical academic standing score is based on the average across ALL required subjects
-            const avgAccuracy = Math.round(performanceData.avgProficiency);
-            // Check failing / lacking subjects (proficiency < 75% in a subject domain)
-            const failingSubjects = subjectMetrics
-                .filter((m) => (m.proficiency ?? 0) < 75)
-                .map((m) => m.subject);
-            // In PRC Board exam standards: A candidate fails if their overall average across all subjects is < 75%
-            // OR if any required subjects are failing/lacking.
-            const isFailing = hasAnyActivity ? (avgAccuracy < 75 || failingSubjects.length > 0) : false;
-            const standing = hasAnyActivity
-                ? (isFailing ? "FAILING" : "PASSING")
-                : "UNTESTED";
+            const option2 = computeStudentOption2Standing(sanitizedStudent, dbSubjects);
+            const avgAccuracy = option2.overallScore;
+            const academicStanding = option2.academicStanding;
+            const isFailing = option2.isFailing;
+            const conditionFailed = option2.conditionFailed;
+            const conditionFailedSubjects = option2.conditionFailedSubjects;
+            const failingSubjects = option2.failingSubjects;
             const outreachLogs = await this.db.outreachLog.findMany({
                 where: { studentId: sanitizedStudent.id },
                 include: {
@@ -935,8 +1072,10 @@ export class StudentService {
                 totalExamsTaken,
                 avgAccuracy,
                 failingSubjects,
+                conditionFailed,
+                conditionFailedSubjects,
                 isFailing,
-                academicStanding: standing,
+                academicStanding,
                 outreachLogs,
                 lastContactedAt: sanitizedStudent.lastContactedAt || null,
             };

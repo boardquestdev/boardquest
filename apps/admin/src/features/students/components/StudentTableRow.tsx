@@ -1,9 +1,16 @@
-import { Link } from "react-router-dom";
-import { Eye, UserCheck, AlertTriangle, CheckCircle2, Mail, Clock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, UserCheck, AlertTriangle, CheckCircle2, Mail, Clock, MoreHorizontal } from "lucide-react";
 import type { Student } from "@/features/students";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -30,6 +37,7 @@ export default function StudentTableRow({
   isSelected = false,
   onToggleSelect,
 }: StudentTableRowProps) {
+  const navigate = useNavigate();
   const { isAdminOrSuperAdmin, isTeamLead, currentUser, isTeacher } = useRoleFlags();
 
   const activeGuidance =
@@ -178,9 +186,11 @@ export default function StudentTableRow({
             variant="destructive-light"
             className="text-[10px] font-semibold gap-1 shrink-0"
             title={
-              student.failingSubjects && student.failingSubjects.length > 0
-                ? `Failing benchmark (<75%) · Weak subjects: ${student.failingSubjects.join(", ")}`
-                : `Failing benchmark (<75%) · Discipline average: ${student.avgAccuracy ?? 0}%`
+              student.conditionFailed && student.conditionFailedSubjects && student.conditionFailedSubjects.length > 0
+                ? `PRC Condition Rule Failed (<50% in subjects: ${student.conditionFailedSubjects.join(", ")}) · Overall GWA: ${student.avgAccuracy ?? 0}%`
+                : student.failingSubjects && student.failingSubjects.length > 0
+                ? `Failing benchmark (<75% GWA) · Below passing: ${student.failingSubjects.join(", ")} · Overall GWA: ${student.avgAccuracy ?? 0}%`
+                : `Failing benchmark (<75% GWA) · Overall GWA: ${student.avgAccuracy ?? 0}%`
             }
           >
             <AlertTriangle className="size-3 text-destructive" />
@@ -190,7 +200,7 @@ export default function StudentTableRow({
           <Badge
             variant="success-light"
             className="text-[10px] font-semibold gap-1 shrink-0"
-            title={`Passing benchmark (≥75%) · Overall discipline average: ${student.avgAccuracy ?? 0}%`}
+            title={`Passing benchmark (≥75% GWA, all curriculum subjects ≥50%) · Overall GWA: ${student.avgAccuracy ?? 0}%`}
           >
             <CheckCircle2 className="size-3 text-emerald-500" />
             <span>Passing · {student.avgAccuracy ?? 0}%</span>
@@ -301,52 +311,66 @@ export default function StudentTableRow({
 
       {/* Actions */}
       <TableCell className="py-2.5 px-4 text-right whitespace-nowrap">
-        <div className="flex items-center justify-end gap-1.5">
-          {canAssignGuidance && (
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              onClick={() => onAssignGuidance(student)}
-              className={cn(
-                "h-7 px-2 text-xs font-medium rounded-md gap-1 cursor-pointer transition-colors",
-                student.isFailing
-                  ? "text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/10"
-                  : "text-primary border-primary/30 hover:bg-primary/10"
+        <div className="flex items-center justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                aria-label={`Actions for ${student.name}`}
+              >
+                <MoreHorizontal className="size-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44 text-xs">
+              <DropdownMenuItem
+                onClick={() => navigate(`/student-management/${student.id}`)}
+                className="cursor-pointer gap-2 text-xs"
+              >
+                <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span>View details</span>
+              </DropdownMenuItem>
+
+              {canAssignGuidance ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => onAssignGuidance?.(student)}
+                    className="cursor-pointer gap-2 text-xs"
+                  >
+                    <UserCheck className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <span>{student.isFailing ? "Assign intervention" : "Assign guidance"}</span>
+                  </DropdownMenuItem>
+                </>
+              ) : (isAdminOrSuperAdmin || isTeamLead) && isAlreadyAssigned ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    disabled
+                    className="gap-2 text-xs text-muted-foreground/60 cursor-not-allowed"
+                  >
+                    <UserCheck className="size-3.5" aria-hidden="true" />
+                    <span>Guidance assigned</span>
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+
+              {onReachOut && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => onReachOut(student)}
+                    className="cursor-pointer gap-2 text-xs"
+                  >
+                    <Mail className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <span>Reach out</span>
+                  </DropdownMenuItem>
+                </>
               )}
-              title={student.isFailing ? "Assign Immediate Academic Intervention" : "Assign Guidance Advisor"}
-            >
-              <UserCheck className="size-3" />
-              <span>{student.isFailing ? "Intervene" : "Assign"}</span>
-            </Button>
-          )}
-
-          {onReachOut && (
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              onClick={() => onReachOut(student)}
-              className="size-7 text-muted-foreground hover:text-primary hover:bg-muted cursor-pointer transition-colors"
-              title={`Reach out to ${student.name} via email`}
-              aria-label={`Email ${student.name}`}
-            >
-              <Mail className="size-3.5" />
-            </Button>
-          )}
-
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
-            title="View Student Profile & Performance"
-            aria-label={`View profile of ${student.name}`}
-          >
-            <Link to={`/student-management/${student.id}`}>
-              <Eye className="size-3.5" />
-            </Link>
-          </Button>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </TableCell>
     </TableRow>

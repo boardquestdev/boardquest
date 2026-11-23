@@ -20,6 +20,8 @@ interface EditSubjectModalProps {
   onSubjectNameChange: (val: string) => void;
   subjectIcon: string;
   onSubjectIconChange: (val: string) => void;
+  subjectWeight?: number | string;
+  onSubjectWeightChange?: (val: string) => void;
   isSubmitting: boolean;
   onSubmit: (e: React.FormEvent) => void;
 }
@@ -31,6 +33,8 @@ export default function EditSubjectModal({
   onSubjectNameChange,
   subjectIcon,
   onSubjectIconChange,
+  subjectWeight = 20,
+  onSubjectWeightChange,
   isSubmitting,
   onSubmit,
 }: EditSubjectModalProps) {
@@ -48,7 +52,7 @@ export default function EditSubjectModal({
               </AlertDialogTitle>
             </div>
             <AlertDialogDescription className="text-xs text-muted-foreground">
-              Update subject title or icon.
+              Update subject title, board exam weight, or icon.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -62,6 +66,27 @@ export default function EditSubjectModal({
                 value={subjectName}
                 onChange={(e) => onSubjectNameChange(e.target.value)}
                 className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-foreground">
+                  Board Exam Weight (%)
+                </Label>
+                <span className="text-[10px] text-muted-foreground">
+                  PRC weights: 20% major, 10% minor
+                </span>
+              </div>
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                placeholder="20"
+                value={subjectWeight}
+                onChange={(e) => onSubjectWeightChange?.(e.target.value)}
+                className="h-10 bg-muted/40 border border-border rounded-md focus-visible:ring-2 focus-visible:ring-ring/20 text-xs text-foreground placeholder:text-muted-foreground tabular-nums"
               />
             </div>
 

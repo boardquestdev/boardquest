@@ -1,10 +1,17 @@
 import React from "react";
-import { GraduationCap, UserPlus } from "lucide-react";
+import { GraduationCap, UserPlus, ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Student } from "@/features/students";
 import StudentTableRow from "./StudentTableRow";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableHeader,
@@ -23,6 +30,83 @@ import {
 } from "@/components/ui/empty";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+interface StudentTableColumnHeaderProps {
+  title: string;
+  columnKey: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  onSort?: (column: string, order?: "asc" | "desc") => void;
+  className?: string;
+}
+
+function StudentTableColumnHeader({
+  title,
+  columnKey,
+  sortBy,
+  sortOrder,
+  onSort,
+  className,
+}: StudentTableColumnHeaderProps) {
+  const isSorted = sortBy === columnKey ? sortOrder : false;
+
+  return (
+    <div className={cn("flex items-center gap-1", className)}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="-ml-2 h-7 text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=open]:bg-accent cursor-pointer gap-1.5 px-2 rounded-md"
+            aria-label={`Sort by ${title}`}
+          >
+            <span>{title}</span>
+            {isSorted === "desc" ? (
+              <ArrowDown className="size-3.5 text-foreground" aria-hidden="true" />
+            ) : isSorted === "asc" ? (
+              <ArrowUp className="size-3.5 text-foreground" aria-hidden="true" />
+            ) : (
+              <ChevronsUpDown
+                className="size-3 text-muted-foreground/60"
+                aria-hidden="true"
+              />
+            )}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-36">
+          <DropdownMenuItem
+            onClick={() => onSort?.(columnKey, "asc")}
+            className="cursor-pointer gap-2 text-xs"
+          >
+            <ArrowUp className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            Ascending
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => onSort?.(columnKey, "desc")}
+            className="cursor-pointer gap-2 text-xs"
+          >
+            <ArrowDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            Descending
+          </DropdownMenuItem>
+          {isSorted && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => onSort?.(columnKey, undefined)}
+                className="cursor-pointer gap-2 text-xs text-muted-foreground"
+              >
+                <ChevronsUpDown className="size-3.5" aria-hidden="true" />
+                Clear sort
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
 
 export interface StudentTableProps {
   students: Student[];
@@ -40,6 +124,9 @@ export interface StudentTableProps {
   onResetFilters?: () => void;
   hasActiveFilters?: boolean;
   onAddStudentClick?: () => void;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  onSort?: (column: string, order?: "asc" | "desc") => void;
 }
 
 export default function StudentTable({
@@ -58,6 +145,9 @@ export default function StudentTable({
   onResetFilters,
   hasActiveFilters = false,
   onAddStudentClick,
+  sortBy,
+  sortOrder,
+  onSort,
 }: StudentTableProps) {
   const { isTeacher } = useRoleFlags();
 
@@ -150,16 +240,40 @@ export default function StudentTable({
                     </TableHead>
                   )}
                   <TableHead className="py-2 px-4 text-xs font-semibold text-muted-foreground select-none">
-                    Student Profile
+                    <StudentTableColumnHeader
+                      title="Student Profile"
+                      columnKey="student"
+                      sortBy={sortBy}
+                      sortOrder={sortOrder}
+                      onSort={onSort}
+                    />
                   </TableHead>
                   <TableHead className="py-2 px-3 text-xs font-semibold text-muted-foreground select-none">
-                    Academic Standing
+                    <StudentTableColumnHeader
+                      title="Academic Standing"
+                      columnKey="academicStanding"
+                      sortBy={sortBy}
+                      sortOrder={sortOrder}
+                      onSort={onSort}
+                    />
                   </TableHead>
                   <TableHead className="py-2 px-3 text-xs font-semibold text-muted-foreground select-none">
-                    Calendar Pace
+                    <StudentTableColumnHeader
+                      title="Calendar Pace"
+                      columnKey="calendarPace"
+                      sortBy={sortBy}
+                      sortOrder={sortOrder}
+                      onSort={onSort}
+                    />
                   </TableHead>
                   <TableHead className="py-2 px-3 text-xs font-semibold text-muted-foreground select-none">
-                    Engagement
+                    <StudentTableColumnHeader
+                      title="Engagement"
+                      columnKey="engagement"
+                      sortBy={sortBy}
+                      sortOrder={sortOrder}
+                      onSort={onSort}
+                    />
                   </TableHead>
                   <TableHead className="py-2 px-4 text-right text-xs font-semibold text-muted-foreground select-none">
                     Actions
@@ -198,10 +312,8 @@ export default function StudentTable({
                         </div>
                       </TableCell>
                       <TableCell className="py-2.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Skeleton className="h-7 w-16 rounded-md" />
-                          <Skeleton className="size-7 rounded-md" />
-                          <Skeleton className="size-7 rounded-md" />
+                        <div className="flex items-center justify-end">
+                          <Skeleton className="size-8 rounded-md" />
                         </div>
                       </TableCell>
                     </TableRow>
