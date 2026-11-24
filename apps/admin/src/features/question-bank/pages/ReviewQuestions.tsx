@@ -219,6 +219,11 @@ export default function ReviewQuestions() {
         selectedAuthor={selectedAuthor}
         totalPendingAcrossAuthors={totalPendingAcrossAuthors}
         onApproveAllForAuthor={() => setIsApproveModalOpen(true)}
+        onOpenReviewDesk={() => {
+          setSelectedQuestionId(questions[0]?.id || null);
+          setIsReviewSheetOpen(true);
+        }}
+        hasQuestions={questions.length > 0}
       />
 
       {/* Review Queue Surface: Tabs + Integrated DataGrid Frame */}

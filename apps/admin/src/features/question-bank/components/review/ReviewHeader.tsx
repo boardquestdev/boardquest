@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckSquare, CheckCircle2 } from "lucide-react";
+import { CheckSquare, CheckCircle2, Columns2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/reui/badge";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -10,6 +10,8 @@ interface ReviewHeaderProps {
   totalPendingAcrossAuthors: number;
   onApproveAllForAuthor: () => void;
   isApproving?: boolean;
+  onOpenReviewDesk?: () => void;
+  hasQuestions?: boolean;
 }
 
 export function ReviewHeader({
@@ -17,6 +19,8 @@ export function ReviewHeader({
   totalPendingAcrossAuthors,
   onApproveAllForAuthor,
   isApproving = false,
+  onOpenReviewDesk,
+  hasQuestions = true,
 }: ReviewHeaderProps) {
   const { isStaff } = useRoleFlags();
 
@@ -40,6 +44,20 @@ export function ReviewHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+        {onOpenReviewDesk && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onOpenReviewDesk}
+            disabled={!hasQuestions}
+            className="h-8 px-3 text-xs font-semibold rounded-md gap-1.5 cursor-pointer shadow-xs border-border bg-card hover:bg-muted text-foreground"
+          >
+            <Columns2 className="size-3.5 text-primary" aria-hidden="true" />
+            <span>Review Desk</span>
+          </Button>
+        )}
+
         {/* Bulk Approve All For Selected Author */}
         {selectedAuthor && isStaff && (
           <Button

@@ -99,10 +99,11 @@ export class EncodingTrackerService {
     });
 
     // 3. Fetch all explicit quota assignments for this school year for genuine teachers
+    const teacherIds = teachers.map((t: any) => t.id).filter(Boolean);
     const assignments = await this.db.questionQuotaAssignment.findMany({
       where: {
         schoolYear,
-        teacherId: { in: teachers.map((t: any) => t.id) },
+        teacherId: { in: teacherIds },
       },
       include: {
         assignedBy: {
@@ -118,8 +119,11 @@ export class EncodingTrackerService {
     // 4. Fetch all questions authored by these teachers for this school year
     const questions = await this.db.question.findMany({
       where: {
-        schoolYear,
-        authorId: { in: teachers.map((t: any) => t.id) },
+        authorId: { in: teacherIds },
+        OR: [
+          { schoolYear },
+          ...(schoolYear === "S.Y. 2025-2026" ? [{ schoolYear: null }] : []),
+        ],
       },
       select: {
         id: true,
@@ -163,11 +167,13 @@ export class EncodingTrackerService {
       else if (q.status === "PENDING_REVISION") stat.pendingRevision += 1;
 
       const qDate = q.updatedAt || q.createdAt;
-      if (
-        qDate &&
-        (!stat.lastEncodedAt || new Date(qDate) > new Date(stat.lastEncodedAt))
-      ) {
-        stat.lastEncodedAt = new Date(qDate);
+      if (qDate) {
+        const parsedDate = new Date(qDate);
+        if (!isNaN(parsedDate.getTime())) {
+          if (!stat.lastEncodedAt || parsedDate > stat.lastEncodedAt) {
+            stat.lastEncodedAt = parsedDate;
+          }
+        }
       }
     }
 
@@ -222,7 +228,9 @@ export class EncodingTrackerService {
         const deadline = assignment?.deadline
           ? new Date(assignment.deadline)
           : null;
-        const isPastDeadline = deadline ? now > deadline : false;
+        const validDeadline =
+          deadline && !isNaN(deadline.getTime()) ? deadline : null;
+        const isPastDeadline = validDeadline ? now > validDeadline : false;
 
         let status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "OVERDUE";
         if (encodedCount >= targetCount) {
@@ -269,14 +277,15 @@ export class EncodingTrackerService {
             pendingReview: stats.pendingReview,
             pendingRevision: stats.pendingRevision,
           },
-          deadline: deadline ? deadline.toISOString() : null,
+          deadline: validDeadline ? validDeadline.toISOString() : null,
           isPastDeadline,
           notes: assignment?.notes || null,
           assignedBy: assignment?.assignedBy || null,
           status,
-          lastEncodedAt: stats.lastEncodedAt
-            ? stats.lastEncodedAt.toISOString()
-            : null,
+          lastEncodedAt:
+            stats.lastEncodedAt && !isNaN(stats.lastEncodedAt.getTime())
+              ? stats.lastEncodedAt.toISOString()
+              : null,
         });
       }
     }
@@ -709,8 +718,11 @@ export class EncodingTrackerService {
     const questions = await this.db.question.findMany({
       where: {
         authorId: teacherId,
-        schoolYear,
         status: { not: QuestionStatus.DRAFT },
+        OR: [
+          { schoolYear },
+          ...(schoolYear === "S.Y. 2025-2026" ? [{ schoolYear: null }] : []),
+        ],
       },
       select: {
         id: true,
@@ -721,16 +733,21 @@ export class EncodingTrackerService {
       },
     });
 
-    const subjectIds = new Set<string>([
+    const rawSubjectIds = [
       ...(teacher.handledSubjectIds || []),
-      ...(teacher.handledSubjects || []).map((s: any) => s.id),
-      ...assignments.map((a: any) => a.subjectId),
-    ]);
+      ...(teacher.handledSubjects || []).map((s: any) => s?.id),
+      ...assignments.map((a: any) => a?.subjectId),
+    ].filter((id): id is string => typeof id === "string" && Boolean(id.trim()));
 
-    const subjects = await this.db.subject.findMany({
-      where: { id: { in: Array.from(subjectIds) } },
-      select: { id: true, name: true, icon: true },
-    });
+    const subjectIds = Array.from(new Set(rawSubjectIds));
+
+    const subjects =
+      subjectIds.length > 0
+        ? await this.db.subject.findMany({
+            where: { id: { in: subjectIds } },
+            select: { id: true, name: true, icon: true },
+          })
+        : [];
 
     const now = new Date();
     let totalTarget = 0;
@@ -760,7 +777,9 @@ export class EncodingTrackerService {
       const deadline = assignment?.deadline
         ? new Date(assignment.deadline)
         : null;
-      const isPastDeadline = deadline ? now > deadline : false;
+      const validDeadline =
+        deadline && !isNaN(deadline.getTime()) ? deadline : null;
+      const isPastDeadline = validDeadline ? now > validDeadline : false;
 
       let status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "OVERDUE";
       if (encodedCount >= targetCount) status = "COMPLETED";
@@ -782,7 +801,7 @@ export class EncodingTrackerService {
           pendingReview: pendingReviewCount,
           pendingRevision: pendingRevisionCount,
         },
-        deadline: deadline ? deadline.toISOString() : null,
+        deadline: validDeadline ? validDeadline.toISOString() : null,
         isPastDeadline,
         status,
       };

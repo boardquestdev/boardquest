@@ -161,6 +161,24 @@ export const useEditQuestionStore = create<EditQuestionStore>((set) => ({
   setQuestion: (question: Question | null) => set({ question }),
 }));
 
+interface EditQuestionModalState {
+  isOpen: boolean;
+  editingQuestion: Question | null;
+  openEditModal: (question: Question) => void;
+  closeEditModal: () => void;
+}
+
+export const useEditQuestionModalStore = create<EditQuestionModalState>((set) => ({
+  isOpen: false,
+  editingQuestion: null,
+  openEditModal: (question: Question) => set({ isOpen: true, editingQuestion: question }),
+  closeEditModal: () => set({ isOpen: false, editingQuestion: null }),
+}));
+
+export const openEditQuestion = (question: Question) => {
+  useEditQuestionModalStore.getState().openEditModal(question);
+};
+
 interface EditBulkQuestionStore {
   editingIndex: number | null;
   setEditingIndex: (editingIndex: number | null) => void;

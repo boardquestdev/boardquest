@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/reui/badge";
 import { Tag, Image as ImageIcon, BookOpen } from "lucide-react";
 import type { Question } from "@/types/question";
+import { openEditQuestion } from "@/store/QuestionBankStore";
 import { QuestionTableActionsDropdown } from "./QuestionTableActionsDropdown";
 
 export interface GetQuestionColumnsOptions {
@@ -217,7 +218,7 @@ export function getQuestionColumns({
             currentUserId={currentUserId}
             currentUserRole={currentUserRole}
             onView={() => onView?.(question.id)}
-            onEdit={() => navigate?.(`/question-bank/edit/${question.id}`)}
+            onEdit={() => openEditQuestion(question)}
             onDelete={() => onDelete?.(question.id)}
             onParaphrase={() => onParaphrase?.(question)}
             onSubmitForReview={() => onSubmitForReview?.(question.id)}

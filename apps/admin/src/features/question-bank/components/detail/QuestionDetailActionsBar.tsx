@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { QuestionStatus, type Question } from "@/types/question";
+import { openEditQuestion } from "@/store/QuestionBankStore";
 import { useQuestionDetailActions } from "../../api/useQuestionDetailActions";
 
 interface QuestionDetailActionsBarProps {
@@ -115,7 +116,7 @@ export function QuestionDetailActionsBar({
             variant={isDraft ? "outline" : "default"}
             onClick={() => {
               onClose?.();
-              navigate(`/question-bank/edit/${question.id}`);
+              openEditQuestion(question);
             }}
             className="cursor-pointer font-semibold px-4 py-1 rounded-md h-8 text-xs flex items-center gap-1.5"
           >

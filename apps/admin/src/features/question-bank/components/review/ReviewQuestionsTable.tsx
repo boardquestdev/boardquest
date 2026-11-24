@@ -19,6 +19,7 @@ import { Tag, Image as ImageIcon, BookOpen } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import { showFeedback } from "@/components/modal";
+import { openEditQuestion } from "@/store/QuestionBankStore";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -425,7 +426,7 @@ export function ReviewQuestionsTable({
                                 singleApproveMutation.mutate(question.id)
                               }
                               onEdit={() =>
-                                navigate(`/question-bank/edit/${question.id}`)
+                                openEditQuestion(question)
                               }
                               onDelete={() => handleDeleteSingle(question.id)}
                               isApproving={singleApproveMutation.isPending}

@@ -90,7 +90,7 @@ export function ReviewQuestionDeskSheet({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
-          className="w-full data-[side=right]:w-full data-[side=right]:max-w-2xl data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-4xl data-[side=right]:xl:max-w-5xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl p-0 flex flex-col gap-0 overflow-hidden bg-background text-foreground font-sans border-l border-border"
+          className="w-full data-[side=right]:w-full data-[side=right]:max-w-2xl data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl data-[side=right]:xl:max-w-3xl sm:max-w-2xl lg:max-w-3xl xl:max-w-3xl p-0 flex flex-col gap-0 overflow-hidden bg-background text-foreground font-sans border-l border-border"
         >
           {!activeQuestion || !displayData ? (
             <div className="p-8 flex items-center justify-center flex-1">
@@ -226,60 +226,57 @@ export function ReviewQuestionDeskSheet({
 
               {/* Scrollable Content Body */}
               <ScrollArea className="flex-1 min-h-0 bg-background overflow-x-hidden">
-                <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
-                  {/* Left Column: Question Details (7 Cols on desktop) */}
-                  <div className="lg:col-span-7 flex flex-col gap-4">
-                    {/* Stem */}
-                    <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Question Stem
-                      </span>
-                      <p className="text-sm font-bold text-foreground leading-relaxed whitespace-pre-wrap">
-                        {displayData.questionContent}
-                      </p>
-                    </div>
-
-                    {/* Question Image Attachment */}
-                    {displayData.imageUrl && (
-                      <div className="space-y-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Question Image Attachment
-                        </span>
-                        <div className="p-2 bg-muted/20 border border-border rounded-md flex items-center justify-center max-h-[280px] overflow-hidden">
-                          <img
-                            src={displayData.imageUrl}
-                            alt="Question attachment"
-                            className="max-h-[260px] w-auto max-w-full rounded-md object-contain border border-border"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Choices / Options */}
-                    <FastReviewChoicesSection
-                      choicesList={displayData.choicesList}
-                      choiceImages={displayData.choiceImages}
-                      correctAnswer={displayData.correctAnswer}
-                    />
-
-                    {/* Rationale / Explanation */}
-                    {displayData.rationale && (
-                      <div className="mt-1 p-3.5 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-primary">
-                          <Sparkles size={14} />
-                          <span className="text-xs font-bold uppercase tracking-wider">
-                            Medical Rationale &amp; Explanation
-                          </span>
-                        </div>
-                        <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
-                          {displayData.rationale}
-                        </p>
-                      </div>
-                    )}
+                <div className="p-4 sm:p-6 max-w-3xl mx-auto flex flex-col gap-5 font-sans">
+                  {/* Stem */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Question Stem
+                    </span>
+                    <p className="text-sm font-bold text-foreground leading-relaxed whitespace-pre-wrap">
+                      {displayData.questionContent}
+                    </p>
                   </div>
 
-                  {/* Right Column: Integrated Comments & Discussion Panel (5 Cols on desktop) */}
-                  <div className="lg:col-span-5 flex flex-col gap-3">
+                  {/* Question Image Attachment */}
+                  {displayData.imageUrl && (
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Question Image Attachment
+                      </span>
+                      <div className="p-2 bg-muted/20 border border-border rounded-md flex items-center justify-center max-h-[280px] overflow-hidden">
+                        <img
+                          src={displayData.imageUrl}
+                          alt="Question attachment"
+                          className="max-h-[260px] w-auto max-w-full rounded-md object-contain border border-border"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Choices / Options */}
+                  <FastReviewChoicesSection
+                    choicesList={displayData.choicesList}
+                    choiceImages={displayData.choiceImages}
+                    correctAnswer={displayData.correctAnswer}
+                  />
+
+                  {/* Rationale / Explanation */}
+                  {displayData.rationale && (
+                    <div className="p-3.5 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-primary">
+                        <Sparkles size={14} />
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                          Medical Rationale &amp; Explanation
+                        </span>
+                      </div>
+                      <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
+                        {displayData.rationale}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Comments & Discussion Panel placed directly under the Rationale */}
+                  <div className="pt-3 border-t border-border flex flex-col gap-3">
                     <QuestionCommentsPanel
                       questionId={activeQuestion.id}
                       questionStatus={activeQuestion.status}

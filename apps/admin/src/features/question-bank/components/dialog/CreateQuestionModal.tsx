@@ -51,7 +51,7 @@ import { Badge } from "@/components/reui/badge";
 import { QuestionCaseStudyToggle } from "@/features/question-bank/components/form/QuestionCaseStudyAndFeedbackSection";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { useCategories, useTopics } from "@/features/subjects";
-import { useCreateQuestion } from "@/features/question-bank/api/useSaveQuestion";
+import { useCreateQuestion, useUpdateQuestion } from "@/features/question-bank/api/useSaveQuestion";
 import {
   uploadQuestionImage,
   fileToBase64,
@@ -80,7 +80,7 @@ interface CreateQuestionModalProps {
   defaultCategoryName?: string;
   defaultIsCaseStudy?: boolean;
   onQuestionCreated?: () => void;
-  initialData?: StagedQuestion | null;
+  initialData?: StagedQuestion | any | null;
   onSaveStagedQuestion?: (question: StagedQuestion, keepOpen: boolean) => void;
 }
 
@@ -169,6 +169,7 @@ export default function CreateQuestionModal({
   // Queries & Mutations
   const { data: rawCategories = [], isLoading: isCategoriesLoading } = useCategories();
   const createQuestionMutation = useCreateQuestion();
+  const updateQuestionMutation = useUpdateQuestion();
 
   const categories = React.useMemo(() => {
     if (!isTeacher) return rawCategories;
@@ -270,10 +271,19 @@ export default function CreateQuestionModal({
         }
         setDifficulty(initialData.difficulty || "MEDIUM");
         setTopic(initialData.topic || "");
-        setSelectedCategoryId(initialData.categoryId || defaultCategoryId || "");
+        setSelectedCategoryId(
+          initialData.categoryId ||
+            initialData.subjectId ||
+            defaultCategoryId ||
+            ""
+        );
         setIsCaseStudy(Boolean(initialData.isCaseStudy));
         setQuestionText(initialData.question || "");
-        setDescription(initialData.description || initialData.feedback || "");
+        setDescription(
+          initialData.description ||
+            initialData.feedback ||
+            ""
+        );
         setPromptImageUrl(initialData.imageUrl || "");
         setTextCorrectAnswer(
           initialData.textCorrectAnswer ||
@@ -287,11 +297,15 @@ export default function CreateQuestionModal({
         if (initialData.options && initialData.options.length > 0) {
           setOptions(initialData.options);
         } else if (initialData.choices && initialData.choices.length > 0) {
-          const reconstructed: OptionItem[] = initialData.choices.map((c, i) => {
-            const isCorr = initialData.correctAnswer
-              ?.split(",")
-              .map((s) => s.trim().toLowerCase())
-              .includes(c.trim().toLowerCase());
+          const normalizedAnswers = (initialData.correctAnswer || "")
+            .split(",")
+            .map((s: string) => s.trim().toLowerCase());
+
+          const reconstructed: OptionItem[] = initialData.choices.map((c: string, i: number) => {
+            const letter = String.fromCharCode(65 + i).toLowerCase();
+            const isCorr =
+              normalizedAnswers.includes(c.trim().toLowerCase()) ||
+              normalizedAnswers.includes(letter);
             return {
               id: getUniqueOptionId(),
               text: c,
@@ -562,6 +576,21 @@ export default function CreateQuestionModal({
       feedback: description.trim(),
     };
 
+    // If initialData exists and is a persisted question (has id not starting with staged-)
+    if (initialData?.id && !String(initialData.id).startsWith("staged-")) {
+      try {
+        await updateQuestionMutation.mutateAsync({
+          id: initialData.id,
+          ...payload,
+        });
+        onQuestionCreated?.();
+        onOpenChange(false);
+      } catch {
+        // Handled by mutation toast
+      }
+      return;
+    }
+
     try {
       await createQuestionMutation.mutateAsync(payload);
       onQuestionCreated?.();
@@ -576,7 +605,8 @@ export default function CreateQuestionModal({
     }
   };
 
-  const isSubmitting = createQuestionMutation.isPending;
+  const isSubmitting =
+    createQuestionMutation.isPending || updateQuestionMutation.isPending;
 
   return (
     <>

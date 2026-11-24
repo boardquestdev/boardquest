@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import { showFeedback } from "@/components/modal";
+import { openEditQuestion } from "@/store/QuestionBankStore";
 import type { Question } from "@/types/question";
 
 interface UseFastReviewNavigationProps {
@@ -87,8 +88,8 @@ export function useFastReviewNavigation({
 
   const handleEdit = useCallback(() => {
     if (!activeQuestion) return;
-    navigate(`/question-bank/edit/${activeQuestion.id}`);
-  }, [activeQuestion, navigate]);
+    openEditQuestion(activeQuestion);
+  }, [activeQuestion]);
 
   const handleFocusComment = useCallback(() => {
     const commentInput = document.querySelector<HTMLTextAreaElement>(

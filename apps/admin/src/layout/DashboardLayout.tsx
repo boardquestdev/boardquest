@@ -13,6 +13,33 @@ import { NotificationDropdown } from "@/features/notifications";
 import { SystemSearchBar } from "../components/custom/search/SystemSearchBar";
 import usePusherNotifications from "../hooks/usePusherNotifications";
 import { cn } from "@/lib/utils";
+import { CreateQuestionModal } from "@/features/question-bank";
+import { useEditQuestionModalStore } from "@/store/QuestionBankStore";
+import { useQueryClient } from "@tanstack/react-query";
+
+function GlobalEditQuestionSheet() {
+  const { isOpen, editingQuestion, closeEditModal } = useEditQuestionModalStore();
+  const queryClient = useQueryClient();
+
+  if (!isOpen || !editingQuestion) return null;
+
+  return (
+    <CreateQuestionModal
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) closeEditModal();
+      }}
+      initialData={editingQuestion as any}
+      onQuestionCreated={() => {
+        queryClient.invalidateQueries({ queryKey: ["questions"] });
+        queryClient.invalidateQueries({ queryKey: ["pendingReviewAuthors"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard-questions"] });
+        queryClient.invalidateQueries({ queryKey: ["questionDetail"] });
+        closeEditModal();
+      }}
+    />
+  );
+}
 
 function DashboardContentFallback() {
   return (
@@ -100,6 +127,7 @@ function DashboardLayout() {
           </div>
         </div>
       </main>
+      <GlobalEditQuestionSheet />
     </SidebarProvider>
   );
 }

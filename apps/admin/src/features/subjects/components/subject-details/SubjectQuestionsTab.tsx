@@ -7,6 +7,7 @@ import {
   type QuestionFilters,
 } from "@/features/question-bank";
 import type { Question } from "@/types/question";
+import { openEditQuestion } from "@/store/QuestionBankStore";
 import BulkParaphraseDialog from "@/features/question-bank/components/dialog/BulkParaphraseDialog";
 import AddQuestionsDialog from "@/features/question-bank/components/dialog/add-questions-dialog/AddQuestionsDialog";
 import ViewQuestionSheet from "@/features/question-bank/components/ViewQuestionSheet";
@@ -177,7 +178,10 @@ export default function SubjectQuestionsTab({
           onSelectAll={handleSelectAll}
           onSelectQuestion={handleSelectQuestion}
           onViewQuestion={handleView}
-          onEditQuestion={(id) => navigate(`/question-bank/edit/${id}`)}
+          onEditQuestion={(id) => {
+            const q = questions.find((item: any) => item.id === id);
+            if (q) openEditQuestion(q);
+          }}
           onDeleteQuestion={handleDelete}
           onParaphraseQuestion={handleParaphraseSingle}
           canManage={canManage}

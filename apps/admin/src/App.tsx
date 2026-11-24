@@ -432,7 +432,7 @@ function App() {
                   />
                   <Route
                     path="question-bank/edit/:questionId"
-                    element={<AddQuestion />}
+                    element={<Navigate to="/question-bank" replace />}
                   />
                   <Route
                     path="question-bank/view/:questionId"
