@@ -54,6 +54,16 @@ export default function SubjectManagement() {
   });
 
   const { data: totalSubjectsCount = 0 } = useSubjectsTotalCount();
+  const [isReloading, setIsReloading] = useState(false);
+
+  const handleReload = async () => {
+    setIsReloading(true);
+    try {
+      await refetch();
+    } finally {
+      setIsReloading(false);
+    }
+  };
 
   // Client-side Filtering
   const filteredSubjects = useMemo(() => {
@@ -201,6 +211,9 @@ export default function SubjectManagement() {
       <SubjectHeader
         canManage={canManage}
         onAddSubjectClick={() => setIsAddModalOpen(true)}
+        totalSubjects={totalSubjectsCount > 0 ? totalSubjectsCount : categories.length}
+        onReload={handleReload}
+        isReloading={isReloading}
       />
 
       {/* KPI Directory Overview Cards */}

@@ -11,13 +11,11 @@ import { Button } from "@/components/ui/button";
 interface ReviewCenterEmptyStateProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
-  onAddClick?: () => void;
 }
 
 export default function ReviewCenterEmptyState({
   hasActiveFilters,
   onResetFilters,
-  onAddClick,
 }: ReviewCenterEmptyStateProps) {
   return (
     <div className="py-12 px-4">
@@ -35,7 +33,7 @@ export default function ReviewCenterEmptyState({
               : "No review centers are currently registered in the partner directory."}
           </EmptyDescription>
         </EmptyHeader>
-        {hasActiveFilters ? (
+        {hasActiveFilters && (
           <Button
             type="button"
             variant="outline"
@@ -45,17 +43,7 @@ export default function ReviewCenterEmptyState({
           >
             Reset filters
           </Button>
-        ) : onAddClick ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={onAddClick}
-            className="cursor-pointer text-xs mt-2 gap-1.5"
-          >
-            <Building2 className="size-3.5" aria-hidden="true" />
-            <span>Add Review Center</span>
-          </Button>
-        ) : null}
+        )}
       </Empty>
     </div>
   );

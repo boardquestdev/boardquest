@@ -1,8 +1,19 @@
 import { Search, RotateCcw, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-interface ReviewCenterStudentsFilterToolbarProps {
+export interface ReviewCenterStudentsFilterToolbarProps {
   searchTerm: string;
   onSearchTermChange: (term: string) => void;
   selectedSchoolYear: string;
@@ -26,42 +37,98 @@ export default function ReviewCenterStudentsFilterToolbar({
   hasActiveFilters,
 }: ReviewCenterStudentsFilterToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border/80 p-3 rounded-md shadow-2xs w-full">
-      {/* Search Input */}
-      <div className="relative flex-1 min-w-[220px] max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
-        <Input
-          type="text"
-          placeholder="Search enrolled candidates by name, email, ID..."
-          value={searchTerm}
-          onChange={(e) => onSearchTermChange(e.target.value)}
-          className="pl-9 pr-8 h-9 bg-muted/30 border border-border/80 rounded-md text-xs text-foreground focus:ring-1 focus:ring-ring/20 focus:border-primary placeholder:text-muted-foreground w-full"
-        />
-        {searchTerm && (
+    <div
+      role="toolbar"
+      aria-label="Enrolled candidates toolbar"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] bg-card transition-colors"
+    >
+      <div className="flex flex-1 flex-wrap items-center gap-2">
+        {/* Search Input */}
+        <InputGroup className="flex-1 min-w-[200px] max-w-full sm:max-w-xs h-8 bg-background border-border">
+          <InputGroupAddon align="inline-start">
+            <Search
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="text"
+            placeholder="Search by name, email, ID..."
+            value={searchTerm}
+            onChange={(e) => onSearchTermChange(e.target.value)}
+            className="text-xs"
+          />
+          {searchTerm && (
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onSearchTermChange("")}
+                className="size-5 text-muted-foreground hover:text-foreground cursor-pointer p-0"
+                aria-label="Clear search"
+              >
+                <X className="size-3" aria-hidden="true" />
+              </Button>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+
+        {/* School Year Filter Dropdown */}
+        {schoolYears && schoolYears.length > 0 && (
+          <div className="w-[140px] sm:w-[150px]">
+            <Select value={selectedSchoolYear} onValueChange={onSchoolYearChange}>
+              <SelectTrigger size="sm" className="w-full text-xs">
+                <SelectValue placeholder="All School Years" />
+              </SelectTrigger>
+              <SelectContent align="end" position="popper">
+                <SelectItem value="ALL" className="text-xs cursor-pointer">
+                  All School Years
+                </SelectItem>
+                {schoolYears.map((sy) => (
+                  <SelectItem key={sy} value={sy} className="text-xs cursor-pointer">
+                    S.Y. {sy}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        {/* Game Status Filter Dropdown */}
+        <div className="w-[150px] sm:w-[160px]">
+          <Select value={selectedGameStatus} onValueChange={onGameStatusChange}>
+            <SelectTrigger size="sm" className="w-full text-xs">
+              <SelectValue placeholder="All Game Statuses" />
+            </SelectTrigger>
+            <SelectContent align="end" position="popper">
+              <SelectItem value="ALL" className="text-xs cursor-pointer">
+                All Game Statuses
+              </SelectItem>
+              <SelectItem value="REGISTERED" className="text-xs cursor-pointer">
+                Playing Game
+              </SelectItem>
+              <SelectItem value="UNREGISTERED" className="text-xs cursor-pointer">
+                Not in Game Yet
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Reset Active Filters */}
+        {hasActiveFilters && (
           <Button
-            variant="ghost"
-            size="icon-xs"
             type="button"
-            onClick={() => onSearchTermChange("")}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer h-5 w-5"
+            variant="ghost"
+            size="sm"
+            onClick={onResetFilters}
+            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer px-2.5"
           >
-            <X size={13} />
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset filters</span>
           </Button>
         )}
       </div>
-
-      {/* Reset Filters */}
-      {hasActiveFilters && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onResetFilters}
-          className="h-9 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md gap-1 cursor-pointer px-2.5 shrink-0"
-        >
-          <RotateCcw size={12} />
-          Reset Filters
-        </Button>
-      )}
     </div>
   );
 }

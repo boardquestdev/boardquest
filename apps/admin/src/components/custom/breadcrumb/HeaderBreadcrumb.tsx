@@ -35,7 +35,7 @@ const formatSegment = (segment: string) => {
     return "Review Center";
   }
   if (segment.toLowerCase() === "subject-management") {
-    return "Subject";
+    return "Subject Management";
   }
   if (segment.toLowerCase() === "student-management") {
     return "Students";
@@ -178,16 +178,22 @@ export default function HeaderBreadcrumb() {
   });
 
   return (
-    <Breadcrumb className="text-xs">
-      <BreadcrumbList className="text-xs gap-1 sm:gap-1.5">
-        <BreadcrumbItem>
+    <Breadcrumb className="text-xs font-sans min-w-0">
+      <BreadcrumbList className="text-xs gap-1 sm:gap-1.5 flex-nowrap items-center">
+        <BreadcrumbItem className="shrink-0">
           <BreadcrumbLink asChild>
-            <Link to="/" className="p-0.5 rounded hover:text-foreground">
-              <Home size={14} />
+            <Link
+              to="/"
+              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors flex items-center justify-center"
+              aria-label="Home"
+            >
+              <Home className="size-3.5" aria-hidden="true" />
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
-        {filteredSegments.length > 0 && <BreadcrumbSeparator />}
+        {filteredSegments.length > 0 && (
+          <BreadcrumbSeparator className="[&>svg]:size-3 text-muted-foreground/50 shrink-0" />
+        )}
         {filteredSegments.map((segment, index) => {
           const originalIndex = pathSegments.indexOf(segment);
           const url = `/${pathSegments.slice(0, originalIndex + 1).join("/")}`;
@@ -259,14 +265,21 @@ export default function HeaderBreadcrumb() {
           if (settingsTabLabel && isLast) {
             return (
               <Fragment key={url}>
-                <BreadcrumbItem>
+                <BreadcrumbItem className="shrink-0">
                   <BreadcrumbLink asChild>
-                    <Link to="/settings">Settings</Link>
+                    <Link
+                      to="/settings"
+                      className="text-muted-foreground hover:text-foreground transition-colors font-normal"
+                    >
+                      Settings
+                    </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{settingsTabLabel}</BreadcrumbPage>
+                <BreadcrumbSeparator className="[&>svg]:size-3 text-muted-foreground/50 shrink-0" />
+                <BreadcrumbItem className="min-w-0 shrink truncate">
+                  <BreadcrumbPage className="font-semibold text-foreground tracking-tight truncate max-w-[160px] sm:max-w-[240px] md:max-w-none">
+                    {settingsTabLabel}
+                  </BreadcrumbPage>
                 </BreadcrumbItem>
               </Fragment>
             );
@@ -274,16 +287,25 @@ export default function HeaderBreadcrumb() {
 
           return (
             <Fragment key={url}>
-              <BreadcrumbItem>
+              <BreadcrumbItem className="min-w-0 shrink truncate">
                 {isLast ? (
-                  <BreadcrumbPage>{displayLabel}</BreadcrumbPage>
+                  <BreadcrumbPage className=" text-foreground tracking-tight truncate max-w-[160px] sm:max-w-[240px] md:max-w-none">
+                    {displayLabel}
+                  </BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link to={url}>{displayLabel}</Link>
+                    <Link
+                      to={url}
+                      className="text-muted-foreground hover:text-foreground transition-colors font-normal truncate max-w-[120px] sm:max-w-[180px]"
+                    >
+                      {displayLabel}
+                    </Link>
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator />}
+              {!isLast && (
+                <BreadcrumbSeparator className="[&>svg]:size-3 text-muted-foreground/50 shrink-0" />
+              )}
             </Fragment>
           );
         })}

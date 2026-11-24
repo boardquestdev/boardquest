@@ -6,6 +6,7 @@ import { useCalendar } from "../api/useCalendar";
 import {
   ReviewCenterDetailsHeader,
   ReviewCenterTabsContent,
+  ReviewCenterOverviewSheet,
   AddEditReviewCenterModal,
 } from "../components";
 
@@ -17,18 +18,26 @@ export function ReviewCenterDetailsPage() {
   const canManage = isAdminOrSuperAdmin || isTeamLead;
 
   const tabParam = searchParams.get("tab");
-  const activeTab: "overview" | "students" | "schedules" =
-    tabParam === "students" || tabParam === "schedules" ? tabParam : "overview";
+  const [isOverviewSheetOpen, setIsOverviewSheetOpen] = useState(
+    tabParam === "overview"
+  );
+  const activeTab: "students" | "schedules" =
+    tabParam === "schedules" ? "schedules" : "students";
 
-  const handleTabChange = (newTab: "overview" | "students" | "schedules") => {
+  const handleTabChange = (newTab: "students" | "schedules") => {
     if (newTab === activeTab) return;
     const newParams = new URLSearchParams(searchParams);
-    if (newTab === "overview") {
-      newParams.delete("tab");
-    } else {
-      newParams.set("tab", newTab);
-    }
+    newParams.set("tab", newTab);
     setSearchParams(newParams);
+  };
+
+  const handleOverviewSheetChange = (open: boolean) => {
+    setIsOverviewSheetOpen(open);
+    if (!open && searchParams.get("tab") === "overview") {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("tab");
+      setSearchParams(newParams);
+    }
   };
 
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -67,13 +76,13 @@ export function ReviewCenterDetailsPage() {
         studentsCount={studentsCount}
         schedulesCount={schedulesCount}
         onTabChange={handleTabChange}
-        onOpenEdit={() => setIsEditOpen(true)}
+        onOpenOverview={() => setIsOverviewSheetOpen(true)}
         onBackNav={() =>
           window.history.length > 1 ? navigate(-1) : navigate("/review-center")
         }
       />
 
-      {/* Main Tab Content Area */}
+      {/* Main Tab Content Area (Students or Schedules in background) */}
       <ReviewCenterTabsContent
         activeTab={activeTab}
         isLoading={isCenterLoading}
@@ -85,14 +94,35 @@ export function ReviewCenterDetailsPage() {
         onNavigateSchedulesTab={() => handleTabChange("schedules")}
       />
 
-      {/* Edit Review Center Modal */}
-      {isEditOpen && reviewCenter && (
-        <AddEditReviewCenterModal
-          isOpen={isEditOpen}
-          onClose={() => setIsEditOpen(false)}
-          initialData={reviewCenter}
-        />
-      )}
+      {/* ── Overview Sheet Drawer ── */}
+      <ReviewCenterOverviewSheet
+        open={isOverviewSheetOpen}
+        onOpenChange={handleOverviewSheetChange}
+        reviewCenter={reviewCenter}
+        isLoading={isCenterLoading}
+        studentsCount={studentsCount}
+        schedulesCount={schedulesCount}
+        formatDate={formatDate}
+        onNavigateStudentsTab={() => {
+          setIsOverviewSheetOpen(false);
+          handleTabChange("students");
+        }}
+        onNavigateSchedulesTab={() => {
+          setIsOverviewSheetOpen(false);
+          handleTabChange("schedules");
+        }}
+        onOpenEdit={() => {
+          setIsOverviewSheetOpen(false);
+          setIsEditOpen(true);
+        }}
+      />
+
+      {/* ── Edit Review Center Modal ── */}
+      <AddEditReviewCenterModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        initialData={reviewCenter}
+      />
     </div>
   );
 }

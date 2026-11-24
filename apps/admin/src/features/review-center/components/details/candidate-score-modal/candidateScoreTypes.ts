@@ -30,7 +30,7 @@ export function getCandidateInitials(name?: string): string {
 
 export function getScorePercentageColor(percentage: number | null): string {
   if (percentage === null) return "text-muted-foreground";
-  if (percentage >= 75) return "text-emerald-600";
-  if (percentage >= 50) return "text-amber-600";
+  if (percentage >= 75) return "text-success";
+  if (percentage >= 50) return "text-warning";
   return "text-destructive";
 }

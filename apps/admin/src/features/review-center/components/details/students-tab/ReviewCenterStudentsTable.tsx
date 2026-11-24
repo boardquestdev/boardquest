@@ -1,125 +1,129 @@
-import { GraduationCap } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { flexRender } from "@tanstack/react-table";
 import {
   Table,
   TableHeader,
   TableBody,
   TableHead,
   TableRow,
+  TableCell,
 } from "@/components/ui/table";
-import { ColumnHeaderFilter } from "@/components/custom/table";
-import type { ReviewCenterCandidateItem } from "../../../api/useReviewCenter";
-import ReviewCenterStudentRow from "./ReviewCenterStudentRow";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { cn } from "@/lib/utils";
+import type { ReviewCenterStudentsTableProps } from "./studentsTabTypes";
+import { useReviewCenterStudentsTable } from "./useReviewCenterStudentsTable";
+import { ReviewCenterStudentsTableSkeleton } from "./ReviewCenterStudentsTableSkeleton";
+import { ReviewCenterStudentsTableEmpty } from "./ReviewCenterStudentsTableEmpty";
+import { ReviewCenterStudentsTableError } from "./ReviewCenterStudentsTableError";
 
-interface ReviewCenterStudentsTableProps {
-  candidates: ReviewCenterCandidateItem[];
-  isLoading: boolean;
-  searchTerm: string;
-  companyName?: string;
-  onSelectCandidateForScores: (candidate: ReviewCenterCandidateItem) => void;
-  pagination?: React.ReactNode;
-  selectedSchoolYear?: string;
-  onSchoolYearChange?: (sy: string) => void;
-  schoolYears?: string[];
-  selectedGameStatus?: string;
-  onGameStatusChange?: (status: string) => void;
-}
-
-export default function ReviewCenterStudentsTable({
+export function ReviewCenterStudentsTable({
   candidates,
   isLoading,
-  searchTerm,
+  isError = false,
+  onRetry,
+  searchTerm = "",
   companyName,
   onSelectCandidateForScores,
   pagination,
-  selectedSchoolYear,
-  onSchoolYearChange,
-  schoolYears,
-  selectedGameStatus,
-  onGameStatusChange,
+  onResetFilters,
 }: ReviewCenterStudentsTableProps) {
+  const { table } = useReviewCenterStudentsTable({
+    candidates,
+    onSelectCandidateForScores,
+  });
+
   return (
-    <Card className="bg-card border border-border/80 rounded-md shadow-xs overflow-hidden w-full p-0">
-      {!isLoading && candidates.length === 0 ? (
-        <div className="py-20 px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-3.5">
-          <div className="p-4 rounded-md bg-muted/60 border border-border/80 text-muted-foreground/60 shadow-2xs">
-            <GraduationCap size={40} className="stroke-[1.5]" />
-          </div>
-          <div className="flex flex-col items-center gap-1 max-w-sm">
-            <p className="font-bold text-foreground text-sm tracking-tight">
-              No Enrolled Candidates Found
-            </p>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {searchTerm
-                ? `No students matching "${searchTerm}" found for ${companyName || "this review center"}.`
-                : `There are currently no candidates enrolled under ${companyName || "this institution"}.`}
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="overflow-x-auto w-full">
-          <Table className="w-full text-left border-collapse">
-            <TableHeader className="bg-muted/50 border-b border-border">
-              <TableRow className="border-b border-border hover:bg-transparent">
-                <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
-                  Student Candidate
-                </TableHead>
-                <TableHead className="hidden sm:table-cell py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
-                  {onSchoolYearChange && selectedSchoolYear !== undefined && schoolYears && schoolYears.length > 0 ? (
-                    <ColumnHeaderFilter
-                      title="School Year"
-                      selectedValue={selectedSchoolYear}
-                      onSelect={onSchoolYearChange}
-                      options={schoolYears.map((sy) => ({
-                        label: `S.Y. ${sy}`,
-                        value: sy,
-                      }))}
-                      allOptionLabel="All School Years"
-                    />
+    <TooltipProvider delayDuration={150}>
+      <Frame variant="default" className="w-full p-0 rounded-none border-none">
+        <FramePanel className="p-0">
+          {isError ? (
+            <ReviewCenterStudentsTableError onRetry={onRetry} />
+          ) : !isLoading && candidates.length === 0 ? (
+            <ReviewCenterStudentsTableEmpty
+              searchTerm={searchTerm}
+              companyName={companyName}
+              onResetFilters={onResetFilters}
+            />
+          ) : (
+            <div className="overflow-x-auto w-full">
+              <Table className="w-full text-left text-xs">
+                <TableHeader className="bg-muted/40">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow
+                      key={headerGroup.id}
+                      className="hover:bg-transparent border-b border-foreground/10"
+                    >
+                      {headerGroup.headers.map((header) => {
+                        const isActions = header.id === "actions";
+                        const isMetaCol =
+                          header.id !== "name" && header.id !== "actions";
+
+                        return (
+                          <TableHead
+                            key={header.id}
+                            className={cn(
+                              "h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none",
+                              isActions && "text-right",
+                              isMetaCol && "hidden sm:table-cell"
+                            )}
+                          >
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
+                          </TableHead>
+                        );
+                      })}
+                    </TableRow>
+                  ))}
+                </TableHeader>
+                <TableBody className="divide-y divide-foreground/10">
+                  {isLoading ? (
+                    <ReviewCenterStudentsTableSkeleton rowCount={5} />
                   ) : (
-                    "School Year"
+                    table.getRowModel().rows.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        className="hover:bg-muted/40 transition-colors group border-b border-foreground/10"
+                      >
+                        {row.getVisibleCells().map((cell) => {
+                          const isActions = cell.column.id === "actions";
+                          const isMetaCol =
+                            cell.column.id !== "name" &&
+                            cell.column.id !== "actions";
+
+                          return (
+                            <TableCell
+                              key={cell.id}
+                              className={cn(
+                                "py-2.5 px-4 text-xs",
+                                isActions && "text-right",
+                                isMetaCol && "hidden sm:table-cell"
+                              )}
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    ))
                   )}
-                </TableHead>
-                <TableHead className="hidden sm:table-cell py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
-                  {onGameStatusChange && selectedGameStatus !== undefined ? (
-                    <ColumnHeaderFilter
-                      title="BoardQuest Game Status"
-                      selectedValue={selectedGameStatus}
-                      onSelect={onGameStatusChange}
-                      options={[
-                        { label: "Playing Game", value: "REGISTERED" },
-                        { label: "Not in Game Yet", value: "UNREGISTERED" },
-                      ]}
-                      allOptionLabel="All Game Status"
-                    />
-                  ) : (
-                    "BoardQuest Game Status"
-                  )}
-                </TableHead>
-                <TableHead className="hidden sm:table-cell py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
-                  Enrollment Status
-                </TableHead>
-                <TableHead className="hidden sm:table-cell py-3 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground h-auto">
-                  Enrolled Date
-                </TableHead>
-                <TableHead className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-right h-auto">
-                  Actions
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="divide-y divide-border">
-              {candidates.map((candidate, idx) => (
-                <ReviewCenterStudentRow
-                  key={candidate.id || idx}
-                  candidate={candidate}
-                  onSelectCandidateForScores={onSelectCandidateForScores}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      {pagination}
-    </Card>
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          {/* Integrated Pagination Footer */}
+          {pagination}
+        </FramePanel>
+      </Frame>
+    </TooltipProvider>
   );
 }
+
+export default ReviewCenterStudentsTable;

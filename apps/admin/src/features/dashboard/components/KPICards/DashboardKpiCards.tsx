@@ -115,7 +115,6 @@ export function DashboardKpiCards() {
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                {card.info && <KpiInfoPopover info={card.info} />}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -145,7 +144,7 @@ export function DashboardKpiCards() {
               </div>
             </CardHeader>
 
-            {/* Middle & Bottom Rows: Large Value and Contextual Subtitle */}
+            {/* Middle & Bottom Rows: Large Value and Contextual Subtitle + Info Popover on bottom right */}
             <CardContent className="p-0 space-y-1">
               {isDataLoading ? (
                 <Skeleton className="h-8 w-20 rounded" />
@@ -154,9 +153,16 @@ export function DashboardKpiCards() {
                   {formatCount(card.count)}
                 </div>
               )}
-              <p className="text-xs text-muted-foreground truncate leading-tight">
-                {card.subtitle}
-              </p>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <p className="text-xs text-muted-foreground truncate leading-tight min-w-0">
+                  {card.subtitle}
+                </p>
+                {card.info && (
+                  <div className="ml-auto shrink-0">
+                    <KpiInfoPopover info={card.info} />
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
         );

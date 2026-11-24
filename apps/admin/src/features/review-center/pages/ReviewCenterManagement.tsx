@@ -1,23 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useConfirm, showFeedback } from "@/components/modal";
 import type { ReviewCenterRepresentative } from "../types/types";
-import { useDeleteReviewCenter } from "../api/useReviewCenter";
 import { useReviewCenterDirectory } from "../api/useReviewCenterDirectory";
 import {
   ReviewCenterHeader,
   ReviewCenterFilters,
   ReviewCenterGrid,
   ReviewCenterTable,
-  AddEditReviewCenterModal,
+  ReviewCenterOverviewSheet,
 } from "../components";
 import DataTablePagination from "@/components/custom/pagination/DataTablePagination";
 
 export default function ReviewCenterManagement() {
   const navigate = useNavigate();
-  const { confirm } = useConfirm();
-  const deleteCenterMutation = useDeleteReviewCenter();
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [sheetReviewCenter, setSheetReviewCenter] =
+    useState<ReviewCenterRepresentative | null>(null);
 
   const {
     searchTerm,
@@ -37,54 +35,6 @@ export default function ReviewCenterManagement() {
     hasActiveFilters,
   } = useReviewCenterDirectory();
 
-  const handleDelete = async (item: ReviewCenterRepresentative) => {
-    const confirmed = await confirm({
-      title: "Remove Review Center",
-      description: (
-        <>
-          Are you sure you want to remove{" "}
-          <strong className="text-foreground">{item?.companyName}</strong> (
-          {item?.name}) from the directory?
-          <br />
-          This action will revoke representative credentials for this
-          institution.
-        </>
-      ),
-      variant: "destructive",
-      confirmText: "Confirm Removal",
-    });
-
-    if (!confirmed) return;
-
-    deleteCenterMutation.mutate(item.id, {
-      onSuccess: () => {
-        showFeedback.success(
-          `Review Center partner "${item?.companyName || item?.name}" removed.`,
-        );
-      },
-      onError: (err: any) => {
-        showFeedback.error(
-          err.response?.data?.message || "Failed to remove review center.",
-        );
-      },
-    });
-  };
-
-  // Modals & Dialogs State
-  const [isAddEditOpen, setIsAddEditOpen] = useState(false);
-  const [editingItem, setEditingItem] =
-    useState<ReviewCenterRepresentative | null>(null);
-
-  const handleOpenEdit = (item: ReviewCenterRepresentative) => {
-    setEditingItem(item);
-    setIsAddEditOpen(true);
-  };
-
-  const handleOpenAdd = () => {
-    setEditingItem(null);
-    setIsAddEditOpen(true);
-  };
-
   const handleOpenView = (item: ReviewCenterRepresentative) => {
     navigate(`/review-center/${item.id}`);
   };
@@ -94,7 +44,6 @@ export default function ReviewCenterManagement() {
       {/* Header */}
       <ReviewCenterHeader
         totalCount={totalItems}
-        onAddClick={handleOpenAdd}
       />
 
       {/* Directory Frame: Integrated Search/Filters Toolbar + Table/Grid + Pagination */}
@@ -117,9 +66,7 @@ export default function ReviewCenterManagement() {
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
             onView={handleOpenView}
-            onEdit={handleOpenEdit}
-            onDelete={handleDelete}
-            onAddClick={handleOpenAdd}
+            onViewDetails={(item) => setSheetReviewCenter(item)}
             pagination={
               !isCentersLoading && totalItems > 0 ? (
                 <DataTablePagination
@@ -149,8 +96,7 @@ export default function ReviewCenterManagement() {
                 hasActiveFilters={hasActiveFilters}
                 onResetFilters={resetFilters}
                 onView={handleOpenView}
-                onEdit={handleOpenEdit}
-                onDelete={handleDelete}
+                onViewDetails={(item) => setSheetReviewCenter(item)}
               />
             </div>
 
@@ -176,15 +122,39 @@ export default function ReviewCenterManagement() {
         )}
       </div>
 
-      {/* Modals & Dialogs */}
-      <AddEditReviewCenterModal
-        isOpen={isAddEditOpen}
-        onClose={() => {
-          setIsAddEditOpen(false);
-          setEditingItem(null);
+      {/* Review Center Overview Slide-Over Sheet */}
+      <ReviewCenterOverviewSheet
+        open={Boolean(sheetReviewCenter)}
+        onOpenChange={(open) => !open && setSheetReviewCenter(null)}
+        reviewCenter={sheetReviewCenter}
+        studentsCount={sheetReviewCenter?.studentsCount || 0}
+        schedulesCount={0}
+        formatDate={(dateString?: string) => {
+          if (!dateString) return "N/A";
+          try {
+            return new Date(dateString).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            });
+          } catch {
+            return "Invalid date";
+          }
         }}
-        initialData={editingItem}
+        onNavigateStudentsTab={() => {
+          if (sheetReviewCenter) {
+            navigate(`/review-center/${sheetReviewCenter.id}?tab=students`);
+            setSheetReviewCenter(null);
+          }
+        }}
+        onNavigateSchedulesTab={() => {
+          if (sheetReviewCenter) {
+            navigate(`/review-center/${sheetReviewCenter.id}?tab=schedules`);
+            setSheetReviewCenter(null);
+          }
+        }}
       />
     </div>
   );
 }
+

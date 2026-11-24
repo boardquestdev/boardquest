@@ -1,30 +1,23 @@
-import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import ReviewCenterOverviewTab from "./ReviewCenterOverviewTab";
 import ReviewCenterStudentsTab from "./ReviewCenterStudentsTab";
 import ReviewCenterSchedulesTab from "./ReviewCenterSchedulesTab";
 import type { ReviewCenterRepresentative } from "../../types/types";
 
-interface ReviewCenterTabsContentProps {
-  activeTab: "overview" | "students" | "schedules";
+export interface ReviewCenterTabsContentProps {
+  activeTab: "students" | "schedules" | string;
   isLoading: boolean;
   reviewCenter?: ReviewCenterRepresentative | null;
-  studentsCount: number;
-  schedulesCount: number;
-  formatDate: (dateString?: string) => string;
-  onNavigateStudentsTab: () => void;
-  onNavigateSchedulesTab: () => void;
+  studentsCount?: number;
+  schedulesCount?: number;
+  formatDate?: (dateString?: string) => string;
+  onNavigateStudentsTab?: () => void;
+  onNavigateSchedulesTab?: () => void;
 }
 
 export function ReviewCenterTabsContent({
   activeTab,
   isLoading,
   reviewCenter,
-  studentsCount,
-  schedulesCount,
-  formatDate,
-  onNavigateStudentsTab,
-  onNavigateSchedulesTab,
 }: ReviewCenterTabsContentProps) {
   if (isLoading) {
     return (
@@ -35,24 +28,11 @@ export function ReviewCenterTabsContent({
     );
   }
 
-  if (activeTab === "overview") {
-    return (
-      <ReviewCenterOverviewTab
-        reviewCenter={reviewCenter || undefined}
-        studentsCount={studentsCount}
-        schedulesCount={schedulesCount}
-        formatDate={formatDate}
-        onNavigateStudentsTab={onNavigateStudentsTab}
-        onNavigateSchedulesTab={onNavigateSchedulesTab}
-      />
-    );
+  if (activeTab === "schedules") {
+    return <ReviewCenterSchedulesTab reviewCenter={reviewCenter || undefined} />;
   }
 
-  if (activeTab === "students") {
-    return <ReviewCenterStudentsTab reviewCenter={reviewCenter || undefined} />;
-  }
-
-  return <ReviewCenterSchedulesTab reviewCenter={reviewCenter || undefined} />;
+  return <ReviewCenterStudentsTab reviewCenter={reviewCenter || undefined} />;
 }
 
 export default ReviewCenterTabsContent;

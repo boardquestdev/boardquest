@@ -1,15 +1,12 @@
 import { Building2 } from "lucide-react";
 import { Badge } from "@/components/reui/badge";
-import { Button } from "@/components/ui/button";
 
 interface ReviewCenterHeaderProps {
   totalCount?: number;
-  onAddClick?: () => void;
 }
 
 export default function ReviewCenterHeader({
   totalCount,
-  onAddClick,
 }: ReviewCenterHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -27,19 +24,6 @@ export default function ReviewCenterHeader({
           Manage affiliated review centers, representative accounts, and partner details.
         </p>
       </div>
-
-      {onAddClick && (
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <Button
-            type="button"
-            onClick={onAddClick}
-            className="gap-1.5 cursor-pointer font-medium"
-          >
-            <Building2 className="size-4" aria-hidden="true" />
-            <span>Add Review Center</span>
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

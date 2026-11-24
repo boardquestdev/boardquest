@@ -59,15 +59,16 @@ export default function NotificationDropdown() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           type="button"
-          className="relative size-7.5 sm:size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent hover:border-border cursor-pointer font-sans"
+          className="relative rounded-md text-muted-foreground hover:text-foreground cursor-pointer font-sans shrink-0"
           title="Notifications"
+          aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : "Notifications"}
         >
-          <Bell size={15} />
-          {/* Animated Unread Notification Badge */}
+          <Bell className="size-4" aria-hidden="true" />
+          {/* Unread Notification Counter Badge */}
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 px-0.5 items-center justify-center rounded-full bg-primary text-[8px] font-extrabold text-primary-foreground ring-1.5 ring-background animate-pulse">
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground font-mono tabular-nums ring-2 ring-background">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}

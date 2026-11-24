@@ -9,6 +9,7 @@ export interface ReviewCenterRepresentative {
   createdAt: string;
   updatedAt?: string;
   isActive?: boolean;
+  studentsCount?: number;
 }
 
 export interface CreateReviewCenterPayload {

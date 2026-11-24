@@ -24,17 +24,20 @@ export default function ReviewCenterStudentsTab({
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
 
-  const { data, isLoading } = useReviewCenterCandidates(reviewCenter?.id, {
-    search: searchTerm,
-    schoolYear: selectedSchoolYear !== "ALL" ? selectedSchoolYear : undefined,
-  });
+  const { data, isLoading, isError, refetch } = useReviewCenterCandidates(
+    reviewCenter?.id,
+    {
+      search: searchTerm,
+      schoolYear: selectedSchoolYear !== "ALL" ? selectedSchoolYear : undefined,
+    }
+  );
 
-  const candidatesList = data?.candidates || [];
   const schoolYears = data?.schoolYears || [];
 
   // Filter candidates by game status if selected
   const filteredCandidates = useMemo(() => {
-    return candidatesList.filter((c) => {
+    const list = data?.candidates || [];
+    return list.filter((c) => {
       if (selectedGameStatus === "REGISTERED") {
         return Boolean(c.studentId || c.studentDetails);
       }
@@ -43,7 +46,7 @@ export default function ReviewCenterStudentsTab({
       }
       return true;
     });
-  }, [candidatesList, selectedGameStatus]);
+  }, [data?.candidates, selectedGameStatus]);
 
   const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
   const total = filteredCandidates.length;
@@ -52,7 +55,7 @@ export default function ReviewCenterStudentsTab({
   const startIndex = (currentPage - 1) * pageSize;
   const paginatedCandidates = filteredCandidates.slice(
     startIndex,
-    startIndex + pageSize,
+    startIndex + pageSize
   );
 
   const handleNext = () => {
@@ -80,78 +83,74 @@ export default function ReviewCenterStudentsTab({
     selectedGameStatus !== "ALL";
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200 font-sans">
-      {/* ── Search & Filter Controls Toolbar ── */}
-      <ReviewCenterStudentsFilterToolbar
-        searchTerm={searchTerm}
-        onSearchTermChange={(term) => {
-          setSearchTerm(term);
-          setCurrentPage(1);
-        }}
-        selectedSchoolYear={selectedSchoolYear}
-        onSchoolYearChange={(sy) => {
-          setSelectedSchoolYear(sy);
-          setCurrentPage(1);
-        }}
-        schoolYears={schoolYears}
-        selectedGameStatus={selectedGameStatus}
-        onGameStatusChange={(status) => {
-          setSelectedGameStatus(status);
-          setCurrentPage(1);
-        }}
-        onResetFilters={resetFilters}
-        hasActiveFilters={hasActiveFilters}
-      />
+    <div className="space-y-4 font-sans">
+      {/* ── Directory Frame: Integrated Search/Filters Toolbar + TanStack DataGrid + Pagination ── */}
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
+        <ReviewCenterStudentsFilterToolbar
+          searchTerm={searchTerm}
+          onSearchTermChange={(term) => {
+            setSearchTerm(term);
+            setCurrentPage(1);
+          }}
+          selectedSchoolYear={selectedSchoolYear}
+          onSchoolYearChange={(sy) => {
+            setSelectedSchoolYear(sy);
+            setCurrentPage(1);
+          }}
+          schoolYears={schoolYears}
+          selectedGameStatus={selectedGameStatus}
+          onGameStatusChange={(status) => {
+            setSelectedGameStatus(status);
+            setCurrentPage(1);
+          }}
+          onResetFilters={resetFilters}
+          hasActiveFilters={hasActiveFilters}
+        />
 
-      {/* ── Candidates Table with Integrated Footer ── */}
-      <ReviewCenterStudentsTable
-        candidates={paginatedCandidates}
-        isLoading={isLoading}
-        searchTerm={searchTerm}
-        companyName={reviewCenter?.companyName}
-        onSelectCandidateForScores={setSelectedCandidateForScores}
-        selectedSchoolYear={selectedSchoolYear}
-        onSchoolYearChange={(sy) => {
-          setSelectedSchoolYear(sy);
-          setCurrentPage(1);
-        }}
-        schoolYears={schoolYears}
-        selectedGameStatus={selectedGameStatus}
-        onGameStatusChange={(status) => {
-          setSelectedGameStatus(status);
-          setCurrentPage(1);
-        }}
-        pagination={
-          !isLoading && (
-            <DataTablePagination
-              currentPage={currentPage}
-              hasNextPage={hasNextPage}
-              hasPreviousPage={currentPage > 1}
-              onNext={handleNext}
-              onPrevious={handlePrevious}
-              onPageSelect={handlePageSelect}
-              totalPages={totalPages}
-              totalItems={total}
-              pageSize={pageSize}
-              pageSizeOptions={[10, 20, 30, 50]}
-              onPageSizeChange={(newSize) => {
-                setPageSize(newSize);
-                setCurrentPage(1);
-              }}
-              itemLabel="candidates"
-              variant="table-footer"
-            />
-          )
-        }
-      />
+        <ReviewCenterStudentsTable
+          candidates={paginatedCandidates}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={refetch}
+          searchTerm={searchTerm}
+          companyName={reviewCenter?.companyName}
+          onSelectCandidateForScores={setSelectedCandidateForScores}
+          onResetFilters={resetFilters}
+          pagination={
+            !isLoading &&
+            total > 0 && (
+              <DataTablePagination
+                currentPage={currentPage}
+                hasNextPage={hasNextPage}
+                hasPreviousPage={currentPage > 1}
+                onNext={handleNext}
+                onPrevious={handlePrevious}
+                onPageSelect={handlePageSelect}
+                totalPages={totalPages}
+                totalItems={total}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 30, 50]}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setCurrentPage(1);
+                }}
+                itemLabel="candidates"
+                variant="table-footer"
+              />
+            )
+          }
+        />
+      </div>
 
       {/* ── Candidate Score Transcript Modal ── */}
       <ReviewCenterCandidateScoreModal
         open={Boolean(selectedCandidateForScores)}
-        onOpenChange={(open) => !open && setSelectedCandidateForScores(null)}
-        candidateId={selectedCandidateForScores?.id || null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCandidateForScores(null);
+        }}
+        candidateId={selectedCandidateForScores?.id}
         candidateName={selectedCandidateForScores?.name}
-        candidateSchoolId={selectedCandidateForScores?.schoolId || null}
+        candidateSchoolId={selectedCandidateForScores?.schoolId}
         reviewCenterId={reviewCenter?.id}
       />
     </div>

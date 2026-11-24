@@ -333,7 +333,12 @@ export default function FacultyEncodingTracker() {
       />
 
       {/* KPI Cards Overview */}
-      <EncodingKPICards kpis={kpis} isLoading={isInitialLoading} />
+      <EncodingKPICards
+        kpis={kpis}
+        isLoading={isInitialLoading}
+        onSelectStatus={handleStatusChange}
+        selectedStatus={selectedStatus}
+      />
 
       {/* Tracker Directory Surface: Navigation Tabs + Unified DataGrid Frame */}
       <div className="flex flex-col gap-3">

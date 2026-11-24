@@ -9,8 +9,7 @@ interface ReviewCenterGridProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   onView: (item: ReviewCenterRepresentative) => void;
-  onEdit: (item: ReviewCenterRepresentative) => void;
-  onDelete?: (item: ReviewCenterRepresentative) => void;
+  onViewDetails?: (item: ReviewCenterRepresentative) => void;
 }
 
 export default function ReviewCenterGrid({
@@ -19,8 +18,7 @@ export default function ReviewCenterGrid({
   hasActiveFilters,
   onResetFilters,
   onView,
-  onEdit,
-  onDelete,
+  onViewDetails,
 }: ReviewCenterGridProps) {
   if (isLoading) {
     return <ReviewCenterCardSkeleton />;
@@ -41,9 +39,7 @@ export default function ReviewCenterGrid({
         <ReviewCenterCard
           key={item.id}
           reviewCenter={item}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
+          onView={onViewDetails || onView}
         />
       ))}
     </div>

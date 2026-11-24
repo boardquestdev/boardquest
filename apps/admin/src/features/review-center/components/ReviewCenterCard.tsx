@@ -5,10 +5,10 @@ import {
   MapPin, 
   Calendar, 
   Eye, 
-  Edit3, 
   CheckCircle2, 
   Copy, 
-  Check 
+  Check,
+  GraduationCap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/reui/badge";
@@ -18,14 +18,11 @@ import type { ReviewCenterRepresentative } from "../types/types";
 interface ReviewCenterCardProps {
   reviewCenter: ReviewCenterRepresentative;
   onView: (item: ReviewCenterRepresentative) => void;
-  onEdit: (item: ReviewCenterRepresentative) => void;
-  onDelete?: (item: ReviewCenterRepresentative) => void;
 }
 
 export default function ReviewCenterCard({
   reviewCenter,
   onView,
-  onEdit,
 }: ReviewCenterCardProps) {
   const [copied, setCopied] = useState(false);
 
@@ -161,6 +158,17 @@ export default function ReviewCenterCard({
             </span>
           </div>
 
+          {/* Enrolled Students */}
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground font-medium flex items-center gap-1">
+              <GraduationCap className="size-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
+              Enrolled Students
+            </span>
+            <span className="font-semibold text-foreground tabular-nums text-xs">
+              {reviewCenter.studentsCount ?? 0}
+            </span>
+          </div>
+
           {/* Joined Date */}
           <div className="flex items-center justify-between pt-0.5">
             <span className="text-muted-foreground font-medium flex items-center gap-1">
@@ -175,29 +183,16 @@ export default function ReviewCenterCard({
       </div>
 
       {/* Card Footer Actions */}
-      <div className="flex items-center justify-between pt-2.5 mt-3 border-t border-border">
+      <div className="flex items-center justify-end pt-2.5 mt-3 border-t border-border">
         <Button
           variant="outline"
           size="sm"
           onClick={() => onView(reviewCenter)}
-          className="h-7 text-xs font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1.5 px-2.5 cursor-pointer shadow-2xs"
+          className="h-7 text-xs font-semibold text-foreground bg-muted/40 hover:bg-accent border-border rounded-md gap-1.5 px-2.5 cursor-pointer shadow-2xs w-full justify-center"
         >
           <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
           <span>View Details</span>
         </Button>
-
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onEdit(reviewCenter)}
-            className="size-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md cursor-pointer"
-            title="Edit Details"
-            aria-label="Edit review center"
-          >
-            <Edit3 className="size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
       </div>
     </div>
   );

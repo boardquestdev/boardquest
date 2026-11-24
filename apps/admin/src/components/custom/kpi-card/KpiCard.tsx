@@ -1,7 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, ExternalLink } from "lucide-react";
 import {
@@ -11,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "react-router-dom";
-import { Progress } from "@/components/ui/progress";
+import { KpiInfoPopover, type KpiInfoData } from "./KpiInfoPopover";
 
 export interface KpiCardProps {
   icon: LucideIcon;
@@ -24,9 +29,14 @@ export interface KpiCardProps {
   showRadial?: boolean;
   accentColor?: "default" | "emerald" | "amber" | "rose" | string;
   viewLink?: string;
+  info?: KpiInfoData;
   isLoading?: boolean;
   className?: string;
   onClick?: () => void;
+  actionLabel?: string;
+  onActionClick?: () => void;
+  formatCount?: boolean;
+  isSelected?: boolean;
 }
 
 export function KpiCard({
@@ -35,169 +45,129 @@ export function KpiCard({
   value,
   subtitle,
   target,
-  progress,
-  showProgress,
-  showRadial = true,
-  accentColor,
+  progress: _progress,
+  showProgress: _showProgress,
+  showRadial: _showRadial,
+  accentColor: _accentColor,
   isLoading = false,
   viewLink,
+  info,
   className,
   onClick,
+  actionLabel,
+  onActionClick,
+  formatCount = true,
+  isSelected = false,
 }: KpiCardProps) {
   const navigate = useNavigate();
 
-  const hasProgress = showProgress ?? (target !== undefined || progress !== undefined);
+  const formatDisplayValue = (val: string | number) => {
+    if (typeof val === "number") {
+      if (formatCount && val >= 0 && val < 10) {
+        return `0${val}`;
+      }
+      return val.toLocaleString();
+    }
+    return val;
+  };
 
-  const totalPct =
-    progress !== undefined
-      ? Math.round(progress)
-      : typeof value === "number" && typeof target === "number" && target > 0
-        ? Math.round((value / target) * 100)
-        : !isNaN(Number(value)) && !isNaN(Number(target)) && Number(target) > 0
-          ? Math.round((Number(value) / Number(target)) * 100)
-          : undefined;
-
-  const circumference = 2 * Math.PI * 22; // radius = 22
-  const arcOffset =
-    totalPct !== undefined
-      ? circumference - (Math.min(100, Math.max(0, totalPct)) / 100) * circumference
-      : circumference;
+  const hasAction = Boolean(viewLink || onActionClick || onClick);
 
   return (
     <Card
+      size="sm"
       onClick={onClick}
       className={cn(
-        "group relative bg-card border border-border/80 rounded-md p-4 sm:p-5 shadow-2xs hover:border-border transition-colors cursor-pointer flex flex-col justify-between min-w-0",
+        "group relative hover:border-foreground/20 transition-colors cursor-pointer rounded-md flex flex-col justify-between p-4 min-w-0 font-sans",
+        isSelected && "ring-1 ring-primary/40 border-primary/40",
         className
       )}
     >
-      {/* Top Row: Icon + Title + More Options */}
-      <CardHeader className="flex flex-row items-center justify-between p-0">
-        <CardTitle className="flex items-center gap-2 min-w-0">
-          <div
-            className={cn(
-              "size-7 rounded-md border border-border/50 bg-muted/60 dark:bg-muted/40 flex items-center justify-center shrink-0 text-muted-foreground"
-            )}
-          >
-            <Icon className="size-3.5 sm:size-4 stroke-[2]" aria-hidden="true" />
+      {/* Top Row: Icon + Label + Quick Action Menu */}
+      <CardHeader className="flex flex-row items-center justify-between pb-1 p-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="size-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+            <Icon className="size-3.5 stroke-[2]" aria-hidden="true" />
           </div>
-          <p className="text-[11px] sm:text-xs font-semibold text-muted-foreground tracking-wider uppercase truncate">
+          <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
             {title}
-          </p>
-        </CardTitle>
-        {viewLink ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                type="button"
+          </CardDescription>
+        </div>
+
+        {hasAction && (
+          <div className="flex items-center shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  type="button"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-muted-foreground/60 hover:text-foreground shrink-0 cursor-pointer"
+                  title="Options"
+                  aria-label={`Options for ${title}`}
+                >
+                  <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
                 onClick={(e) => e.stopPropagation()}
-                className="-mr-1 text-muted-foreground/40 hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
-                aria-label={`Options for ${title}`}
               >
-                <MoreHorizontal className="size-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-30 rounded-md shadow-lg"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <DropdownMenuItem
-                onClick={() => navigate(viewLink)}
-                className="cursor-pointer flex items-center gap-2 text-[12px]"
-              >
-                <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
-                <span>View details</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : onClick ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
-            className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 rounded-md -mr-1 shrink-0 cursor-pointer"
-            aria-label={`Options for ${title}`}
-          >
-            <MoreHorizontal className="size-4" aria-hidden="true" />
-          </button>
-        ) : null}
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onActionClick) {
+                      onActionClick();
+                    } else if (viewLink) {
+                      navigate(viewLink);
+                    } else if (onClick) {
+                      onClick();
+                    }
+                  }}
+                  className="gap-2 text-xs cursor-pointer"
+                >
+                  <ExternalLink className="size-3 text-muted-foreground" aria-hidden="true" />
+                  <span>{actionLabel || (viewLink ? "View details" : "Filter by this status")}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </CardHeader>
 
-      {/* Middle Row: Large Value / Progress */}
-      <CardContent className="p-0 mt-3.5 sm:mt-4">
+      {/* Middle & Bottom Rows: Large Value and Contextual Subtitle + Info Popover on bottom right */}
+      <CardContent className="p-0 space-y-1">
         {isLoading ? (
           <Skeleton className="h-8 w-20 rounded" />
-        ) : hasProgress ? (
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate font-mono">
-                {typeof value === "number" ? value.toLocaleString() : value}
-                {target !== undefined && (
-                  <span className="text-base font-normal text-muted-foreground ml-1">
-                    / {typeof target === "number" ? target.toLocaleString() : target}
-                  </span>
-                )}
+        ) : (
+          <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums truncate">
+            {formatDisplayValue(value)}
+            {target !== undefined && (
+              <span className="text-sm sm:text-base font-normal text-muted-foreground ml-1.5 font-sans">
+                / {typeof target === "number" ? target.toLocaleString() : target}
               </span>
-              {totalPct !== undefined && (
-                <Progress
-                  value={totalPct}
-                  className="h-1.5 mt-1 [&>div]:bg-primary"
-                />
-              )}
-            </div>
+            )}
+          </div>
+        )}
 
-            {/* Radial arc */}
-            {showRadial && totalPct !== undefined && (
-              <div className="shrink-0 relative hidden sm:flex items-center justify-center">
-                <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90">
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="5"
-                    className="text-muted/40"
-                  />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={arcOffset}
-                    className="text-primary transition-colors"
-                  />
-                </svg>
-                <span className="absolute text-[11px] font-bold text-foreground">
-                  {totalPct}%
-                </span>
+        {(subtitle || info) && (
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            {subtitle ? (
+              <p className="text-xs text-muted-foreground truncate leading-tight min-w-0">
+                {subtitle}
+              </p>
+            ) : (
+              <span />
+            )}
+            {info && (
+              <div className="ml-auto shrink-0">
+                <KpiInfoPopover info={info} />
               </div>
             )}
           </div>
-        ) : (
-          <span className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground block truncate font-mono">
-            {typeof value === "number" ? value.toLocaleString() : value}
-          </span>
         )}
       </CardContent>
-
-      {/* Bottom Row: Context Subtitle */}
-      {subtitle && (
-        <CardContent className="p-0 mt-1">
-          <p className="text-xs text-muted-foreground truncate leading-tight">
-            {subtitle}
-          </p>
-        </CardContent>
-      )}
     </Card>
   );
 }

@@ -1,7 +1,8 @@
 import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+} from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertCircle } from "lucide-react";
 import { useReviewCenterCandidateScores } from "../../api/useReviewCenter";
@@ -18,7 +19,7 @@ import {
 export type { ReviewCenterCandidateScoreModalProps };
 export { MEDTECH_SUBJECT_WEIGHTS };
 
-export default function ReviewCenterCandidateScoreModal({
+export function ReviewCenterCandidateScoreSheet({
   open,
   onOpenChange,
   candidateId,
@@ -55,8 +56,11 @@ export default function ReviewCenterCandidateScoreModal({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto p-5 rounded-md bg-card border-border font-sans">
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="right"
+          className="w-full data-[side=right]:w-full data-[side=right]:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:md:max-w-2xl sm:max-w-xl md:max-w-2xl flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground font-sans"
+        >
           {/* Header */}
           <CandidateScoreModalHeader
             displayName={displayName}
@@ -66,75 +70,79 @@ export default function ReviewCenterCandidateScoreModal({
             companyName={candidate?.companyName}
           />
 
-          {isLoading ? (
-            <div className="p-12 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-              <Loader2 className="size-6 animate-spin text-primary" />
-              <span className="text-xs">Loading candidate grade history...</span>
-            </div>
-          ) : error ? (
-            <div className="p-8 flex flex-col items-center justify-center gap-3 text-center bg-destructive/10 border border-destructive/20 rounded-md my-4">
-              <AlertCircle className="size-8 text-destructive" />
-              <div>
-                <p className="text-sm font-bold text-foreground">
-                  Failed to load student scores
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {(error as any)?.response?.data?.message ||
-                    (error as any)?.message ||
-                    "Could not retrieve transcript from review center."}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => refetch()}
-                className="h-8 text-xs font-bold"
-              >
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4 py-2">
-              {/* MedTech Board Licensure Rating Simulation Card */}
-              {hasScores && simulation && (
-                <MedtechSimulationCard simulation={simulation} />
-              )}
-
-              {/* Notice when candidate has 0 scores recorded */}
-              {!hasScores && (
-                <div className="p-4 rounded-md border border-border/70 bg-muted/30 flex items-start gap-3 my-2">
-                  <AlertCircle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <p className="font-semibold text-foreground">
-                      No assessment scores recorded yet
+          <ScrollArea className="flex-1 overflow-y-auto min-h-0">
+            <div className="p-4 sm:p-6 space-y-4">
+              {isLoading ? (
+                <div className="p-12 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                  <Loader2 className="size-6 animate-spin text-primary" />
+                  <span className="text-xs">Loading candidate grade history...</span>
+                </div>
+              ) : error ? (
+                <div className="p-8 flex flex-col items-center justify-center gap-3 text-center bg-destructive/10 border border-destructive/20 rounded-md my-4">
+                  <AlertCircle className="size-8 text-destructive" />
+                  <div>
+                    <p className="text-sm font-bold text-foreground">
+                      Failed to load student scores
                     </p>
-                    <p>
-                      No exams or mock board assessments have been uploaded yet
-                      for this candidate at{" "}
-                      {candidate?.companyName || "the review center"}. As soon
-                      as scores are recorded, board ratings and subject
-                      breakdowns will update here automatically.
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {(error instanceof Error ? error.message : null) ||
+                        "Could not retrieve transcript from review center."}
                     </p>
                   </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetch()}
+                    className="h-8 text-xs font-bold"
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* MedTech Board Licensure Rating Simulation Card */}
+                  {hasScores && simulation && (
+                    <MedtechSimulationCard simulation={simulation} />
+                  )}
+
+                  {/* Notice when candidate has 0 scores recorded */}
+                  {!hasScores && (
+                    <div className="p-4 rounded-md border border-border/70 bg-muted/30 flex items-start gap-3 my-2">
+                      <AlertCircle className="size-5 text-warning shrink-0 mt-0.5" />
+                      <div className="text-xs text-muted-foreground space-y-1">
+                        <p className="font-semibold text-foreground">
+                          No assessment scores recorded yet
+                        </p>
+                        <p>
+                          No exams or mock board assessments have been uploaded yet
+                          for this candidate at{" "}
+                          {candidate?.companyName || "the review center"}. As soon
+                          as scores are recorded, board ratings and subject
+                          breakdowns will update here automatically.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Subject-by-Subject Performance Cards */}
+                  <CandidateSubjectPerformanceList
+                    subjectAverages={subjectAverages}
+                    isEmailPending={isEmailPending}
+                    onOpenPdfSlip={handleOpenPdfSlip}
+                    onSendEmail={handleSendSingleGradeEmail}
+                  />
                 </div>
               )}
-
-              {/* Subject-by-Subject Performance Cards */}
-              <CandidateSubjectPerformanceList
-                subjectAverages={subjectAverages}
-                isEmailPending={isEmailPending}
-                onOpenPdfSlip={handleOpenPdfSlip}
-                onSendEmail={handleSendSingleGradeEmail}
-              />
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          </ScrollArea>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Official PDF Grade Slip Preview Dialog ── */}
       <PdfGradeSlipDialog
         open={Boolean(pdfPreviewAssessmentId)}
-        onOpenChange={(open) => !open && closePdfPreview()}
+        onOpenChange={(previewOpen) => !previewOpen && closePdfPreview()}
         pdfHtml={pdfHtml}
         isPdfLoading={isPdfLoading}
         onPrintSlip={handlePrintSlip}
@@ -142,3 +150,6 @@ export default function ReviewCenterCandidateScoreModal({
     </>
   );
 }
+
+export default ReviewCenterCandidateScoreSheet;
+export { ReviewCenterCandidateScoreSheet as ReviewCenterCandidateScoreModal };

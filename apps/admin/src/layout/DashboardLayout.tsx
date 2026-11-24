@@ -7,6 +7,7 @@ import { teacherNavItem } from "../utils/menu-list/teacherSidebarMenulist";
 import { teamLeadNavItem } from "../utils/menu-list/teamLeadSidebarMenuList";
 import { superAdminNavItem } from "../utils/menu-list/superAdminSidebarMenuList";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import HeaderBreadcrumb from "../components/custom/breadcrumb/HeaderBreadcrumb";
 import { NotificationDropdown } from "@/features/notifications";
 import { SystemSearchBar } from "../components/custom/search/SystemSearchBar";
@@ -50,19 +51,18 @@ function DashboardLayout() {
       <Sidebar navItem={currentNavItems} logout={logout} />
 
       <main className="flex flex-col flex-1 w-full bg-background h-screen overflow-hidden p-0 md:p-2 md:ps-0">
-        <div className="h-10 sm:h-11 px-3 bg-background border-border/70 flex items-center justify-between shrink-0 sticky top-0 z-10">
-          <div className="flex items-center gap-2.5">
-            <SidebarTrigger />
-            <div className="hidden md:flex items-center gap-2.5">
-              <div className="h-3.5 w-px bg-border/80" />
-              <HeaderBreadcrumb />
-            </div>
+        <header className=" px-3 bg-background flex items-center justify-between shrink-0 sticky top-0 z-10 mb-1.5 font-sans">
+          <div className="flex items-center gap-2 min-w-0">
+            <SidebarTrigger className="text-muted-foreground hover:text-foreground cursor-pointer shrink-0" />
+            <Separator orientation="vertical" className="h-4 my-auto mx-1 shrink-0" />
+            <HeaderBreadcrumb />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <SystemSearchBar />
+            <Separator orientation="vertical" className="h-4 my-auto mx-0.5 hidden sm:block" />
             <NotificationDropdown />
           </div>
-        </div>
+        </header>
         <div className="md:border md:border-border rounded-md overflow-hidden flex flex-col flex-1 min-h-0 min-w-0 bg-background">
           <div
             className={cn(

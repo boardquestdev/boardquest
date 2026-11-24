@@ -1,41 +1,38 @@
-import React from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ArrowLeft,
   Building2,
   Calendar,
-  CheckCircle2,
   GraduationCap,
-  Pencil,
-  MapPin,
 } from "lucide-react";
 import type { ReviewCenterRepresentative } from "../../types/types";
 import ExportReviewCenterPdfButton from "../button/ExportReviewCenterPdfButton";
-import { StandardNavTabs } from "@/components/custom/tabs";
 
-interface ReviewCenterHeaderProps {
+export interface ReviewCenterHeaderProps {
   reviewCenter: ReviewCenterRepresentative | null | undefined;
   isLoading: boolean;
   canManage: boolean;
-  activeTab: "overview" | "students" | "schedules";
+  activeTab: "students" | "schedules";
   studentsCount: number;
   schedulesCount: number;
-  onTabChange: (tab: "overview" | "students" | "schedules") => void;
-  onOpenEdit: () => void;
+  onTabChange: (tab: "students" | "schedules") => void;
+  onOpenOverview: () => void;
+  onOpenEdit?: () => void;
   onBackNav: () => void;
 }
 
 export default function ReviewCenterHeader({
   reviewCenter,
   isLoading,
-  canManage,
+  canManage: _canManage,
   activeTab,
   studentsCount,
   schedulesCount,
   onTabChange,
-  onOpenEdit,
+  onOpenOverview,
   onBackNav,
 }: ReviewCenterHeaderProps) {
   const getInitials = (name?: string) => {
@@ -74,74 +71,74 @@ export default function ReviewCenterHeader({
           </div>
 
           <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg font-bold text-foreground tracking-tight truncate">
-                {isLoading ? (
-                  <Skeleton className="h-6 w-48" />
-                ) : (
-                  reviewCenter?.companyName || "Review Center Profile"
-                )}
-              </h1>
-              <Badge
-                variant="outline"
-                className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10.5px] font-bold px-2 py-0 rounded-full shrink-0"
-              >
-                <CheckCircle2 size={11} className="mr-1 inline text-emerald-500" /> Verified Partner
-              </Badge>
-            </div>
+            <h1 className="text-lg font-bold text-foreground tracking-tight truncate">
+              {isLoading ? (
+                <Skeleton className="h-6 w-48" />
+              ) : (
+                reviewCenter?.companyName || "Review Center Profile"
+              )}
+            </h1>
 
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-mono text-[11px] font-medium bg-muted px-1.5 py-0.2 rounded border border-border">
-                {reviewCenter?.employeeId || "RC-PARTNER"}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <MapPin size={11} className="text-muted-foreground/70" />
-                {reviewCenter?.location || "Philippines"}
-              </span>
-            </div>
+            {isLoading ? (
+              <Skeleton className="h-4 w-32" />
+            ) : reviewCenter?.name ? (
+              <p className="text-xs text-muted-foreground truncate">
+                {reviewCenter.name}
+              </p>
+            ) : null}
           </div>
         </div>
 
         {/* Right Action Buttons */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
+          <Button
+            type="button"
+            onClick={onOpenOverview}
+            variant="outline"
+            className="rounded-md border-border hover:bg-muted text-xs font-semibold px-3 h-8.5 flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <Building2 size={13} />
+            <span>Overview Info</span>
+          </Button>
+
           {reviewCenter && (
             <ExportReviewCenterPdfButton reviewCenterId={reviewCenter.id} />
-          )}
-
-          {canManage && reviewCenter && (
-            <Button
-              onClick={onOpenEdit}
-              variant="outline"
-              className="rounded-md border-border hover:bg-muted text-xs font-semibold px-3 h-8.5 flex items-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <Pencil size={13} /> Edit Profile
-            </Button>
           )}
         </div>
       </div>
 
-      {/* Standard Horizontal Underline Navigation Tabs Bar */}
-      <StandardNavTabs
-        tabs={[
-          { id: "overview", label: "Overview", icon: Building2 },
-          {
-            id: "students",
-            label: "Students",
-            icon: GraduationCap,
-            badgeCount: studentsCount,
-          },
-          {
-            id: "schedules",
-            label: "Schedules",
-            icon: Calendar,
-            badgeCount: schedulesCount,
-          },
-        ]}
-        activeTab={activeTab}
-        onTabChange={onTabChange}
-        showScrollButtons="auto"
-      />
+      {/* Navigation Tabs: Students & Schedules */}
+      <div className="flex items-center justify-between">
+        <Tabs
+          value={activeTab}
+          onValueChange={(val) => {
+            onTabChange(val as "students" | "schedules");
+          }}
+        >
+          <TabsList variant="line" className="h-9">
+            <TabsTrigger
+              value="students"
+              className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              <GraduationCap className="size-3.5 stroke-[2]" aria-hidden="true" />
+              <span>Students</span>
+              <Badge variant="secondary">
+                {studentsCount}
+              </Badge>
+            </TabsTrigger>
+            <TabsTrigger
+              value="schedules"
+              className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              <Calendar className="size-3.5 stroke-[2]" aria-hidden="true" />
+              <span>Schedules</span>
+              <Badge variant="secondary">
+                {schedulesCount}
+              </Badge>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
     </div>
   );
 }

@@ -581,16 +581,17 @@ export function SystemSearchBar() {
         variant="outline"
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center justify-start gap-2 h-8 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-border transition-colors cursor-pointer shadow-2xs font-sans text-xs select-none font-normal"
-        title="Search components, pages, actions (Ctrl+K)"
+        className="group relative flex items-center justify-start gap-2 h-8.5 w-36 sm:w-48 md:w-56 lg:w-64 px-2.5 rounded-md bg-muted/40 hover:bg-muted/70 text-muted-foreground hover:text-foreground border border-border/80 transition-colors cursor-pointer shadow-2xs font-sans text-xs select-none font-normal shrink-0"
+        title="Search portal, pages, actions (Ctrl+K)"
+        aria-label="Search portal"
       >
-        <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
+        <Search className="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true" />
         <span className="truncate text-left text-xs font-normal">
-          <span className="hidden sm:inline">Search components...</span>
+          <span className="hidden sm:inline">Search portal...</span>
           <span className="sm:hidden">Search...</span>
         </span>
-        <kbd className="ml-auto pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border bg-background px-1 font-mono text-[9px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-          <span className="text-[10px]">⌘</span>K
+        <kbd className="ml-auto pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border/80 bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+          <span className="text-[11px]">⌘</span>K
         </kbd>
       </Button>
 
