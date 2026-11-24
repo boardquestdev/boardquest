@@ -11,6 +11,7 @@ export interface QuestionPermissions {
   canFeedback: boolean;
   canApprove: boolean;
   canComment: boolean;
+  canSubmitForReview: boolean;
 }
 
 const normalizeRole = (role?: any): string => {
@@ -42,6 +43,7 @@ export function useQuestionPermissions(question?: Question | null): QuestionPerm
       canFeedback: false,
       canApprove: false,
       canComment: false,
+      canSubmitForReview: false,
     };
   }
 
@@ -126,6 +128,22 @@ export function useQuestionPermissions(question?: Question | null): QuestionPerm
       ((normRole === "TEACHER" || currentUserRole === UserRole.TEACHER) && isAuthor)
   );
 
+  // Submit for Review Permissions (for DRAFT status questions)
+  const isDraft =
+    question?.status === QuestionStatus.DRAFT ||
+    (question?.status as string) === "DRAFT";
+
+  const canSubmitForReview = Boolean(
+    isDraft &&
+      (normRole === "SUPERADMIN" ||
+        normRole === "DEAN" ||
+        normRole === "TEAMLEAD" ||
+        currentUserRole === UserRole.SUPERADMIN ||
+        currentUserRole === UserRole.DEAN ||
+        currentUserRole === UserRole.TEAMLEAD ||
+        ((normRole === "TEACHER" || currentUserRole === UserRole.TEACHER) && isAuthor))
+  );
+
   return {
     currentUserRole,
     currentUserId,
@@ -136,6 +154,7 @@ export function useQuestionPermissions(question?: Question | null): QuestionPerm
     canFeedback,
     canApprove,
     canComment,
+    canSubmitForReview,
   };
 }
 

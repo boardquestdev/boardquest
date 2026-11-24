@@ -365,7 +365,7 @@ export class StudentService {
      * Get all students with optional filters
      */
     async getAllStudents(options) {
-        const { search, level, location, advisorId, paceStatus, engagement, academicStanding, sortBy, sortOrder = "desc", skip = 0, take = 50, } = options || {};
+        const { search, level, location, advisorId, notAdvisorId, paceStatus, engagement, academicStanding, sortBy, sortOrder = "desc", skip = 0, take = 50, } = options || {};
         const where = {};
         if (search && search.trim()) {
             const q = search.trim();
@@ -394,6 +394,13 @@ export class StudentService {
             where.guidanceAssignments = {
                 some: {
                     advisorId,
+                },
+            };
+        }
+        else if (notAdvisorId) {
+            where.guidanceAssignments = {
+                none: {
+                    advisorId: notAdvisorId,
                 },
             };
         }

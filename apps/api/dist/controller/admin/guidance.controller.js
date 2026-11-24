@@ -21,10 +21,11 @@ export const bulkCreateGuidanceAssignments = asyncHandler(async (req, res) => {
     return new ApiResponse(201, result, `Successfully assigned ${result.count} students to guidance advisor`).send(res);
 });
 export const getGuidanceAssignments = asyncHandler(async (req, res) => {
-    const { status, advisorId, studentId, search } = req.query;
+    const { status, advisorId, notAdvisorId, studentId, search } = req.query;
     const assignments = await guidanceService.getGuidanceAssignments({
         status: status,
         advisorId: advisorId,
+        notAdvisorId: notAdvisorId,
         studentId: studentId,
         search: search,
     });

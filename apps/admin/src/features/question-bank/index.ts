@@ -7,6 +7,7 @@ export { default as ExportQuestionsPdfPage } from "./pages/ExportQuestionsPdfPag
 // Core Question Bank Components
 export { default as ViewQuestionSheet } from "./components/ViewQuestionSheet";
 export { default as FastReviewWorkspace } from "./components/review/FastReviewWorkspace";
+export { default as ReviewQuestionDeskSheet } from "./components/review/ReviewQuestionDeskSheet";
 export { default as FastReviewShortcutsModal } from "./components/review/FastReviewShortcutsModal";
 export { default as ReviewQuestionsTable } from "./components/review/ReviewQuestionsTable";
 export { default as QuestionCommentsPanel } from "./components/QuestionCommentsPanel";
@@ -35,8 +36,9 @@ export * from "./components/sidebar";
 export * from "./components/header";
 export * from "./components/list";
 
-// Question Dialogs
+// Question Dialogs & Sheets
 export { default as AddQuestionsDialog } from "./components/dialog/add-questions-dialog/AddQuestionsDialog";
-export { default as CreateQuestionModal } from "./components/dialog/CreateQuestionModal";
+export { default as CreateQuestionModal, CreateQuestionSheet } from "./components/dialog/CreateQuestionModal";
+
 
 

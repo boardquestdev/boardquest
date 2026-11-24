@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 export interface StudentSearchFiltersBarProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  selectedAdviseeFilter?: string;
+  onAdviseeFilterChange?: (value: string) => void;
   selectedAcademicStanding: string;
   onAcademicStandingChange: (value: string) => void;
   selectedPaceStatus: string;
@@ -36,6 +38,8 @@ export interface StudentSearchFiltersBarProps {
 export function StudentSearchFiltersBar({
   searchTerm,
   onSearchChange,
+  selectedAdviseeFilter = "ALL",
+  onAdviseeFilterChange,
   selectedAcademicStanding,
   onAcademicStandingChange,
   selectedPaceStatus,
@@ -133,6 +137,31 @@ export function StudentSearchFiltersBar({
                 </InputGroupAddon>
               )}
             </InputGroup>
+
+            {/* Advisee Filter Dropdown */}
+            {onAdviseeFilterChange && (
+              <div className="w-[130px] sm:w-[145px]">
+                <Select
+                  value={selectedAdviseeFilter || "ALL"}
+                  onValueChange={onAdviseeFilterChange}
+                >
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                    <SelectValue placeholder="All Students" />
+                  </SelectTrigger>
+                  <SelectContent align="start" position="popper" className="font-sans">
+                    <SelectItem value="ALL" className="text-xs cursor-pointer">
+                      All Students
+                    </SelectItem>
+                    <SelectItem value="MY_ADVISEES" className="text-xs cursor-pointer">
+                      My Advisees
+                    </SelectItem>
+                    <SelectItem value="NOT_MY_ADVISEES" className="text-xs cursor-pointer">
+                      Not My Advisee
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Academic Standing Filter */}
             <div className="w-[130px] sm:w-[145px]">

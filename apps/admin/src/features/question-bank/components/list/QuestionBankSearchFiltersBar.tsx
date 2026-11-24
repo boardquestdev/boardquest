@@ -8,6 +8,7 @@ import {
   Trash2,
   Sparkles,
   BookOpen,
+  Send,
 } from "lucide-react";
 import {
   InputGroup,
@@ -44,10 +45,12 @@ interface QuestionBankSearchFiltersBarProps {
   selectedCount?: number;
   onClearSelection?: () => void;
   onBulkApprove?: () => void;
+  onBulkSubmitForReview?: () => void;
   onBulkDelete?: () => void;
   onBulkParaphrase?: () => void;
   canManageBulk?: boolean;
   isApprovePending?: boolean;
+  isSubmitPending?: boolean;
   isDeletePending?: boolean;
   isBankView?: boolean;
   onReload?: () => void;
@@ -73,10 +76,12 @@ export function QuestionBankSearchFiltersBar({
   selectedCount = 0,
   onClearSelection,
   onBulkApprove,
+  onBulkSubmitForReview,
   onBulkDelete,
   onBulkParaphrase,
   canManageBulk = false,
   isApprovePending = false,
+  isSubmitPending = false,
   isDeletePending = false,
   isBankView = false,
   onReload,
@@ -136,6 +141,20 @@ export function QuestionBankSearchFiltersBar({
                       Max 5
                     </span>
                   )}
+                </Button>
+              )}
+
+              {onBulkSubmitForReview && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={onBulkSubmitForReview}
+                  disabled={isSubmitPending}
+                  className="h-8 text-xs font-medium gap-1.5 cursor-pointer rounded-md bg-primary hover:bg-primary/90 text-primary-foreground shadow-2xs"
+                >
+                  <Send className="size-3.5" aria-hidden="true" />
+                  <span>Submit for Review</span>
                 </Button>
               )}
 

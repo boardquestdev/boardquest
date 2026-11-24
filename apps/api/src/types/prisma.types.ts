@@ -44,6 +44,7 @@ export enum QuestionStatus {
   APPROVED = "APPROVED",
   PENDING_REVIEW = "PENDING_REVIEW",
   PENDING_REVISION = "PENDING_REVISION",
+  DRAFT = "DRAFT",
 }
 
 export enum RequestStatus {

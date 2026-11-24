@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckSquare, CheckCircle2, Columns2, LayoutList } from "lucide-react";
+import { CheckSquare, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/reui/badge";
 import useRoleFlags from "@/hooks/useRoleFlags";
@@ -10,9 +10,6 @@ interface ReviewHeaderProps {
   totalPendingAcrossAuthors: number;
   onApproveAllForAuthor: () => void;
   isApproving?: boolean;
-  viewMode: "table" | "workspace";
-  onViewModeChange: (mode: "table" | "workspace") => void;
-  hasQuestions: boolean;
 }
 
 export function ReviewHeader({
@@ -20,9 +17,6 @@ export function ReviewHeader({
   totalPendingAcrossAuthors,
   onApproveAllForAuthor,
   isApproving = false,
-  viewMode,
-  onViewModeChange,
-  hasQuestions,
 }: ReviewHeaderProps) {
   const { isStaff } = useRoleFlags();
 
@@ -59,41 +53,6 @@ export function ReviewHeader({
             <span>Approve All for Author ({selectedAuthor.pendingCount})</span>
           </Button>
         )}
-
-        {/* View Mode Switcher Toggle: Table vs Review Desk Workspace */}
-        <div className="flex items-center p-0.5 rounded-md bg-muted/60 border border-border shrink-0">
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() => onViewModeChange("table")}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs transition-colors cursor-pointer ${
-              viewMode === "table"
-                ? "bg-card text-foreground shadow-2xs font-bold hover:bg-card"
-                : "text-muted-foreground hover:text-foreground font-medium"
-            }`}
-            title="Show Questions Table"
-          >
-            <LayoutList size={13} />
-            <span>Table</span>
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() => onViewModeChange("workspace")}
-            disabled={!hasQuestions}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs transition-colors cursor-pointer disabled:opacity-40 ${
-              viewMode === "workspace"
-                ? "bg-card text-foreground shadow-2xs font-bold hover:bg-card"
-                : "text-muted-foreground hover:text-foreground font-medium"
-            }`}
-            title="Show Review Workspace Desk"
-          >
-            <Columns2 size={13} />
-            <span>Review Desk</span>
-          </Button>
-        </div>
       </div>
     </div>
   );

@@ -3,10 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import {
   GraduationCap,
   UserCheck,
-  Users,
-  AlertTriangle,
-  Clock,
-  AlertCircle,
 } from "lucide-react";
 import { showFeedback } from "@/components/modal";
 import { useStudents } from "@/features/students";
@@ -33,30 +29,22 @@ export default function StudentManagement({
   const { isTeacher, isAdminOrSuperAdmin, isTeamLead, currentUser } = useRoleFlags();
   const canAssignGuidance = isAdminOrSuperAdmin || isTeamLead;
 
-  type StudentTab =
-    | "ALL"
-    | "MY_ADVISEES"
-    | "FAILING"
-    | "BEHIND"
-    | "DORMANT"
-    | "GUIDANCE";
+  type StudentTab = "ALL" | "GUIDANCE";
 
   const [searchParams] = useSearchParams();
   const urlTab = searchParams.get("tab")?.toUpperCase();
-  const initialTab: StudentTab =
-    urlTab && ["ALL", "MY_ADVISEES", "FAILING", "BEHIND", "DORMANT", "GUIDANCE"].includes(urlTab)
-      ? (urlTab as StudentTab)
-      : "ALL";
+  const initialTab: StudentTab = urlTab === "GUIDANCE" ? "GUIDANCE" : "ALL";
 
   const [activeTab, setActiveTab] = useState<StudentTab>(initialTab);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPaceStatus, setSelectedPaceStatus] = useState<string>(
-    initialTab === "BEHIND" ? "BEHIND" : "ALL"
+    urlTab === "BEHIND" ? "BEHIND" : "ALL"
   );
   const [selectedEngagement, setSelectedEngagement] = useState<string>(
-    initialTab === "DORMANT" ? "DORMANT" : "ALL"
+    urlTab === "DORMANT" ? "DORMANT" : "ALL"
   );
   const [selectedAcademicStanding, setSelectedAcademicStanding] = useState<string>("ALL");
+  const [selectedAdviseeFilter, setSelectedAdviseeFilter] = useState<string>("ALL");
   const [filterMyAdviseesOnly, setFilterMyAdviseesOnly] = useState<boolean>(false);
   const [selectedStudentForGuidance, setSelectedStudentForGuidance] =
     useState<any>(null);
@@ -101,7 +89,14 @@ export default function StudentManagement({
     paceStatus: selectedPaceStatus,
     engagement: selectedEngagement,
     academicStanding: selectedAcademicStanding,
-    advisorId: filterMyAdviseesOnly && currentUser?.id ? currentUser.id : undefined,
+    advisorId:
+      (selectedAdviseeFilter === "MY_ADVISEES" || filterMyAdviseesOnly) && currentUser?.id
+        ? currentUser.id
+        : undefined,
+    notAdvisorId:
+      selectedAdviseeFilter === "NOT_MY_ADVISEES" && currentUser?.id
+        ? currentUser.id
+        : undefined,
     sortBy,
     sortOrder,
     skip,
@@ -193,6 +188,7 @@ export default function StudentManagement({
     setSelectedPaceStatus("ALL");
     setSelectedEngagement("ALL");
     setSelectedAcademicStanding("ALL");
+    setSelectedAdviseeFilter("ALL");
     setFilterMyAdviseesOnly(false);
     setSelectedStudentIds([]);
     setActiveTab("ALL");
@@ -204,66 +200,22 @@ export default function StudentManagement({
     selectedPaceStatus !== "ALL" ||
     selectedEngagement !== "ALL" ||
     selectedAcademicStanding !== "ALL" ||
+    selectedAdviseeFilter !== "ALL" ||
     filterMyAdviseesOnly;
 
   const handleTabChange = (tabId: string) => {
     const tab = tabId as StudentTab;
     setActiveTab(tab);
-    if (tab === "GUIDANCE") {
-      return;
-    }
     if (tab === "ALL") {
       setSelectedAcademicStanding("ALL");
       setSelectedPaceStatus("ALL");
       setSelectedEngagement("ALL");
       setFilterMyAdviseesOnly(false);
-    } else if (tab === "MY_ADVISEES") {
-      setSelectedAcademicStanding("ALL");
-      setSelectedPaceStatus("ALL");
-      setSelectedEngagement("ALL");
-      setFilterMyAdviseesOnly(true);
-    } else if (tab === "FAILING") {
-      setSelectedAcademicStanding("FAILING");
-      setSelectedPaceStatus("ALL");
-      setSelectedEngagement("ALL");
-      setFilterMyAdviseesOnly(false);
-    } else if (tab === "BEHIND") {
-      setSelectedPaceStatus("BEHIND");
-      setSelectedAcademicStanding("ALL");
-      setSelectedEngagement("ALL");
-      setFilterMyAdviseesOnly(false);
-    } else if (tab === "DORMANT") {
-      setSelectedEngagement("DORMANT");
-      setSelectedAcademicStanding("ALL");
-      setSelectedPaceStatus("ALL");
-      setFilterMyAdviseesOnly(false);
+      resetPagination();
     }
-    resetPagination();
   };
 
-  const activeTabId: string =
-    activeTab === "GUIDANCE"
-      ? "GUIDANCE"
-      : filterMyAdviseesOnly
-        ? "MY_ADVISEES"
-        : selectedAcademicStanding === "FAILING" &&
-            selectedPaceStatus === "ALL" &&
-            selectedEngagement === "ALL"
-          ? "FAILING"
-          : selectedPaceStatus === "BEHIND" &&
-              selectedAcademicStanding === "ALL" &&
-              selectedEngagement === "ALL"
-            ? "BEHIND"
-            : selectedEngagement === "DORMANT" &&
-                selectedAcademicStanding === "ALL" &&
-                selectedPaceStatus === "ALL"
-              ? "DORMANT"
-              : selectedAcademicStanding === "ALL" &&
-                  selectedPaceStatus === "ALL" &&
-                  selectedEngagement === "ALL" &&
-                  !filterMyAdviseesOnly
-                ? "ALL"
-                : activeTab;
+  const activeTabId: string = activeTab === "GUIDANCE" ? "GUIDANCE" : "ALL";
 
   return (
     <div
@@ -314,56 +266,6 @@ export default function StudentManagement({
                   {total}
                 </Badge>
               </TabsTrigger>
-              {isTeacher && (
-                <TabsTrigger
-                  value="MY_ADVISEES"
-                  className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                >
-                  <Users className="size-3.5 stroke-[2]" aria-hidden="true" />
-                  <span>My Advisees</span>
-                  {activeTabId === "MY_ADVISEES" && (
-                    <Badge variant="secondary">
-                      {total}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              )}
-              <TabsTrigger
-                value="FAILING"
-                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-              >
-                <AlertTriangle className="size-3.5 stroke-[2]" aria-hidden="true" />
-                <span>At-Risk & Failing</span>
-                {activeTabId === "FAILING" && (
-                  <Badge variant="secondary">
-                    {total}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger
-                value="BEHIND"
-                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-              >
-                <Clock className="size-3.5 stroke-[2]" aria-hidden="true" />
-                <span>Behind Schedule</span>
-                {activeTabId === "BEHIND" && (
-                  <Badge variant="secondary">
-                    {total}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger
-                value="DORMANT"
-                className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-              >
-                <AlertCircle className="size-3.5 stroke-[2]" aria-hidden="true" />
-                <span>Dormant</span>
-                {activeTabId === "DORMANT" && (
-                  <Badge variant="secondary">
-                    {total}
-                  </Badge>
-                )}
-              </TabsTrigger>
               <TabsTrigger
                 value="GUIDANCE"
                 className="gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer"
@@ -383,6 +285,11 @@ export default function StudentManagement({
               searchTerm={searchTerm}
               onSearchChange={(val) => {
                 setSearchTerm(val);
+                resetPagination();
+              }}
+              selectedAdviseeFilter={selectedAdviseeFilter}
+              onAdviseeFilterChange={(v) => {
+                setSelectedAdviseeFilter(v);
                 resetPagination();
               }}
               selectedAcademicStanding={selectedAcademicStanding}

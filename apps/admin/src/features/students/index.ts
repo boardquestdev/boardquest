@@ -18,6 +18,8 @@ export { default as AssignGuidanceModal } from "./components/AssignGuidanceModal
 export { default as GuidanceAssignmentsDesk } from "./components/GuidanceAssignmentsDesk";
 export { default as EmailStudentModal } from "./components/EmailStudentModal";
 export { default as AddStudentDialog } from "./components/AddStudentDialog";
+export { default as StudentExportSidebar } from "./components/sidebar/StudentExportSidebar";
+export * from "./store/studentExportStore";
 export * from "./components/profile/StudentProfileHeader";
 export * from "./components/profile/StudentAiSummaryKpiStrip";
 export * from "./components/profile/StudentLearningActivityCard";

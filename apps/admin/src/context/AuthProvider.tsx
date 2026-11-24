@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         accessToken: rawData?.accessToken || response?.accessToken,
       });
 
-      console.log("Login successful:", response);
+      console.log("Login successful");
       navigate(from === "/login" ? "/" : from, { replace: true });
     } catch (error: any) {
       console.error("Login failed:", error?.response?.data?.message || error);

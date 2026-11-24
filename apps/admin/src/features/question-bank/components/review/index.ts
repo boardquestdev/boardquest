@@ -1,6 +1,7 @@
 export * from "./ApproveAuthorQuestionsDialog";
 export * from "./FastReviewShortcutsModal";
 export * from "./FastReviewWorkspace";
+export * from "./ReviewQuestionDeskSheet";
 export * from "./ReviewQuestionsTable";
 export * from "./AuthorsSidebar";
 export * from "./ReviewAuthorHeader";

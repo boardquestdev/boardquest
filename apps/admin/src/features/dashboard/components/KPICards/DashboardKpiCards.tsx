@@ -17,6 +17,7 @@ import { useDashboardQuestionStats } from "../../api/useDashboardQuestions";
 import { useSubjects } from "@/features/users";
 import { useStudents } from "@/features/students";
 import { useUsers } from "@/features/users";
+import { useMyEncodingProgress } from "@/features/encoding-tracker";
 import {
   Card,
   CardHeader,
@@ -46,6 +47,10 @@ export function DashboardKpiCards() {
     status: "ACTIVE",
     excludeExternal: true,
   });
+  const { data: myProgress, isLoading: isProgressLoading } = useMyEncodingProgress(
+    undefined,
+    { enabled: isTeacher }
+  );
 
   const teacherAuthoredCount = statsData?.teacherAuthoredCount ?? 0;
   const totalQuestions = isTeacher
@@ -67,8 +72,12 @@ export function DashboardKpiCards() {
       ? facultyData.length
       : (facultyData as any)?.faculties?.length || 0);
 
-  const isDataLoading =
-    isStatsLoading || isStudentsLoading || isFacultiesLoading;
+  const questionQuota = myProgress?.overall?.totalTarget ?? 0;
+  const remainingQuestions = myProgress?.overall?.remainingCount ?? 0;
+
+  const isDataLoading = isTeacher
+    ? isStatsLoading || isStudentsLoading || isProgressLoading
+    : isStatsLoading || isStudentsLoading || isFacultiesLoading;
 
   const formatCount = (count: number) => {
     if (count >= 0 && count < 10) {
@@ -82,7 +91,8 @@ export function DashboardKpiCards() {
         teacherAuthoredCount,
         handledCategoriesCount,
         totalStudents,
-        totalFaculties,
+        questionQuota,
+        remainingQuestions,
       )
     : kpiContentForAdmin(
         totalQuestions,

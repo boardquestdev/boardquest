@@ -48,17 +48,54 @@ export function useRoleFlags() {
 
   const flags = getRoleFlags(userRole);
 
-  const handledCategories: Array<{ id: string; name: string }> =
-    currentUser?.handledCategories || [];
-  const handledCategoryIds: string[] =
-    currentUser?.handledCategoryIds ||
-    handledCategories.map((cat) => cat.id) ||
+  const rawHandled =
+    currentUser?.handledCategories ||
+    currentUser?.handledSubjects ||
+    currentUser?.assignedSubjects ||
+    currentUser?.subjects ||
     [];
 
-  const isSubjectAssigned = (categoryId?: string): boolean => {
-    if (!categoryId) return false;
+  const handledCategories: Array<{ id: string; name: string }> = Array.isArray(rawHandled)
+    ? rawHandled.map((cat: any) => {
+        if (typeof cat === "string") return { id: cat, name: cat };
+        return {
+          id: String(cat.id || cat._id || ""),
+          name: String(cat.name || cat.title || ""),
+        };
+      })
+    : [];
+
+  const rawHandledIds =
+    currentUser?.handledCategoryIds ||
+    currentUser?.handledSubjectIds ||
+    currentUser?.assignedSubjectIds ||
+    [];
+
+  const handledCategoryIds: string[] =
+    Array.isArray(rawHandledIds) && rawHandledIds.length > 0
+      ? rawHandledIds.map((id: any) =>
+          typeof id === "object" && id !== null ? String(id.id || id._id || "") : String(id)
+        )
+      : handledCategories.map((cat) => cat.id).filter(Boolean);
+
+  const isSubjectAssigned = (categoryIdOrName?: string): boolean => {
+    if (!categoryIdOrName) return false;
     if (flags.isAdminOrSuperAdmin || flags.isTeamLead) return true;
-    return handledCategoryIds.includes(categoryId);
+
+    const target = String(categoryIdOrName).trim().toLowerCase();
+
+    // 1. Direct ID match
+    const idMatch = handledCategoryIds.some(
+      (id) => String(id).trim().toLowerCase() === target
+    );
+    if (idMatch) return true;
+
+    // 2. Direct name or category object match
+    return handledCategories.some(
+      (cat) =>
+        String(cat.id).trim().toLowerCase() === target ||
+        String(cat.name).trim().toLowerCase() === target
+    );
   };
 
   return {

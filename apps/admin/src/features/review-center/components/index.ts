@@ -16,4 +16,6 @@ export * from "./details";
 export * from "./calendar";
 export * from "./button/ExportReviewCenterPdfButton";
 export { default as ExportReviewCenterPdfButton } from "./button/ExportReviewCenterPdfButton";
+export * from "./sidebar/ReviewCenterExportSidebar";
+export { default as ReviewCenterExportSidebar } from "./sidebar/ReviewCenterExportSidebar";
 

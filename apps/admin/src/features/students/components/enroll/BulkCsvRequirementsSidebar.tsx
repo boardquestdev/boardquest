@@ -23,9 +23,6 @@ export function BulkCsvRequirementsSidebar() {
             <li>
               <strong className="text-foreground font-bold">Email</strong> (Required)
             </li>
-            <li>
-              <strong className="text-foreground font-bold">Location</strong> (Optional)
-            </li>
           </ul>
 
           <Button

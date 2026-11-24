@@ -7,8 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import { useStudents } from "@/features/students/api/useStudent";
 import type { Student } from "@/features/students/types/types";
 import {
@@ -79,7 +80,7 @@ export function InactiveStudentsWatchCard({
   return (
     <WatchlistCard
       icon={UserX}
-      iconBgClassName="bg-rose-500/10 text-rose-600 dark:text-rose-400"
+      iconBgClassName="bg-primary/10 text-primary"
       title="Dormant Students"
       viewLink={viewLink}
       viewLabel={viewLabel}
@@ -139,10 +140,10 @@ export function InactiveStudentsWatchCard({
         return (
           <WatchlistCardItem
             key={student.id}
-            variant={isSevere ? "destructive" : "default"}
+            variant="default"
             avatar={
-              <Avatar className="size-7 border border-border shrink-0">
-                <AvatarFallback className="text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <Avatar className="size-7 border border-primary/20 shrink-0">
+                <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary uppercase">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -152,14 +153,19 @@ export function InactiveStudentsWatchCard({
             badges={
               <>
                 <Badge
-                  variant={isSevere ? "destructive" : "warning"}
-                  className="text-xs px-1.5 py-0"
+                  variant="outline"
+                  className="text-xs font-medium gap-1.5 px-2 py-0.5 border-border/80 bg-muted/40 text-foreground"
                 >
-                  <span className="flex items-center gap-1">
-                    <Clock className="size-3" />
-                    <span>
-                      {daysSince > 0 ? `${daysSince}d inactive` : "No activity"}
-                    </span>
+                  <Clock
+                    className={cn(
+                      "size-3 shrink-0",
+                      isSevere
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-muted-foreground/70",
+                    )}
+                  />
+                  <span className="text-muted-foreground">
+                    {daysSince > 0 ? `${daysSince}d inactive` : "No activity"}
                   </span>
                 </Badge>
 
@@ -174,7 +180,6 @@ export function InactiveStudentsWatchCard({
                 )}
               </>
             }
-            
           />
         );
       })}

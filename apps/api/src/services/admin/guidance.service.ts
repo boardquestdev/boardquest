@@ -298,6 +298,7 @@ export const createGuidanceAssignment = async (
 export const getGuidanceAssignments = async (filters: {
   status?: string;
   advisorId?: string;
+  notAdvisorId?: string;
   studentId?: string;
   search?: string;
 }) => {
@@ -308,6 +309,9 @@ export const getGuidanceAssignments = async (filters: {
   }
   if (filters.advisorId) {
     where.advisorId = filters.advisorId;
+  }
+  if (filters.notAdvisorId) {
+    where.advisorId = { not: filters.notAdvisorId };
   }
   if (filters.studentId) {
     where.studentId = filters.studentId;

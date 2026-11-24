@@ -1,19 +1,20 @@
 import React from "react";
-import { Loader2, UploadCloud, Plus } from "lucide-react";
-import { DialogFooter } from "@/components/ui/dialog";
+import { Loader2, UploadCloud, FileText } from "lucide-react";
+import { SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { AddQuestionsDialogFooterProps } from "./types";
 
 export function AddQuestionsDialogFooter({
   showFileImport,
   isPending,
+  isSavingDraft = false,
   stagedCount,
   onClose,
-  onAddAnother,
+  onSaveDraft,
   onUploadAll,
 }: AddQuestionsDialogFooterProps) {
   return (
-    <DialogFooter className="px-6 py-3.5 border-t border-border/70 bg-muted/15 flex flex-row items-center justify-between gap-2 shrink-0">
+    <SheetFooter className="mt-auto px-6 py-5 border-t border-border/70 bg-muted/15 flex flex-row items-center justify-between gap-2 shrink-0">
       {/* Left side: Count summary */}
       <div className="text-xs text-muted-foreground font-medium">
         {stagedCount > 0 ? (
@@ -31,24 +32,33 @@ export function AddQuestionsDialogFooter({
           type="button"
           variant="outline"
           size="sm"
-          disabled={isPending}
+          disabled={isPending || isSavingDraft}
           onClick={onClose}
           className="cursor-pointer font-medium"
         >
           Cancel
         </Button>
 
-        {!showFileImport && stagedCount > 0 && (
+        {!showFileImport && (
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             size="sm"
-            disabled={isPending}
-            onClick={onAddAnother}
+            disabled={stagedCount === 0 || isPending || isSavingDraft}
+            onClick={onSaveDraft}
             className="gap-1.5 cursor-pointer font-medium"
           >
-            <Plus className="size-3.5" />
-            <span>Add Question</span>
+            {isSavingDraft ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                <span>Saving Draft...</span>
+              </>
+            ) : (
+              <>
+                <FileText className="size-3.5" />
+                <span>Save Draft</span>
+              </>
+            )}
           </Button>
         )}
 
@@ -56,7 +66,7 @@ export function AddQuestionsDialogFooter({
           type="button"
           variant="default"
           size="sm"
-          disabled={stagedCount === 0 || isPending}
+          disabled={stagedCount === 0 || isPending || isSavingDraft}
           onClick={onUploadAll}
           className="gap-1.5 cursor-pointer font-medium"
         >
@@ -75,8 +85,9 @@ export function AddQuestionsDialogFooter({
           )}
         </Button>
       </div>
-    </DialogFooter>
+    </SheetFooter>
   );
 }
 
+export const AddQuestionsSheetFooter = AddQuestionsDialogFooter;
 export default AddQuestionsDialogFooter;

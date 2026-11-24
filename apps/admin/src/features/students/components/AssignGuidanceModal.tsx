@@ -2,21 +2,35 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Badge } from "@/components/ui/badge";
-import { UserCheck, Send, Target, Calendar, Sparkles, Check, BookOpen, ChevronDown, Plus, X } from "lucide-react";
+import { Badge } from "@/components/reui/badge";
+import {
+  UserCheck,
+  Send,
+  Target,
+  Calendar,
+  BookOpen,
+  Plus,
+  X,
+} from "lucide-react";
 import { showFeedback } from "@/components/modal";
 import { useSubjects } from "@/features/users";
 
@@ -72,8 +86,10 @@ export function AssignGuidanceModal({
   // Remediation Drill Parameters State
   const [drillQuota, setDrillQuota] = useState<number>(50);
   const [targetAccuracy, setTargetAccuracy] = useState<number>(75);
-  const [deadlinePreset, setDeadlinePreset] = useState<"7D" | "14D" | "30D" | "CUSTOM" | "NONE">("7D");
-  
+  const [deadlinePreset, setDeadlinePreset] = useState<
+    "7D" | "14D" | "30D" | "CUSTOM" | "NONE"
+  >("7D");
+
   const computeDeadline = (preset: string) => {
     if (preset === "NONE") return "";
     const now = new Date();
@@ -83,9 +99,12 @@ export function AssignGuidanceModal({
     return now.toISOString().split("T")[0];
   };
 
-  const [deadlineDate, setDeadlineDate] = useState<string>(computeDeadline("7D"));
+  const [deadlineDate, setDeadlineDate] = useState<string>(
+    computeDeadline("7D")
+  );
 
-  const targetStudents = (students && students.length > 0) ? students : (student ? [student] : []);
+  const targetStudents =
+    students && students.length > 0 ? students : student ? [student] : [];
   const isBulk = targetStudents.length > 1;
 
   useEffect(() => {
@@ -103,8 +122,8 @@ export function AssignGuidanceModal({
       const failingCount = targetStudents.filter((s: any) => s.isFailing).length;
       const allFailingSubs = Array.from(
         new Set(
-          targetStudents.flatMap((s: any) => s.failingSubjects || []),
-        ),
+          targetStudents.flatMap((s: any) => s.failingSubjects || [])
+        )
       );
 
       if (failingCount > 0) {
@@ -112,9 +131,13 @@ export function AssignGuidanceModal({
         setTargetAccuracy(75);
         setDeadlinePreset("7D");
         setDeadlineDate(computeDeadline("7D"));
-        setSelectedSubjects(allFailingSubs.length > 0 ? allFailingSubs : ["Clinical Chemistry"]);
+        setSelectedSubjects(
+          allFailingSubs.length > 0 ? allFailingSubs : ["Clinical Chemistry"]
+        );
         setReason(
-          `Cohort academic intervention: ${failingCount} student${failingCount > 1 ? "s" : ""} falling below the 75% licensure passing benchmark. Requires prioritized remedial advising and targeted drills.`
+          `Cohort academic intervention: ${failingCount} student${
+            failingCount > 1 ? "s" : ""
+          } falling below the 75% licensure passing benchmark. Requires prioritized remedial advising and targeted drills.`
         );
       } else {
         setDrillQuota(30);
@@ -122,30 +145,55 @@ export function AssignGuidanceModal({
         setDeadlinePreset("7D");
         setDeadlineDate(computeDeadline("7D"));
         setSelectedSubjects(["Clinical Chemistry"]);
-        setReason("Cohort referral for board licensure examination guidance and academic counseling.");
+        setReason(
+          "Cohort referral for board licensure examination guidance and academic counseling."
+        );
       }
     } else if (targetStudents.length === 1) {
       const single = targetStudents[0];
-      if (single.isFailing || (single.avgAccuracy !== undefined && single.avgAccuracy < 75)) {
-        const weakSubs = single.failingSubjects && single.failingSubjects.length > 0
-          ? single.failingSubjects
-          : (single.calendarPace?.activeSubject ? [single.calendarPace.activeSubject] : ["Clinical Chemistry"]);
+      if (
+        single.isFailing ||
+        (single.avgAccuracy !== undefined && single.avgAccuracy < 75)
+      ) {
+        const weakSubs =
+          single.failingSubjects && single.failingSubjects.length > 0
+            ? single.failingSubjects
+            : single.calendarPace?.activeSubject
+            ? [single.calendarPace.activeSubject]
+            : ["Clinical Chemistry"];
         setDrillQuota(50);
         setTargetAccuracy(75);
         setDeadlinePreset("7D");
         setDeadlineDate(computeDeadline("7D"));
         setSelectedSubjects(weakSubs);
         setReason(
-          `Academic Failure Alert: Student scored ${single.avgAccuracy ?? 0}% accuracy (below 75% licensure benchmark across ${single.totalExamsTaken || 1} exams), with critical weakness in ${weakSubs.join(", ")}. Requires immediate remedial intervention.`
+          `Academic Failure Alert: Student scored ${
+            single.avgAccuracy ?? 0
+          }% accuracy (below 75% licensure benchmark across ${
+            single.totalExamsTaken || 1
+          } exams), with critical weakness in ${weakSubs.join(
+            ", "
+          )}. Requires immediate remedial intervention.`
         );
-      } else if (single.calendarPace?.status === "CRITICAL" || single.calendarPace?.status === "BEHIND") {
+      } else if (
+        single.calendarPace?.status === "CRITICAL" ||
+        single.calendarPace?.status === "BEHIND"
+      ) {
         setDrillQuota(35);
         setTargetAccuracy(75);
         setDeadlinePreset("7D");
         setDeadlineDate(computeDeadline("7D"));
-        setSelectedSubjects(single.calendarPace.activeSubject ? [single.calendarPace.activeSubject] : ["Clinical Chemistry"]);
+        setSelectedSubjects(
+          single.calendarPace.activeSubject
+            ? [single.calendarPace.activeSubject]
+            : ["Clinical Chemistry"]
+        );
         setReason(
-          `Pacing Alert: Student is ${Math.abs(single.calendarPace.lagPercent)}% behind schedule for ${single.calendarPace.activeSubject || "their study milestones"}. Requires pacing intervention.`
+          `Pacing Alert: Student is ${Math.abs(
+            single.calendarPace.lagPercent
+          )}% behind schedule for ${
+            single.calendarPace.activeSubject || "their study milestones"
+          }. Requires pacing intervention.`
         );
       } else if (single.engagement?.status === "DORMANT") {
         setDrillQuota(30);
@@ -200,7 +248,7 @@ export function AssignGuidanceModal({
       "Blood Banking & Serology",
       "Histopathologic Techniques & MT Laws",
     ],
-    [],
+    []
   );
 
   const availableSubjectOptions = useMemo(() => {
@@ -208,7 +256,11 @@ export function AssignGuidanceModal({
     if (Array.isArray(categories) && categories.length > 0) {
       categories.forEach((cat: any) => {
         const name = cat.name || cat;
-        if (typeof name === "string" && name.trim() && !list.includes(name.trim())) {
+        if (
+          typeof name === "string" &&
+          name.trim() &&
+          !list.includes(name.trim())
+        ) {
           list.push(name.trim());
         }
       });
@@ -229,8 +281,8 @@ export function AssignGuidanceModal({
   const failingSubjectsList = useMemo(() => {
     return Array.from(
       new Set(
-        targetStudents.flatMap((s: any) => s.failingSubjects || []),
-      ),
+        targetStudents.flatMap((s: any) => s.failingSubjects || [])
+      )
     );
   }, [targetStudents]);
 
@@ -238,7 +290,7 @@ export function AssignGuidanceModal({
     setSelectedSubjects((prev) =>
       prev.includes(subjectName)
         ? prev.filter((s) => s !== subjectName)
-        : [...prev, subjectName],
+        : [...prev, subjectName]
     );
   };
 
@@ -258,7 +310,9 @@ export function AssignGuidanceModal({
 
   const assignMutation = useMutation({
     mutationFn: async () => {
-      const formattedDeadline = deadlineDate ? new Date(`${deadlineDate}T23:59:59.999Z`).toISOString() : undefined;
+      const formattedDeadline = deadlineDate
+        ? new Date(`${deadlineDate}T23:59:59.999Z`).toISOString()
+        : undefined;
       const resolvedSubjectCategory =
         selectedSubjects.length > 0
           ? selectedSubjects.join(", ")
@@ -294,9 +348,15 @@ export function AssignGuidanceModal({
     },
     onSuccess: () => {
       if (isBulk) {
-        showFeedback.success(`Assigned ${targetStudents.length} students to advisor for guidance!`);
+        showFeedback.success(
+          `Assigned ${targetStudents.length} students to advisor for guidance!`
+        );
       } else {
-        showFeedback.success(`Assigned ${targetStudents[0]?.name || "student"} to advisor for guidance!`);
+        showFeedback.success(
+          `Assigned ${
+            targetStudents[0]?.name || "student"
+          } to advisor for guidance!`
+        );
       }
       queryClient.invalidateQueries({ queryKey: ["guidanceAssignments"] });
       queryClient.invalidateQueries({ queryKey: ["failingStudents"] });
@@ -305,83 +365,107 @@ export function AssignGuidanceModal({
       onClose();
     },
     onError: (err: any) => {
-      showFeedback.error(err?.response?.data?.message || "Failed to assign student for guidance.");
+      showFeedback.error(
+        err?.response?.data?.message || "Failed to assign student for guidance."
+      );
     },
   });
 
   if (targetStudents.length === 0) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-md bg-card border border-border p-6 shadow-xl">
-        <DialogHeader className="space-y-2">
-          <div className="flex items-center gap-2.5 text-primary">
-            <div className="p-2 rounded-md bg-primary/10 border border-primary/20">
-              <UserCheck size={20} />
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-2xl lg:max-w-3xl sm:w-[680px] lg:w-[760px] p-0 flex flex-col gap-0 border-l border-border bg-background"
+      >
+        {/* Sheet Header */}
+        <SheetHeader className="p-5 border-b border-border/80 bg-muted/20 flex flex-col gap-2 shrink-0">
+          <div className="flex items-center gap-3 pr-6">
+            <div className="size-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <UserCheck className="size-4" aria-hidden="true" />
             </div>
-            <DialogTitle className="text-lg font-bold text-foreground">
-              {isBulk
-                ? `Bulk Assign Guidance (${targetStudents.length} Students)`
-                : "Assign Advisor Guidance & Referral"}
-            </DialogTitle>
-          </div>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {isBulk ? (
-              <>
-                Assign <strong className="text-foreground">{targetStudents.length} selected students</strong> to an active teacher for academic counseling and guidance.
-              </>
-            ) : (
-              <>
-                Assign student <span className="font-bold text-foreground">{targetStudents[0]?.name}</span> ({targetStudents[0]?.email}) to an active teacher for academic counseling and guidance.
-              </>
-            )}
-          </DialogDescription>
-        </DialogHeader>
-
-        {isBulk && (
-          <div className="flex flex-col gap-1.5 p-2.5 rounded-md bg-muted/40 border border-border">
-            <span className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">
-              Selected Students ({targetStudents.length}):
-            </span>
-            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-              {targetStudents.map((st: any) => (
-                <span
-                  key={st.id}
-                  className="px-2 py-0.5 rounded-md bg-card border border-border text-[10.5px] font-medium text-foreground flex items-center gap-1 shadow-2xs"
-                >
-                  <span className="font-bold">{st.name}</span>
-                  <span className="text-[9.5px] text-muted-foreground">({st.email})</span>
-                </span>
-              ))}
+            <div className="flex flex-col min-w-0">
+              <SheetTitle className="text-sm font-semibold text-foreground truncate">
+                {isBulk
+                  ? `Bulk Assign Guidance (${targetStudents.length} Students)`
+                  : "Assign Advisor Guidance & Referral"}
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground">
+                {isBulk ? (
+                  <>
+                    Assign{" "}
+                    <strong className="text-foreground">
+                      {targetStudents.length} selected students
+                    </strong>{" "}
+                    to an active teacher for counseling.
+                  </>
+                ) : (
+                  <>
+                    Assign student{" "}
+                    <span className="font-semibold text-foreground">
+                      {targetStudents[0]?.name}
+                    </span>{" "}
+                    ({targetStudents[0]?.email}) to an active teacher.
+                  </>
+                )}
+              </SheetDescription>
             </div>
           </div>
-        )}
+        </SheetHeader>
 
-        <div className="space-y-4 py-2 text-xs">
+        {/* Scrollable Form Content Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs font-sans">
+          {/* Bulk Selected Students List */}
+          {isBulk && (
+            <div className="flex flex-col gap-1.5 pb-3 border-b border-border/60">
+              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Selected Students ({targetStudents.length}):
+              </span>
+              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                {targetStudents.map((st: any) => (
+                  <Badge
+                    key={st.id}
+                    variant="outline"
+                    className="text-xs font-medium gap-1"
+                  >
+                    <span className="font-semibold">{st.name}</span>
+                    <span className="text-muted-foreground">({st.email})</span>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Advisor Selector */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
               Select Advisor (Teacher) <span className="text-destructive">*</span>
             </Label>
-            <NativeSelect
-              value={selectedAdvisorId}
-              onChange={(e) => setSelectedAdvisorId(e.target.value)}
+            <Select
+              value={selectedAdvisorId || undefined}
+              onValueChange={setSelectedAdvisorId}
               disabled={isLoadingAdvisors || advisors.length === 0}
-              className="w-full h-9 text-xs px-3 rounded-md border border-border bg-card text-foreground focus:ring-1 focus:ring-primary font-bold disabled:opacity-50"
             >
-              <NativeSelectOption value="">
-                {isLoadingAdvisors
-                  ? "-- Loading active teachers... --"
-                  : advisors.length === 0
-                  ? "-- No active teachers available --"
-                  : "-- Select Advisor (Teacher) --"}
-              </NativeSelectOption>
-              {advisors.map((adv: any) => (
-                <NativeSelectOption key={adv.id} value={adv.id}>
-                  {adv.name} (TEACHER) • {adv.email}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+              <SelectTrigger size="sm" className="w-full text-xs h-9 bg-card border-border cursor-pointer">
+                <SelectValue
+                  placeholder={
+                    isLoadingAdvisors
+                      ? "-- Loading active teachers... --"
+                      : advisors.length === 0
+                      ? "-- No active teachers available --"
+                      : "-- Select Advisor (Teacher) --"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent position="popper" className="z-[70] max-h-60 text-xs">
+                {advisors.map((adv: any) => (
+                  <SelectItem key={adv.id} value={adv.id} className="text-xs cursor-pointer">
+                    {adv.name} (TEACHER) • {adv.email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {advisors.length === 0 && !isLoadingAdvisors && (
               <p className="text-[11px] text-destructive font-medium">
                 No active faculty members with the Teacher role found to assign.
@@ -389,18 +473,19 @@ export function AssignGuidanceModal({
             )}
           </div>
 
-          {/* Target Subject Domain(s) Focus - Compact Pill Design */}
+          {/* Target Subject Domain(s) Focus */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Label className="text-xs font-semibold flex items-center gap-1.5">
-                  <BookOpen size={13} className="text-primary" />
-                  Target Subject Domain(s) <span className="text-destructive">*</span>
+                  <BookOpen className="size-3.5 text-primary" aria-hidden="true" />
+                  <span>Target Subject Domain(s)</span>
+                  <span className="text-destructive">*</span>
                 </Label>
                 {selectedSubjects.length > 0 && (
-                  <span className="text-[10.5px] font-semibold text-primary">
-                    ({selectedSubjects.length} selected)
-                  </span>
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {selectedSubjects.length} selected
+                  </Badge>
                 )}
               </div>
 
@@ -411,7 +496,7 @@ export function AssignGuidanceModal({
                     size="xs"
                     type="button"
                     onClick={handleSelectFailingSubjects}
-                    className="h-auto p-0 text-[10.5px] font-bold text-destructive hover:underline cursor-pointer hover:bg-transparent"
+                    className="h-auto p-0 text-[11px] font-semibold text-destructive hover:underline cursor-pointer hover:bg-transparent"
                   >
                     Failing Only ({failingSubjectsList.length})
                   </Button>
@@ -421,7 +506,7 @@ export function AssignGuidanceModal({
                   size="xs"
                   type="button"
                   onClick={handleSelectAllSubjects}
-                  className="h-auto p-0 text-[10.5px] font-semibold text-primary hover:underline cursor-pointer hover:bg-transparent"
+                  className="h-auto p-0 text-[11px] font-medium text-primary hover:underline cursor-pointer hover:bg-transparent"
                 >
                   Select All
                 </Button>
@@ -431,7 +516,7 @@ export function AssignGuidanceModal({
                     size="xs"
                     type="button"
                     onClick={handleClearSubjects}
-                    className="h-auto p-0 text-[10.5px] font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer hover:bg-transparent"
+                    className="h-auto p-0 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer hover:bg-transparent"
                   >
                     Clear
                   </Button>
@@ -451,32 +536,27 @@ export function AssignGuidanceModal({
               {selectedSubjects.map((sub) => {
                 const isFailing = failingSubjectsList.includes(sub);
                 return (
-                  <span
+                  <Badge
                     key={sub}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs transition-all ${
-                      isFailing
-                        ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30"
-                        : "bg-primary/10 text-primary border-primary/25"
-                    }`}
+                    variant={isFailing ? "destructive-light" : "primary-light"}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium"
                   >
                     {isFailing && (
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
+                        className="size-1.5 rounded-full bg-destructive shrink-0"
                         title="Student failing subject"
                       />
                     )}
                     <span className="truncate max-w-[200px]">{sub}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
+                    <button
                       type="button"
                       onClick={() => handleToggleSubject(sub)}
-                      className="p-0.5 -mr-1 size-4 rounded-full hover:bg-foreground/15 text-current/70 hover:text-current transition-colors cursor-pointer"
+                      className="p-0.5 -mr-1 size-3.5 rounded-full hover:bg-foreground/15 text-current/70 hover:text-current transition-colors cursor-pointer inline-flex items-center justify-center"
                       title={`Remove ${sub}`}
                     >
-                      <X size={11} strokeWidth={2.5} />
-                    </Button>
-                  </span>
+                      <X className="size-2.5" strokeWidth={2.5} />
+                    </button>
+                  </Badge>
                 );
               })}
 
@@ -487,18 +567,22 @@ export function AssignGuidanceModal({
                   size="xs"
                   type="button"
                   onClick={() => setIsSubjectDropdownOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-dashed border-primary/50 text-primary bg-primary/5 hover:bg-primary/15 transition-all cursor-pointer shadow-2xs h-auto"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-primary/50 text-primary bg-primary/5 hover:bg-primary/15 transition-colors cursor-pointer h-auto"
                 >
-                  <Plus size={12} strokeWidth={2.5} />
-                  <span>{selectedSubjects.length === 0 ? "Add Subject" : "Add More"}</span>
+                  <Plus className="size-3" strokeWidth={2.5} aria-hidden="true" />
+                  <span>
+                    {selectedSubjects.length === 0 ? "Add Subject" : "Add More"}
+                  </span>
                 </Button>
 
                 {/* Popover list of unselected subjects */}
                 {isSubjectDropdownOpen && (
-                  <div className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-md border border-border bg-popover text-popover-foreground shadow-2xl p-2 space-y-1.5 animate-in fade-in-0 zoom-in-95 duration-100">
-                    <div className="flex items-center justify-between pb-1 border-b border-border/80 text-[10.5px] px-1">
+                  <div className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-md border border-border bg-popover text-popover-foreground shadow-xl p-2 space-y-1.5 animate-in fade-in-0 zoom-in-95 duration-100">
+                    <div className="flex items-center justify-between pb-1 border-b border-border/80 text-[11px] px-1">
                       <span className="font-semibold text-muted-foreground">
-                        {unselectedSubjects.length === 0 ? "All Subjects Added" : "Add Subject Domain"}
+                        {unselectedSubjects.length === 0
+                          ? "All Subjects Added"
+                          : "Add Subject Domain"}
                       </span>
                       {unselectedSubjects.length > 1 && (
                         <Button
@@ -509,7 +593,7 @@ export function AssignGuidanceModal({
                             setSelectedSubjects([...availableSubjectOptions]);
                             setIsSubjectDropdownOpen(false);
                           }}
-                          className="h-auto p-0 text-primary hover:underline font-semibold cursor-pointer hover:bg-transparent"
+                          className="h-auto p-0 text-primary hover:underline font-medium cursor-pointer hover:bg-transparent"
                         >
                           Add All ({unselectedSubjects.length})
                         </Button>
@@ -535,13 +619,16 @@ export function AssignGuidanceModal({
                               className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left text-xs hover:bg-muted text-foreground transition-colors cursor-pointer group h-auto font-normal"
                             >
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <Plus size={11} className="text-muted-foreground group-hover:text-primary shrink-0" />
+                                <Plus
+                                  className="size-3 text-muted-foreground group-hover:text-primary shrink-0"
+                                  aria-hidden="true"
+                                />
                                 <span className="truncate">{sub}</span>
                               </div>
                               {isFailing && (
                                 <Badge
-                                  variant="destructive"
-                                  className="text-[9px] px-1 py-0 h-4 font-bold uppercase shrink-0"
+                                  variant="destructive-light"
+                                  className="text-[9px] px-1 py-0 h-4 font-semibold uppercase shrink-0"
                                 >
                                   Failing
                                 </Badge>
@@ -552,14 +639,17 @@ export function AssignGuidanceModal({
                       )}
                     </div>
 
-                    <div className="pt-1 border-t border-border/80 flex items-center justify-between px-1 text-[10.5px] text-muted-foreground">
-                      <span>{selectedSubjects.length} of {availableSubjectOptions.length} added</span>
+                    <div className="pt-1.5 border-t border-border/80 flex items-center justify-between px-1 text-[11px] text-muted-foreground">
+                      <span>
+                        {selectedSubjects.length} of{" "}
+                        {availableSubjectOptions.length} added
+                      </span>
                       <Button
                         variant="default"
                         size="xs"
                         type="button"
                         onClick={() => setIsSubjectDropdownOpen(false)}
-                        className="px-2.5 py-0.5 rounded-md bg-primary text-primary-foreground text-[10.5px] font-semibold hover:bg-primary/90 cursor-pointer h-auto"
+                        className="px-2.5 py-0.5 text-xs font-semibold cursor-pointer h-6"
                       >
                         Done
                       </Button>
@@ -576,19 +666,16 @@ export function AssignGuidanceModal({
             )}
           </div>
 
-          {/* Remediation Drill Parameters Card */}
-          <div className="p-3.5 rounded-md border border-primary/25 bg-primary/5 space-y-3.5 shadow-2xs">
+          {/* Remediation Drill Parameters (Clean section, no cards) */}
+          <div className="space-y-3 pt-3 border-t border-border/60">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Target size={15} className="text-primary" />
-                <span className="text-xs font-bold text-foreground">
+              <div className="flex items-center gap-1.5">
+                <Target className="size-3.5 text-primary" aria-hidden="true" />
+                <span className="text-xs font-semibold text-foreground">
                   Remediation Drill Parameters
                 </span>
               </div>
-              <Badge
-                variant="outline"
-                className="text-[9.5px] font-bold bg-primary/10 text-primary border-primary/30 px-2 py-0.5 rounded-full"
-              >
+              <Badge variant="outline" className="text-[10px] font-medium">
                 Milestone Targets
               </Badge>
             </div>
@@ -596,10 +683,10 @@ export function AssignGuidanceModal({
             {/* Drill Quota (Question Volume) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-semibold text-foreground flex items-center gap-1">
+                <Label className="text-xs font-medium text-foreground">
                   Target Drill Quota (Questions)
                 </Label>
-                <span className="text-[11px] font-bold text-primary">
+                <span className="text-xs font-semibold font-mono tabular-nums text-primary">
                   {drillQuota} Questions
                 </span>
               </div>
@@ -608,27 +695,27 @@ export function AssignGuidanceModal({
                   <Button
                     key={q}
                     variant={drillQuota === q ? "default" : "outline"}
-                    size="xs"
+                    size="sm"
                     type="button"
                     onClick={() => setDrillQuota(q)}
-                    className={`px-2.5 py-1 text-[11px] font-bold rounded-md border transition-all cursor-pointer h-auto ${
-                      drillQuota === q
-                        ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
-                        : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
-                    }`}
+                    className="h-7 px-2.5 text-xs font-medium cursor-pointer"
                   >
                     {q} Qs {q === 50 && "⚡ (Rec)"}
                   </Button>
                 ))}
-                <div className="flex items-center gap-1 ml-auto">
-                  <span className="text-[10px] text-muted-foreground">Custom:</span>
+                <div className="flex items-center gap-1.5 ml-auto">
+                  <span className="text-[11px] text-muted-foreground">Custom:</span>
                   <Input
                     type="number"
                     min={5}
                     max={500}
                     value={drillQuota}
-                    onChange={(e) => setDrillQuota(Math.max(5, Math.min(500, Number(e.target.value) || 25)))}
-                    className="w-16 h-7 text-xs font-bold text-center bg-card border-border/80 rounded-md"
+                    onChange={(e) =>
+                      setDrillQuota(
+                        Math.max(5, Math.min(500, Number(e.target.value) || 25))
+                      )
+                    }
+                    className="w-16 h-7 text-xs font-semibold text-center bg-card border-border/80 rounded-md tabular-nums"
                   />
                 </div>
               </div>
@@ -637,10 +724,10 @@ export function AssignGuidanceModal({
             {/* Target Passing Threshold (%) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-semibold text-foreground flex items-center gap-1">
+                <Label className="text-xs font-medium text-foreground">
                   Target Passing Threshold
                 </Label>
-                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-semibold text-success font-mono tabular-nums">
                   ≥ {targetAccuracy}%
                   {targetAccuracy === 75 && " (PRC Board Benchmark)"}
                 </span>
@@ -654,13 +741,15 @@ export function AssignGuidanceModal({
                   onValueChange={(val) => setTargetAccuracy(val[0])}
                   className="flex-1"
                 />
-                <span className="text-xs font-bold w-10 text-right text-foreground">
+                <span className="text-xs font-mono font-semibold w-10 text-right text-foreground tabular-nums">
                   {targetAccuracy}%
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[9.5px] text-muted-foreground px-0.5">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5">
                 <span>60% Min Standard</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">75% Licensure Pass</span>
+                <span className="text-success font-semibold">
+                  75% Licensure Pass
+                </span>
                 <span>95% Mastery</span>
               </div>
             </div>
@@ -668,13 +757,18 @@ export function AssignGuidanceModal({
             {/* Target Completion Deadline */}
             <div className="space-y-1.5 pt-0.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-semibold text-foreground flex items-center gap-1">
-                  <Calendar size={12} className="text-muted-foreground" />
-                  Target Completion Deadline
+                <Label className="text-xs font-medium text-foreground flex items-center gap-1">
+                  <Calendar className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span>Target Completion Deadline</span>
                 </Label>
                 {deadlineDate && (
-                  <span className="text-[10.5px] font-medium text-muted-foreground">
-                    Target: {new Date(deadlineDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                  <span className="text-xs text-muted-foreground font-mono tabular-nums">
+                    Target:{" "}
+                    {new Date(deadlineDate).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
                   </span>
                 )}
               </div>
@@ -688,17 +782,13 @@ export function AssignGuidanceModal({
                   <Button
                     key={item.key}
                     variant={deadlinePreset === item.key ? "default" : "outline"}
-                    size="xs"
+                    size="sm"
                     type="button"
                     onClick={() => {
                       setDeadlinePreset(item.key as any);
                       setDeadlineDate(computeDeadline(item.key));
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer h-auto ${
-                      deadlinePreset === item.key
-                        ? "bg-primary text-primary-foreground border-primary font-bold shadow-2xs hover:bg-primary/90"
-                        : "bg-card text-muted-foreground hover:text-foreground border-border/80 hover:bg-muted/50"
-                    }`}
+                    className="h-7 px-2.5 text-xs font-medium cursor-pointer"
                   >
                     {item.label}
                   </Button>
@@ -710,14 +800,14 @@ export function AssignGuidanceModal({
                     setDeadlineDate(e.target.value);
                     setDeadlinePreset("CUSTOM");
                   }}
-                  className="w-32 h-7 text-xs bg-card border-border/80 rounded-md ml-auto"
+                  className="w-36 h-7 text-xs bg-card border-border/80 rounded-md ml-auto"
                 />
               </div>
             </div>
           </div>
 
           {/* Reason / Referral Trigger */}
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 pt-3 border-t border-border/60">
             <Label className="text-xs font-semibold">
               Reason / Referral Trigger <span className="text-destructive">*</span>
             </Label>
@@ -730,8 +820,10 @@ export function AssignGuidanceModal({
           </div>
 
           {/* Initial Guidance Instructions */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Initial Guidance Instructions & Recommended Action</Label>
+          <div className="space-y-1.5 pt-3 border-t border-border/60">
+            <Label className="text-xs font-semibold">
+              Initial Guidance Instructions & Recommended Action
+            </Label>
             <Textarea
               placeholder="Detail specific recommended remedial actions (e.g. mandatory review sessions, flashcard drill reassessment)..."
               value={guidanceNotes}
@@ -742,30 +834,45 @@ export function AssignGuidanceModal({
           </div>
         </div>
 
-        <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-md h-9 text-xs">
+        {/* Sheet Footer */}
+        <SheetFooter className="p-4 border-t border-border/80 bg-muted/20 flex flex-row items-center justify-end gap-2.5 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="h-8 px-3 text-xs cursor-pointer"
+          >
             Cancel
           </Button>
           <Button
             type="button"
+            size="sm"
             onClick={() => assignMutation.mutate()}
-            disabled={!selectedAdvisorId || selectedSubjects.length === 0 || !reason.trim() || assignMutation.isPending}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md h-9 text-xs font-semibold flex items-center gap-1.5"
+            disabled={
+              !selectedAdvisorId ||
+              selectedSubjects.length === 0 ||
+              !reason.trim() ||
+              assignMutation.isPending
+            }
+            className="h-8 px-3 text-xs font-semibold cursor-pointer gap-1.5 shadow-2xs"
           >
             {assignMutation.isPending ? (
-              <span className="inline-block animate-spin border-2 border-current border-t-transparent rounded-full w-3.5 h-3.5" />
+              <span className="inline-block animate-spin border-2 border-current border-t-transparent rounded-full size-3.5" />
             ) : (
               <>
-                <Send size={14} />
-                {isBulk
-                  ? `Assign Guidance (${targetStudents.length} Students)`
-                  : "Assign Guidance Advisor"}
+                <Send className="size-3.5" aria-hidden="true" />
+                <span>
+                  {isBulk
+                    ? `Assign Guidance (${targetStudents.length} Students)`
+                    : "Assign Guidance Advisor"}
+                </span>
               </>
             )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
 

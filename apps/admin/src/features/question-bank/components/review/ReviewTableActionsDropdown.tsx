@@ -76,7 +76,7 @@ export function ReviewTableActionsDropdown({
               className="cursor-pointer gap-2 text-xs"
             >
               <Columns2 className="size-3.5 text-primary" aria-hidden="true" />
-              <span>Review in Desk</span>
+              <span>Review question</span>
             </DropdownMenuItem>
           )}
 

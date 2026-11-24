@@ -39,6 +39,7 @@ export var QuestionStatus;
     QuestionStatus["APPROVED"] = "APPROVED";
     QuestionStatus["PENDING_REVIEW"] = "PENDING_REVIEW";
     QuestionStatus["PENDING_REVISION"] = "PENDING_REVISION";
+    QuestionStatus["DRAFT"] = "DRAFT";
 })(QuestionStatus || (QuestionStatus = {}));
 export var RequestStatus;
 (function (RequestStatus) {

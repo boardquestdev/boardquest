@@ -85,6 +85,8 @@ export default function QuestionList({
     canManageBulk,
     bulkApproveMutation,
     bulkDeleteMutation,
+    bulkSubmitDraftMutation,
+    handleBulkSubmitDraft,
     viewingQuestionId,
     handleView,
     handleCloseView,
@@ -100,6 +102,7 @@ export default function QuestionList({
     setIsParaphraseOpen,
     handleOpenParaphrase,
     handleParaphraseSuccess,
+    handleSubmitForReview,
   } = useQuestionListActions(filters);
 
   const questions = overrideQuestions ?? hookQuestions;
@@ -109,6 +112,12 @@ export default function QuestionList({
   const selectedQuestionsCount = Object.keys(rowSelection).filter(
     (id) => rowSelection[id]
   ).length;
+
+  const allSelectedAreDrafts =
+    selectedQuestions.length > 0 &&
+    selectedQuestions.every(
+      (q) => q.status === "DRAFT" || (q.status as any) === "DRAFT"
+    );
 
   const handleResetAllFilters = () => {
     setSearch("");
@@ -177,10 +186,14 @@ export default function QuestionList({
           selectedCount={selectedQuestionsCount}
           onClearSelection={() => setRowSelection({})}
           onBulkApprove={handleBulkApprove}
+          onBulkSubmitForReview={
+            allSelectedAreDrafts ? handleBulkSubmitDraft : undefined
+          }
           onBulkDelete={handleBulkDelete}
           onBulkParaphrase={handleOpenParaphrase}
           canManageBulk={canManageBulk}
           isApprovePending={bulkApproveMutation.isPending}
+          isSubmitPending={bulkSubmitDraftMutation.isPending}
           isDeletePending={bulkDeleteMutation.isPending}
           isBankView={isBank}
           onReload={handleReload}
@@ -196,6 +209,7 @@ export default function QuestionList({
           onView={handleView}
           onDelete={handleDelete}
           onParaphrase={handleOpenParaphraseSingle}
+          onSubmitForReview={handleSubmitForReview}
           rowSelection={rowSelection}
           onRowSelectionChange={setRowSelection}
           currentUserId={currentUserId}

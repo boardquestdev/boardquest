@@ -19,6 +19,7 @@ export const getAllStudents = asyncHandler(async (req, res) => {
     const level = req.query.level;
     const location = req.query.location;
     const advisorId = req.query.advisorId;
+    const notAdvisorId = req.query.notAdvisorId;
     const paceStatus = req.query.paceStatus;
     const engagement = req.query.engagement;
     const academicStanding = req.query.academicStanding;
@@ -31,6 +32,7 @@ export const getAllStudents = asyncHandler(async (req, res) => {
         level,
         location,
         advisorId,
+        notAdvisorId,
         paceStatus,
         engagement,
         academicStanding,

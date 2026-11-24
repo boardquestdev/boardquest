@@ -94,16 +94,21 @@ export class QuestionService {
                 }
             }
             if (authorUser?.role === "TEACHER") {
-                computedStatus = QuestionStatus.PENDING_REVIEW;
-                // Quota restriction check for teacher authoring
-                const quotaStatus = await encodingTrackerService.checkTeacherQuota(authorUser.id, categoryId);
-                if (quotaStatus.isQuotaMet) {
-                    const subject = await this.db.subject.findUnique({
-                        where: { id: categoryId },
-                        select: { name: true },
-                    });
-                    const subjectName = subject?.name || "this subject";
-                    throw new ApiError(403, `You have already met your question authoring quota (${quotaStatus.encodedCount}/${quotaStatus.targetCount}) for ${subjectName}.`);
+                computedStatus =
+                    status === QuestionStatus.DRAFT || status === "DRAFT"
+                        ? QuestionStatus.DRAFT
+                        : QuestionStatus.PENDING_REVIEW;
+                // Quota restriction check for teacher authoring (only for submitted questions, not drafts)
+                if (computedStatus !== QuestionStatus.DRAFT) {
+                    const quotaStatus = await encodingTrackerService.checkTeacherQuota(authorUser.id, categoryId);
+                    if (quotaStatus.isQuotaMet) {
+                        const subject = await this.db.subject.findUnique({
+                            where: { id: categoryId },
+                            select: { name: true },
+                        });
+                        const subjectName = subject?.name || "this subject";
+                        throw new ApiError(403, `You have already met your question authoring quota (${quotaStatus.encodedCount}/${quotaStatus.targetCount}) for ${subjectName}.`);
+                    }
                 }
             }
             else if (authorUser?.role === "SUPERADMIN" ||
@@ -167,7 +172,7 @@ export class QuestionService {
                 link: "/question-bank/review-questions",
             }).catch((err) => console.warn("Notification error:", err?.message));
         }
-        else {
+        else if (computedStatus !== QuestionStatus.DRAFT) {
             createNotification({
                 recipientRole: "ALL",
                 title: "New Question Added",
@@ -450,6 +455,9 @@ export class QuestionService {
             }
             if (upper === "REVISION" || upper === "PENDING_REVISION") {
                 statuses.push(QuestionStatus.PENDING_REVISION);
+            }
+            if (upper === "DRAFT" || (upper.length >= 3 && "DRAFT".startsWith(upper))) {
+                statuses.push(QuestionStatus.DRAFT);
             }
             if (upper === "PENDING") {
                 statuses.push(QuestionStatus.PENDING_REVIEW, QuestionStatus.PENDING_REVISION);
@@ -763,7 +771,10 @@ export class QuestionService {
             where: { id: authorId },
         });
         let resolvedStatus = defaultStatus;
-        if (authorUser?.role === "TEACHER") {
+        if (defaultStatus === QuestionStatus.DRAFT || defaultStatus === "DRAFT") {
+            resolvedStatus = QuestionStatus.DRAFT;
+        }
+        else if (authorUser?.role === "TEACHER") {
             resolvedStatus = QuestionStatus.PENDING_REVIEW;
         }
         else if (authorUser?.role === "SUPERADMIN" ||
@@ -868,13 +879,17 @@ export class QuestionService {
             if (q.type === QuestionType.TRUE_FALSE && choices.length === 0) {
                 choices = ["True", "False"];
             }
-            const qStatus = authorUser?.role === "TEACHER"
-                ? QuestionStatus.PENDING_REVIEW
-                : authorUser?.role === "SUPERADMIN" ||
-                    authorUser?.role === "DEAN" ||
-                    authorUser?.role === "TEAMLEAD"
-                    ? q.status || QuestionStatus.APPROVED
-                    : q.status || resolvedStatus;
+            const qStatus = resolvedStatus === QuestionStatus.DRAFT ||
+                q.status === QuestionStatus.DRAFT ||
+                q.status === "DRAFT"
+                ? QuestionStatus.DRAFT
+                : authorUser?.role === "TEACHER"
+                    ? QuestionStatus.PENDING_REVIEW
+                    : authorUser?.role === "SUPERADMIN" ||
+                        authorUser?.role === "DEAN" ||
+                        authorUser?.role === "TEAMLEAD"
+                        ? q.status || QuestionStatus.APPROVED
+                        : q.status || resolvedStatus;
             const computedCognitiveLevel = q.cognitiveLevel || getCognitiveLevelFromDifficulty(q.difficulty);
             return this.db.question.create({
                 data: {
@@ -894,7 +909,7 @@ export class QuestionService {
             });
         });
         const createdQuestions = await this.db.$transaction(queries);
-        if (!silentNotification) {
+        if (!silentNotification && resolvedStatus !== QuestionStatus.DRAFT) {
             const authorName = authorUser?.name || "User";
             const count = createdQuestions.length;
             if (authorUser?.role === "TEACHER" ||
@@ -1040,6 +1055,20 @@ export class QuestionService {
         if (!canManage) {
             throw new ApiError(403, "You do not have permission to update question status.");
         }
+        if (user.role === "TEACHER") {
+            if (status === QuestionStatus.APPROVED) {
+                throw new ApiError(403, "Teachers cannot approve questions.");
+            }
+            const notOwned = await this.db.question.findFirst({
+                where: {
+                    id: { in: ids },
+                    authorId: { not: user.id },
+                },
+            });
+            if (notOwned) {
+                throw new ApiError(403, "Teachers can only update the status of their own questions.");
+            }
+        }
         if (status === QuestionStatus.APPROVED) {
             const targetQuestions = await this.db.question.findMany({
                 where: { id: { in: ids } },
@@ -1054,6 +1083,25 @@ export class QuestionService {
             for (const id of ids) {
                 await this.checkUnresolvedComments(id);
             }
+            if (user.role === "TEACHER") {
+                for (const id of ids) {
+                    const q = await this.db.question.findUnique({
+                        where: { id },
+                        select: { subjectId: true, status: true },
+                    });
+                    if (q && q.status === QuestionStatus.DRAFT && q.subjectId) {
+                        const quotaStatus = await encodingTrackerService.checkTeacherQuota(user.id, q.subjectId);
+                        if (quotaStatus.isQuotaMet) {
+                            const subject = await this.db.subject.findUnique({
+                                where: { id: q.subjectId },
+                                select: { name: true },
+                            });
+                            const subjectName = subject?.name || "this subject";
+                            throw new ApiError(403, `You have already met your question authoring quota (${quotaStatus.encodedCount}/${quotaStatus.targetCount}) for ${subjectName}.`);
+                        }
+                    }
+                }
+            }
         }
         await this.db.question.updateMany({
             where: { id: { in: ids } },
@@ -1067,6 +1115,29 @@ export class QuestionService {
                 type: "INFO",
                 link: "/question-bank",
             }).catch((err) => console.warn("Notification error:", err?.message));
+        }
+        else if (status === QuestionStatus.PENDING_REVIEW) {
+            const authorName = user?.name || "Teacher";
+            createNotification({
+                recipientRole: "REVIEWER",
+                title: "Question Submitted for Review",
+                message: `${authorName} submitted ${ids.length} question(s) awaiting review.`,
+                type: "INFO",
+                link: "/question-bank/review-questions",
+            }).catch((err) => console.warn("Notification error:", err?.message));
+        }
+        try {
+            const eventPayload = {
+                type: "QUESTIONS_STATUS_UPDATED",
+                ids,
+                status,
+                updatedBy: user.id,
+            };
+            sseService.broadcastEvent("questions-updated", eventPayload);
+            pusherService.broadcastEvent("admin-events", "questions-updated", eventPayload);
+        }
+        catch (err) {
+            console.warn("Broadcast error:", err?.message);
         }
     }
     async bulkFeedbackQuestions(ids, feedback, user) {

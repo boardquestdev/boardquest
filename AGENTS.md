@@ -12,3 +12,16 @@ This project uses an existing design system: ReUI on shadcn/ui. Keep its look. G
 
 Managed by the ReUI installer. Edits between the markers are replaced on the next run.
 <!-- END:reui-agent-rules -->
+
+## Code execution rules (all commands, scripts, builds, and tools)
+
+1. **Package manager & workspace filters**: Strictly use `pnpm@11.20.0` (never `npm`, `npx`, or `yarn`). Target specific apps with `pnpm --filter=./apps/<app>` (e.g., `admin`, `api`, `review-center`, `game`) or `pnpm --filter=./packages/<pkg>`. Run monorepo scripts via root scripts (`pnpm test`, `pnpm build`, `pnpm lint`, `pnpm typecheck`).
+2. **Shell environment (Windows PowerShell)**: Run commands compatible with PowerShell. Do NOT use Bash-isms (`export`, `cat`, `grep`, `rm -rf`, `&&` chaining if fragile; use `;` or distinct steps). Always include non-interactive flags (e.g., `-y`, `--yes`) to avoid blocking on prompts.
+3. **Destructive command restrictions**: NEVER run destructive operations without explicit user confirmation: `git reset --hard`, `git clean -fdx`, `git checkout -- .`, `git push --force`, `prisma migrate reset`, `prisma db push --force-reset`, or recursive deletions on project directories.
+4. **Database & Prisma**: Always run `pnpm prisma:generate` immediately after modifying `apps/api/prisma/schema.prisma`. Use `pnpm prisma:migrate:dev` for migrations.
+5. **Processes & Dev servers**: Never run dev servers (`turbo dev`, `pnpm dev`, `vite`, `pnpm dev:api`) as blocking synchronous commands. Manage long-running tasks via background/daemon options. Respect occupied ports (3000, 5000, 5173, 5174).
+6. **Windows EPERM retry**: If a Node/pnpm command fails with `EPERM: operation not permitted, mkdir ...`, retry up to twice before reporting an error.
+7. **Verification & Quality Gates**: After editing code, run targeted checks (`typecheck`, `lint`, or `test`) for the modified workspace in a single turn. Fix all errors before retrying; do not re-run identical failing commands without edits.
+8. **Zero new dependencies**: Do NOT introduce, add, or install new external dependencies or packages (`pnpm add`, `pnpm install`, etc.) unless the user explicitly instructs you to do so. Solve problems using existing packages in the monorepo, workspace libraries, and native APIs.
+9. **Preserve existing functionality**: Do NOT break existing features, component behaviors, API contracts, or database schemas while making changes or fixes. Protect against regressions and ensure existing workflows, types, and tests remain intact.
+

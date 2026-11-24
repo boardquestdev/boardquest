@@ -252,6 +252,8 @@ export const refreshToken = async (req: Request, res: Response) => {
     ? user.mustChangePassword !== false
     : false;
   user.termsAcceptedAt = user.termsAcceptedAt || null;
+  (user as any).handledCategoryIds = (user as any).handledSubjectIds || [];
+  (user as any).handledCategories = (user as any).handledSubjects || [];
 
   const newAccessToken = signJWT(
     { id: user.id, email: user.email, role: user.role },

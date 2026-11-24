@@ -3,6 +3,7 @@ import type { ReviewCenterCandidateItem } from "../api/useReviewCenter";
 import type { ReviewCenterRepresentative } from "../types/types";
 import swuLogoDefault from "@/assets/swu-logo.png";
 import medtechLogoDefault from "@/assets/medtech_logo.jpg";
+import { exportHtmlWithJsPdf } from "@/services/pdf/jspdfService";
 
 export interface CandidateScoreSummary {
   overallPercentage: number | null;
@@ -121,6 +122,114 @@ function resolveAssetUrl(url?: string): string {
  * Generate a beautifully styled, print-ready HTML document for the review center candidates roster.
  * Optimized for crisp vector PDF output via browser Print-to-PDF in A4 Landscape.
  */
+/**
+ * Helper to render a single candidate table row
+ */
+function renderCandidateRow(
+  c: ReviewCenterCandidateWithScore,
+  idx: number,
+  mode: string,
+  includeSchoolYear: boolean
+): string {
+  const name = c.name || "Candidate Name";
+  const email = c.email || "No email";
+  const schoolYear = c.schoolYear ? `S.Y. ${c.schoolYear}` : "Unassigned";
+  const isPlaying = Boolean(c.studentId || c.studentDetails);
+  const level = c.studentDetails?.level || 1;
+  const xp = (c.studentDetails?.xp || 0).toLocaleString();
+  const streak = c.studentDetails?.streak || 0;
+  const verified = c.studentDetails?.verified;
+
+  const enrolledDate = c.enrolledAt || c.createdAt;
+  const formattedDate = enrolledDate
+    ? new Date(enrolledDate).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "N/A";
+
+  let gameBadge = `<span class="badge badge-game-unregistered">Not in Game</span>`;
+  if (isPlaying) {
+    gameBadge = `<span class="badge badge-game-active">&bull; Lv ${level} (${xp} XP)</span>`;
+  }
+
+  // Review Center Assessment Score Badge
+  const summary = c.scoreSummary;
+  let scoreBadge = `<span class="badge badge-untested">No Scores</span>`;
+  if (summary && typeof summary.overallPercentage === "number") {
+    const pct = Math.round(summary.overallPercentage * 10) / 10;
+    if (summary.isPassing) {
+      scoreBadge = `<span class="badge badge-score-passing">&check; ${pct}% &bull; Passing</span>`;
+    } else {
+      scoreBadge = `<span class="badge badge-score-failing">&excl; ${pct}% &bull; Failing</span>`;
+    }
+  } else if (typeof c.gwa === "number") {
+    const gwa = Math.round(c.gwa * 10) / 10;
+    if (gwa >= 75) {
+      scoreBadge = `<span class="badge badge-score-passing">&check; ${gwa}% &bull; Passing</span>`;
+    } else {
+      scoreBadge = `<span class="badge badge-score-failing">&excl; ${gwa}% &bull; Failing</span>`;
+    }
+  }
+
+  if (mode === "attendance_roster") {
+    return `
+      <tr>
+        <td class="col-num">${idx + 1}</td>
+        <td>
+          <div class="candidate-name">${escapeHtml(name)}</div>
+          <div class="candidate-email">${escapeHtml(email)}</div>
+        </td>
+        <td>${scoreBadge}</td>
+        ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
+        <td><span class="badge badge-enrolled">${escapeHtml(c.status || "ENROLLED")}</span></td>
+        <td>${escapeHtml(formattedDate)}</td>
+        <td><div class="signature-line"></div></td>
+      </tr>
+    `;
+  }
+
+  if (mode === "game_status") {
+    return `
+      <tr>
+        <td class="col-num">${idx + 1}</td>
+        <td>
+          <div class="candidate-name">${escapeHtml(name)}</div>
+          <div class="candidate-email">${escapeHtml(email)}</div>
+        </td>
+        <td>${scoreBadge}</td>
+        ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
+        <td>${gameBadge}</td>
+        <td>${isPlaying ? `Level ${level} (${xp} XP)` : "No game activity"}</td>
+        <td>${isPlaying ? `${streak} days` : "—"}</td>
+        <td>${isPlaying ? (verified ? "Verified" : "Registered") : "Pending"}</td>
+      </tr>
+    `;
+  }
+
+  // Default comprehensive
+  return `
+    <tr>
+      <td class="col-num">${idx + 1}</td>
+      <td>
+        <div class="candidate-name">${escapeHtml(name)}</div>
+        <div class="candidate-email">${escapeHtml(email)}</div>
+      </td>
+      <td>${scoreBadge}</td>
+      ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
+      <td>${gameBadge}</td>
+      <td><span class="badge badge-enrolled">${escapeHtml(c.status || "ENROLLED")}</span></td>
+      <td>${escapeHtml(formattedDate)}</td>
+    </tr>
+  `;
+}
+
+/**
+ * Generate a beautifully styled, print-ready HTML document for the review center candidates roster.
+ * Implements a true Print Layout Preview in A4 Landscape with distinct sheets, page outlines,
+ * breaks, and exact 1-inch margins on all sides.
+ */
 export function generateReviewCenterPdfHtml(
   options: GenerateReviewCenterPdfOptions
 ): string {
@@ -207,15 +316,76 @@ export function generateReviewCenterPdfHtml(
       ? ` &bull; ${filterLabels.map(escapeHtml).join(" &bull; ")}`
       : "";
 
+  // Split candidates into discrete pages for standard A4 Landscape (1123px x 794px)
+  // Page 1 holds 14 candidates due to Header & Overview Grid
+  // Subsequent pages hold 18 candidates
+  const PAGE_1_CAPACITY = 14;
+  const SUBSEQUENT_CAPACITY = 18;
+
+  const pagesData: { candidates: ReviewCenterCandidateWithScore[]; pageNum: number; startIndex: number }[] = [];
+  if (candidates.length === 0) {
+    pagesData.push({ candidates: [], pageNum: 1, startIndex: 0 });
+  } else {
+    let cursor = 0;
+    let pageNum = 1;
+
+    // Page 1
+    const p1Batch = candidates.slice(0, PAGE_1_CAPACITY);
+    pagesData.push({ candidates: p1Batch, pageNum: 1, startIndex: 0 });
+    cursor = PAGE_1_CAPACITY;
+    pageNum = 2;
+
+    // Subsequent pages
+    while (cursor < candidates.length) {
+      const batch = candidates.slice(cursor, cursor + SUBSEQUENT_CAPACITY);
+      pagesData.push({ candidates: batch, pageNum, startIndex: cursor });
+      cursor += SUBSEQUENT_CAPACITY;
+      pageNum++;
+    }
+  }
+
+  const totalPages = pagesData.length;
+
+  const tableHeaderHtml = `
+    <thead>
+      <tr>
+        <th class="col-num">#</th>
+        <th>Candidate Information</th>
+        <th>Review Center Score</th>
+        ${includeSchoolYear ? "<th>School Year</th>" : ""}
+        ${
+          mode === "attendance_roster"
+            ? `
+          <th>Status</th>
+          <th>Enrollment Date</th>
+          <th>Candidate Signature / Sign-Off</th>
+        `
+            : mode === "game_status"
+            ? `
+          <th>BoardQuest Status</th>
+          <th>Level & Experience</th>
+          <th>Streak</th>
+          <th>Account Verification</th>
+        `
+            : `
+          <th>BoardQuest Game Status</th>
+          <th>Enrollment Status</th>
+          <th>Enrolled Date</th>
+        `
+        }
+      </tr>
+    </thead>
+  `;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title></title>
+  <title>${escapeHtml(resolvedTitle)}</title>
   <style>
     @page {
       size: A4 landscape;
-      margin: 0;
+      margin: 1in;
     }
 
     * {
@@ -224,25 +394,88 @@ export function generateReviewCenterPdfHtml(
       print-color-adjust: exact !important;
     }
 
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       color: #1e293b;
-      background: #ffffff;
-      margin: 0;
-      padding: 32px 36px;
-      font-size: 9pt;
-      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Document Header ── */
+    /* ── Print Layout Preview Workspace ── */
+    .preview-workspace {
+      padding: 32px 16px 48px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      box-sizing: border-box;
+      min-height: 100vh;
+    }
+
+    .page-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Page Break Indicator Label */
+    .page-break-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      user-select: none;
+      letter-spacing: 0.03em;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ── Single A4 Page Sheet with Outlines & Exact 1-Inch Margins ── */
+    .print-page {
+      width: 1123px;
+      height: 794px;
+      max-height: 794px;
+      background: #ffffff;
+      box-sizing: border-box;
+      padding: 1in; /* Exactly 1 inch margin: top, bottom, left, right */
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06), 0 0 0 1px #cbd5e1;
+      border-radius: 2px;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* Content Area inside 1-inch margins */
+    .page-content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      position: relative;
+    }
+
+    /* ── Document Header (Page 1) ── */
     .doc-header {
       border-bottom: 2px solid #a70202;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
     .header-logo-container {
@@ -253,9 +486,9 @@ export function generateReviewCenterPdfHtml(
     }
 
     .header-logo {
-      height: 56px;
+      height: 40px;
       width: auto;
-      max-width: 68px;
+      max-width: 50px;
       object-fit: contain;
       display: block;
     }
@@ -275,99 +508,142 @@ export function generateReviewCenterPdfHtml(
       min-width: 0;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-shrink: 0;
-    }
-
     .institution-tag {
-      font-size: 8pt;
+      font-size: 7pt;
       font-weight: 700;
       color: #a70202;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 2px;
+      letter-spacing: 0.06em;
+      margin-bottom: 1px;
     }
 
     .doc-title {
-      font-size: 15pt;
+      font-size: 13pt;
       font-weight: 800;
       color: #0f172a;
-      margin: 0 0 2px 0;
+      margin: 0 0 1px 0;
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     .doc-subtitle {
-      font-size: 8.5pt;
+      font-size: 7.5pt;
       color: #475569;
       margin: 0;
+      line-height: 1.25;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
     .header-badge-box {
       text-align: right;
-      font-size: 8pt;
+      font-size: 7pt;
       color: #64748b;
-      min-width: 140px;
+      min-width: 125px;
     }
 
     .status-badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2px 7px;
       border-radius: 9999px;
-      font-size: 8pt;
+      font-size: 6.5pt;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       background: #ecfdf5;
       color: #047857;
       border: 1px solid #a7f3d0;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
-    /* ── Overview Statistics Cards ── */
+    /* ── Overview Statistics Cards (Page 1) ── */
     .overview-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .overview-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
+      min-width: 0;
     }
 
     .overview-label {
-      font-size: 7pt;
+      font-size: 6pt;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .overview-value {
-      font-size: 11pt;
+      font-size: 9.5pt;
       font-weight: 800;
       color: #0f172a;
+      white-space: nowrap;
     }
 
     .overview-subtext {
+      font-size: 6pt;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Running Header (Subsequent Pages) ── */
+    .page-running-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #a70202;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
       font-size: 7pt;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .running-title {
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .running-meta {
+      font-weight: 500;
       color: #64748b;
     }
 
     /* ── Main Candidates Table ── */
+    .table-container {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .roster-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 8.5pt;
+      font-size: 7.5pt;
+      table-layout: fixed;
     }
 
     .roster-table th {
@@ -375,17 +651,18 @@ export function generateReviewCenterPdfHtml(
       color: #334155;
       font-weight: 700;
       text-transform: uppercase;
-      font-size: 7pt;
-      letter-spacing: 0.04em;
+      font-size: 6.5pt;
+      letter-spacing: 0.03em;
       border: 1px solid #cbd5e1;
-      padding: 7px 8px;
+      padding: 5px 6px;
       text-align: left;
     }
 
     .roster-table td {
       border: 1px solid #e2e8f0;
-      padding: 6px 8px;
+      padding: 4px 6px;
       vertical-align: middle;
+      font-size: 7pt;
     }
 
     .roster-table tr:nth-child(even) td {
@@ -393,7 +670,7 @@ export function generateReviewCenterPdfHtml(
     }
 
     .col-num {
-      width: 32px;
+      width: 28px;
       text-align: center;
       font-weight: 700;
       color: #64748b;
@@ -402,22 +679,27 @@ export function generateReviewCenterPdfHtml(
     .candidate-name {
       font-weight: 700;
       color: #0f172a;
-      font-size: 9pt;
+      font-size: 7.5pt;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .candidate-email {
-      font-size: 7.5pt;
+      font-size: 6.5pt;
       color: #64748b;
-      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ── Badges ── */
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 1.5px 5px;
       border-radius: 4px;
-      font-size: 7pt;
+      font-size: 6pt;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.02em;
@@ -468,245 +750,215 @@ export function generateReviewCenterPdfHtml(
 
     .signature-line {
       border-bottom: 1.5px solid #94a3b8;
-      height: 18px;
-      min-width: 120px;
+      height: 16px;
+      min-width: 90px;
     }
 
-    /* ── Document Footer ── */
-    .doc-footer {
-      margin-top: 24px;
-      padding-top: 8px;
+    /* ── Page Footer (Every Page) ── */
+    .page-footer {
+      margin-top: auto;
+      padding-top: 5px;
       border-top: 1px solid #e2e8f0;
-      font-size: 7.5pt;
-      color: #94a3b8;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 6.5pt;
+      color: #94a3b8;
+      flex-shrink: 0;
     }
 
+    .page-num {
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    /* ── Print Media Optimization ── */
     @media print {
-      body {
-        padding: 12mm 10mm !important;
+      @page {
+        size: A4 landscape;
+        margin: 1in;
+      }
+      html, body {
+        background: transparent !important;
+        padding: 0 !important;
         margin: 0 !important;
-        max-width: 100% !important;
-        font-size: 8pt;
       }
-      .roster-table td {
-        padding: 4px 6px;
+      .preview-workspace {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
       }
-      .header-logo {
-        height: 50px !important;
+      .page-wrapper {
+        gap: 0 !important;
+        display: block !important;
+      }
+      .page-break-badge {
+        display: none !important;
+      }
+      .print-page {
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .print-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Document Header -->
-  <div class="doc-header">
-    <div class="header-logo-container header-logo-left">
-      <img
-        src="${escapeHtml(medtechLogo)}"
-        alt="Medical Technology Department"
-        class="header-logo header-logo-medtech"
-      />
-    </div>
+  <div class="preview-workspace">
+    ${pagesData
+      .map((p, pageIdx) => {
+        const isFirstPage = pageIdx === 0;
 
-    <div class="brand-block">
-      <div class="institution-tag">${escapeHtml(institutionName)}</div>
-      <h1 class="doc-title">${escapeHtml(resolvedTitle)}</h1>
-      <p class="doc-subtitle">
-        Partner: <strong>${escapeHtml(companyName)}</strong> &bull; Location: ${escapeHtml(location)} &bull; Code: ${escapeHtml(partnerCode)}${filterDescriptor}
-      </p>
-    </div>
+        return `
+          <div class="page-wrapper">
+            <div class="page-break-badge">
+              <span>Page ${p.pageNum} of ${totalPages}</span>
+            </div>
+            <div class="print-page landscape" data-page="${p.pageNum}">
+              <div class="page-content-area">
 
-    <div class="header-right">
-      <div class="header-badge-box">
-        <div class="status-badge">&bull; VERIFIED PARTNER</div>
-        <div><strong>Enrolled Candidates:</strong> ${totalCount}</div>
-        <div><strong>Date:</strong> ${escapeHtml(generatedAt)}</div>
-      </div>
-      <div class="header-logo-container header-logo-right">
-        <img
-          src="${escapeHtml(swuLogo)}"
-          alt="Southwestern University PHINMA"
-          class="header-logo header-logo-swu"
-        />
-      </div>
-    </div>
-  </div>
+                ${
+                  isFirstPage
+                    ? `
+                  <!-- Document Header (Page 1 Only) -->
+                  <div class="doc-header">
+                    <div class="header-logo-container">
+                      <img
+                        src="${escapeHtml(medtechLogo)}"
+                        alt="Medical Technology Department"
+                        class="header-logo header-logo-medtech"
+                      />
+                    </div>
 
-  <!-- Summary Statistics Overview Grid -->
-  <div class="overview-grid">
-    <div class="overview-item">
-      <span class="overview-label">Total Candidates</span>
-      <span class="overview-value">${totalCount}</span>
-      <span class="overview-subtext">Active Reviewees</span>
-    </div>
-    <div class="overview-item">
-      <span class="overview-label">Review Center Score</span>
-      <span class="overview-value" style="color: ${cohortScoreAvg !== null ? (cohortScoreAvg >= 75 ? '#047857' : '#b91c1c') : '#475569'};">${cohortScoreAvg !== null ? `${cohortScoreAvg}%` : "No Scores Yet"}</span>
-      <span class="overview-subtext">${scoredCandidateCount > 0 ? `${passingCandidateCount} Passing &bull; ${failingCandidateCount} Failing` : "Awaiting Assessments"}</span>
-    </div>
-    <div class="overview-item">
-      <span class="overview-label">BoardQuest Preparation</span>
-      <span class="overview-value" style="color: #92400e;">${registeredInGameCount} Playing</span>
-      <span class="overview-subtext">${unregisteredCount} Unregistered</span>
-    </div>
-    <div class="overview-item">
-      <span class="overview-label">School Years Covered</span>
-      <span class="overview-value">${schoolYearList.length > 0 ? schoolYearList.join(", ") : "Current"}</span>
-      <span class="overview-subtext">Academic Cohorts</span>
-    </div>
-    <div class="overview-item">
-      <span class="overview-label">Enrollment Status</span>
-      <span class="overview-value" style="color: #047857;">${enrolledCount} Enrolled</span>
-      <span class="overview-subtext">Official Registry</span>
-    </div>
-  </div>
+                    <div class="brand-block">
+                      <div class="institution-tag">${escapeHtml(institutionName)}</div>
+                      <h1 class="doc-title">${escapeHtml(resolvedTitle)}</h1>
+                      <p class="doc-subtitle">
+                        Partner: <strong>${escapeHtml(companyName)}</strong> &bull; Location: ${escapeHtml(location)} &bull; Code: ${escapeHtml(partnerCode)}${filterDescriptor}
+                      </p>
+                    </div>
 
-  <!-- Main Candidates Table -->
-  <table class="roster-table">
-    <thead>
-      <tr>
-        <th class="col-num">#</th>
-        <th>Candidate Information</th>
-        <th>Review Center Score</th>
-        ${includeSchoolYear ? "<th>School Year</th>" : ""}
-        ${
-          mode === "attendance_roster"
-            ? `
-          <th>Status</th>
-          <th>Enrollment Date</th>
-          <th>Candidate Signature / Sign-Off</th>
-        `
-            : mode === "game_status"
-            ? `
-          <th>BoardQuest Status</th>
-          <th>Level & Experience</th>
-          <th>Streak</th>
-          <th>Account Verification</th>
-        `
-            : `
-          <th>BoardQuest Game Status</th>
-          <th>Enrollment Status</th>
-          <th>Enrolled Date</th>
-        `
-        }
-      </tr>
-    </thead>
-    <tbody>
-      ${
-        candidates.length === 0
-          ? `<tr><td colspan="7" style="text-align: center; padding: 24px; color: #64748b;">No candidate records found matching the active filter criteria.</td></tr>`
-          : candidates
-              .map((c, idx) => {
-                const name = c.name || "Candidate Name";
-                const email = c.email || "No email";
-                const schoolYear = c.schoolYear ? `S.Y. ${c.schoolYear}` : "Unassigned";
-                const isPlaying = Boolean(c.studentId || c.studentDetails);
-                const level = c.studentDetails?.level || 1;
-                const xp = (c.studentDetails?.xp || 0).toLocaleString();
-                const streak = c.studentDetails?.streak || 0;
-                const verified = c.studentDetails?.verified;
+                    <div class="header-right">
+                      <div class="header-badge-box">
+                        <div class="status-badge">&bull; VERIFIED PARTNER</div>
+                        <div><strong>Enrolled:</strong> ${totalCount} Candidates</div>
+                        <div><strong>Generated:</strong> ${escapeHtml(generatedAt)}</div>
+                      </div>
+                      <div class="header-logo-container">
+                        <img
+                          src="${escapeHtml(swuLogo)}"
+                          alt="Southwestern University PHINMA"
+                          class="header-logo header-logo-swu"
+                        />
+                      </div>
+                    </div>
+                  </div>
 
-                const enrolledDate = c.enrolledAt || c.createdAt;
-                const formattedDate = enrolledDate
-                  ? new Date(enrolledDate).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })
-                  : "N/A";
-
-                let gameBadge = `<span class="badge badge-game-unregistered">Not in Game</span>`;
-                if (isPlaying) {
-                  gameBadge = `<span class="badge badge-game-active">&bull; Lv ${level} (${xp} XP)</span>`;
+                  <!-- Summary Statistics Overview Grid (Page 1 Only) -->
+                  <div class="overview-grid">
+                    <div class="overview-item">
+                      <span class="overview-label">Total Candidates</span>
+                      <span class="overview-value">${totalCount}</span>
+                      <span class="overview-subtext">Active Reviewees</span>
+                    </div>
+                    <div class="overview-item">
+                      <span class="overview-label">RC Assessment Avg</span>
+                      <span class="overview-value" style="color: ${cohortScoreAvg !== null ? (cohortScoreAvg >= 75 ? "#047857" : "#b91c1c") : "#475569"};">
+                        ${cohortScoreAvg !== null ? `${cohortScoreAvg}%` : "No Scores"}
+                      </span>
+                      <span class="overview-subtext">
+                        ${scoredCandidateCount > 0 ? `${passingCandidateCount} Pass / ${failingCandidateCount} Fail` : "Awaiting Testing"}
+                      </span>
+                    </div>
+                    <div class="overview-item">
+                      <span class="overview-label">BoardQuest Prep</span>
+                      <span class="overview-value" style="color: #92400e;">${registeredInGameCount} Playing</span>
+                      <span class="overview-subtext">${unregisteredCount} Unregistered</span>
+                    </div>
+                    <div class="overview-item">
+                      <span class="overview-label">School Years</span>
+                      <span class="overview-value">${schoolYearList.length > 0 ? escapeHtml(schoolYearList.join(", ")) : "Current"}</span>
+                      <span class="overview-subtext">Academic Cohorts</span>
+                    </div>
+                    <div class="overview-item">
+                      <span class="overview-label">Enrollment Status</span>
+                      <span class="overview-value" style="color: #047857;">${enrolledCount} Enrolled</span>
+                      <span class="overview-subtext">Official Registry</span>
+                    </div>
+                  </div>
+                `
+                    : `
+                  <!-- Running Header for Subsequent Pages -->
+                  <div class="page-running-header">
+                    <div class="running-title">
+                      ${escapeHtml(resolvedTitle)} &bull; ${escapeHtml(companyName)}
+                    </div>
+                    <div class="running-meta">
+                      Generated: ${escapeHtml(generatedAt)} &bull; ${totalCount} Candidates
+                    </div>
+                  </div>
+                `
                 }
 
-                // Review Center Assessment Score Badge
-                const summary = c.scoreSummary;
-                let scoreBadge = `<span class="badge badge-untested">No Scores</span>`;
-                if (summary && typeof summary.overallPercentage === "number") {
-                  const pct = Math.round(summary.overallPercentage * 10) / 10;
-                  if (summary.isPassing) {
-                    scoreBadge = `<span class="badge badge-score-passing">&check; ${pct}% &bull; Passing</span>`;
-                  } else {
-                    scoreBadge = `<span class="badge badge-score-failing">&excl; ${pct}% &bull; Failing</span>`;
-                  }
-                } else if (typeof c.gwa === "number") {
-                  const gwa = Math.round(c.gwa * 10) / 10;
-                  if (gwa >= 75) {
-                    scoreBadge = `<span class="badge badge-score-passing">&check; ${gwa}% &bull; Passing</span>`;
-                  } else {
-                    scoreBadge = `<span class="badge badge-score-failing">&excl; ${gwa}% &bull; Failing</span>`;
-                  }
-                }
+                <!-- Main Candidates Table -->
+                <div class="table-container">
+                  <table class="roster-table">
+                    ${tableHeaderHtml}
+                    <tbody>
+                      ${
+                        p.candidates.length === 0
+                          ? `<tr><td colspan="7" style="text-align: center; padding: 24px; color: #64748b;">No candidate records found matching the active filter criteria.</td></tr>`
+                          : p.candidates
+                              .map((c, i) =>
+                                renderCandidateRow(c, p.startIndex + i, mode, includeSchoolYear)
+                              )
+                              .join("")
+                      }
+                    </tbody>
+                  </table>
+                </div>
 
-                if (mode === "attendance_roster") {
-                  return `
-                    <tr>
-                      <td class="col-num">${idx + 1}</td>
-                      <td>
-                        <div class="candidate-name">${escapeHtml(name)}</div>
-                        <div class="candidate-email">${escapeHtml(email)}</div>
-                      </td>
-                      <td>${scoreBadge}</td>
-                      ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
-                      <td><span class="badge badge-enrolled">${escapeHtml(c.status || "ENROLLED")}</span></td>
-                      <td>${escapeHtml(formattedDate)}</td>
-                      <td><div class="signature-line"></div></td>
-                    </tr>
-                  `;
-                }
+                <!-- Standard Running Page Footer -->
+                <div class="page-footer">
+                  <div>Official Review Center Document &bull; Southwestern University PHINMA</div>
+                  <div class="page-num">Page ${p.pageNum} of ${totalPages}</div>
+                </div>
 
-                if (mode === "game_status") {
-                  return `
-                    <tr>
-                      <td class="col-num">${idx + 1}</td>
-                      <td>
-                        <div class="candidate-name">${escapeHtml(name)}</div>
-                        <div class="candidate-email">${escapeHtml(email)}</div>
-                      </td>
-                      <td>${scoreBadge}</td>
-                      ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
-                      <td>${gameBadge}</td>
-                      <td>${isPlaying ? `Level ${level} (${xp} XP)` : "No game activity"}</td>
-                      <td>${isPlaying ? `${streak} days` : "—"}</td>
-                      <td>${isPlaying ? (verified ? "Verified" : "Registered") : "Pending"}</td>
-                    </tr>
-                  `;
-                }
-
-                // Default comprehensive
-                return `
-                  <tr>
-                    <td class="col-num">${idx + 1}</td>
-                    <td>
-                      <div class="candidate-name">${escapeHtml(name)}</div>
-                      <div class="candidate-email">${escapeHtml(email)}</div>
-                    </td>
-                    <td>${scoreBadge}</td>
-                    ${includeSchoolYear ? `<td><span class="badge badge-sy">${escapeHtml(schoolYear)}</span></td>` : ""}
-                    <td>${gameBadge}</td>
-                    <td><span class="badge badge-enrolled">${escapeHtml(c.status || "ENROLLED")}</span></td>
-                    <td>${escapeHtml(formattedDate)}</td>
-                  </tr>
-                `;
-              })
-              .join("")
-      }
-    </tbody>
-  </table>
-
-  <!-- Document Footer -->
-  <div class="doc-footer">
-    <div>Generated by: <strong>${escapeHtml(generatedBy)}</strong> &bull; BoardQuest Administration</div>
-    <div>Official Review Center Partner Document &bull; Confidential Candidate Roster</div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("")}
   </div>
 
 </body>
 </html>`;
+}
+
+/**
+ * Generate and download review center candidate roster PDF directly using jsPDF
+ */
+export async function exportReviewCenterWithJsPdf(
+  htmlContent: string | HTMLElement,
+  filename?: string
+): Promise<void> {
+  await exportHtmlWithJsPdf(htmlContent, {
+    orientation: "landscape",
+    filename: filename || `Review_Center_Candidates_${new Date().toISOString().slice(0, 10)}.pdf`,
+  });
 }
 
 /**

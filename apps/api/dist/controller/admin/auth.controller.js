@@ -180,6 +180,8 @@ export const refreshToken = async (req, res) => {
         ? user.mustChangePassword !== false
         : false;
     user.termsAcceptedAt = user.termsAcceptedAt || null;
+    user.handledCategoryIds = user.handledSubjectIds || [];
+    user.handledCategories = user.handledSubjects || [];
     const newAccessToken = signJWT({ id: user.id, email: user.email, role: user.role }, "15m");
     const isProd = process.env.NODE_ENV === "production";
     res.cookie("accessToken", newAccessToken, {

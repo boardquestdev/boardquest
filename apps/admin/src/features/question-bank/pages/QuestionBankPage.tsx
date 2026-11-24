@@ -80,15 +80,21 @@ export default function QuestionBankPage() {
     limit: 1,
   });
 
+  const { data: draftData } = useQuestionBank({
+    category: categoryParam,
+    status: "DRAFT",
+    authorId: isTeacher ? currentUserId : undefined,
+    limit: 1,
+  });
+
   const allCount = allQuestionsData?.total ?? totalAllQuestionsCount ?? 0;
   const approvedCount = approvedData?.total ?? 0;
   const pendingCount = pendingReviewData?.total ?? 0;
   const needsRevisionCount = pendingRevisionData?.total ?? 0;
-  const draftsCount = 0;
+  const draftsCount = draftData?.total ?? 0;
   const archivedCount = 0;
 
-  const isDraftOrArchived =
-    selectedStatus === "DRAFT" || selectedStatus === "ARCHIVED";
+  const isArchived = selectedStatus === "ARCHIVED";
 
   // Filters passed down to QuestionList
   const filters: QuestionFilters = useMemo(() => {
@@ -105,6 +111,8 @@ export default function QuestionBankPage() {
       selectedStatus === "NEEDS_REVISION"
     ) {
       statusParam = "PENDING_REVISION";
+    } else if (selectedStatus === "DRAFT") {
+      statusParam = "DRAFT";
     }
 
     return {
@@ -127,7 +135,8 @@ export default function QuestionBankPage() {
           selectedStatus === "PENDING_REVISION" ||
           selectedStatus === "NEEDS_REVISION" ||
           selectedStatus === "PENDING_REVIEW" ||
-          selectedStatus === "PENDING")
+          selectedStatus === "PENDING" ||
+          selectedStatus === "DRAFT")
           ? currentUserId
           : undefined,
     };
@@ -245,8 +254,8 @@ export default function QuestionBankPage() {
           totalQuestionsCount={totalAllQuestionsCount}
           getQuestionCount={getCategoryQuestionCount}
           isBankView={selectedStatus === "APPROVED"}
-          overrideQuestions={isDraftOrArchived ? [] : undefined}
-          isLoadingOverride={isDraftOrArchived ? false : undefined}
+          overrideQuestions={isArchived ? [] : undefined}
+          isLoadingOverride={isArchived ? false : undefined}
         />
       </div>
     </div>

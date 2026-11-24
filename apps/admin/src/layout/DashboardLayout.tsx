@@ -38,11 +38,27 @@ function DashboardLayout() {
   const userRole = currentUser?.role?.toLowerCase();
   const currentNavItems = sidebarMenuMap[userRole as string] || [];
 
+  const isStudentExportRoute =
+    location.pathname === "/student-management/export-pdf" ||
+    location.pathname.startsWith("/student-management/export");
+
+  const isQuestionExportRoute =
+    location.pathname === "/question-bank/export-pdf" ||
+    location.pathname.startsWith("/question-bank/export");
+
+  const isReviewCenterExportRoute =
+    location.pathname.includes("/export-pdf") &&
+    (location.pathname.startsWith("/review-center") ||
+      location.pathname.startsWith("/review-center-management"));
+
+  const isExportRoute =
+    isStudentExportRoute || isQuestionExportRoute || isReviewCenterExportRoute;
+
   const isCalendarRoute =
     location.pathname === "/calendar-management" ||
     location.pathname.startsWith("/calendar");
 
-  const sidebarWidth = "250px";
+  const sidebarWidth = isExportRoute ? "280px" : "250px";
 
   return (
     <SidebarProvider
@@ -67,14 +83,15 @@ function DashboardLayout() {
           <div
             className={cn(
               "flex-1 min-h-0 min-w-0 flex flex-col [scrollbar-gutter:stable]",
-              isCalendarRoute ? "overflow-hidden" : "overflow-y-auto"
+              isCalendarRoute || isExportRoute ? "overflow-hidden" : "overflow-y-auto"
             )}
           >
             <Suspense fallback={<DashboardContentFallback />}>
               <div
                 className={cn(
                   "w-full max-w-7xl mx-auto flex-1 flex flex-col",
-                  isCalendarRoute && "h-full overflow-hidden min-h-0 min-w-0"
+                  (isCalendarRoute || isExportRoute) && "h-full overflow-hidden min-h-0 min-w-0",
+                  isExportRoute && "max-w-none mx-0"
                 )}
               >
                 <Outlet />

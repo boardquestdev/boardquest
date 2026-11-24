@@ -6,11 +6,11 @@ import { showFeedback } from "@/components/modal";
 import {
   usePendingReviewAuthors,
   useQuestionBank,
-  FastReviewWorkspace,
   ReviewQuestionsTable,
   ReviewHeader,
   ReviewSearchFiltersBar,
   ApproveAuthorQuestionsDialog,
+  ReviewQuestionDeskSheet,
 } from "@/features/question-bank";
 import { type Question } from "@/types/question";
 import { DataTablePagination } from "@/components/custom/pagination";
@@ -27,7 +27,7 @@ export default function ReviewQuestions() {
   const [selectedType, setSelectedType] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
   const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<"table" | "workspace">("table");
+  const [isReviewSheetOpen, setIsReviewSheetOpen] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(
     null
   );
@@ -181,17 +181,12 @@ export default function ReviewQuestions() {
     setSelectedAuthorId(authorId);
     setSelectedIds([]);
     setCurrentPageIndex(0);
-    setViewMode("table");
     setSelectedQuestionId(null);
   };
 
   const handleSelectQuestion = (question: Question, _index: number) => {
     setSelectedQuestionId(question.id);
-    setViewMode("workspace");
-  };
-
-  const handleBackToTable = () => {
-    setViewMode("table");
+    setIsReviewSheetOpen(true);
   };
 
   const resetFilters = () => {
@@ -224,14 +219,10 @@ export default function ReviewQuestions() {
         selectedAuthor={selectedAuthor}
         totalPendingAcrossAuthors={totalPendingAcrossAuthors}
         onApproveAllForAuthor={() => setIsApproveModalOpen(true)}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        hasQuestions={questions.length > 0}
       />
 
-      {viewMode === "table" ? (
-        /* Review Queue Surface: Tabs + Integrated DataGrid Frame */
-        <div className="flex flex-col gap-3">
+      {/* Review Queue Surface: Tabs + Integrated DataGrid Frame */}
+      <div className="flex flex-col gap-3">
           {/* Navigation Tabs matching Users line tabs */}
           <div className="flex items-center justify-between">
             <Tabs
@@ -357,16 +348,6 @@ export default function ReviewQuestions() {
             />
           </div>
         </div>
-      ) : (
-        /* Fast Review Workspace */
-        <FastReviewWorkspace
-          questions={questions}
-          isLoading={isQuestionsLoading}
-          initialQuestionId={selectedQuestionId}
-          onBackToTable={handleBackToTable}
-          onRefresh={refetchQuestions}
-        />
-      )}
 
       {/* Bulk Approve for Author Modal */}
       {selectedAuthor && (
@@ -376,6 +357,18 @@ export default function ReviewQuestions() {
           author={selectedAuthor}
         />
       )}
+
+      {/* Review Question Desk Sheet */}
+      <ReviewQuestionDeskSheet
+        open={isReviewSheetOpen}
+        onOpenChange={setIsReviewSheetOpen}
+        questions={questions}
+        initialQuestionId={selectedQuestionId}
+        onRefresh={() => {
+          refetchQuestions();
+          refetchAuthors();
+        }}
+      />
     </div>
   );
 }

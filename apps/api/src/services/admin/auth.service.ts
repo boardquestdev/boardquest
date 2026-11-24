@@ -276,6 +276,8 @@ export class AuthService {
 
     return {
       ...sanitizeUser,
+      handledCategoryIds: (sanitizeUser as any).handledSubjectIds || [],
+      handledCategories: (sanitizeUser as any).handledSubjects || [],
       mustChangePassword,
       termsAcceptedAt: (user as any).termsAcceptedAt || null,
       notificationPreferences: sanitizeUser.notificationPreferences || {

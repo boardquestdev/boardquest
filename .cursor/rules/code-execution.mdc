@@ -1,0 +1,54 @@
+---
+description: Code execution rules - standards for running commands, scripts, builds, migrations, and tests in this monorepo
+alwaysApply: true
+---
+
+# Code Execution Rules
+
+This workspace (`capstone`) is a TypeScript monorepo managed with `pnpm` and Turborepo on Windows (PowerShell). All agents and automated tools must adhere to these execution constraints:
+
+## 1. Package Manager & Filtering
+- **Strictly `pnpm`**: Use `pnpm@11.20.0` exclusively. Never run `npm`, `npx`, or `yarn`. Use `pnpm dlx` or `pnpm exec` when running standalone packages.
+- **Zero New Dependencies**: Do NOT introduce or install new external dependencies (`pnpm add`, `pnpm install`) unless explicitly instructed by the user. Rely entirely on existing dependencies, workspace packages, and native APIs.
+- **Targeted Workspace Commands**:
+  - Always scope commands to their workspace:
+    - Admin: `pnpm --filter=./apps/admin <command>`
+    - API: `pnpm --filter=./apps/api <command>`
+    - Review Center: `pnpm --filter=./apps/review-center <command>`
+    - Game: `pnpm --filter=./apps/game <command>`
+    - Shared UI: `pnpm --filter=./packages/ui <command>`
+  - Monorepo tasks: Use root scripts (`pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`).
+
+## 2. Shell & Environment (Windows / PowerShell)
+- Shell is PowerShell on Windows:
+  - Avoid Bash-specific syntax: no `export`, `cat`, `grep`, `rm -rf`.
+  - Avoid command substitutions `$(...)` in automated tooling.
+  - Chain commands with `;` or run distinct steps.
+- **Non-Interactive Execution**: Always pass non-interactive flags (e.g. `-y` / `--yes`) to avoid hanging on user prompts (such as `pnpm dlx shadcn add ... -y`).
+
+## 3. Destructive Command Restrictions
+The following commands are strictly forbidden without explicit user confirmation:
+- `git reset --hard`, `git clean -fdx`, `git checkout -- .`, `git push --force`
+- `prisma migrate reset`, `pnpm prisma:reset`, `prisma db push --force-reset`
+- Bulk recursive file deletions (`Remove-Item -Recurse -Force`, `rm -rf`) on core directories.
+- Overwriting or committing secret `.env` or credential files.
+
+## 4. Database & Prisma Operations
+- Always regenerate the Prisma client immediately after updating `apps/api/prisma/schema.prisma`:
+  `pnpm prisma:generate`
+- Use safe migrations: `pnpm prisma:migrate:dev`.
+
+## 5. Background Tasks & Dev Servers
+- Never run dev servers (`turbo dev`, `pnpm dev`, `vite`, `pnpm dev:api`) synchronously blocking agent turns.
+- Check port availability before starting servers (e.g. 3000, 5000, 5173, 5174).
+
+## 6. Transient Windows Filesystem Errors
+- On Windows, if a Node/pnpm command fails with `EPERM: operation not permitted, mkdir ...`, retry up to twice before treating it as a true error.
+
+## 7. Verification & Fixes
+- After modifying code, run targeted verification (`typecheck`, `lint`, or `test`) for the affected workspace.
+- Address all compiler/linter errors before re-running verification.
+
+## 8. Preserve Existing Functionality
+- Never break or regress existing functionality, component behaviors, API contracts, or database schemas when implementing changes or refactoring.
+- Ensure all existing tests and types continue to pass without regression.

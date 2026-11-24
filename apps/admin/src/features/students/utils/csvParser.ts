@@ -13,9 +13,9 @@ export interface ParsedStudentRow {
 export const downloadStudentSampleCSV = () => {
   const csvContent =
     "data:text/csv;charset=utf-8," +
-    "FirstName,LastName,Email,Location\n" +
-    "Alexander,Wright,awright@student.university.edu,Manila\n" +
-    "Beatriz,Santos,bsantos@student.university.edu,Cebu\n";
+    "FirstName,LastName,Email\n" +
+    "Alexander,Wright,awright@student.university.edu\n" +
+    "Beatriz,Santos,bsantos@student.university.edu\n";
   const encodedUri = encodeURI(csvContent);
   const link = document.createElement("a");
   link.setAttribute("href", encodedUri);
@@ -71,7 +71,7 @@ export const parseStudentCSV = (text: string): ParsedStudentRow[] => {
     }
 
     const email = emailIdx !== -1 && values[emailIdx] ? values[emailIdx] : values[1] || "";
-    const location = locationIdx !== -1 && values[locationIdx] ? values[locationIdx] : values[2] || "";
+    const location = locationIdx !== -1 && values[locationIdx] ? values[locationIdx] : "";
 
     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     let isValid = true;

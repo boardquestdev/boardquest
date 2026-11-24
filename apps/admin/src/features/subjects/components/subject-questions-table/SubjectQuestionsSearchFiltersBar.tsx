@@ -253,6 +253,9 @@ export function SubjectQuestionsSearchFiltersBar({
                   <SelectItem value="PENDING_REVIEW" className="text-xs cursor-pointer">
                     Pending Review
                   </SelectItem>
+                  <SelectItem value="DRAFT" className="text-xs cursor-pointer">
+                    Draft
+                  </SelectItem>
                   <SelectItem value="REJECTED" className="text-xs cursor-pointer">
                     Rejected
                   </SelectItem>

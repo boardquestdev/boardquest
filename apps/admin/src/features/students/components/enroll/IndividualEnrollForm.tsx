@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserPlus, Mail, User, MapPin, Sparkles } from "lucide-react";
+import { UserPlus, Mail, User, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,7 @@ export function IndividualEnrollForm() {
         lastName: formData.lastName.trim(),
         name: fullName,
         email: formData.email.trim(),
-        location: formData.location.trim(),
+        location: formData.location.trim() || "Philippines",
       },
       {
         onSuccess: () => {
@@ -61,7 +61,7 @@ export function IndividualEnrollForm() {
           <div>
             <h2 className="text-sm font-bold text-foreground">Student Identity & Account Details</h2>
             <p className="text-xs text-muted-foreground">
-              Enter the student's name, email, and location. Login credentials will be generated automatically.
+              Enter the student's name and email. Login credentials will be generated automatically.
             </p>
           </div>
         </div>
@@ -127,21 +127,6 @@ export function IndividualEnrollForm() {
               required
             />
           </div>
-
-          {/* Location */}
-          <div className="flex flex-col gap-1.5 md:col-span-2">
-            <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-              <MapPin size={12} className="text-muted-foreground" />
-              Location / Region
-            </Label>
-            <Input
-              type="text"
-              placeholder="e.g. Philippines"
-              value={formData.location}
-              onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
-              className="h-9 bg-muted/30 border-border/80 rounded-md text-xs placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary"
-            />
-          </div>
         </div>
       </div>
 
@@ -159,7 +144,7 @@ export function IndividualEnrollForm() {
         <Button
           type="submit"
           disabled={createStudentMutation.isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-md h-9 text-xs shadow-xs transition-all flex items-center gap-1.5"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-semibold px-6 py-2 rounded-md h-9 text-xs shadow-xs transition-colors flex items-center gap-1.5"
         >
           {createStudentMutation.isPending ? (
             <span className="inline-block animate-spin border-2 border-primary-foreground border-t-transparent rounded-full w-3.5 h-3.5" />

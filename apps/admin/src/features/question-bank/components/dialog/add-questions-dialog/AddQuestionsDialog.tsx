@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { AddQuestionsDialogProps } from "./types";
 import { useAddQuestionsDialog } from "./useAddQuestionsDialog";
 import { AddQuestionsDialogHeader } from "./AddQuestionsDialogHeader";
@@ -24,6 +24,7 @@ export function AddQuestionsDialog({
     showFileImport,
     setShowFileImport,
     isPending,
+    isSavingDraft,
     handleOpenAdd,
     handleOpenEdit,
     handleDelete,
@@ -31,6 +32,7 @@ export function AddQuestionsDialog({
     handleSaveStagedQuestion,
     handleImportQuestions,
     handleUploadAll,
+    handleSaveDraft,
   } = useAddQuestionsDialog({
     open,
     onClose,
@@ -42,15 +44,15 @@ export function AddQuestionsDialog({
 
   return (
     <>
-      {/* 1. Staging Queue Dialog (Always shown first) */}
-      <Dialog
+      {/* 1. Staging Queue Sheet (Always shown first) */}
+      <Sheet
         open={open && !isEditorModalOpen}
         onOpenChange={(isOpen) => !isOpen && onClose()}
       >
-        <DialogContent
-          overlayClassName="bg-black/40 backdrop-blur-sm dark:bg-black/60"
+        <SheetContent
+          side="right"
           showCloseButton={false}
-          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-w-3xl lg:max-w-[860px] w-[95vw] rounded-md bg-card text-card-foreground border border-border shadow-2xl gap-0 outline-none max-h-[90vh] overflow-hidden flex flex-col p-0 font-sans"
+          className="w-full data-[side=right]:w-full data-[side=right]:max-w-xl data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl sm:max-w-2xl lg:max-w-3xl p-0 flex flex-col gap-0 overflow-hidden bg-background text-foreground font-sans border-l border-border"
         >
           <AddQuestionsDialogHeader
             stagedCount={questions.length}
@@ -84,13 +86,14 @@ export function AddQuestionsDialog({
           <AddQuestionsDialogFooter
             showFileImport={showFileImport}
             isPending={isPending}
+            isSavingDraft={isSavingDraft}
             stagedCount={questions.length}
             onClose={onClose}
-            onAddAnother={handleOpenAdd}
+            onSaveDraft={handleSaveDraft}
             onUploadAll={handleUploadAll}
           />
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* 2. Detailed Single Question Editor Modal (Opened from the queue) */}
       <CreateQuestionModal
@@ -108,4 +111,5 @@ export function AddQuestionsDialog({
   );
 }
 
+export const AddQuestionsSheet = AddQuestionsDialog;
 export default AddQuestionsDialog;

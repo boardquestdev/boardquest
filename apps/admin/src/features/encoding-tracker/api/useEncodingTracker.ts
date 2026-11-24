@@ -72,7 +72,10 @@ export function useEncodingTrackerOverview(filters?: TrackerFilters) {
   });
 }
 
-export function useMyEncodingProgress(schoolYear?: string) {
+export function useMyEncodingProgress(
+  schoolYear?: string,
+  options?: { enabled?: boolean }
+) {
   const axiosPrivate = useAxiosPrivate();
 
   return useQuery({
@@ -86,6 +89,7 @@ export function useMyEncodingProgress(schoolYear?: string) {
       );
       return response.data?.data as MyProgressResponse;
     },
+    enabled: options?.enabled ?? true,
   });
 }
 

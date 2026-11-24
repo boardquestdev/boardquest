@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, Users, HelpCircle } from "lucide-react";
+import { BookOpen, GraduationCap, Users, HelpCircle, Target } from "lucide-react";
 import type { KpiInfoData } from "@/components/custom/kpi-card/KpiInfoPopover";
 
 export interface KPICardContent {
@@ -15,7 +15,8 @@ export const kpiContentForTeachers = (
   teacherAuthoredCount: number,
   handledCategoriesCount: number,
   totalStudents: number,
-  totalFaculties: number
+  questionQuota: number = 0,
+  remainingQuestions?: number,
 ): KPICardContent[] => [
   {
     id: "questions",
@@ -60,17 +61,22 @@ export const kpiContentForTeachers = (
     },
   },
   {
-    id: "users",
-    title: "FACULTY PEERS",
-    count: totalFaculties,
-    subtitle: "Active teaching staff",
-    icon: Users,
-    link: "/settings?tab=users",
+    id: "quota",
+    title: "QUESTION QUOTA",
+    count: questionQuota,
+    subtitle:
+      questionQuota > 0
+        ? remainingQuestions === 0
+          ? "Target completed"
+          : `${remainingQuestions ?? 0} questions remaining`
+        : "Assigned authoring target",
+    icon: Target,
+    link: "/question-bank",
     info: {
-      title: "Active Faculty Staff",
-      whatItIs: "Total active faculty and academic advisors currently registered on the platform.",
-      whatItsFor: "To view peer workload, encoding assignments, and institutional guidance capacity.",
-      whereItComesFrom: "User directory and role management records.",
+      title: "Question Authoring Quota",
+      whatItIs: "Total question authoring quota assigned to you for your handled licensure subjects.",
+      whatItsFor: "To monitor progress toward institutional question bank preparation targets.",
+      whereItComesFrom: "Faculty question encoding quota tracker.",
     },
   },
 ];

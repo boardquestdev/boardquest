@@ -314,6 +314,83 @@ export function useQuestionListActions(filters?: QuestionFilters) {
         queryClient.invalidateQueries({ queryKey: ["questions"] });
     };
 
+    const submitDraftMutation = useMutation({
+        mutationFn: async (id: string) => {
+            await axiosPrivate.post("/questions/bulk/status", {
+                ids: [id],
+                status: "PENDING_REVIEW",
+            });
+        },
+        onSuccess: (_, id) => {
+            queryClient.invalidateQueries({ queryKey: ["questions"] });
+            queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+            showUndoToast({
+                title: "Submitted for Review",
+                message: "Question draft submitted to faculty reviewers.",
+                duration: 5000,
+                onUndo: async () => {
+                    try {
+                        await axiosPrivate.post("/questions/bulk/status", {
+                            ids: [id],
+                            status: "DRAFT",
+                        });
+                        showFeedback.info("Reverted submission back to draft.");
+                        queryClient.invalidateQueries({ queryKey: ["questions"] });
+                        queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+                    } catch (err: any) {
+                        showFeedback.error(err.response?.data?.message || "Failed to undo submission.");
+                    }
+                },
+            });
+        },
+        onError: (err: any) => {
+            showFeedback.error(err.response?.data?.message || "Failed to submit draft for review.");
+        },
+    });
+
+    const handleSubmitForReview = (id: string) => {
+        submitDraftMutation.mutate(id);
+    };
+
+    const bulkSubmitDraftMutation = useMutation({
+        mutationFn: async (ids: string[]) => {
+            await axiosPrivate.post("/questions/bulk/status", {
+                ids,
+                status: "PENDING_REVIEW",
+            });
+        },
+        onSuccess: (_, ids) => {
+            clearRowSelection();
+            queryClient.invalidateQueries({ queryKey: ["questions"] });
+            queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+            showUndoToast({
+                title: "Drafts Submitted for Review",
+                message: `${ids.length} question draft${ids.length !== 1 ? "s" : ""} submitted for review.`,
+                duration: 5000,
+                onUndo: async () => {
+                    try {
+                        await axiosPrivate.post("/questions/bulk/status", {
+                            ids,
+                            status: "DRAFT",
+                        });
+                        showFeedback.info(`Reverted status for ${ids.length} draft(s).`);
+                        queryClient.invalidateQueries({ queryKey: ["questions"] });
+                        queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+                    } catch (err: any) {
+                        showFeedback.error(err.response?.data?.message || "Failed to undo submission.");
+                    }
+                },
+            });
+        },
+        onError: (err: any) => {
+            showFeedback.error(err.response?.data?.message || "Failed to bulk submit drafts for review.");
+        },
+    });
+
+    const handleBulkSubmitDraft = () => {
+        bulkSubmitDraftMutation.mutate(selectedIds);
+    };
+
     return {
         questions,
         hasNextPage,
@@ -346,5 +423,8 @@ export function useQuestionListActions(filters?: QuestionFilters) {
         setIsParaphraseOpen,
         handleOpenParaphrase,
         handleParaphraseSuccess,
+        handleSubmitForReview,
+        bulkSubmitDraftMutation,
+        handleBulkSubmitDraft,
     };
 }

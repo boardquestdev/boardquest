@@ -21,6 +21,7 @@ export function useAddQuestionsDialog({
   const [isEditorModalOpen, setIsEditorModalOpen] = useState(false);
   const [showFileImport, setShowFileImport] = useState(false);
   const [isPending, setIsPending] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
 
   // Reset state when dialog is freshly opened
   useEffect(() => {
@@ -30,6 +31,7 @@ export function useAddQuestionsDialog({
       setIsEditorModalOpen(false);
       setShowFileImport(false);
       setIsPending(false);
+      setIsSavingDraft(false);
     }
   }, [open]);
 
@@ -80,13 +82,21 @@ export function useAddQuestionsDialog({
     showFeedback.success(`Added ${imported.length} question(s) to queue.`);
   };
 
-  const handleUploadAll = async () => {
+  const handleBatchSubmit = async (isDraft: boolean) => {
     if (questions.length === 0) {
-      showFeedback.warning("Please add at least one question to upload.");
+      showFeedback.warning(
+        isDraft
+          ? "Please add at least one question to save as draft."
+          : "Please add at least one question to upload."
+      );
       return;
     }
 
-    setIsPending(true);
+    if (isDraft) {
+      setIsSavingDraft(true);
+    } else {
+      setIsPending(true);
+    }
 
     try {
       const CHUNK_SIZE = 15;
@@ -115,6 +125,7 @@ export function useAddQuestionsDialog({
           choiceImages: q.choiceImages || [],
           isCaseStudy: Boolean(q.isCaseStudy),
           feedback: q.feedback || q.description || "",
+          status: isDraft ? "DRAFT" : undefined,
         }));
 
         const targetCatId = defaultCategoryId || chunk[0]?.categoryId || chunk[0]?.subjectId;
@@ -122,7 +133,8 @@ export function useAddQuestionsDialog({
         await axiosPrivate.post("/questions/bulk-upload", {
           questions: payloadQuestions,
           categoryId: targetCatId,
-          silentNotification: !isLastChunk,
+          status: isDraft ? "DRAFT" : undefined,
+          silentNotification: isDraft || !isLastChunk,
         });
       }
 
@@ -136,15 +148,26 @@ export function useAddQuestionsDialog({
       queryClient.invalidateQueries({ queryKey: ["my-encoding-progress"] });
       queryClient.invalidateQueries({ queryKey: ["encoding-tracker-overview"] });
 
-      showFeedback.success(`Successfully uploaded ${questions.length} question(s)!`);
+      if (isDraft) {
+        showFeedback.success(`Successfully saved ${questions.length} question(s) as draft!`);
+      } else {
+        showFeedback.success(`Successfully uploaded ${questions.length} question(s)!`);
+      }
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      showFeedback.error(err.response?.data?.message || "Failed to upload questions.");
+      showFeedback.error(
+        err.response?.data?.message ||
+          (isDraft ? "Failed to save draft." : "Failed to upload questions.")
+      );
     } finally {
       setIsPending(false);
+      setIsSavingDraft(false);
     }
   };
+
+  const handleUploadAll = () => handleBatchSubmit(false);
+  const handleSaveDraft = () => handleBatchSubmit(true);
 
   return {
     questions,
@@ -154,6 +177,7 @@ export function useAddQuestionsDialog({
     showFileImport,
     setShowFileImport,
     isPending,
+    isSavingDraft,
     handleOpenAdd,
     handleOpenEdit,
     handleDelete,
@@ -161,5 +185,6 @@ export function useAddQuestionsDialog({
     handleSaveStagedQuestion,
     handleImportQuestions,
     handleUploadAll,
+    handleSaveDraft,
   };
 }

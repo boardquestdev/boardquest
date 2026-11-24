@@ -3,18 +3,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Mail,
@@ -48,7 +48,12 @@ export interface EmailStudentModalProps {
   onSuccess?: () => void;
 }
 
-type TemplateType = "CHECKIN" | "REMEDIAL" | "CONSULTATION" | "COMMENDATION" | "CUSTOM";
+type TemplateType =
+  | "CHECKIN"
+  | "REMEDIAL"
+  | "CONSULTATION"
+  | "COMMENDATION"
+  | "CUSTOM";
 
 export function EmailStudentModal({
   isOpen,
@@ -66,7 +71,9 @@ export function EmailStudentModal({
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [meetingLink, setMeetingLink] = useState("");
-  const [drillCategory, setDrillCategory] = useState(defaultSubjectCategory || "");
+  const [drillCategory, setDrillCategory] = useState(
+    defaultSubjectCategory || ""
+  );
 
   const firstName = student?.name ? student.name.split(" ")[0] : "Student";
   const advisorName = currentUser?.name || "Your Academic Advisor";
@@ -84,7 +91,9 @@ export function EmailStudentModal({
         `Dear ${firstName},\n\nI hope your board exam preparations are going well. I have been monitoring your recent study activity on BoardQuest and wanted to check in regarding your daily drill pace and study plan objectives.\n\nPlease take a look at your active objectives in your dashboard and reach out if you have questions or require targeted study resources.\n\nBest regards,\n${advisorName}`
       );
     } else if (t === "REMEDIAL") {
-      setSubject(`Academic Remediation Notice: Recommended Focus for ${weakList}`);
+      setSubject(
+        `Academic Remediation Notice: Recommended Focus for ${weakList}`
+      );
       setMessage(
         `Dear ${firstName},\n\nI reviewed your recent accuracy and discipline performance on BoardQuest. Your overall standing is currently in the remediation zone, particularly in ${weakList}.\n\nTo raise your readiness before the licensure exam, please allocate focused time to complete recommended daily drills and review rationale explanations for incorrect items.\n\nPlease let me know once you have finished your next set of practice drills so we can review your updated trajectory.\n\nBest regards,\n${advisorName}`
       );
@@ -103,7 +112,9 @@ export function EmailStudentModal({
 
   useEffect(() => {
     if (isOpen && student) {
-      setDrillCategory(defaultSubjectCategory || (student.failingSubjects?.[0] ?? ""));
+      setDrillCategory(
+        defaultSubjectCategory || (student.failingSubjects?.[0] ?? "")
+      );
       // Default to REMEDIAL if student is failing, otherwise CHECKIN
       if (student.isFailing || student.academicStanding === "FAILING") {
         applyTemplate("REMEDIAL");
@@ -128,7 +139,9 @@ export function EmailStudentModal({
       return res.data;
     },
     onSuccess: () => {
-      showFeedback.success(`Outreach email successfully sent to ${student?.name || "student"}!`);
+      showFeedback.success(
+        `Outreach email successfully sent to ${student?.name || "student"}!`
+      );
       queryClient.invalidateQueries({ queryKey: ["guidanceAssignments"] });
       queryClient.invalidateQueries({ queryKey: ["student", student?.id] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
@@ -136,7 +149,9 @@ export function EmailStudentModal({
       onClose();
     },
     onError: (err: any) => {
-      showFeedback.error(err?.response?.data?.message || "Failed to dispatch email.");
+      showFeedback.error(
+        err?.response?.data?.message || "Failed to dispatch email."
+      );
     },
   });
 
@@ -164,155 +179,162 @@ export function EmailStudentModal({
   if (!isOpen || !student) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-md border-border bg-card shadow-2xl">
-        {/* Modal Header */}
-        <div className="bg-gradient-to-r from-primary/10 via-background to-muted p-5 sm:p-6 pr-12 sm:pr-14 border-b border-border shrink-0">
-          <DialogHeader className="space-y-1.5">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-md bg-primary/15 text-primary shrink-0">
-                <Mail size={18} />
-              </div>
-              <div className="min-w-0">
-                <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground flex flex-wrap items-center gap-2">
-                  <span>Reach Out via Email</span>
-                  <Badge variant="outline" className="text-[10px] font-bold py-0.5 bg-primary/10 text-primary border-primary/20">
-                    Faculty Outreach
-                  </Badge>
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  Send an official guidance and advising email to your assigned student.
-                </DialogDescription>
-              </div>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-2xl sm:w-[640px] p-0 flex flex-col gap-0 border-l border-border bg-background"
+      >
+        {/* Sheet Header */}
+        <SheetHeader className="p-5 border-b border-border/80 bg-muted/20 flex flex-col gap-1 shrink-0">
+          <div className="flex items-center gap-3 pr-6">
+            <div className="size-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <Mail className="size-4" aria-hidden="true" />
             </div>
-          </DialogHeader>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <SheetTitle className="text-sm font-semibold text-foreground truncate">
+                  Reach Out via Email
+                </SheetTitle>
+                <Badge variant="outline" className="text-[10px] font-medium">
+                  Faculty Outreach
+                </Badge>
+              </div>
+              <SheetDescription className="text-xs text-muted-foreground">
+                Send an official guidance and advising email to your assigned student.
+              </SheetDescription>
+            </div>
+          </div>
+        </SheetHeader>
 
-          {/* Student Profile Card Strip */}
-          <div className="mt-4 p-3 rounded-md bg-background/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        {/* Scrollable Form Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs font-sans">
+          {/* Student Profile Strip (Unboxed, No Card at Top of Sheet Content) */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/60">
             <div className="flex items-center gap-3 min-w-0">
-              <Avatar className="h-10 w-10 border border-primary/20 bg-primary/10 text-primary shrink-0">
-                <AvatarFallback className="font-bold text-xs uppercase bg-primary/10 text-primary">
+              <Avatar className="size-9 border border-border shrink-0">
+                <AvatarFallback className="font-semibold text-xs uppercase bg-muted text-muted-foreground">
                   {student.name.slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-bold text-sm text-foreground truncate">{student.name}</span>
-                  <Badge
-                    variant="outline"
-                    className="text-[9px] font-extrabold px-1.5 py-0 bg-amber-500/10 text-amber-600 border-amber-500/20 rounded-full shrink-0"
-                  >
+                  <span className="font-semibold text-xs text-foreground truncate">
+                    {student.name}
+                  </span>
+                  <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0">
                     Lvl {student.level || 1}
                   </Badge>
                 </div>
-                <span className="text-xs text-muted-foreground truncate">{student.email}</span>
+                <span className="text-xs text-muted-foreground truncate">
+                  {student.email}
+                </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               {student.isFailing || student.academicStanding === "FAILING" ? (
                 <Badge
-                  variant="destructive"
-                  className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                  variant="destructive-light"
+                  className="text-xs font-semibold inline-flex items-center gap-1"
                 >
-                  <AlertTriangle size={11} />
-                  Failing · {student.avgAccuracy ?? 0}%
+                  <AlertTriangle className="size-3 text-destructive" aria-hidden="true" />
+                  <span>Failing · {student.avgAccuracy ?? 0}%</span>
                 </Badge>
               ) : student.academicStanding === "PASSING" ? (
                 <Badge
-                  variant="outline"
-                  className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                  variant="success-light"
+                  className="text-xs font-semibold inline-flex items-center gap-1"
                 >
-                  <CheckCircle2 size={11} />
-                  Passing · {student.avgAccuracy ?? 0}%
+                  <CheckCircle2 className="size-3 text-success" aria-hidden="true" />
+                  <span>Passing · {student.avgAccuracy ?? 0}%</span>
                 </Badge>
               ) : null}
             </div>
           </div>
-        </div>
-
-        {/* Modal Body Form */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
           {/* Quick Template Picker */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-              <Sparkles size={12} className="text-primary shrink-0" />
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-primary shrink-0" aria-hidden="true" />
               <span>Select Communication Template</span>
             </Label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <Button
-                variant="outline"
+              <button
                 type="button"
                 onClick={() => applyTemplate("CHECKIN")}
-                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs transition-colors cursor-pointer flex flex-col items-start gap-1 min-w-0 ${
                   template === "CHECKIN"
-                    ? "border-primary bg-primary/10 text-primary shadow-xs font-bold hover:bg-primary/15 hover:text-primary"
-                    : "border-border hover:bg-muted/40 text-muted-foreground"
+                    ? "border-primary bg-primary/10 text-primary font-semibold shadow-2xs"
+                    : "border-border/80 bg-card hover:bg-muted/50 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <BookOpen size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 min-w-0 font-semibold">
+                  <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">Check-In</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal truncate">Study plan review</span>
-              </Button>
+                <span className="text-[11px] opacity-80 truncate">
+                  Study plan review
+                </span>
+              </button>
 
-              <Button
-                variant="outline"
+              <button
                 type="button"
                 onClick={() => applyTemplate("REMEDIAL")}
-                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs transition-colors cursor-pointer flex flex-col items-start gap-1 min-w-0 ${
                   template === "REMEDIAL"
-                    ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-xs font-bold hover:bg-rose-500/15"
-                    : "border-border hover:bg-muted/40 text-muted-foreground"
+                    ? "border-destructive bg-destructive/10 text-destructive font-semibold shadow-2xs"
+                    : "border-border/80 bg-card hover:bg-muted/50 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <AlertTriangle size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 min-w-0 font-semibold">
+                  <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">Remediation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal truncate">Weak subjects</span>
-              </Button>
+                <span className="text-[11px] opacity-80 truncate">
+                  Weak subjects
+                </span>
+              </button>
 
-              <Button
-                variant="outline"
+              <button
                 type="button"
                 onClick={() => applyTemplate("CONSULTATION")}
-                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs transition-colors cursor-pointer flex flex-col items-start gap-1 min-w-0 ${
                   template === "CONSULTATION"
-                    ? "border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-xs font-bold hover:bg-blue-500/15"
-                    : "border-border hover:bg-muted/40 text-muted-foreground"
+                    ? "border-primary/80 bg-primary/10 text-primary font-semibold shadow-2xs"
+                    : "border-border/80 bg-card hover:bg-muted/50 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Calendar size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 min-w-0 font-semibold">
+                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">Consultation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal truncate">1-on-1 meeting</span>
-              </Button>
+                <span className="text-[11px] opacity-80 truncate">
+                  1-on-1 meeting
+                </span>
+              </button>
 
-              <Button
-                variant="outline"
+              <button
                 type="button"
                 onClick={() => applyTemplate("COMMENDATION")}
-                className={`p-2.5 rounded-md text-left border text-xs font-semibold transition-all cursor-pointer flex flex-col items-start gap-1 min-w-0 h-auto whitespace-normal ${
+                className={`p-2.5 rounded-md text-left border text-xs transition-colors cursor-pointer flex flex-col items-start gap-1 min-w-0 ${
                   template === "COMMENDATION"
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold hover:bg-emerald-500/15"
-                    : "border-border hover:bg-muted/40 text-muted-foreground"
+                    ? "border-success bg-success/10 text-success font-semibold shadow-2xs"
+                    : "border-border/80 bg-card hover:bg-muted/50 text-muted-foreground"
                 }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Sparkles size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 min-w-0 font-semibold">
+                  <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">Commendation</span>
                 </div>
-                <span className="text-[10px] opacity-80 font-normal truncate">Praise milestones</span>
-              </Button>
+                <span className="text-[11px] opacity-80 truncate">
+                  Praise milestones
+                </span>
+              </button>
             </div>
           </div>
 
           {/* Email Subject */}
           <div className="space-y-1.5">
-            <Label htmlFor="reachout-subject" className="text-xs font-bold text-foreground">
+            <Label htmlFor="reachout-subject" className="text-xs font-semibold text-foreground">
               Email Subject Line <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -323,18 +345,18 @@ export function EmailStudentModal({
                 setTemplate("CUSTOM");
               }}
               placeholder="e.g. Academic Guidance Check-In: BoardQuest Study Plan Review"
-              className="h-9 text-xs rounded-md bg-muted/30 border-border"
+              className="h-9 text-xs md:text-xs rounded-md bg-card border-border"
             />
           </div>
 
           {/* Email Message Textarea */}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <Label htmlFor="reachout-message" className="text-xs font-bold text-foreground">
+              <Label htmlFor="reachout-message" className="text-xs font-semibold text-foreground">
                 Message Body <span className="text-destructive">*</span>
               </Label>
               <span className="text-[11px] text-muted-foreground">
-                Replies will go directly to your faculty email ({currentUser?.email || "advisor email"})
+                Replies go to: {currentUser?.email || "advisor email"}
               </span>
             </div>
             <Textarea
@@ -344,53 +366,65 @@ export function EmailStudentModal({
                 setMessage(e.target.value);
                 setTemplate("CUSTOM");
               }}
-              rows={5}
+              rows={6}
               placeholder="Write your guidance instructions, feedback, and encouragement..."
-              className="text-xs rounded-md bg-muted/30 border-border font-sans resize-y leading-relaxed min-h-[120px]"
+              className="text-xs md:text-xs rounded-md bg-card border-border font-sans resize-y leading-relaxed min-h-[140px]"
             />
           </div>
 
           {/* Optional Video / Consultation Link & Focus Subject */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
-              <Label htmlFor="reachout-meeting" className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Video size={13} className="text-blue-500 shrink-0" />
-                <span>Consultation Link <span className="text-muted-foreground font-normal">(Optional)</span></span>
+              <Label
+                htmlFor="reachout-meeting"
+                className="text-xs font-semibold text-foreground flex items-center gap-1.5"
+              >
+                <Video className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+                <span>
+                  Consultation Link{" "}
+                  <span className="text-muted-foreground font-normal">(Optional)</span>
+                </span>
               </Label>
               <Input
                 id="reachout-meeting"
                 value={meetingLink}
                 onChange={(e) => setMeetingLink(e.target.value)}
                 placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                className="h-9 text-xs rounded-md bg-muted/30 border-border"
+                className="h-9 text-xs md:text-xs rounded-md bg-card border-border"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="reachout-focus" className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <BookOpen size={13} className="text-primary shrink-0" />
-                <span>Focus Subject <span className="text-muted-foreground font-normal">(Optional)</span></span>
+              <Label
+                htmlFor="reachout-focus"
+                className="text-xs font-semibold text-foreground flex items-center gap-1.5"
+              >
+                <BookOpen className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+                <span>
+                  Focus Subject{" "}
+                  <span className="text-muted-foreground font-normal">(Optional)</span>
+                </span>
               </Label>
               <Input
                 id="reachout-focus"
                 value={drillCategory}
                 onChange={(e) => setDrillCategory(e.target.value)}
                 placeholder="e.g. Clinical Chemistry"
-                className="h-9 text-xs rounded-md bg-muted/30 border-border"
+                className="h-9 text-xs md:text-xs rounded-md bg-card border-border"
               />
             </div>
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        {/* Sheet Footer */}
+        <SheetFooter className="p-4 bg-muted/20 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           {/* Secondary Action: Open in External Mail Client */}
           <a
             href={getMailtoHref()}
-            className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-semibold transition-colors order-2 sm:order-1"
-            title="Open pre-filled draft in your default desktop mail app (Outlook, Apple Mail, etc.)"
+            className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-medium transition-colors order-2 sm:order-1"
+            title="Open pre-filled draft in your default desktop mail app"
           >
-            <ExternalLink size={13} />
+            <ExternalLink className="size-3.5" aria-hidden="true" />
             <span>Open in Desktop Mail Client</span>
           </a>
 
@@ -402,7 +436,7 @@ export function EmailStudentModal({
               size="sm"
               onClick={onClose}
               disabled={sendMutation.isPending}
-              className="h-9 px-4 text-xs font-semibold rounded-md cursor-pointer"
+              className="h-8 px-3 text-xs cursor-pointer"
             >
               Cancel
             </Button>
@@ -412,7 +446,7 @@ export function EmailStudentModal({
               size="sm"
               onClick={handleSend}
               disabled={sendMutation.isPending}
-              className="h-9 px-4 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer flex items-center gap-1.5"
+              className="h-8 px-3 text-xs font-semibold cursor-pointer gap-1.5"
             >
               {sendMutation.isPending ? (
                 <>
@@ -421,15 +455,15 @@ export function EmailStudentModal({
                 </>
               ) : (
                 <>
-                  <Send size={13} />
+                  <Send className="size-3.5" aria-hidden="true" />
                   <span>Send Official Email</span>
                 </>
               )}
             </Button>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
 

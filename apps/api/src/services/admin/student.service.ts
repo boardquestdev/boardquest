@@ -469,6 +469,7 @@ export class StudentService {
     level?: string;
     location?: string;
     advisorId?: string;
+    notAdvisorId?: string;
     paceStatus?: string;
     engagement?: string;
     academicStanding?: string;
@@ -482,6 +483,7 @@ export class StudentService {
       level,
       location,
       advisorId,
+      notAdvisorId,
       paceStatus,
       engagement,
       academicStanding,
@@ -519,6 +521,12 @@ export class StudentService {
       where.guidanceAssignments = {
         some: {
           advisorId,
+        },
+      };
+    } else if (notAdvisorId) {
+      where.guidanceAssignments = {
+        none: {
+          advisorId: notAdvisorId,
         },
       };
     }

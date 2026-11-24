@@ -95,13 +95,17 @@ export default function StudentTableRow({
 
   return (
     <TableRow
+      onClick={() => navigate(`/student-management/${student.id}`)}
       className={cn(
-        "hover:bg-muted/40 transition-colors group border-b border-foreground/10",
+        "hover:bg-muted/50 transition-colors group border-b border-foreground/10 cursor-pointer",
         isSelected && "bg-muted/40"
       )}
     >
       {canSelect && (
-        <TableCell className="w-10 py-2.5 px-4 text-center">
+        <TableCell
+          className="w-10 py-2.5 px-4 text-center"
+          onClick={(e) => e.stopPropagation()}
+        >
           <Checkbox
             checked={!!isSelected}
             disabled={isAlreadyAssigned}
@@ -126,9 +130,13 @@ export default function StudentTableRow({
           </Avatar>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-semibold text-foreground text-xs group-hover:text-primary transition-colors truncate max-w-[160px]">
+              <Link
+                to={`/student-management/${student.id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="font-semibold text-foreground text-xs group-hover:text-primary transition-colors truncate max-w-[160px] hover:underline"
+              >
                 {student.name}
-              </span>
+              </Link>
               {isMyAdvisee ? (
                 <Badge
                   variant="outline"
@@ -310,7 +318,10 @@ export default function StudentTableRow({
       </TableCell>
 
       {/* Actions */}
-      <TableCell className="py-2.5 px-4 text-right whitespace-nowrap">
+      <TableCell
+        className="py-2.5 px-4 text-right whitespace-nowrap"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

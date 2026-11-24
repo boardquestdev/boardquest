@@ -21,6 +21,7 @@ interface QuestionDetailActionsBarProps {
   canEdit: boolean;
   canDelete: boolean;
   canApprove: boolean;
+  canSubmitForReview?: boolean;
   onOpenComments?: () => void;
   onDeleted?: () => void;
   onClose?: () => void;
@@ -36,6 +37,7 @@ export function QuestionDetailActionsBar({
   canEdit,
   canDelete,
   canApprove,
+  canSubmitForReview,
   onOpenComments,
   onDeleted,
   onClose,
@@ -44,10 +46,18 @@ export function QuestionDetailActionsBar({
   const navigate = useNavigate();
   const hasUnresolvedComments = unresolvedCommentsCount > 0;
 
+  const isDraft =
+    question.status === QuestionStatus.DRAFT ||
+    (question.status as string) === "DRAFT";
+
+  const showSubmitDraft = canSubmitForReview ?? isDraft;
+
   const {
     approveMutation,
     submitRevisionMutation,
     handleSubmitRevisions,
+    submitDraftMutation,
+    handleSubmitDraft,
     handleDelete,
   } = useQuestionDetailActions({
     question,
@@ -102,7 +112,7 @@ export function QuestionDetailActionsBar({
         {canEdit && (
           <Button
             type="button"
-            variant="default"
+            variant={isDraft ? "outline" : "default"}
             onClick={() => {
               onClose?.();
               navigate(`/question-bank/edit/${question.id}`);
@@ -111,6 +121,25 @@ export function QuestionDetailActionsBar({
           >
             <Edit size={13} />
             Edit
+          </Button>
+        )}
+
+        {showSubmitDraft && (
+          <Button
+            type="button"
+            variant="default"
+            onClick={handleSubmitDraft}
+            disabled={submitDraftMutation.isPending}
+            className="font-semibold px-4 py-1 rounded-md h-8 text-xs flex items-center gap-1.5 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground shadow-2xs"
+          >
+            {submitDraftMutation.isPending ? (
+              <Spinner size="sm" variant="current" />
+            ) : (
+              <>
+                <Send size={13} />
+                Submit for Review
+              </>
+            )}
           </Button>
         )}
 

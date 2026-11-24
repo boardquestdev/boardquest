@@ -2,6 +2,7 @@ import prisma from "../prisma";
 import { createNotification } from "./notification.service";
 import { logInfo } from "./logger.service";
 import { ApiError } from "../../utils/apiError";
+import { QuestionStatus } from "../../types/prisma.types";
 
 export interface TrackerFilters {
   schoolYear?: string;
@@ -143,6 +144,7 @@ export class EncodingTrackerService {
     >();
 
     for (const q of questions) {
+      if (q.status === "DRAFT" || (q.status as any) === QuestionStatus.DRAFT) continue;
       const key = `${q.authorId}_${q.subjectId}`;
       let stat = questionStatsMap.get(key);
       if (!stat) {
@@ -705,7 +707,11 @@ export class EncodingTrackerService {
     );
 
     const questions = await this.db.question.findMany({
-      where: { authorId: teacherId, schoolYear },
+      where: {
+        authorId: teacherId,
+        schoolYear,
+        status: { not: QuestionStatus.DRAFT },
+      },
       select: {
         id: true,
         subjectId: true,
@@ -819,11 +825,12 @@ export class EncodingTrackerService {
 
     const targetCount = assignment?.targetCount ?? 50;
 
-    // 2. Count questions encoded by this teacher for this subject in the schoolYear
+    // 2. Count questions encoded by this teacher for this subject in the schoolYear (excluding drafts)
     const encodedCount = await this.db.question.count({
       where: {
         authorId: teacherId,
         subjectId,
+        status: { not: QuestionStatus.DRAFT },
         OR: [
           { schoolYear },
           ...(schoolYear === "S.Y. 2025-2026" ? [{ schoolYear: null }] : []),

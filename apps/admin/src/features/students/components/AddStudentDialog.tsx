@@ -31,7 +31,7 @@ export interface StudentDraftRow {
   firstName: string;
   lastName: string;
   email: string;
-  location: string;
+  location?: string;
 }
 
 export interface AddStudentDialogProps {
@@ -190,7 +190,7 @@ export function AddStudentDialog({
       lastName: s.lastName.trim(),
       name: `${s.firstName.trim()} ${s.lastName.trim()}`.trim(),
       email: s.email.trim().toLowerCase(),
-      location: s.location.trim() || "Philippines",
+      location: s.location?.trim() || "Philippines",
     }));
 
     try {
@@ -300,7 +300,7 @@ export function AddStudentDialog({
                       : "Click to upload or drag & drop CSV spreadsheet"}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    Required headers: FirstName, LastName, Email, Location
+                    Required headers: FirstName, LastName, Email
                   </p>
                 </div>
               </div>
@@ -328,8 +328,7 @@ export function AddStudentDialog({
               <div className="hidden sm:grid grid-cols-12 gap-2.5 px-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <div className="col-span-3">First Name *</div>
                 <div className="col-span-3">Last Name *</div>
-                <div className="col-span-4">Email Address *</div>
-                <div className="col-span-2">Location</div>
+                <div className="col-span-6">Email Address *</div>
               </div>
 
               {/* Rows List */}
@@ -372,7 +371,7 @@ export function AddStudentDialog({
                         />
                       </div>
 
-                      <div className="sm:col-span-4">
+                      <div className="sm:col-span-6">
                         <Label className="sm:hidden text-[10px] font-semibold text-muted-foreground">
                           Email Address *
                         </Label>
@@ -383,21 +382,6 @@ export function AddStudentDialog({
                           value={row.email}
                           onChange={(e) =>
                             handleRowChange(row.id, "email", e.target.value)
-                          }
-                          className="h-8.5 text-xs bg-muted/30 border border-border"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <Label className="sm:hidden text-[10px] font-semibold text-muted-foreground">
-                          Location
-                        </Label>
-                        <Input
-                          type="text"
-                          placeholder="e.g. Manila"
-                          value={row.location}
-                          onChange={(e) =>
-                            handleRowChange(row.id, "location", e.target.value)
                           }
                           className="h-8.5 text-xs bg-muted/30 border border-border"
                         />

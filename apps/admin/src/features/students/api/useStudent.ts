@@ -1,12 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import type { Student, StudentCohortSummary, ExamResult, ExamResultStats } from "@/features/students/types/types";
+import { fetchAllStudents } from "../services/studentPdfExportService";
 
 export function useStudents(params?: {
   search?: string;
   level?: string;
   location?: string;
   advisorId?: string;
+  notAdvisorId?: string;
   paceStatus?: string;
   engagement?: string;
   academicStanding?: string;
@@ -130,6 +132,19 @@ export function useStudentExamStats(studentId?: string) {
       return response.data?.data?.stats;
     },
     enabled: !!studentId,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useAllStudentsExport() {
+  const axiosPrivate = useAxiosPrivate();
+
+  return useQuery<Student[]>({
+    queryKey: ["allStudentsExport"],
+    queryFn: async () => {
+      return await fetchAllStudents(axiosPrivate);
+    },
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
   });

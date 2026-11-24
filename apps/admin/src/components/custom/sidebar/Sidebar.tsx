@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { NavItemProps } from "@/types/sidebarMenuItems";
 import useAuth from "@/hooks/useAuth";
 import {
@@ -11,7 +11,13 @@ import { useCalendarStore } from "@/features/review-center/components/calendar";
 import { useSystemSettingsStore } from "@/features/system-settings";
 import { SidebarBrand } from "./sidebar-brand";
 import { SidebarNavList } from "./sidebar-nav-list";
-import { CalendarSubView, SystemSettingsSubView } from "./sidebar-sub-views";
+import {
+  CalendarSubView,
+  SystemSettingsSubView,
+  StudentExportSubView,
+  QuestionExportSubView,
+  ReviewCenterExportSubView,
+} from "./sidebar-sub-views";
 import { NavUser } from "./nav-user";
 
 export interface SidebarProps {
@@ -21,6 +27,7 @@ export interface SidebarProps {
 
 export function Sidebar({ navItem, logout: logoutProp }: SidebarProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { auth, logout: authLogout } = useAuth();
   const logout = logoutProp || authLogout;
 
@@ -83,6 +90,19 @@ export function Sidebar({ navItem, logout: logoutProp }: SidebarProps) {
   const isShowingSystemSettingsSubSidebar =
     isSystemSettingsRoute && showSystemSettingsSubSidebar;
 
+  const isStudentExportRoute =
+    location.pathname === "/student-management/export-pdf" ||
+    location.pathname.startsWith("/student-management/export");
+
+  const isQuestionExportRoute =
+    location.pathname === "/question-bank/export-pdf" ||
+    location.pathname.startsWith("/question-bank/export");
+
+  const isReviewCenterExportRoute =
+    location.pathname.includes("/export-pdf") &&
+    (location.pathname.startsWith("/review-center") ||
+      location.pathname.startsWith("/review-center-management"));
+
   useEffect(() => {
     initTheme();
   }, [initTheme]);
@@ -107,6 +127,22 @@ export function Sidebar({ navItem, logout: logoutProp }: SidebarProps) {
         <SystemSettingsSubView
           onBack={() => setShowSystemSettingsSubSidebar(false)}
           onOpen={() => setShowSystemSettingsSubSidebar(true)}
+        />
+      ) : isStudentExportRoute ? (
+        <StudentExportSubView
+          onBack={() => navigate("/student-management")}
+        />
+      ) : isQuestionExportRoute ? (
+        <QuestionExportSubView
+          onBack={() => navigate("/question-bank")}
+        />
+      ) : isReviewCenterExportRoute ? (
+        <ReviewCenterExportSubView
+          onBack={() =>
+            window.history.length > 1
+              ? navigate(-1)
+              : navigate("/review-center")
+          }
         />
       ) : (
         <SidebarNavList

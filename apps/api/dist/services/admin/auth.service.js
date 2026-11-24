@@ -219,6 +219,8 @@ export class AuthService {
             : false;
         return {
             ...sanitizeUser,
+            handledCategoryIds: sanitizeUser.handledSubjectIds || [],
+            handledCategories: sanitizeUser.handledSubjects || [],
             mustChangePassword,
             termsAcceptedAt: user.termsAcceptedAt || null,
             notificationPreferences: sanitizeUser.notificationPreferences || {

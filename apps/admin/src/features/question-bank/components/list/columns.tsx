@@ -12,6 +12,7 @@ export interface GetQuestionColumnsOptions {
   onView?: (id: string) => void;
   onDelete?: (id: string) => void;
   onParaphrase?: (question: Question) => void;
+  onSubmitForReview?: (id: string) => void;
   navigate?: (path: string) => void;
   showSubjectBadge?: boolean;
 }
@@ -22,6 +23,7 @@ export function getQuestionColumns({
   onView,
   onDelete,
   onParaphrase,
+  onSubmitForReview,
   navigate,
   showSubjectBadge = true,
 }: GetQuestionColumnsOptions): ColumnDef<Question>[] {
@@ -218,6 +220,7 @@ export function getQuestionColumns({
             onEdit={() => navigate?.(`/question-bank/edit/${question.id}`)}
             onDelete={() => onDelete?.(question.id)}
             onParaphrase={() => onParaphrase?.(question)}
+            onSubmitForReview={() => onSubmitForReview?.(question.id)}
           />
         );
       },

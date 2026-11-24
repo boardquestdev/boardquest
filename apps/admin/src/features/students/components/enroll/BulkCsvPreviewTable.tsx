@@ -81,7 +81,6 @@ export function BulkCsvPreviewTable({
                   <TableHead className="py-2 px-3">Status</TableHead>
                   <TableHead className="py-2 px-3">Name</TableHead>
                   <TableHead className="hidden sm:table-cell py-2 px-3">Email</TableHead>
-                  <TableHead className="hidden sm:table-cell py-2 px-3">Location</TableHead>
                   <TableHead className="py-2 px-3 text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -109,9 +108,6 @@ export function BulkCsvPreviewTable({
                       {row.name || <span className="text-muted-foreground italic">Missing</span>}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell py-2 px-3 text-muted-foreground">{row.email}</TableCell>
-                    <TableCell className="hidden sm:table-cell py-2 px-3 text-muted-foreground">
-                      {row.location || "Philippines"}
-                    </TableCell>
                     <TableCell className="py-2 px-3 text-right">
                       <Button
                         type="button"

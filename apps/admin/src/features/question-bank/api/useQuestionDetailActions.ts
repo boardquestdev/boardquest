@@ -93,6 +93,53 @@ export function useQuestionDetailActions({
     submitRevisionMutation.mutate();
   };
 
+  const submitDraftMutation = useMutation({
+    mutationFn: async () => {
+      if (!questionId) return;
+      await axiosPrivate.post("/questions/bulk/status", {
+        ids: [questionId],
+        status: QuestionStatus.PENDING_REVIEW,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["questionDetail", questionId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
+      queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+      showUndoToast({
+        title: "Submitted for Review",
+        message: "Question draft submitted to faculty reviewers.",
+        duration: 5000,
+        onUndo: async () => {
+          try {
+            await axiosPrivate.post("/questions/bulk/status", {
+              ids: [questionId],
+              status: QuestionStatus.DRAFT,
+            });
+            showFeedback.info("Reverted submission back to draft.");
+            queryClient.invalidateQueries({
+              queryKey: ["questionDetail", questionId],
+            });
+            queryClient.invalidateQueries({ queryKey: ["questions"] });
+            queryClient.invalidateQueries({ queryKey: ["pendingReviewCount"] });
+          } catch (err: any) {
+            showFeedback.error("Failed to undo submission.");
+          }
+        },
+      });
+    },
+    onError: (err: any) => {
+      showFeedback.error(
+        err.response?.data?.message || "Failed to submit draft for review.",
+      );
+    },
+  });
+
+  const handleSubmitDraft = () => {
+    submitDraftMutation.mutate();
+  };
+
   const handleDelete = () => {
     if (!questionId) return;
 
@@ -145,6 +192,8 @@ export function useQuestionDetailActions({
     approveMutation,
     submitRevisionMutation,
     handleSubmitRevisions,
+    submitDraftMutation,
+    handleSubmitDraft,
     handleDelete,
   };
 }

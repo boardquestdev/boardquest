@@ -28,7 +28,9 @@ export const createQuestion = asyncHandler(
 
     if (user.role === "TEACHER") {
       req.body.authorId = user.id;
-      req.body.status = "PENDING_REVIEW";
+      if (req.body.status !== "DRAFT" && req.body.status !== QuestionStatus.DRAFT) {
+        req.body.status = "PENDING_REVIEW";
+      }
     } else if (!req.body.status) {
       req.body.status =
         user.role === "SUPERADMIN" || user.role === "DEAN" || user.role === "TEAMLEAD"
@@ -90,7 +92,9 @@ export const updateQuestion = asyncHandler(
       }
       if (
         req.body.status !== "PENDING_REVIEW" &&
-        req.body.status !== "PENDING_REVISION"
+        req.body.status !== "PENDING_REVISION" &&
+        req.body.status !== "DRAFT" &&
+        req.body.status !== QuestionStatus.DRAFT
       ) {
         req.body.status = "PENDING_REVIEW";
       }
@@ -337,7 +341,9 @@ export const bulkUploadQuestions = asyncHandler(
     }
 
     let uploadStatus = status;
-    if (user.role === "TEACHER") {
+    if (status === QuestionStatus.DRAFT || status === "DRAFT") {
+      uploadStatus = QuestionStatus.DRAFT;
+    } else if (user.role === "TEACHER") {
       uploadStatus = QuestionStatus.PENDING_REVIEW;
     } else if (!uploadStatus) {
       uploadStatus =

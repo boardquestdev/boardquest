@@ -4,8 +4,15 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -157,7 +164,7 @@ export default function CreateQuestionModal({
   onSaveStagedQuestion,
 }: CreateQuestionModalProps) {
   // Role Flags
-  const { isTeacher, isSubjectAssigned } = useRoleFlags();
+  const { isTeacher, isSubjectAssigned, handledCategories } = useRoleFlags();
 
   // Queries & Mutations
   const { data: rawCategories = [], isLoading: isCategoriesLoading } = useCategories();
@@ -165,8 +172,20 @@ export default function CreateQuestionModal({
 
   const categories = React.useMemo(() => {
     if (!isTeacher) return rawCategories;
-    return rawCategories.filter((cat) => isSubjectAssigned(cat.id));
-  }, [isTeacher, rawCategories, isSubjectAssigned]);
+    const filtered = rawCategories.filter(
+      (cat) =>
+        isSubjectAssigned(cat.id || (cat as any)._id) ||
+        isSubjectAssigned(cat.name)
+    );
+    if (filtered.length > 0) return filtered;
+    if (handledCategories && handledCategories.length > 0) {
+      return handledCategories as any[];
+    }
+    if (rawCategories.length > 0) {
+      return rawCategories;
+    }
+    return [];
+  }, [isTeacher, rawCategories, isSubjectAssigned, handledCategories]);
 
   // Form State
   const [questionType, setQuestionType] = useState<ModalQuestionType>("MCQ");
@@ -211,6 +230,14 @@ export default function CreateQuestionModal({
   useEffect(() => {
     if (defaultCategoryId && (!isTeacher || isSubjectAssigned(defaultCategoryId))) {
       setSelectedCategoryId(defaultCategoryId);
+    } else if (defaultCategoryName) {
+      const matchByName = categories.find(
+        (c) => c.name?.trim().toLowerCase() === defaultCategoryName.trim().toLowerCase()
+      );
+      if (matchByName && (!isTeacher || isSubjectAssigned(matchByName.id))) {
+        setSelectedCategoryId(matchByName.id);
+        return;
+      }
     } else if (
       categories.length > 0 &&
       (!selectedCategoryId || !categories.some((c) => c.id === selectedCategoryId))
@@ -219,7 +246,14 @@ export default function CreateQuestionModal({
     } else if (categories.length === 0) {
       setSelectedCategoryId("");
     }
-  }, [defaultCategoryId, categories, selectedCategoryId, isTeacher, isSubjectAssigned]);
+  }, [
+    defaultCategoryId,
+    defaultCategoryName,
+    categories,
+    selectedCategoryId,
+    isTeacher,
+    isSubjectAssigned,
+  ]);
 
   // Reset form when modal opens fresh or populate when editing
   useEffect(() => {
@@ -546,14 +580,18 @@ export default function CreateQuestionModal({
 
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="w-[96vw] max-w-5xl sm:max-w-5xl lg:max-w-6xl max-h-[92vh] flex flex-col p-0 gap-0 overflow-hidden font-sans border-border bg-card shadow-2xl rounded-md">
+      <Sheet open={isOpen} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          className="w-full data-[side=right]:w-full data-[side=right]:max-w-2xl data-[side=right]:sm:max-w-3xl data-[side=right]:lg:max-w-4xl data-[side=right]:xl:max-w-5xl sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl p-0 flex flex-col gap-0 overflow-hidden bg-background text-foreground font-sans border-l border-border"
+        >
           {/* Header */}
-          <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/70 flex flex-row items-center justify-between shrink-0">
+          <SheetHeader className="px-6 pt-5 pb-4 border-b border-border/70 flex flex-row items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
+              <SheetTitle className="text-lg font-bold text-foreground tracking-tight">
                 {initialData ? "Edit Question" : "Create New Question"}
-              </DialogTitle>
+              </SheetTitle>
               {isCaseStudy && (
                 <span className="rounded-md bg-amber-500/15 border border-amber-500/35 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 animate-in fade-in duration-150">
                   <BookOpen size={12} className="stroke-[2.5]" />
@@ -564,11 +602,12 @@ export default function CreateQuestionModal({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              aria-label="Close sheet"
             >
               <X size={18} />
             </button>
-          </DialogHeader>
+          </SheetHeader>
 
           {/* Scrollable Form Body */}
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
@@ -1151,7 +1190,7 @@ export default function CreateQuestionModal({
           </div>
 
           {/* Footer Actions */}
-          <DialogFooter className="px-6 py-3.5 border-t border-border/70 bg-muted/15 flex flex-row items-center justify-end gap-2 shrink-0">
+          <SheetFooter className="mt-auto px-6 py-5 border-t border-border/70 bg-muted/15 flex flex-row items-center justify-end gap-2 shrink-0">
             <Button
               type="button"
               variant="outline"
@@ -1200,9 +1239,9 @@ export default function CreateQuestionModal({
                 "Save"
               )}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
 
       {/* Lightbox Dialog for Prompt Image Zoom */}
       <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
@@ -1225,3 +1264,6 @@ export default function CreateQuestionModal({
     </>
   );
 }
+
+export const CreateQuestionSheet = CreateQuestionModal;
+

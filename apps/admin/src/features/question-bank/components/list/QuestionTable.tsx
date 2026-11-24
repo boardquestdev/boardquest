@@ -30,6 +30,7 @@ export interface QuestionTableProps {
   onView?: (id: string) => void;
   onDelete?: (id: string) => void;
   onParaphrase?: (question: Question) => void;
+  onSubmitForReview?: (id: string) => void;
   rowSelection: Record<string, boolean>;
   onRowSelectionChange: React.Dispatch<
     React.SetStateAction<Record<string, boolean>>
@@ -50,6 +51,7 @@ export function QuestionTable({
   onView,
   onDelete,
   onParaphrase,
+  onSubmitForReview,
   rowSelection,
   onRowSelectionChange,
   currentUserId,
@@ -69,6 +71,7 @@ export function QuestionTable({
         onView,
         onDelete,
         onParaphrase,
+        onSubmitForReview,
         navigate,
         showSubjectBadge,
       }),
@@ -78,6 +81,7 @@ export function QuestionTable({
       onView,
       onDelete,
       onParaphrase,
+      onSubmitForReview,
       navigate,
       showSubjectBadge,
     ]

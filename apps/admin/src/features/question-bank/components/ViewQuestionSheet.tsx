@@ -50,6 +50,8 @@ const getStatusBadgeVariant = (status?: string) => {
     case "PENDING_REVISION":
     case "NEEDS_REVISION":
       return "destructive-light";
+    case "DRAFT":
+      return "secondary";
     default:
       return "outline";
   }
@@ -77,7 +79,7 @@ export default function ViewQuestionSheet({
     comments.length || (question as { _count?: { comments?: number } })?._count?.comments || 0;
   const unresolvedCommentsCount = comments.filter((c) => !c.isResolved).length;
 
-  const { canEdit, canDelete, canApprove } = useQuestionPermissions(question);
+  const { canEdit, canDelete, canApprove, canSubmitForReview } = useQuestionPermissions(question);
 
   if (!open) return null;
 
@@ -213,6 +215,7 @@ export default function ViewQuestionSheet({
                 canEdit={canEdit}
                 canDelete={canDelete}
                 canApprove={canApprove}
+                canSubmitForReview={canSubmitForReview}
                 onOpenComments={() => setShowComments(true)}
                 onDeleted={onClose}
                 onClose={onClose}

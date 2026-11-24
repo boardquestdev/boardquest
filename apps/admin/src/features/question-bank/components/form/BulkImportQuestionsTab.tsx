@@ -6,14 +6,26 @@ import UploadZone from "../UploadZone";
 import ExtractedFilePreview from "../extracted/ExtractedFilePreview";
 
 export function BulkImportQuestionsTab() {
-  const { isTeacher, isSubjectAssigned } = useRoleFlags();
+  const { isTeacher, isSubjectAssigned, handledCategories } = useRoleFlags();
   const { data: rawCategories = [] } = useCategories();
   const { extractedQuestions } = useExtractedQuestionsStore();
 
   const categories = useMemo(() => {
     if (!isTeacher) return rawCategories;
-    return rawCategories.filter((cat: any) => isSubjectAssigned(cat.id));
-  }, [isTeacher, rawCategories, isSubjectAssigned]);
+    const filtered = rawCategories.filter(
+      (cat: any) =>
+        isSubjectAssigned(cat.id || cat._id) ||
+        isSubjectAssigned(cat.name)
+    );
+    if (filtered.length > 0) return filtered;
+    if (handledCategories && handledCategories.length > 0) {
+      return handledCategories as any[];
+    }
+    if (rawCategories.length > 0) {
+      return rawCategories;
+    }
+    return [];
+  }, [isTeacher, rawCategories, isSubjectAssigned, handledCategories]);
 
   return (
     <div className="animate-in fade-in duration-200">

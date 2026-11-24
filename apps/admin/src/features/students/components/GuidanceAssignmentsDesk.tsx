@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
+import useRoleFlags from "@/hooks/useRoleFlags";
 import {
   Table,
   TableBody,
@@ -9,30 +10,84 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { CheckCircle2, Search, Mail } from "lucide-react";
+import { Badge } from "@/components/reui/badge";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Search,
+  X,
+  RotateCcw,
+  Mail,
+  CheckCircle2,
+  Clock,
+  MoreHorizontal,
+  Copy,
+  GraduationCap,
+  AlertCircle,
+  Eye,
+} from "lucide-react";
 import { showFeedback } from "@/components/modal";
 import { DataTablePagination } from "@/components/custom/pagination";
-import { SecondaryNavTabs } from "@/components/custom/tabs";
 import EmailStudentModal from "./EmailStudentModal";
-import { Skeleton } from "@/components/ui/skeleton";
+import { GuidanceStudentSheet } from "./GuidanceStudentSheet";
+import { cn } from "@/lib/utils";
 
 const ITEMS_PER_PAGE = 10;
+
+const getInitials = (name?: string): string => {
+  if (!name) return "ST";
+  return (
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "ST"
+  );
+};
 
 export function GuidanceAssignmentsDesk() {
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
+  const { currentUser } = useRoleFlags();
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
+  const [filterAdvisee, setFilterAdvisee] = useState<string>("ALL");
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [selectedAssignmentForEmail, setSelectedAssignmentForEmail] = useState<any>(null);
+  const [pageSize, setPageSize] = useState<number>(ITEMS_PER_PAGE);
+  const [selectedAssignmentForEmail, setSelectedAssignmentForEmail] =
+    useState<any>(null);
+  const [selectedAssignmentForSheet, setSelectedAssignmentForSheet] =
+    useState<any>(null);
 
   // Reset pagination on filter or search term change
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterStatus, search]);
+  }, [filterStatus, filterAdvisee, search]);
 
   const {
     data: assignments = [],
@@ -41,12 +96,20 @@ export function GuidanceAssignmentsDesk() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["guidanceAssignments", filterStatus, search],
+    queryKey: ["guidanceAssignments", filterStatus, filterAdvisee, search],
     queryFn: async () => {
       const res = await axiosPrivate.get("/guidance", {
         params: {
           status: filterStatus !== "ALL" ? filterStatus : undefined,
           search: search.trim() || undefined,
+          advisorId:
+            filterAdvisee === "MY_ADVISEES" && currentUser?.id
+              ? currentUser.id
+              : undefined,
+          notAdvisorId:
+            filterAdvisee === "NOT_MY_ADVISEES" && currentUser?.id
+              ? currentUser.id
+              : undefined,
         },
       });
       return res.data?.data?.assignments || [];
@@ -54,33 +117,73 @@ export function GuidanceAssignmentsDesk() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, status, resolutionNotes }: { id: string; status: string; resolutionNotes?: string }) => {
+    mutationFn: async ({
+      id,
+      status,
+      resolutionNotes,
+    }: {
+      id: string;
+      status: string;
+      resolutionNotes?: string;
+    }) => {
       const res = await axiosPrivate.put(`/guidance/${id}`, {
         status,
         resolutionNotes,
       });
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       showFeedback.success("Guidance case status updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["guidanceAssignments"] });
       queryClient.invalidateQueries({ queryKey: ["failingStudents"] });
+      setSelectedAssignmentForSheet((prev: any) =>
+        prev && prev.id === variables.id
+          ? {
+              ...prev,
+              status: variables.status,
+              resolutionNotes: variables.resolutionNotes || prev.resolutionNotes,
+            }
+          : prev
+      );
     },
     onError: (err: any) => {
-      showFeedback.error(err?.response?.data?.message || "Failed to update guidance status.");
+      showFeedback.error(
+        err?.response?.data?.message || "Failed to update guidance status."
+      );
     },
   });
 
-  const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
-  const totalItems = assignments.length;
+  const filteredAssignments = useMemo(() => {
+    if (filterAdvisee === "MY_ADVISEES" && currentUser) {
+      return assignments.filter(
+        (a: any) =>
+          a.advisorId === currentUser.id ||
+          a.advisor?.id === currentUser.id ||
+          (currentUser.email &&
+            a.advisor?.email?.toLowerCase() === currentUser.email.toLowerCase())
+      );
+    }
+    if (filterAdvisee === "NOT_MY_ADVISEES" && currentUser) {
+      return assignments.filter(
+        (a: any) =>
+          a.advisorId !== currentUser.id &&
+          a.advisor?.id !== currentUser.id &&
+          (!currentUser.email ||
+            a.advisor?.email?.toLowerCase() !== currentUser.email.toLowerCase())
+      );
+    }
+    return assignments;
+  }, [assignments, filterAdvisee, currentUser]);
+
+  const totalItems = filteredAssignments.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const hasNextPage = currentPage < totalPages;
   const hasPreviousPage = currentPage > 1;
 
   const paginatedAssignments = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
-    return assignments.slice(start, start + pageSize);
-  }, [assignments, currentPage, pageSize]);
+    return filteredAssignments.slice(start, start + pageSize);
+  }, [filteredAssignments, currentPage, pageSize]);
 
   const handleNext = () => {
     if (hasNextPage) setCurrentPage((prev) => prev + 1);
@@ -94,247 +197,519 @@ export function GuidanceAssignmentsDesk() {
     setCurrentPage(page);
   };
 
+  const hasActiveFilters =
+    search.trim() !== "" || filterStatus !== "ALL" || filterAdvisee !== "ALL";
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setFilterStatus("ALL");
+    setFilterAdvisee("ALL");
+    setCurrentPage(1);
+  };
+
   return (
-    <div className="space-y-4 font-sans text-foreground">
-      {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card border border-border p-3.5 rounded-md shadow-xs">
-        <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-3.5" />
-          <Input
-            placeholder="Search student, advisor, or referral reason..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-xs bg-muted/30 border-border rounded-md"
-          />
+    <div className="flex flex-col gap-3 font-sans text-foreground w-full">
+      {/* Directory Frame: Search/Filters Toolbar + Table + Pagination */}
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden shadow-2xs">
+        {/* Dynamic Toolbar matching Users page */}
+        <div
+          role="toolbar"
+          aria-label="Guidance cases toolbar"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 border-b border-foreground/10 min-h-[53px] bg-card transition-colors"
+        >
+          <div className="flex flex-1 flex-wrap items-center gap-2">
+            {/* Search Input Group */}
+            <InputGroup className="flex-1 min-w-[200px] max-w-full sm:max-w-xs h-8 bg-background border-border">
+              <InputGroupAddon align="inline-start">
+                <Search
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="text"
+                placeholder="Search student or advisor..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="text-xs md:text-xs"
+              />
+              {search && (
+                <InputGroupAddon align="inline-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setSearch("")}
+                    className="size-5 text-muted-foreground hover:text-foreground cursor-pointer p-0"
+                    aria-label="Clear search"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </Button>
+                </InputGroupAddon>
+              )}
+            </InputGroup>
+
+            {/* Advisee Filter Dropdown */}
+            <div className="w-[140px] sm:w-[155px]">
+              <Select value={filterAdvisee} onValueChange={setFilterAdvisee}>
+                <SelectTrigger size="sm" className="w-full text-xs cursor-pointer">
+                  <SelectValue placeholder="All Students" />
+                </SelectTrigger>
+                <SelectContent align="start" position="popper" className="font-sans">
+                  <SelectItem value="ALL" className="text-xs cursor-pointer">
+                    All Students
+                  </SelectItem>
+                  <SelectItem value="MY_ADVISEES" className="text-xs cursor-pointer">
+                    My Advisees
+                  </SelectItem>
+                  <SelectItem value="NOT_MY_ADVISEES" className="text-xs cursor-pointer">
+                    Not My Advisee
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Status Filter Dropdown */}
+            <div className="w-[140px] sm:w-[150px]">
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger size="sm" className="w-full text-xs cursor-pointer">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent align="end" position="popper">
+                  <SelectItem value="ALL" className="text-xs cursor-pointer">
+                    All Statuses
+                  </SelectItem>
+                  <SelectItem value="PENDING" className="text-xs cursor-pointer">
+                    Pending
+                  </SelectItem>
+                  <SelectItem value="IN_PROGRESS" className="text-xs cursor-pointer">
+                    In Progress
+                  </SelectItem>
+                  <SelectItem value="RESOLVED" className="text-xs cursor-pointer">
+                    Resolved
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Reset Filters Button */}
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleResetFilters}
+                className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-md"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                <span>Reset</span>
+              </Button>
+            )}
+          </div>
+
+          {/* Right side: total count badge */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Badge variant="secondary" className="font-mono text-xs tabular-nums">
+              {totalItems} {totalItems === 1 ? "case" : "cases"}
+            </Badge>
+          </div>
         </div>
 
-        <SecondaryNavTabs
-          tabs={[
-            { id: "ALL", label: "All" },
-            { id: "PENDING", label: "Pending", tone: "warning" },
-            { id: "IN_PROGRESS", label: "In Progress", tone: "primary" },
-            { id: "RESOLVED", label: "Resolved", tone: "success" },
-          ]}
-          activeTab={filterStatus}
-          onTabChange={setFilterStatus}
-        />
-      </div>
-
-      {/* Table */}
-      <div className="border border-border rounded-md bg-card overflow-hidden shadow-xs">
-        <Table>
-          <TableHeader className="bg-muted/40">
-            <TableRow>
-              <TableHead className="text-xs font-bold text-muted-foreground">Student Profile</TableHead>
-              <TableHead className="hidden sm:table-cell text-xs font-bold text-muted-foreground">Assigned Advisor</TableHead>
-              <TableHead className="hidden sm:table-cell text-xs font-bold text-muted-foreground">Subject Focus & Reason</TableHead>
-              <TableHead className="hidden sm:table-cell text-xs font-bold text-muted-foreground">Status</TableHead>
-              <TableHead className="hidden sm:table-cell text-xs font-bold text-muted-foreground">Assigned Date</TableHead>
-              <TableHead className="text-xs font-bold text-muted-foreground text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              Array.from({ length: 6 }).map((_, idx) => (
-                <TableRow key={idx} className="hover:bg-transparent border-b border-border">
-                  <TableCell className="py-2.5 px-4">
-                    <div className="flex items-center gap-2.5">
-                      <Skeleton className="h-7 w-7 rounded-full shrink-0" />
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <Skeleton className="h-3.5 w-32 rounded" />
-                        <Skeleton className="h-2.5 w-40 rounded" />
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell py-2.5 px-3">
-                    <div className="flex items-center gap-2">
-                      <Skeleton className="size-6 rounded-full" />
-                      <Skeleton className="h-3 w-24 rounded" />
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell py-2.5 px-3">
-                    <div className="flex flex-col gap-1">
-                      <Skeleton className="h-3.5 w-28 rounded" />
-                      <Skeleton className="h-2.5 w-36 rounded" />
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell py-2.5 px-3">
-                    <Skeleton className="h-5 w-20 rounded-full" />
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell py-2.5 px-3">
-                    <Skeleton className="h-3 w-20 rounded" />
-                  </TableCell>
-                  <TableCell className="py-2.5 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Skeleton className="h-7 w-16 rounded-md" />
-                      <Skeleton className="size-7 rounded-md" />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-xs text-destructive">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <p>Failed to load guidance assignments: {(error as any)?.message || "Server error"}</p>
-                    <Button variant="outline" size="sm" onClick={() => refetch()} className="h-7 text-xs">
-                      Retry
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : totalItems === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-xs text-muted-foreground">
-                  No guidance assignments found matching filter.
-                </TableCell>
-              </TableRow>
-            ) : (
-              paginatedAssignments.map((item: any) => (
-                <TableRow key={item.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-semibold text-xs text-foreground">
-                    <div className="flex flex-col">
-                      <span>{item.student?.name || "Student"}</span>
-                      <span className="text-[10px] text-muted-foreground">{item.student?.email}</span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="hidden sm:table-cell text-xs">
-                    <div className="flex flex-col">
-                      <span className="font-bold text-primary">{item.advisor?.name || "Advisor"}</span>
-                      <span className="text-[10px] text-muted-foreground">{item.advisor?.role} • {item.advisor?.email}</span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="hidden sm:table-cell text-xs max-w-xs">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {(item.subjectCategory ? item.subjectCategory.split(",") : ["General Academic"]).map((sub: string, subIdx: number) => (
-                          <Badge
-                            key={subIdx}
-                            variant="outline"
-                            className="w-fit bg-amber-500/10 text-amber-600 border-amber-500/20 text-[9.5px] font-bold"
-                          >
-                            {sub.trim()}
-                          </Badge>
-                        ))}
-                        {item.drillQuota && (
-                          <span
-                            className="px-1.5 py-0.2 rounded-md bg-primary/10 text-primary border border-primary/20 text-[9.5px] font-bold"
-                            title={`Remedial target: ${item.drillQuota} drill questions`}
-                          >
-                            🎯 {item.drillQuota} Qs
-                          </span>
-                        )}
-                        {item.targetAccuracy && (
-                          <span
-                            className="px-1.5 py-0.2 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[9.5px] font-bold"
-                            title={`Passing target: ≥${item.targetAccuracy}% accuracy`}
-                          >
-                            ≥{item.targetAccuracy}%
-                          </span>
-                        )}
-                        {item.deadline && (
-                          <span
-                            className="text-[9.5px] text-muted-foreground font-medium"
-                            title={`Target completion deadline: ${new Date(item.deadline).toLocaleDateString()}`}
-                          >
-                            Due {new Date(item.deadline).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[11px] text-muted-foreground truncate" title={item.reason}>
-                        "{item.reason}"
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge
+        {/* Table inside Frame Panel */}
+        <Frame variant="default" className="w-full p-0 rounded-none border-none">
+          <FramePanel className="p-0">
+            {isError ? (
+              <div className="py-12 px-4">
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <AlertCircle className="size-4 text-destructive" aria-hidden="true" />
+                    </EmptyMedia>
+                    <EmptyTitle className="text-xs font-semibold text-destructive">
+                      Failed to Load Guidance Cases
+                    </EmptyTitle>
+                    <EmptyDescription className="text-xs">
+                      {(error as any)?.message ||
+                        "A network or server error occurred while loading assignments."}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetch()}
+                    className="cursor-pointer text-xs mt-2 gap-1.5"
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    <span>Retry</span>
+                  </Button>
+                </Empty>
+              </div>
+            ) : !isLoading && totalItems === 0 ? (
+              <div className="py-12 px-4">
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <GraduationCap className="size-4" aria-hidden="true" />
+                    </EmptyMedia>
+                    <EmptyTitle className="text-xs font-semibold">
+                      No Guidance Cases Found
+                    </EmptyTitle>
+                    <EmptyDescription className="text-xs">
+                      No academic guidance assignments match your current search and filter criteria.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  {hasActiveFilters && (
+                    <Button
+                      type="button"
                       variant="outline"
-                      className={`text-[10px] font-bold uppercase ${
-                        item.status === "RESOLVED"
-                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                          : item.status === "IN_PROGRESS"
-                          ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                          : "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                      }`}
+                      size="sm"
+                      onClick={handleResetFilters}
+                      className="cursor-pointer text-xs mt-2"
                     >
-                      {item.status}
-                    </Badge>
-                  </TableCell>
-
-                  <TableCell className="hidden sm:table-cell text-[11px] text-muted-foreground">
-                    {new Date(item.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-                  </TableCell>
-
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedAssignmentForEmail(item)}
-                        className="h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer text-primary border-primary/30 hover:bg-primary/10 flex items-center gap-1"
-                        title={`Reach out to ${item.student?.name || "student"} via email`}
-                      >
-                        <Mail size={12} />
-                        <span>Reach Out</span>
-                      </Button>
-                      {item.status !== "RESOLVED" && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => updateMutation.mutate({ id: item.id, status: "RESOLVED", resolutionNotes: "Guidance completed successfully." })}
-                          disabled={updateMutation.isPending}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer"
+                      Reset filters
+                    </Button>
+                  )}
+                </Empty>
+              </div>
+            ) : (
+              <div className="overflow-x-auto w-full">
+                <Table className="w-full text-left text-xs">
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent border-b border-foreground/10">
+                      <TableHead className="h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none">
+                        Student Profile
+                      </TableHead>
+                      <TableHead className="h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none hidden sm:table-cell">
+                        Assigned Advisor
+                      </TableHead>
+                      <TableHead className="h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none hidden sm:table-cell">
+                        Status
+                      </TableHead>
+                      <TableHead className="h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none hidden md:table-cell">
+                        Assigned Date
+                      </TableHead>
+                      <TableHead className="h-9 py-2 px-4 text-xs font-semibold text-muted-foreground select-none text-right">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-foreground/10">
+                    {isLoading ? (
+                      Array.from({ length: 5 }).map((_, idx) => (
+                        <TableRow key={idx} className="hover:bg-transparent border-b border-foreground/10">
+                          <TableCell className="py-2.5 px-4">
+                            <div className="flex items-center gap-3">
+                              <Skeleton className="size-8 rounded-full shrink-0" />
+                              <div className="space-y-1.5 min-w-0">
+                                <Skeleton className="h-3.5 w-32 rounded" />
+                                <Skeleton className="h-2.5 w-44 rounded" />
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden sm:table-cell py-2.5 px-4">
+                            <div className="space-y-1.5 min-w-0">
+                              <Skeleton className="h-3.5 w-28 rounded" />
+                              <Skeleton className="h-2.5 w-36 rounded" />
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden sm:table-cell py-2.5 px-4">
+                            <Skeleton className="h-5 w-20 rounded-full" />
+                          </TableCell>
+                          <TableCell className="hidden md:table-cell py-2.5 px-4">
+                            <Skeleton className="h-3.5 w-20 rounded" />
+                          </TableCell>
+                          <TableCell className="py-2.5 px-4 text-right">
+                            <div className="flex items-center justify-end">
+                              <Skeleton className="size-8 rounded-md" />
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      paginatedAssignments.map((item: any) => (
+                        <TableRow
+                          key={item.id}
+                          className="hover:bg-muted/40 transition-colors group border-b border-foreground/10"
                         >
-                          <CheckCircle2 size={12} className="mr-1 inline" />
-                          Mark Resolved
-                        </Button>
-                      )}
-                      {item.status === "PENDING" && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => updateMutation.mutate({ id: item.id, status: "IN_PROGRESS" })}
-                          disabled={updateMutation.isPending}
-                          className="h-7 px-2.5 text-[11px] font-bold rounded-md cursor-pointer"
-                        >
-                          Start Progress
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                          {/* Student Profile */}
+                          <TableCell
+                            className="py-2.5 px-4 text-xs cursor-pointer group/student select-none"
+                            onClick={() => setSelectedAssignmentForSheet(item)}
+                            title="Click to view student guidance case details"
+                          >
+                            <div className="flex items-center gap-3">
+                              <Avatar className="size-8 rounded-full border border-border/60 shrink-0 group-hover/student:border-primary/50 transition-colors">
+                                <AvatarImage
+                                   src={item.student?.avatarUrl}
+                                   alt={item.student?.name}
+                                />
+                                <AvatarFallback className="text-xs font-semibold bg-muted text-muted-foreground group-hover/student:text-foreground transition-colors">
+                                  {getInitials(item.student?.name || "Student")}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col min-w-0">
+                                <span className="font-semibold text-foreground group-hover/student:text-primary transition-colors truncate">
+                                  {item.student?.name || "Student"}
+                                </span>
+                                <span className="text-xs text-muted-foreground truncate">
+                                  {item.student?.email || "No email"}
+                                </span>
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          {/* Assigned Advisor */}
+                          <TableCell className="hidden sm:table-cell py-2.5 px-4 text-xs">
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-medium text-foreground truncate">
+                                {item.advisor?.name || "Unassigned"}
+                              </span>
+                              <span className="text-xs text-muted-foreground truncate">
+                                {item.advisor?.role || "Faculty"} • {item.advisor?.email}
+                              </span>
+                            </div>
+                          </TableCell>
+
+                          {/* Status Dropdown */}
+                          <TableCell
+                            className="hidden sm:table-cell py-2.5 px-4 text-xs"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Select
+                              value={item.status}
+                              onValueChange={(newStatus) => {
+                                if (newStatus === item.status) return;
+                                updateMutation.mutate({
+                                  id: item.id,
+                                  status: newStatus,
+                                  resolutionNotes:
+                                    newStatus === "RESOLVED"
+                                      ? "Guidance completed successfully."
+                                      : undefined,
+                                });
+                              }}
+                              disabled={updateMutation.isPending}
+                            >
+                              <SelectTrigger
+                                size="sm"
+                                className={cn(
+                                  "w-[124px] h-7 text-xs font-semibold cursor-pointer border rounded-md gap-1.5 px-2 transition-colors",
+                                  item.status === "RESOLVED" &&
+                                    "bg-success/10 text-success border-success/30 hover:bg-success/15",
+                                  item.status === "IN_PROGRESS" &&
+                                    "bg-info/10 text-info border-info/30 hover:bg-info/15",
+                                  item.status === "PENDING" &&
+                                    "bg-warning/10 text-warning-foreground border-warning/30 hover:bg-warning/15"
+                                )}
+                              >
+                                <SelectValue>
+                                  <span className="truncate">
+                                    {item.status === "RESOLVED"
+                                      ? "Resolved"
+                                      : item.status === "IN_PROGRESS"
+                                      ? "In Progress"
+                                      : "Pending"}
+                                  </span>
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent align="start" position="popper" className="z-[70] text-xs">
+                                <SelectItem value="PENDING" className="text-xs cursor-pointer">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="size-1.5 rounded-full bg-warning shrink-0" />
+                                    <span>Pending</span>
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="IN_PROGRESS" className="text-xs cursor-pointer">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="size-1.5 rounded-full bg-info shrink-0" />
+                                    <span>In Progress</span>
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="RESOLVED" className="text-xs cursor-pointer text-success focus:text-success">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="size-1.5 rounded-full bg-success shrink-0" />
+                                    <span>Resolved</span>
+                                  </div>
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+
+                          {/* Assigned Date */}
+                          <TableCell className="hidden md:table-cell py-2.5 px-4 text-xs text-muted-foreground font-mono tabular-nums">
+                            {new Date(item.createdAt).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              }
+                            )}
+                          </TableCell>
+
+                          {/* Actions */}
+                          <TableCell className="py-2.5 px-4 text-right">
+                            <div className="flex items-center justify-end">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                                    aria-label={`Options for ${item.student?.name || "student"}`}
+                                  >
+                                    <MoreHorizontal
+                                      className="size-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                  align="end"
+                                  className="w-48 text-xs font-sans"
+                                >
+                                  <DropdownMenuItem
+                                    onClick={() => setSelectedAssignmentForSheet(item)}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    <Eye
+                                      className="size-3.5 text-muted-foreground"
+                                      aria-hidden="true"
+                                    />
+                                    <span>View case sheet</span>
+                                  </DropdownMenuItem>
+
+                                  <DropdownMenuSeparator />
+
+                                  <DropdownMenuItem
+                                    onClick={() => setSelectedAssignmentForEmail(item)}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    <Mail
+                                      className="size-3.5 text-muted-foreground"
+                                      aria-hidden="true"
+                                    />
+                                    <span>Send email outreach</span>
+                                  </DropdownMenuItem>
+
+                                  {item.status !== "RESOLVED" && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          updateMutation.mutate({
+                                            id: item.id,
+                                            status: "RESOLVED",
+                                            resolutionNotes:
+                                              "Guidance completed successfully.",
+                                          })
+                                        }
+                                        disabled={updateMutation.isPending}
+                                        className="gap-2 text-xs cursor-pointer text-success focus:text-success"
+                                      >
+                                        <CheckCircle2
+                                          className="size-3.5 text-success"
+                                          aria-hidden="true"
+                                        />
+                                        <span>Mark as resolved</span>
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+
+                                  {item.status === "PENDING" && (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        updateMutation.mutate({
+                                          id: item.id,
+                                          status: "IN_PROGRESS",
+                                        })
+                                      }
+                                      disabled={updateMutation.isPending}
+                                      className="gap-2 text-xs cursor-pointer"
+                                    >
+                                      <Clock
+                                        className="size-3.5 text-muted-foreground"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Start progress</span>
+                                    </DropdownMenuItem>
+                                  )}
+
+                                  {item.student?.email && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem
+                                        onClick={() => {
+                                          navigator.clipboard.writeText(
+                                            item.student.email
+                                          );
+                                          showFeedback.success(
+                                            "Email copied to clipboard!"
+                                          );
+                                        }}
+                                        className="gap-2 text-xs cursor-pointer"
+                                      >
+                                        <Copy
+                                          className="size-3.5 text-muted-foreground"
+                                          aria-hidden="true"
+                                        />
+                                        <span>Copy student email</span>
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             )}
-          </TableBody>
-        </Table>
 
-        {/* Integrated Pagination Footer */}
-        {!isLoading && !isError && totalItems > 0 && (
-          <DataTablePagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            pageSizeOptions={[10, 20, 30, 50]}
-            onPageSizeChange={(newSize) => {
-              setPageSize(newSize);
-              setCurrentPage(1);
-            }}
-            hasNextPage={hasNextPage}
-            hasPreviousPage={hasPreviousPage}
-            onNext={handleNext}
-            onPrevious={handlePrevious}
-            onPageSelect={handlePageSelect}
-            itemLabel="guidance cases"
-            variant="table-footer"
-          />
-        )}
+            {/* Integrated Pagination Footer */}
+            {!isLoading && !isError && totalItems > 0 && (
+              <DataTablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 30, 50]}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setCurrentPage(1);
+                }}
+                hasNextPage={hasNextPage}
+                hasPreviousPage={hasPreviousPage}
+                onNext={handleNext}
+                onPrevious={handlePrevious}
+                onPageSelect={handlePageSelect}
+                itemLabel="guidance cases"
+                variant="table-footer"
+              />
+            )}
+          </FramePanel>
+        </Frame>
       </div>
+
+      {/* Guidance Case Detail Sheet */}
+      <GuidanceStudentSheet
+        assignment={selectedAssignmentForSheet}
+        isOpen={!!selectedAssignmentForSheet}
+        onClose={() => setSelectedAssignmentForSheet(null)}
+        onSendEmail={(assignment) => {
+          setSelectedAssignmentForSheet(null);
+          setSelectedAssignmentForEmail(assignment);
+        }}
+        onUpdateStatus={(id, status, notes) => {
+          updateMutation.mutate({ id, status, resolutionNotes: notes });
+        }}
+        isUpdatingStatus={updateMutation.isPending}
+      />
 
       {/* Email Student Outreach Modal */}
       {selectedAssignmentForEmail && (

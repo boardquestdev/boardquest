@@ -41,6 +41,7 @@ enum QuestionStatus {
   APPROVED
   PENDING_REVIEW
   PENDING_REVISION
+  DRAFT
 }
 
 enum RequestStatus {

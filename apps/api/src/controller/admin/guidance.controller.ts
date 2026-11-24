@@ -53,11 +53,12 @@ export const bulkCreateGuidanceAssignments = asyncHandler(
 
 export const getGuidanceAssignments = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
-    const { status, advisorId, studentId, search } = req.query;
+    const { status, advisorId, notAdvisorId, studentId, search } = req.query;
 
     const assignments = await guidanceService.getGuidanceAssignments({
       status: status as string,
       advisorId: advisorId as string,
+      notAdvisorId: notAdvisorId as string,
       studentId: studentId as string,
       search: search as string,
     });

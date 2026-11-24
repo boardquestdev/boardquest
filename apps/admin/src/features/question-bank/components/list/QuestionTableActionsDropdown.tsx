@@ -1,5 +1,5 @@
 import React from "react";
-import { MoreHorizontal, Eye, Pencil, Trash2, Sparkles } from "lucide-react";
+import { MoreHorizontal, Eye, Pencil, Trash2, Sparkles, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,6 +18,7 @@ interface QuestionTableActionsDropdownProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onParaphrase?: () => void;
+  onSubmitForReview?: () => void;
 }
 
 export function QuestionTableActionsDropdown({
@@ -28,6 +29,7 @@ export function QuestionTableActionsDropdown({
   onEdit,
   onDelete,
   onParaphrase,
+  onSubmitForReview,
 }: QuestionTableActionsDropdownProps) {
   const authorId =
     typeof question.author === "object"
@@ -44,12 +46,17 @@ export function QuestionTableActionsDropdown({
     currentUserRole === UserRole.TEAMLEAD;
   const isTeacher = r === "TEACHER" || currentUserRole === UserRole.TEACHER;
 
+  const isDraft =
+    question.status === QuestionStatus.DRAFT ||
+    (question.status as string) === "DRAFT";
+
   const canEdit =
     isLeadOrAdmin ||
     (isTeacher && isAuthor && question.status !== QuestionStatus.APPROVED);
   const canDelete =
     isLeadOrAdmin ||
     (isTeacher && isAuthor && question.status !== QuestionStatus.APPROVED);
+  const canSubmitDraft = isDraft && (isLeadOrAdmin || (isTeacher && isAuthor));
 
   return (
     <div className="flex items-center justify-end">
@@ -73,6 +80,16 @@ export function QuestionTableActionsDropdown({
             <Eye className="size-3.5 text-muted-foreground" aria-hidden="true" />
             <span>View details</span>
           </DropdownMenuItem>
+
+          {canSubmitDraft && onSubmitForReview && (
+            <DropdownMenuItem
+              onClick={onSubmitForReview}
+              className="cursor-pointer gap-2 text-xs text-primary focus:text-primary font-medium"
+            >
+              <Send className="size-3.5 text-primary" aria-hidden="true" />
+              <span>Submit for review</span>
+            </DropdownMenuItem>
+          )}
 
           {canEdit && onEdit && (
             <DropdownMenuItem

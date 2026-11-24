@@ -3,6 +3,7 @@ import {
   X,
   CheckCircle2,
   Sparkles,
+  Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -13,9 +14,11 @@ interface UnifiedToolbarProps {
   itemsPerPage?: number;
   onItemsPerPageChange?: (val: number) => void;
   onApprove?: () => void;
+  onSubmitForReview?: () => void;
   onDelete: () => void;
   onClear: () => void;
   isApprovePending?: boolean;
+  isSubmitPending?: boolean;
   isDeletePending: boolean;
   isBankView?: boolean;
   onParaphrase?: () => void;
@@ -25,9 +28,11 @@ export default function BulkActionsToolbar({
   selectedCount,
   canManageBulk,
   onApprove,
+  onSubmitForReview,
   onDelete,
   onClear,
   isApprovePending,
+  isSubmitPending,
   isDeletePending,
   isBankView = false,
   onParaphrase,
@@ -90,6 +95,20 @@ export default function BulkActionsToolbar({
                   Max 5
                 </span>
               )}
+            </Button>
+          )}
+
+          {onSubmitForReview && (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={onSubmitForReview}
+              disabled={isSubmitPending}
+              className="h-auto inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 shadow-2xs"
+            >
+              <Send size={13} />
+              <span>Submit for Review</span>
             </Button>
           )}
 

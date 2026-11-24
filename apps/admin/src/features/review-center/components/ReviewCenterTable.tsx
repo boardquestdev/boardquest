@@ -97,14 +97,14 @@ export default function ReviewCenterTable({
             {Array.from({ length: 5 }).map((_, idx) => (
               <TableRow key={idx} className="hover:bg-transparent">
                 <TableCell className="py-3 px-4">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-8.5 rounded-md bg-muted" />
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="size-7 rounded-md bg-muted" />
                     <Skeleton className="h-3.5 w-36 bg-muted" />
                   </div>
                 </TableCell>
                 <TableCell className="py-3 px-3">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-8.5 rounded-full bg-muted" />
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="size-7 rounded-full bg-muted" />
                     <div className="space-y-1.5">
                       <Skeleton className="h-3.5 w-32 bg-muted" />
                       <Skeleton className="h-2.5 w-24 bg-muted" />
@@ -163,8 +163,8 @@ export default function ReviewCenterTable({
               >
                 {/* Review Center / Organization (Column 1) */}
                 <TableCell className="py-2.5 px-4">
-                  <div className="flex items-center gap-3">
-                    <div className="size-8.5 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-7 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">
                       {getInitials(item.companyName)}
                     </div>
                     <span
@@ -178,8 +178,8 @@ export default function ReviewCenterTable({
 
                 {/* Representative (Column 2) */}
                 <TableCell className="py-2.5 px-3">
-                  <div className="flex items-center gap-3">
-                    <div className="size-8.5 rounded-full bg-muted border border-border text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-7 rounded-full bg-muted border border-border text-foreground flex items-center justify-center font-semibold text-[10px] shrink-0">
                       {getInitials(item.name)}
                     </div>
                     <div className="flex flex-col min-w-0">

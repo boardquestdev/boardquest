@@ -39,6 +39,7 @@ export interface AddQuestionsDialogProps {
   defaultIsCaseStudy?: boolean;
   onSuccess?: () => void;
 }
+export type AddQuestionsSheetProps = AddQuestionsDialogProps;
 
 export interface AddQuestionsDialogHeaderProps {
   stagedCount: number;
@@ -47,6 +48,7 @@ export interface AddQuestionsDialogHeaderProps {
   onToggleFileImport: () => void;
   onClose: () => void;
 }
+export type AddQuestionsSheetHeaderProps = AddQuestionsDialogHeaderProps;
 
 export interface AddQuestionsRowsListProps {
   questions: StagedQuestion[];
@@ -68,8 +70,11 @@ export interface AddQuestionsFileImportDropzoneProps {
 export interface AddQuestionsDialogFooterProps {
   showFileImport: boolean;
   isPending: boolean;
+  isSavingDraft?: boolean;
   stagedCount: number;
   onClose: () => void;
-  onAddAnother: () => void;
+  onSaveDraft: () => void;
   onUploadAll: () => void;
+  onAddAnother?: () => void;
 }
+export type AddQuestionsSheetFooterProps = AddQuestionsDialogFooterProps;
