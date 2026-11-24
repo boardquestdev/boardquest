@@ -33,10 +33,38 @@ export async function getAllReviewCenters(filters) {
     if (company && company !== "ALL") {
         where.companyName = { contains: company, mode: "insensitive" };
     }
-    return await prisma.reviewCenterRepresentativeUser.findMany({
+    const reviewCenters = await prisma.reviewCenterRepresentativeUser.findMany({
         where,
-        select: reviewCenterSelect,
+        select: {
+            ...reviewCenterSelect,
+            reviewCenterId: true,
+        },
         orderBy: { createdAt: "desc" },
+    });
+    const candidates = await prisma.reviewCenterCandidate.findMany({
+        select: {
+            reviewCenterId: true,
+            companyName: true,
+        },
+    });
+    return reviewCenters.map((rc) => {
+        const rcId = rc.id;
+        const parentRcId = rc.reviewCenterId;
+        const compName = rc.companyName ? rc.companyName.trim().toLowerCase() : "";
+        const studentsCount = candidates.filter((c) => {
+            if (c.reviewCenterId &&
+                (c.reviewCenterId === rcId || (parentRcId && c.reviewCenterId === parentRcId))) {
+                return true;
+            }
+            if (c.companyName && compName && c.companyName.trim().toLowerCase() === compName) {
+                return true;
+            }
+            return false;
+        }).length;
+        return {
+            ...rc,
+            studentsCount,
+        };
     });
 }
 export async function getReviewCenterById(id) {

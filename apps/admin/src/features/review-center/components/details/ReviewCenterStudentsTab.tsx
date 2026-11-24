@@ -148,7 +148,7 @@ export default function ReviewCenterStudentsTab({
         onOpenChange={(open) => {
           if (!open) setSelectedCandidateForScores(null);
         }}
-        candidateId={selectedCandidateForScores?.id}
+        candidateId={selectedCandidateForScores?.id ?? null}
         candidateName={selectedCandidateForScores?.name}
         candidateSchoolId={selectedCandidateForScores?.schoolId}
         reviewCenterId={reviewCenter?.id}

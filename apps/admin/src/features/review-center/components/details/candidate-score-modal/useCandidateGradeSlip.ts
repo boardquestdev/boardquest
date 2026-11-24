@@ -3,7 +3,7 @@ import { showFeedback } from "@/components/modal";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import { useEmailGradeReports } from "../../../api/useReviewCenter";
 
-export function useCandidateGradeSlip(defaultCandidateId: string | null) {
+export function useCandidateGradeSlip(defaultCandidateId?: string | null) {
   const axiosPrivate = useAxiosPrivate();
   const emailMutation = useEmailGradeReports();
 

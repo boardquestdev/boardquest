@@ -1,7 +1,7 @@
 export interface ReviewCenterCandidateScoreModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  candidateId: string | null;
+  candidateId?: string | null;
   candidateName?: string;
   candidateSchoolId?: string | null;
   reviewCenterId?: string;

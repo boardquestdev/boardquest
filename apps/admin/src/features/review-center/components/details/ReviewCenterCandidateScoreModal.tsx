@@ -41,7 +41,7 @@ export function ReviewCenterCandidateScoreSheet({
     handleSendSingleGradeEmail,
     handlePrintSlip,
     closePdfPreview,
-  } = useCandidateGradeSlip(candidateId);
+  } = useCandidateGradeSlip(candidateId ?? null);
 
   if (!candidateId) return null;
 
