@@ -152,6 +152,19 @@ describe('Student Routes', () => {
             expect(response.status).toBe(200);
             expect(response.body.data.data).toHaveLength(0);
         });
+        it('should forward mode query parameter to getAllStudents', async () => {
+            studentService.getAllStudents.mockResolvedValue({
+                data: [mockStudent],
+                pagination: { total: 1, skip: 0, take: 1, pages: 1 },
+            });
+            const response = await request(app).get('/api/students/get?skip=0&take=1&mode=compact');
+            expect(response.status).toBe(200);
+            expect(studentService.getAllStudents).toHaveBeenCalledWith(expect.objectContaining({
+                skip: 0,
+                take: 1,
+                mode: 'compact',
+            }));
+        });
     });
     describe('GET /api/students/get/:studentId', () => {
         it('should return a student profile by ID', async () => {

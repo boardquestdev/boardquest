@@ -4,6 +4,22 @@ import { verifyJWT } from "../utils/jwt.utils";
 import { ensureSuperAdminExists } from "../services/admin/bootstrap.service";
 import { isSuperAdmin, getSuperAdminProfile } from "../config/credentials";
 
+const LAST_ACTIVE_THROTTLE_MS = 60_000;
+const lastActiveUpdateTimestamps = new Map<string, number>();
+
+function shouldUpdateLastActive(userId: string): boolean {
+  const now = Date.now();
+  const lastUpdated = lastActiveUpdateTimestamps.get(userId);
+  if (lastUpdated && now - lastUpdated < LAST_ACTIVE_THROTTLE_MS) {
+    return false;
+  }
+  if (lastActiveUpdateTimestamps.size > 5000) {
+    lastActiveUpdateTimestamps.clear();
+  }
+  lastActiveUpdateTimestamps.set(userId, now);
+  return true;
+}
+
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
@@ -163,16 +179,18 @@ export const authenticateToken = async (
             return;
           }
 
-          prisma.reviewCenterRepresentativeUser
-            .update({
-              where: { id: repUser.id },
-              data: {
-                lastActiveAt: new Date(),
-              },
-            })
-            .catch((err: any) =>
-              console.error("Error updating review center user active status:", err),
-            );
+          if (shouldUpdateLastActive(repUser.id)) {
+            prisma.reviewCenterRepresentativeUser
+              .update({
+                where: { id: repUser.id },
+                data: {
+                  lastActiveAt: new Date(),
+                },
+              })
+              .catch((err: any) =>
+                console.error("Error updating review center user active status:", err),
+              );
+          }
         }
       }
 
@@ -241,8 +259,12 @@ export const authenticateToken = async (
 
       user.accountStatus = accountStatus;
 
-      // Update lastActiveAt asynchronously without touching accountStatus if adminUser
-      if (user.role !== "REVIEW_CENTER_REPRESENTATIVE") {
+      // Update lastActiveAt asynchronously (throttled) without touching accountStatus if adminUser
+      if (
+        user.role !== "REVIEW_CENTER_REPRESENTATIVE" &&
+        user.role !== "STUDENT" &&
+        shouldUpdateLastActive(user.id)
+      ) {
         prisma.adminUser
           .update({
             where: { id: user.id },

@@ -3,6 +3,7 @@ import { ApiError } from "../../utils/apiError";
 import prisma from "../prisma";
 import { hashBcrypt } from "../../utils/hash";
 import { notifyAnalyticsUpdated } from "./analytics.service";
+import { isSuperAdmin, getSuperAdminProfile } from "../../config/credentials";
 import { calculateSubjectProficiency, calculateReadinessScore, calculateStandingTier, } from "../../utils/statsCalculator";
 import { sendStudentCredentialsEmail } from "../mail.service";
 import { StudyPlanService, createStudyPlanSchema } from "./studyPlan.service";
@@ -169,11 +170,218 @@ export const updateStudentSchema = z.object({
     lastName: z.string().optional(),
     location: z.string().optional(),
 });
-// ============ Student Management Services ============
 export class StudentService {
     db;
+    subjectsCache = null;
     constructor(db = prisma) {
         this.db = db;
+    }
+    async getCurriculumSubjects() {
+        const isTest = process.env.NODE_ENV === "test";
+        const now = Date.now();
+        if (!isTest && this.subjectsCache && now < this.subjectsCache.expiresAt) {
+            return this.subjectsCache.data;
+        }
+        const subjects = await this.db.subject.findMany({
+            select: {
+                id: true,
+                name: true,
+                weightPercent: true,
+                modules: { select: { id: true, isPublished: true } },
+            },
+            orderBy: { createdAt: "asc" },
+        });
+        if (!isTest) {
+            this.subjectsCache = { data: subjects, expiresAt: now + 30_000 };
+        }
+        return subjects;
+    }
+    parseMongoDate(val) {
+        const raw = val?.$date ?? val;
+        if (!raw)
+            return null;
+        const d = new Date(raw);
+        return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+    async fetchUserSettingsMap(studentIds) {
+        const map = new Map();
+        if (studentIds.length === 0 || typeof this.db.$runCommandRaw !== "function") {
+            return map;
+        }
+        try {
+            const rawSettings = await this.db.$runCommandRaw({
+                find: "UserSettings",
+                filter: { userId: { $in: studentIds } },
+                projection: {
+                    userId: 1,
+                    focusSubject: 1,
+                    targetExamDate: 1,
+                    targetBatch: 1,
+                    school: 1,
+                    dailyQuota: 1,
+                    defaultDifficulty: 1,
+                    createdAt: 1,
+                    updatedAt: 1,
+                },
+                batchSize: Math.max(1000, studentIds.length + 10),
+            });
+            const batch = rawSettings?.cursor?.firstBatch || [];
+            for (const item of batch) {
+                if (item?.userId) {
+                    map.set(item.userId, {
+                        ...item,
+                        id: item._id?.$oid || item._id?.toString?.() || item._id,
+                        targetExamDate: this.parseMongoDate(item.targetExamDate),
+                        createdAt: this.parseMongoDate(item.createdAt),
+                        updatedAt: this.parseMongoDate(item.updatedAt),
+                    });
+                }
+            }
+        }
+        catch {
+            // Silently continue if collection is not yet populated
+        }
+        return map;
+    }
+    async fetchStudyPlansMap(studentIds) {
+        const map = new Map();
+        if (studentIds.length === 0 || typeof this.db.$runCommandRaw !== "function") {
+            return map;
+        }
+        try {
+            const oidList = studentIds
+                .filter((id) => /^[0-9a-fA-F]{24}$/.test(id))
+                .map((id) => ({ $oid: id }));
+            const filter = oidList.length > 0
+                ? { $or: [{ userId: { $in: studentIds } }, { userId: { $in: oidList } }] }
+                : { userId: { $in: studentIds } };
+            const rawPlansResult = await this.db.$runCommandRaw({
+                find: "StudyPlan",
+                filter,
+                batchSize: Math.max(1000, studentIds.length * 6),
+            });
+            const batch = rawPlansResult?.cursor?.firstBatch || [];
+            for (const p of batch) {
+                const uid = p.userId?.$oid ||
+                    (typeof p.userId === "object" ? p.userId?.$oid : String(p.userId || ""));
+                const id = p._id?.$oid ||
+                    (typeof p._id === "object" ? p._id?.$oid : String(p._id || ""));
+                if (uid) {
+                    const endIso = this.parseMongoDate(p.endDate) || this.parseMongoDate(p.targetDate);
+                    const list = map.get(uid) || [];
+                    list.push({
+                        id,
+                        userId: uid,
+                        subject: p.subject,
+                        startDate: this.parseMongoDate(p.startDate),
+                        endDate: endIso,
+                        targetDate: endIso,
+                        priority: p.priority || "MEDIUM",
+                        goal: p.goal || "",
+                        targetQuestions: typeof p.targetQuestions === "number" ? p.targetQuestions : 50,
+                        targetAccuracy: typeof p.targetAccuracy === "number" ? p.targetAccuracy : 75,
+                        notes: p.notes || "",
+                        status: p.status || "IN_PROGRESS",
+                        createdAt: this.parseMongoDate(p.createdAt),
+                        updatedAt: this.parseMongoDate(p.updatedAt),
+                    });
+                    map.set(uid, list);
+                }
+            }
+        }
+        catch {
+            // Silently continue if collection is not yet populated
+        }
+        return map;
+    }
+    async fetchQuestionAttemptSummaries(studentIds) {
+        const map = new Map();
+        if (studentIds.length === 0 || typeof this.db.$runCommandRaw !== "function") {
+            return map;
+        }
+        const oidList = studentIds
+            .filter((id) => /^[0-9a-fA-F]{24}$/.test(id))
+            .map((id) => ({ $oid: id }));
+        if (oidList.length === 0)
+            return map;
+        try {
+            const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+            const rawAgg = await this.db.$runCommandRaw({
+                aggregate: "UserQuestionAttempt",
+                pipeline: [
+                    { $match: { userId: { $in: oidList } } },
+                    {
+                        $group: {
+                            _id: "$userId",
+                            latestAttempt: { $max: "$lastAttempt" },
+                            weeklyAttemptCount: {
+                                $sum: {
+                                    $cond: [
+                                        { $gte: ["$lastAttempt", { $date: sevenDaysAgo.toISOString() }] },
+                                        { $ifNull: ["$attempts", 1] },
+                                        0,
+                                    ],
+                                },
+                            },
+                        },
+                    },
+                ],
+                cursor: { batchSize: Math.max(1000, studentIds.length + 10) },
+            });
+            const batch = rawAgg?.cursor?.firstBatch || [];
+            for (const row of batch) {
+                const uid = row._id?.$oid ||
+                    (typeof row._id === "string" ? row._id : String(row._id || ""));
+                if (uid) {
+                    const latestIso = this.parseMongoDate(row.latestAttempt);
+                    map.set(uid, {
+                        latestAttemptMs: latestIso ? new Date(latestIso).getTime() : null,
+                        weeklyAttemptCount: Number(row.weeklyAttemptCount || 0),
+                    });
+                }
+            }
+        }
+        catch {
+            // Silently fallback to empty attempt map
+        }
+        return map;
+    }
+    async fetchAdvisorMap(advisorIds) {
+        const map = new Map();
+        const uniqueIds = Array.from(new Set(advisorIds.filter(Boolean)));
+        if (uniqueIds.length === 0)
+            return map;
+        const validObjectIds = uniqueIds.filter((id) => /^[0-9a-fA-F]{24}$/.test(id));
+        if (validObjectIds.length > 0 && this.db.adminUser?.findMany) {
+            try {
+                const advisors = await this.db.adminUser.findMany({
+                    where: { id: { in: validObjectIds } },
+                    select: { id: true, name: true, email: true, role: true },
+                });
+                for (const adv of advisors) {
+                    if (adv?.id) {
+                        map.set(adv.id, adv);
+                    }
+                }
+            }
+            catch {
+                // Silently continue if advisor lookup fails
+            }
+        }
+        for (const id of uniqueIds) {
+            if (!map.has(id) && isSuperAdmin(id)) {
+                const superProfile = getSuperAdminProfile();
+                if (superProfile) {
+                    map.set(id, {
+                        id: superProfile.id,
+                        name: superProfile.name,
+                        email: superProfile.email,
+                        role: superProfile.role,
+                    });
+                }
+            }
+        }
+        return map;
     }
     /**
      * Helper to resolve firstName, lastName, and fullName
@@ -255,7 +463,7 @@ export class StudentService {
     /**
      * Helper to compute calendar pace lag and activity engagement cadence for a student
      */
-    computeStudentPaceAndEngagement(student, activePlan, lessonCompletions = [], questionAttempts = [], achievements = [], examResults = []) {
+    computeStudentPaceAndEngagement(student, activePlan, lessonCompletions = [], questionAttemptsOrSummary = [], achievements = [], examResults = []) {
         const now = new Date();
         // 1. Calendar Pace Lag
         let calendarPace;
@@ -318,9 +526,24 @@ export class StudentService {
         const activityDates = [];
         if (student.createdAt)
             activityDates.push(new Date(student.createdAt).getTime());
-        for (const qa of questionAttempts) {
-            if (qa.lastAttempt)
-                activityDates.push(new Date(qa.lastAttempt).getTime());
+        let weeklyAttemptCount = 0;
+        const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+        if (Array.isArray(questionAttemptsOrSummary)) {
+            for (const qa of questionAttemptsOrSummary) {
+                if (qa.lastAttempt) {
+                    const ts = new Date(qa.lastAttempt).getTime();
+                    activityDates.push(ts);
+                    if (ts >= sevenDaysAgo) {
+                        weeklyAttemptCount += qa.attempts || 1;
+                    }
+                }
+            }
+        }
+        else if (questionAttemptsOrSummary) {
+            if (questionAttemptsOrSummary.latestAttemptMs) {
+                activityDates.push(questionAttemptsOrSummary.latestAttemptMs);
+            }
+            weeklyAttemptCount = questionAttemptsOrSummary.weeklyAttemptCount || 0;
         }
         for (const ach of achievements) {
             if (ach.timestamp)
@@ -339,10 +562,6 @@ export class StudentService {
             : (student.createdAt ? new Date(student.createdAt).getTime() : now.getTime());
         const latestDate = new Date(latestTimestamp);
         const daysSinceLastActive = Math.max(0, Math.floor((now.getTime() - latestTimestamp) / (1000 * 60 * 60 * 24)));
-        const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
-        const weeklyAttemptCount = questionAttempts
-            .filter((qa) => qa.lastAttempt && new Date(qa.lastAttempt).getTime() >= sevenDaysAgo)
-            .reduce((sum, qa) => sum + (qa.attempts || 1), 0);
         let engagementStatus;
         if (daysSinceLastActive > 5) {
             engagementStatus = "DORMANT";
@@ -365,7 +584,7 @@ export class StudentService {
      * Get all students with optional filters
      */
     async getAllStudents(options) {
-        const { search, level, location, advisorId, notAdvisorId, paceStatus, engagement, academicStanding, sortBy, sortOrder = "desc", skip = 0, take = 50, } = options || {};
+        const { search, level, location, advisorId, notAdvisorId, paceStatus, engagement, academicStanding, sortBy, sortOrder = "desc", mode = "full", skip = 0, take = 50, } = options || {};
         const where = {};
         if (search && search.trim()) {
             const q = search.trim();
@@ -404,6 +623,7 @@ export class StudentService {
                 },
             };
         }
+        const hasCustomSort = Boolean(sortBy && sortBy !== "createdAt");
         const hasCustomFilter = Boolean((search && search.trim()) ||
             (level && level !== "ALL") ||
             (location && location !== "ALL") ||
@@ -411,7 +631,58 @@ export class StudentService {
             (paceStatus && paceStatus !== "ALL") ||
             (engagement && engagement !== "ALL") ||
             (academicStanding && academicStanding !== "ALL") ||
-            sortBy);
+            hasCustomSort);
+        const createdAtOrder = sortBy === "createdAt" && sortOrder === "asc" ? "asc" : "desc";
+        const prismaOrderBy = [
+            { createdAt: createdAtOrder },
+            { id: createdAtOrder },
+        ];
+        // Fast compact path for KPI counts, dashboard roster cards, and dropdown selectors
+        if (mode === "compact" && !hasCustomFilter) {
+            const compactSelect = {
+                id: true,
+                email: true,
+                name: true,
+                firstName: true,
+                lastName: true,
+                level: true,
+                xp: true,
+                streak: true,
+                location: true,
+                equippedItem: true,
+                createdAt: true,
+                lastContactedAt: true,
+            };
+            const [compactStudents, compactTotal] = await Promise.all([
+                this.db.user.findMany({
+                    where,
+                    skip,
+                    take,
+                    select: compactSelect,
+                    orderBy: prismaOrderBy,
+                }),
+                this.db.user.count({ where }),
+            ]);
+            return {
+                data: compactStudents,
+                summary: {
+                    total: compactTotal,
+                    onTrack: 0,
+                    behind: 0,
+                    critical: 0,
+                    dormant: 0,
+                    failing: 0,
+                    atRisk: 0,
+                },
+                pagination: {
+                    total: compactTotal,
+                    skip,
+                    take,
+                    pages: Math.max(1, Math.ceil(compactTotal / take)),
+                },
+            };
+        }
+        const isTableMode = mode === "table";
         const selectFields = {
             id: true,
             email: true,
@@ -424,28 +695,34 @@ export class StudentService {
             location: true,
             equippedItem: true,
             createdAt: true,
-            studyPlans: {
+            lastContactedAt: true,
+            achievements: {
                 select: {
                     id: true,
+                    timestamp: true,
                     subject: true,
-                    startDate: true,
-                    endDate: true,
-                    priority: true,
-                    goal: true,
-                    targetQuestions: true,
-                    targetAccuracy: true,
-                    notes: true,
-                    status: true,
-                    createdAt: true,
-                    updatedAt: true,
+                    accuracy: true,
                 },
-            },
-            achievements: {
                 orderBy: { timestamp: "desc" },
                 take: 5,
             },
-            mastery: true,
+            mastery: {
+                select: {
+                    id: true,
+                    subject: true,
+                    proficiency: true,
+                    status: true,
+                },
+            },
             examResults: {
+                select: {
+                    id: true,
+                    score: true,
+                    total: true,
+                    accuracy: true,
+                    subject: true,
+                    timestamp: true,
+                },
                 orderBy: { timestamp: "desc" },
             },
             lessonCompletions: {
@@ -456,20 +733,6 @@ export class StudentService {
                     updatedAt: true,
                 },
             },
-            questionAttempts: {
-                select: {
-                    id: true,
-                    attempts: true,
-                    correct: true,
-                    lastAttempt: true,
-                },
-            },
-            userBadges: {
-                include: {
-                    badge: true,
-                },
-                orderBy: { unlockedAt: "desc" },
-            },
             guidanceAssignments: {
                 select: {
                     id: true,
@@ -477,111 +740,67 @@ export class StudentService {
                     status: true,
                     subjectCategory: true,
                     reason: true,
-                    advisor: {
-                        select: { id: true, name: true, email: true },
-                    },
                 },
             },
+            ...(!isTableMode
+                ? {
+                    userBadges: {
+                        include: {
+                            badge: true,
+                        },
+                        orderBy: { unlockedAt: "desc" },
+                    },
+                }
+                : {}),
         };
         let students = [];
         let total = 0;
+        let dbSubjects = [];
         if (hasCustomFilter) {
-            students = await this.db.user.findMany({
-                where,
-                select: selectFields,
-                orderBy: { createdAt: "desc" },
-            });
+            const [fetchedStudents, fetchedSubjects] = await Promise.all([
+                this.db.user.findMany({
+                    where,
+                    select: selectFields,
+                    orderBy: prismaOrderBy,
+                }),
+                this.getCurriculumSubjects(),
+            ]);
+            students = fetchedStudents;
+            dbSubjects = fetchedSubjects;
         }
         else {
-            students = await this.db.user.findMany({
-                where,
-                skip,
-                take,
-                select: selectFields,
-                orderBy: { createdAt: "desc" },
-            });
-            total = await this.db.user.count({ where });
+            const [fetchedStudents, fetchedTotal, fetchedSubjects] = await Promise.all([
+                this.db.user.findMany({
+                    where,
+                    skip,
+                    take,
+                    select: selectFields,
+                    orderBy: prismaOrderBy,
+                }),
+                this.db.user.count({ where }),
+                this.getCurriculumSubjects(),
+            ]);
+            students = fetchedStudents;
+            total = fetchedTotal;
+            dbSubjects = fetchedSubjects;
         }
-        // Fetch batch UserSettings for these students from MongoDB collection
         const studentIds = students.map((s) => s.id);
-        const userSettingsMap = new Map();
-        if (studentIds.length > 0) {
-            try {
-                const rawSettings = await this.db.$runCommandRaw({
-                    find: "UserSettings",
-                    filter: { userId: { $in: studentIds } },
-                });
-                const batch = rawSettings?.cursor?.firstBatch || [];
-                for (const item of batch) {
-                    if (item?.userId) {
-                        userSettingsMap.set(item.userId, {
-                            ...item,
-                            id: item._id?.toString?.() || item._id,
-                            targetExamDate: item.targetExamDate ? new Date(item.targetExamDate).toISOString() : null,
-                        });
-                    }
-                }
-            }
-            catch (err) {
-                // Silently continue if collection is not yet populated
-            }
-        }
-        // Fetch batch StudyPlans for these students from MongoDB collection directly
-        // (Resolves MongoDB storing userId as String instead of BSON ObjectId)
-        const studyPlansMap = new Map();
-        if (studentIds.length > 0) {
-            try {
-                const oidList = studentIds.map((id) => ({ $oid: id }));
-                const rawPlansResult = await this.db.$runCommandRaw({
-                    find: "StudyPlan",
-                    filter: {
-                        $or: [
-                            { userId: { $in: studentIds } },
-                            { userId: { $in: oidList } },
-                        ],
-                    },
-                });
-                const batch = rawPlansResult?.cursor?.firstBatch || [];
-                for (const p of batch) {
-                    const uid = p.userId?.$oid || (typeof p.userId === "object" ? p.userId?.$oid : String(p.userId || ""));
-                    const id = p._id?.$oid || (typeof p._id === "object" ? p._id?.$oid : String(p._id || ""));
-                    if (uid) {
-                        const list = studyPlansMap.get(uid) || [];
-                        list.push({
-                            id,
-                            userId: uid,
-                            subject: p.subject,
-                            startDate: p.startDate?.$date ? new Date(p.startDate.$date).toISOString() : (p.startDate ? new Date(p.startDate).toISOString() : null),
-                            endDate: p.endDate?.$date ? new Date(p.endDate.$date).toISOString() : (p.endDate ? new Date(p.endDate).toISOString() : (p.targetDate?.$date ? new Date(p.targetDate.$date).toISOString() : null)),
-                            targetDate: p.endDate?.$date ? new Date(p.endDate.$date).toISOString() : (p.endDate ? new Date(p.endDate).toISOString() : (p.targetDate ? new Date(p.targetDate).toISOString() : null)),
-                            priority: p.priority || "MEDIUM",
-                            goal: p.goal || "",
-                            targetQuestions: typeof p.targetQuestions === "number" ? p.targetQuestions : 50,
-                            targetAccuracy: typeof p.targetAccuracy === "number" ? p.targetAccuracy : 75,
-                            notes: p.notes || "",
-                            status: p.status || "IN_PROGRESS",
-                            createdAt: p.createdAt?.$date ? new Date(p.createdAt.$date).toISOString() : null,
-                            updatedAt: p.updatedAt?.$date ? new Date(p.updatedAt.$date).toISOString() : null,
-                        });
-                        studyPlansMap.set(uid, list);
-                    }
-                }
-            }
-            catch (err) {
-                // Silently continue if collection is not yet populated
-            }
-        }
-        // Fetch official curriculum subjects to calculate comprehensive subject metrics
-        const dbSubjects = await this.db.subject.findMany({
-            select: { id: true, name: true, weightPercent: true, modules: { select: { id: true, isPublished: true } } },
-            orderBy: { createdAt: "asc" },
-        });
+        const advisorIds = students.flatMap((s) => (s.guidanceAssignments || []).map((g) => g.advisorId).filter(Boolean));
+        const [userSettingsMap, studyPlansMap, attemptSummaryMap, advisorMap] = await Promise.all([
+            this.fetchUserSettingsMap(studentIds),
+            this.fetchStudyPlansMap(studentIds),
+            this.fetchQuestionAttemptSummaries(studentIds),
+            this.fetchAdvisorMap(advisorIds),
+        ]);
         // Ensure deactivated badges are stripped out and attach target period + pace + engagement + academic failure info
         const sanitizedStudents = students.map((s) => {
+            const enrichedGuidance = (s.guidanceAssignments || []).map((g) => ({
+                ...g,
+                advisor: g.advisor ?? (g.advisorId ? advisorMap.get(g.advisorId) || null : null),
+            }));
             const settings = userSettingsMap.get(s.id) || null;
-            const rawPlans = (studyPlansMap.get(s.id) && studyPlansMap.get(s.id).length > 0)
-                ? studyPlansMap.get(s.id)
-                : (s.studyPlans || []);
+            const fetchedPlans = studyPlansMap.get(s.id);
+            const rawPlans = fetchedPlans && fetchedPlans.length > 0 ? fetchedPlans : (s.studyPlans || []);
             const plans = rawPlans.map((p) => ({
                 ...p,
                 endDate: p.endDate || p.targetDate,
@@ -592,8 +811,12 @@ export class StudentService {
                 .filter((p) => p.endDate && new Date(p.endDate) >= now)
                 .sort((a, b) => new Date(a.endDate).getTime() - new Date(b.endDate).getTime());
             const activeObj = futurePlans.length > 0 ? futurePlans[0] : (plans[0] || null);
-            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(s, activeObj, s.lessonCompletions || [], s.questionAttempts || [], s.achievements || [], s.examResults || []);
-            const activeGuidance = (s.guidanceAssignments || []).find((g) => String(g.status).toUpperCase() === "PENDING" ||
+            const attemptSummary = attemptSummaryMap.get(s.id) ??
+                (Array.isArray(s.questionAttempts)
+                    ? s.questionAttempts
+                    : { latestAttemptMs: null, weeklyAttemptCount: 0 });
+            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(s, activeObj, s.lessonCompletions || [], attemptSummary, s.achievements || [], s.examResults || []);
+            const activeGuidance = enrichedGuidance.find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
             // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
             const option2 = computeStudentOption2Standing(s, dbSubjects);
@@ -605,10 +828,11 @@ export class StudentService {
             const failingSubjects = option2.failingSubjects;
             const totalExamsTaken = (s.examResults || []).length;
             // Comprehensive Subject Performance Calculation across ALL required subjects
-            const performance = this.computePerformanceAndTargets(s, settings, dbSubjects);
+            const performance = this.computePerformanceAndTargets({ ...s, studyPlans: rawPlans }, settings, dbSubjects);
             const subjectMetrics = performance.subjectMetrics || [];
             return {
                 ...s,
+                guidanceAssignments: enrichedGuidance,
                 studyPlans: rawPlans,
                 activeGuidance,
                 userSettings: settings,
@@ -697,7 +921,10 @@ export class StudentService {
                     }
                     if (sortBy === "createdAt") {
                         const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-                        return order === "asc" ? -diff : diff;
+                        if (diff !== 0)
+                            return order === "asc" ? -diff : diff;
+                        const idDiff = String(b.id || "").localeCompare(String(a.id || ""));
+                        return order === "asc" ? -idDiff : idDiff;
                     }
                     return 0;
                 });
@@ -933,103 +1160,69 @@ export class StudentService {
             throw new ApiError(404, "Student not found");
         }
         try {
-            const student = await this.db.user.findUnique({
-                where: { id: studentId },
-                include: {
-                    mastery: true,
-                    achievements: {
-                        orderBy: { timestamp: "desc" },
-                    },
-                    examResults: {
-                        orderBy: { timestamp: "desc" },
-                    },
-                    studyPlans: {
-                        orderBy: { createdAt: "asc" },
-                    },
-                    lessonCompletions: true,
-                    questionAttempts: true,
-                    userBadges: {
-                        include: {
-                            badge: true,
+            const [student, userSettingsMap, studyPlansMap, attemptSummaryMap, dbSubjects, outreachLogs,] = await Promise.all([
+                this.db.user.findUnique({
+                    where: { id: studentId },
+                    include: {
+                        mastery: true,
+                        achievements: {
+                            orderBy: { timestamp: "desc" },
                         },
-                        orderBy: { unlockedAt: "desc" },
-                    },
-                    guidanceAssignments: {
-                        include: {
-                            advisor: {
-                                select: { id: true, name: true, email: true },
+                        examResults: {
+                            orderBy: { timestamp: "desc" },
+                        },
+                        lessonCompletions: true,
+                        userBadges: {
+                            include: {
+                                badge: true,
                             },
+                            orderBy: { unlockedAt: "desc" },
                         },
+                        guidanceAssignments: true,
                     },
-                },
-            });
+                }),
+                this.fetchUserSettingsMap([studentId]),
+                this.fetchStudyPlansMap([studentId]),
+                this.fetchQuestionAttemptSummaries([studentId]),
+                this.getCurriculumSubjects(),
+                this.db.outreachLog
+                    .findMany({
+                    where: { studentId },
+                    orderBy: { createdAt: "desc" },
+                })
+                    .catch(() => []),
+            ]);
             if (!student) {
                 throw new ApiError(404, "Student not found");
             }
             const { password: _password, ...sanitizedStudent } = student;
+            const advisorIdsToResolve = [
+                ...(sanitizedStudent.guidanceAssignments || []).map((g) => g.advisorId),
+                ...(outreachLogs || []).map((l) => l.advisorId),
+            ].filter(Boolean);
+            const advisorMap = await this.fetchAdvisorMap(advisorIdsToResolve);
+            sanitizedStudent.guidanceAssignments = (sanitizedStudent.guidanceAssignments || []).map((g) => ({
+                ...g,
+                advisor: g.advisor ?? (g.advisorId ? advisorMap.get(g.advisorId) || null : null),
+            }));
+            const resolvedOutreachLogs = (outreachLogs || []).map((l) => ({
+                ...l,
+                advisor: l.advisor ?? (l.advisorId ? advisorMap.get(l.advisorId) || null : null),
+            }));
             // Filter out any deactivated badges on the backend level
             if (sanitizedStudent.userBadges &&
                 Array.isArray(sanitizedStudent.userBadges)) {
                 sanitizedStudent.userBadges = sanitizedStudent.userBadges.filter((ub) => !ub.badge || ub.badge.isActive !== false);
             }
-            // Fetch UserSettings from MongoDB collection directly
-            let userSettings = null;
-            try {
-                const rawSettings = await this.db.$runCommandRaw({
-                    find: "UserSettings",
-                    filter: { userId: studentId },
-                });
-                if (rawSettings?.cursor?.firstBatch?.length > 0) {
-                    const item = rawSettings.cursor.firstBatch[0];
-                    userSettings = {
-                        ...item,
-                        id: item._id?.toString?.() || item._id,
-                        targetExamDate: item.targetExamDate ? new Date(item.targetExamDate).toISOString() : null,
-                        createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : null,
-                        updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : null,
-                    };
-                }
-            }
-            catch (err) {
-                // Silently fallback if UserSettings is not present
-            }
-            // Fetch StudyPlans from MongoDB collection directly
-            try {
-                const rawPlansResult = await this.db.$runCommandRaw({
-                    find: "StudyPlan",
-                    filter: { userId: studentId },
-                });
-                const batch = rawPlansResult?.cursor?.firstBatch || [];
-                if (batch.length > 0) {
-                    sanitizedStudent.studyPlans = batch.map((p) => ({
-                        id: p._id?.$oid || (typeof p._id === "object" ? p._id?.$oid : String(p._id || "")),
-                        userId: p.userId?.$oid || (typeof p.userId === "object" ? p.userId?.$oid : String(p.userId || "")),
-                        subject: p.subject,
-                        startDate: p.startDate?.$date ? new Date(p.startDate.$date).toISOString() : (p.startDate ? new Date(p.startDate).toISOString() : new Date().toISOString()),
-                        endDate: p.endDate?.$date ? new Date(p.endDate.$date).toISOString() : (p.endDate ? new Date(p.endDate).toISOString() : new Date().toISOString()),
-                        targetDate: p.endDate?.$date ? new Date(p.endDate.$date).toISOString() : (p.endDate ? new Date(p.endDate).toISOString() : new Date().toISOString()),
-                        priority: p.priority || "MEDIUM",
-                        goal: p.goal || "",
-                        targetQuestions: typeof p.targetQuestions === "number" ? p.targetQuestions : 50,
-                        targetAccuracy: typeof p.targetAccuracy === "number" ? p.targetAccuracy : 75,
-                        notes: p.notes || "",
-                        status: p.status || "IN_PROGRESS",
-                        createdAt: p.createdAt?.$date ? new Date(p.createdAt.$date).toISOString() : new Date().toISOString(),
-                        updatedAt: p.updatedAt?.$date ? new Date(p.updatedAt.$date).toISOString() : new Date().toISOString(),
-                    }));
-                }
-            }
-            catch (err) {
-                // Silently fallback to prisma studyPlans
-            }
-            // Fetch real subjects from database
-            const dbSubjects = await this.db.subject.findMany({
-                select: { id: true, name: true, weightPercent: true, modules: { select: { id: true, isPublished: true } } },
-                orderBy: { createdAt: "asc" },
-            });
+            const userSettings = userSettingsMap.get(studentId) || null;
+            const fetchedPlans = studyPlansMap.get(studentId);
+            sanitizedStudent.studyPlans =
+                fetchedPlans && fetchedPlans.length > 0
+                    ? fetchedPlans
+                    : (sanitizedStudent.studyPlans || []);
             // Compute performance metrics and target periods matching BoardQuesters
             const performanceData = this.computePerformanceAndTargets(sanitizedStudent, userSettings, dbSubjects);
-            // Fetch Review Center candidate transcript if enrolled
+            // Fetch Review Center candidate transcript if enrolled (passing preloaded candidate)
             let reviewCenterTranscript = null;
             try {
                 const candidate = await this.db.reviewCenterCandidate.findFirst({
@@ -1041,14 +1234,18 @@ export class StudentService {
                     },
                 });
                 if (candidate) {
-                    reviewCenterTranscript = await assessmentService.getCandidateScoreTranscript(candidate.id, "");
+                    reviewCenterTranscript = await assessmentService.getCandidateScoreTranscript(candidate.id, "", undefined, candidate);
                 }
             }
-            catch (err) {
+            catch {
                 // Silently fallback if review center scores unavailable
             }
+            const attemptSummary = attemptSummaryMap.get(studentId) ??
+                (Array.isArray(sanitizedStudent.questionAttempts)
+                    ? sanitizedStudent.questionAttempts
+                    : { latestAttemptMs: null, weeklyAttemptCount: 0 });
             // Compute calendar pace lag and activity engagement
-            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(sanitizedStudent, performanceData.activeObjective, sanitizedStudent.lessonCompletions || [], sanitizedStudent.questionAttempts || [], sanitizedStudent.achievements || [], sanitizedStudent.examResults || []);
+            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(sanitizedStudent, performanceData.activeObjective, sanitizedStudent.lessonCompletions || [], attemptSummary, sanitizedStudent.achievements || [], sanitizedStudent.examResults || []);
             const activeGuidance = (sanitizedStudent.guidanceAssignments || []).find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
             // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
@@ -1060,15 +1257,6 @@ export class StudentService {
             const conditionFailed = option2.conditionFailed;
             const conditionFailedSubjects = option2.conditionFailedSubjects;
             const failingSubjects = option2.failingSubjects;
-            const outreachLogs = await this.db.outreachLog.findMany({
-                where: { studentId: sanitizedStudent.id },
-                include: {
-                    advisor: {
-                        select: { id: true, name: true, email: true, role: true },
-                    },
-                },
-                orderBy: { createdAt: "desc" },
-            }).catch(() => []);
             return {
                 ...sanitizedStudent,
                 ...performanceData,
@@ -1083,7 +1271,7 @@ export class StudentService {
                 conditionFailedSubjects,
                 isFailing,
                 academicStanding,
-                outreachLogs,
+                outreachLogs: resolvedOutreachLogs,
                 lastContactedAt: sanitizedStudent.lastContactedAt || null,
             };
         }

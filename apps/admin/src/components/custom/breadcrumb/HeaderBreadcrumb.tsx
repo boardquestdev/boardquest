@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { useUsers } from "@/features/users";
 import { useQuestionDetail } from "@/features/question-bank";
+import { useStudent } from "@/features/students";
 import useAuth from "@/hooks/useAuth";
 import { Home } from "lucide-react";
 
@@ -129,17 +130,8 @@ export default function HeaderBreadcrumb() {
     staleTime: 1000 * 60 * 5,
   });
 
-  // Student Detail Hook
-  const { data: studentData } = useQuery({
-    queryKey: ["studentBreadcrumb", studentId],
-    queryFn: async () => {
-      if (!studentId) return null;
-      const response = await axiosPrivate.get(`/students/get/${studentId}`);
-      return response.data?.data?.student ?? response.data?.data ?? null;
-    },
-    enabled: !!studentId,
-    staleTime: 1000 * 60 * 5,
-  });
+  // Student Detail Hook (shares React Query cache with ViewStudent)
+  const { data: studentData } = useStudent(studentId ?? undefined);
 
   const filteredSegments = pathSegments.filter((seg, index) => {
     // Skip 'view' segment for question-bank, faculty-management, and subject-management

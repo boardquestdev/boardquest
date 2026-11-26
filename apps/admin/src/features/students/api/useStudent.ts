@@ -14,6 +14,7 @@ export function useStudents(params?: {
   academicStanding?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  mode?: "full" | "table" | "compact";
   skip?: number;
   take?: number;
   enabled?: boolean;

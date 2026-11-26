@@ -9,7 +9,7 @@ export function useTeacherDashboard() {
   const { auth } = useAuth();
   const currentUser = (auth as any)?.data?.user || (auth as any)?.user;
 
-  const { data: studentData, isLoading: isStudentLoading } = useStudents({ skip: 0, take: 10 });
+  const { data: studentData, isLoading: isStudentLoading } = useStudents({ skip: 0, take: 10, mode: "compact" });
   const { data: categoriesTotalCount, isLoading: isCategoriesTotalCountLoading } = useSubjectsTotalCount();
 
   const { data: statsData, isLoading: isStatsLoading } = useQuery({

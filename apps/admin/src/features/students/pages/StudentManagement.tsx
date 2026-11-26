@@ -66,10 +66,10 @@ export default function StudentManagement({
     }
   }, [searchParams]);
 
-  // Pagination & Sorting State
+  // Pagination & Sorting State (default: newest added students first via backend Prisma createdAt desc)
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
-  const [sortBy, setSortBy] = useState<string | undefined>("academicStanding");
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const skip = (currentPage - 1) * pageSize;
 
@@ -99,6 +99,7 @@ export default function StudentManagement({
         : undefined,
     sortBy,
     sortOrder,
+    mode: "table",
     skip,
     take: pageSize,
   });

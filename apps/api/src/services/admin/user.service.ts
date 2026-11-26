@@ -233,6 +233,49 @@ export class UserService {
         }
       }
 
+      if (!cursor) {
+        const [reps, repTotal] = await Promise.all([
+          this.db.reviewCenterRepresentativeUser.findMany({
+            where: repWhere,
+            orderBy: { createdAt: "desc" },
+            take: limitNum + 1,
+          }),
+          this.db.reviewCenterRepresentativeUser.count({ where: repWhere }),
+        ]);
+
+        const hasNextPage = reps.length > limitNum;
+        const slicedReps = hasNextPage ? reps.slice(0, limitNum) : reps;
+        const formattedReps = slicedReps.map((r: any) => ({
+          id: r.id,
+          employeeId: r.employeeId,
+          name: r.name,
+          firstName: r.firstName,
+          lastName: r.lastName,
+          email: r.email,
+          role: "EXTERNAL" as any,
+          phoneNumber: r.phonenumber,
+          companyName: r.companyName,
+          location: r.location || "Philippines",
+          accountStatus: r.accountStatus || "ACTIVE",
+          isActive: r.isActive !== false,
+          lastActiveAt: r.lastActiveAt ? r.lastActiveAt.toISOString() : undefined,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+        }));
+        const nextCursor =
+          hasNextPage && formattedReps.length > 0
+            ? formattedReps[formattedReps.length - 1].id
+            : null;
+
+        return {
+          total: repTotal,
+          users: formattedReps,
+          faculties: formattedReps,
+          nextCursor,
+          hasNextPage,
+        };
+      }
+
       const reps = await this.db.reviewCenterRepresentativeUser.findMany({
         where: repWhere,
         orderBy: { createdAt: "desc" },
@@ -272,7 +315,7 @@ export class UserService {
     }
 
     // Ensure Super Admin exists in database
-    await ensureSuperAdminExists();
+    const dbSuperAdmin = await ensureSuperAdminExists();
 
     // Role-based account visibility scoping rules:
     // 1. SUPERADMIN -> Returns SUPERADMIN, DEAN, TEAMLEAD, and TEACHER accounts
@@ -319,13 +362,58 @@ export class UserService {
       }
     }
 
-    const allUsers = await this.db.adminUser.findMany({
-      where,
-      select: userSelect as any,
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const shouldIncludeExternal =
+      !excludeExternal &&
+      (role === "ALL" ||
+        !role ||
+        normRole === Role.REVIEWCENTER ||
+        normRole === Role.EXTERNAL ||
+        role === "EXTERNAL" ||
+        role === "REVIEWCENTER") &&
+      (normReq === "SUPERADMIN" || normReq === "DEAN");
+
+    const repWhere: any = {};
+    if (shouldIncludeExternal) {
+      if (search && search.trim()) {
+        const q = search.trim();
+        repWhere.OR = [
+          { name: { contains: q, mode: "insensitive" } },
+          { email: { contains: q, mode: "insensitive" } },
+          { employeeId: { contains: q, mode: "insensitive" } },
+          { companyName: { contains: q, mode: "insensitive" } },
+        ];
+      }
+      if (status && status !== "ALL") {
+        if (status === "ACTIVE") {
+          repWhere.accountStatus = "ACTIVE";
+        } else if (status === "DEACTIVATED") {
+          repWhere.accountStatus = "DEACTIVATED";
+        }
+      }
+    }
+
+    const canPushDownLimit = !cursor;
+    const [allUsers, adminTotal, reps, repTotal] = await Promise.all([
+      this.db.adminUser.findMany({
+        where,
+        select: userSelect as any,
+        orderBy: {
+          createdAt: "desc",
+        },
+        ...(canPushDownLimit ? { take: limitNum + 1 } : {}),
+      }),
+      canPushDownLimit ? this.db.adminUser.count({ where }) : Promise.resolve(0),
+      shouldIncludeExternal
+        ? this.db.reviewCenterRepresentativeUser.findMany({
+            where: repWhere,
+            orderBy: { createdAt: "desc" },
+            ...(canPushDownLimit ? { take: limitNum + 1 } : {}),
+          })
+        : Promise.resolve([]),
+      shouldIncludeExternal && canPushDownLimit
+        ? this.db.reviewCenterRepresentativeUser.count({ where: repWhere })
+        : Promise.resolve(0),
+    ]);
 
     let combinedList: any[] = allUsers.map((u: any) => ({
       ...u,
@@ -361,10 +449,13 @@ export class UserService {
       });
     }
 
-    // If Super Admin is not returned from DB query, inject fallback profile
-    const hasSuperAdminInList = combinedList.some(
-      (u) => u.role === "SUPERADMIN" || u.employeeId === "SA-0001",
-    );
+    // If Super Admin is not in DB, inject fallback profile when applicable
+    const hasSuperAdminInList =
+      Boolean(dbSuperAdmin) ||
+      combinedList.some(
+        (u) => u.role === "SUPERADMIN" || u.employeeId === "SA-0001",
+      );
+    let injectedFallbackSuper = false;
     if (
       !hasSuperAdminInList &&
       (normReq === "SUPERADMIN" || normReq === "DEAN") &&
@@ -373,6 +464,7 @@ export class UserService {
     ) {
       const superProfile = getSuperAdminProfile();
       if (superProfile) {
+        injectedFallbackSuper = true;
         combinedList.unshift({
           ...superProfile,
           handledCategoryIds: [],
@@ -385,40 +477,7 @@ export class UserService {
       }
     }
 
-    // If role is "ALL" or REVIEWCENTER/EXTERNAL and requester is SUPERADMIN or DEAN, also fetch from ReviewCenterRepresentativeUser
-    if (
-      !excludeExternal &&
-      (role === "ALL" ||
-        !role ||
-        normRole === Role.REVIEWCENTER ||
-        normRole === Role.EXTERNAL ||
-        role === "EXTERNAL" ||
-        role === "REVIEWCENTER") &&
-      (normReq === "SUPERADMIN" || normReq === "DEAN")
-    ) {
-      const repWhere: any = {};
-      if (search && search.trim()) {
-        const q = search.trim();
-        repWhere.OR = [
-          { name: { contains: q, mode: "insensitive" } },
-          { email: { contains: q, mode: "insensitive" } },
-          { employeeId: { contains: q, mode: "insensitive" } },
-          { companyName: { contains: q, mode: "insensitive" } },
-        ];
-      }
-      if (status && status !== "ALL") {
-        if (status === "ACTIVE") {
-          repWhere.accountStatus = "ACTIVE";
-        } else if (status === "DEACTIVATED") {
-          repWhere.accountStatus = "DEACTIVATED";
-        }
-      }
-
-      const reps = await this.db.reviewCenterRepresentativeUser.findMany({
-        where: repWhere,
-        orderBy: { createdAt: "desc" },
-      });
-
+    if (shouldIncludeExternal && reps.length > 0) {
       const formattedReps = reps.map((r: any) => ({
         id: r.id,
         employeeId: r.employeeId,
@@ -441,6 +500,23 @@ export class UserService {
         (a: any, b: any) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
+    }
+
+    if (canPushDownLimit) {
+      const hasNextPage = combinedList.length > limitNum;
+      const sliced = hasNextPage ? combinedList.slice(0, limitNum) : combinedList;
+      const nextCursor =
+        hasNextPage && sliced.length > 0 ? sliced[sliced.length - 1].id : null;
+      const totalCount =
+        adminTotal + repTotal + (injectedFallbackSuper ? 1 : 0);
+
+      return {
+        total: totalCount,
+        users: sliced,
+        faculties: sliced,
+        nextCursor,
+        hasNextPage,
+      };
     }
 
     return this.paginateResults(combinedList, limitNum, cursor);

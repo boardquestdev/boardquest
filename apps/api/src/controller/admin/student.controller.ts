@@ -29,6 +29,7 @@ export const getAllStudents = asyncHandler(async (req: Request, res: Response) =
   const academicStanding = req.query.academicStanding as string;
   const sortBy = req.query.sortBy as string;
   const sortOrder = (req.query.sortOrder as "asc" | "desc") || "desc";
+  const mode = req.query.mode as "full" | "table" | "compact" | undefined;
   const skip = parseInt(req.query.skip as string) || 0;
   const take = parseInt(req.query.take as string) || 50;
 
@@ -43,6 +44,7 @@ export const getAllStudents = asyncHandler(async (req: Request, res: Response) =
     academicStanding,
     sortBy,
     sortOrder,
+    mode,
     skip,
     take,
   });

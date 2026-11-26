@@ -468,10 +468,13 @@ export class AssessmentService {
     /**
      * Get single candidate score transcript across all MedTech subjects
      */
-    async getCandidateScoreTranscript(candidateId, companyName, reviewCenterId) {
-        let candidate = await this.db.reviewCenterCandidate.findUnique({
-            where: { id: candidateId },
-        });
+    async getCandidateScoreTranscript(candidateId, companyName, reviewCenterId, preloadedCandidate) {
+        let candidate = preloadedCandidate ?? null;
+        if (!candidate) {
+            candidate = await this.db.reviewCenterCandidate.findUnique({
+                where: { id: candidateId },
+            });
+        }
         if (!candidate) {
             candidate = await this.db.reviewCenterCandidate.findFirst({
                 where: {

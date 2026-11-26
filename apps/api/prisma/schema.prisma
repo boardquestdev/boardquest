@@ -326,6 +326,9 @@ model ReviewCenterCandidate {
   scores         ReviewCenterScore[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+
+  @@index([studentId])
+  @@index([email])
 }
 
 model ReviewCenterAssessment {
@@ -433,6 +436,7 @@ model User {
   reviewCenterCandidates ReviewCenterCandidate[]
 
   @@index([xp])
+  @@index([createdAt])
 }
 
 model SubjectMastery {
@@ -564,6 +568,10 @@ model GuidanceAssignment {
   lastOutreachAt   DateTime?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
+
+  @@index([studentId])
+  @@index([advisorId])
+  @@index([status])
 }
 
 model OutreachLog {

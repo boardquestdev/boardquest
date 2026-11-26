@@ -16,7 +16,12 @@ export function StudentRosterCard({ students: propStudents }: StudentRosterCardP
 
   // Colocated query: fetch students if not passed via props
   const shouldFetch = propStudents === undefined;
-  const { data: studentData, isLoading } = useStudents({ skip: 0, take: 5 });
+  const { data: studentData, isLoading } = useStudents({
+    skip: 0,
+    take: 5,
+    mode: "compact",
+    enabled: shouldFetch,
+  });
 
   const rawStudents = propStudents ?? (studentData?.students || []);
   const displayStudents = rawStudents.slice(0, 5);

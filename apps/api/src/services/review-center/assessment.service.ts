@@ -610,11 +610,16 @@ export class AssessmentService {
   async getCandidateScoreTranscript(
     candidateId: string,
     companyName: string,
-    reviewCenterId?: string
+    reviewCenterId?: string,
+    preloadedCandidate?: any
   ) {
-    let candidate = await this.db.reviewCenterCandidate.findUnique({
-      where: { id: candidateId },
-    });
+    let candidate = preloadedCandidate ?? null;
+
+    if (!candidate) {
+      candidate = await this.db.reviewCenterCandidate.findUnique({
+        where: { id: candidateId },
+      });
+    }
 
     if (!candidate) {
       candidate = await this.db.reviewCenterCandidate.findFirst({

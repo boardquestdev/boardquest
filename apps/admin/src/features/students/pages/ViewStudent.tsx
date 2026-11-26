@@ -24,7 +24,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useStudent, useStudents } from "@/features/students";
+import { useStudent } from "@/features/students";
 import {
   PerformanceGraphsTab,
   ActivityTimelineTab,
@@ -32,7 +32,6 @@ import {
   useStudentAnalyticsReport,
 } from "@/features/analytics";
 import { getStudentEarnedBadges } from "@/utils/badgeUtils";
-import { useGameLeaderboard } from "@/features/game-management";
 
 import { StudentProfileHeader } from "../components/profile/StudentProfileHeader";
 import { StudentAiSummaryKpiStrip } from "../components/profile/StudentAiSummaryKpiStrip";
@@ -110,21 +109,12 @@ export default function ViewStudent() {
 
 
 
-  const { data: studentDirect, isLoading: isDirectLoading } = useStudent(studentId);
-  const { data: allStudentsData, isLoading: isListLoading } = useStudents({
-    skip: 0,
-    take: 100,
-  });
+  const { data: student, isLoading: isDirectLoading } = useStudent(studentId);
 
   const { data: analyticsReport, isLoading: isReportLoading } =
     useStudentAnalyticsReport(studentId || null);
-  const { data: leaderboardEntries } = useGameLeaderboard({ limit: 100 });
 
-  const fallbackStudent = (allStudentsData?.students || []).find(
-    (s) => s.id === studentId,
-  );
-  const student = studentDirect || fallbackStudent;
-  const isLoading = (isDirectLoading || isListLoading) && !student;
+  const isLoading = isDirectLoading && !student;
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "N/A";
@@ -179,26 +169,8 @@ export default function ViewStudent() {
     0
   );
 
-  // Calculate student leaderboard rank
-  const leaderboardRank = (() => {
-    if (leaderboardEntries && leaderboardEntries.length > 0) {
-      const entry = leaderboardEntries.find(
-        (e) => e.userId === activeStudent.id || e.userName?.toLowerCase() === activeStudent.name?.toLowerCase()
-      );
-      if (entry?.rank) return entry.rank;
-      const idx = leaderboardEntries.findIndex(
-        (e) => e.userId === activeStudent.id || e.userName?.toLowerCase() === activeStudent.name?.toLowerCase()
-      );
-      if (idx !== -1) return idx + 1;
-    }
-    const rawStudents = allStudentsData?.students || [];
-    if (rawStudents.length > 0) {
-      const sorted = [...rawStudents].sort((a, b) => (b.xp || 0) - (a.xp || 0));
-      const idx = sorted.findIndex((s) => s.id === activeStudent.id);
-      if (idx !== -1) return idx + 1;
-    }
-    return 1;
-  })();
+  // Leaderboard rank defaults to 1 (rank badges are currently hidden in header)
+  const leaderboardRank = 1;
 
   const NAV_TABS: NavTabItem<StudentProfileTab>[] = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },

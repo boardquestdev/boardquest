@@ -1,41 +1,49 @@
 $ jest
-PASS src/__tests__/questionCommentReview.test.ts (11.324 s)
-PASS src/__tests__/schedule.test.ts (11.517 s)
-PASS src/__tests__/candidate.test.ts (11.831 s)
-PASS src/__tests__/assessmentRoute.test.ts (11.884 s)
-PASS src/__tests__/calendar.test.ts (12.046 s)
-PASS src/__tests__/encodingQuotaRestriction.test.ts
-PASS src/__tests__/game.test.ts (11.988 s)
-PASS src/__tests__/reviewCenter.test.ts (12.201 s)
-PASS src/__tests__/user.test.ts (12.317 s)
-PASS src/__tests__/upload.test.ts
-PASS src/__tests__/notification.test.ts
-PASS src/__tests__/rcNotification.test.ts
-PASS src/__tests__/student.test.ts (12.739 s)
-PASS src/__tests__/systemSettings.test.ts
-PASS src/__tests__/auth.test.ts (12.764 s)
+PASS src/__tests__/questionCommentReview.test.ts (9.595 s)
+PASS src/__tests__/schedule.test.ts (9.609 s)
+PASS src/__tests__/calendar.test.ts (9.612 s)
+PASS src/__tests__/game.test.ts (9.64 s)
+PASS src/__tests__/candidate.test.ts (9.787 s)
+PASS src/__tests__/assessmentRoute.test.ts (9.813 s)
+PASS src/__tests__/studentService.perf.test.ts (10.224 s)
+  ● Console
+
+    console.log
+      ⚡ [Bootstrap] Successfully created Super Admin account in database (Email: undefined )
+
+      at runBootstrap (src/services/admin/bootstrap.service.ts:97:13)
+
 PASS src/__tests__/guidance.test.ts
+PASS src/__tests__/user.test.ts (10.251 s)
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/encodingQuotaRestriction.test.ts
+PASS src/__tests__/reviewCenter.test.ts
 PASS src/__tests__/logs.test.ts
-PASS src/__tests__/reviewCenterSubject.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
-PASS src/__tests__/statsCalculator.test.ts
 PASS src/__tests__/extractQuestion.test.ts
-PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/student.test.ts (10.656 s)
+PASS src/__tests__/analytics.test.ts
+PASS src/__tests__/rcNotification.test.ts
+PASS src/__tests__/auth.test.ts (10.755 s)
+PASS src/__tests__/reviewCenterSubject.test.ts
+PASS src/__tests__/statsCalculator.test.ts
+PASS src/__tests__/systemSettings.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
 PASS src/__tests__/superAdminBootstrap.test.ts
   ● Console
 
     console.log
       ⚡ [Bootstrap] Successfully created Super Admin account in database (Email: superadmin@domain.com )
 
-      at ensureSuperAdminExists (src/services/admin/bootstrap.service.ts:79:13)
+      at runBootstrap (src/services/admin/bootstrap.service.ts:97:13)
 
-PASS src/__tests__/analytics.test.ts
-PASS src/__tests__/question.test.ts (13.577 s)
+PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/upload.test.ts
+PASS src/__tests__/question.test.ts (11.16 s)
 PASS src/__tests__/assessment.test.ts
 
-Test Suites: 26 passed, 26 total
-Tests:       260 passed, 260 total
+Test Suites: 27 passed, 27 total
+Tests:       266 passed, 266 total
 Snapshots:   0 total
-Time:        15.166 s, estimated 26 s
+Time:        12.364 s, estimated 17 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -13,6 +13,7 @@ export function useStudentsList(params?: { search?: string; take?: number }) {
           params: {
             take: params?.take || 100,
             search: params?.search?.trim() || undefined,
+            mode: "table",
           }
         });
         const resData = response.data?.data;

@@ -59,6 +59,7 @@ export function CalendarAttendeeSelect({
   // Fetch BoardQuest Students
   const { data: studentsData, isLoading: isStudentsLoading } = useStudents({
     take: 100,
+    mode: "compact",
   });
 
   // Consolidate BoardQuest users into unified attendee options

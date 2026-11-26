@@ -41,6 +41,7 @@ export function DashboardKpiCards() {
   const { data: studentData, isLoading: isStudentsLoading } = useStudents({
     skip: 0,
     take: 1,
+    mode: "compact",
   });
   const { data: facultyData, isLoading: isFacultiesLoading } = useUsers({
     limit: 1,

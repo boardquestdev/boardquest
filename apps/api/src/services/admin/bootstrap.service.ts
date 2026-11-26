@@ -2,7 +2,24 @@ import prisma from "../prisma";
 import { hashedPassword } from "../../utils/hash";
 import { superAdminCredentials } from "../../config/credentials";
 
+let cachedSuperAdmin: any = null;
+let inFlightBootstrap: Promise<any> | null = null;
+
+export function resetSuperAdminBootstrapCache() {
+  cachedSuperAdmin = null;
+  inFlightBootstrap = null;
+}
+
 export async function ensureSuperAdminExists() {
+  const isTest = process.env.NODE_ENV === "test";
+  if (!isTest && cachedSuperAdmin) {
+    return cachedSuperAdmin;
+  }
+  if (!isTest && inFlightBootstrap) {
+    return inFlightBootstrap;
+  }
+
+  const runBootstrap = async () => {
   const {
     id,
     employeeId,
@@ -33,6 +50,7 @@ export async function ensureSuperAdminExists() {
     });
 
     if (existing) {
+      if (!isTest) cachedSuperAdmin = existing;
       return existing;
     }
 
@@ -81,6 +99,7 @@ export async function ensureSuperAdminExists() {
       newSuperAdmin.email,
       ")",
     );
+    if (!isTest) cachedSuperAdmin = newSuperAdmin;
     return newSuperAdmin;
   } catch (error: any) {
     console.error(
@@ -89,4 +108,14 @@ export async function ensureSuperAdminExists() {
     );
     return null;
   }
+  };
+
+  if (isTest) {
+    return runBootstrap();
+  }
+
+  inFlightBootstrap = runBootstrap().finally(() => {
+    inFlightBootstrap = null;
+  });
+  return inFlightBootstrap;
 }
