@@ -50,9 +50,9 @@ export default function SystemSettingsHeader() {
           size="sm"
           disabled={isSaving}
           onClick={handleReset}
-          className="text-xs h-8 gap-1.5 cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors"
+          className="cursor-pointer font-medium gap-1.5 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors"
         >
-          <RotateCcw size={12} />
+          <RotateCcw aria-hidden="true" />
           <span>Reset Defaults</span>
         </Button>
       </div>

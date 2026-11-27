@@ -30,11 +30,11 @@ export function ReviewHeader({
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
           <CheckSquare className="size-5 text-primary" aria-hidden="true" />
           Review Questions
-          {totalPendingAcrossAuthors > 0 && (
+          {/* {totalPendingAcrossAuthors > 0 && (
             <Badge variant="secondary" className="font-mono text-xs tabular-nums">
               {totalPendingAcrossAuthors} awaiting
             </Badge>
-          )}
+          )} */}
         </h1>
         <p className="text-xs text-muted-foreground">
           {selectedAuthor
@@ -51,9 +51,9 @@ export function ReviewHeader({
             variant="outline"
             onClick={onOpenReviewDesk}
             disabled={!hasQuestions}
-            className="h-8 px-3 text-xs font-semibold rounded-md gap-1.5 cursor-pointer shadow-xs border-border bg-card hover:bg-muted text-foreground"
+            className="cursor-pointer font-medium gap-1.5"
           >
-            <Columns2 className="size-3.5 text-primary" aria-hidden="true" />
+            <Columns2 aria-hidden="true" />
             <span>Review Desk</span>
           </Button>
         )}
@@ -62,12 +62,13 @@ export function ReviewHeader({
         {selectedAuthor && isStaff && (
           <Button
             type="button"
+            variant="success"
             size="sm"
             onClick={onApproveAllForAuthor}
             disabled={isApproving}
-            className="h-8 px-3 text-xs font-semibold rounded-md gap-1.5 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+            className="cursor-pointer font-medium gap-1.5"
           >
-            <CheckCircle2 className="size-3.5" aria-hidden="true" />
+            <CheckCircle2 aria-hidden="true" />
             <span>Approve All for Author ({selectedAuthor.pendingCount})</span>
           </Button>
         )}

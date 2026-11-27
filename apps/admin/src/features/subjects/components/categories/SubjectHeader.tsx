@@ -23,25 +23,24 @@ export function SubjectHeader({
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-sans pb-1">
       {/* Title & Identity */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="size-10 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-          <BookOpen className="size-5 stroke-[2.2]" aria-hidden="true" />
-        </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight truncate">
-              Subject Management
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
+              <BookOpen className="size-5 text-primary" aria-hidden="true" />
+              <span>Subject</span>
             </h1>
-            {typeof totalSubjects === "number" && (
+            {/* {typeof totalSubjects === "number" && (
               <Badge
                 variant="outline"
                 className="font-mono text-xs tabular-nums shrink-0"
               >
                 {totalSubjects} {totalSubjects === 1 ? "subject" : "subjects"}
               </Badge>
-            )}
+            )} */}
           </div>
           <p className="text-xs text-muted-foreground truncate">
-            Manage curriculum subjects, learning modules, question banks, and faculty assignments.
+            Manage curriculum subjects, learning modules, question banks, and
+            faculty assignments.
           </p>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GraduationCap, ChevronRight, Sparkles, X } from 'lucide-react';
 import { GuidanceCounselingDialog } from './GuidanceCounselingDialog';
-import { acknowledgeGuidanceAction, type GuidanceAssignmentRecord } from '@/app/actions/guidance';
+import { useAcknowledgeGuidance, type GuidanceAssignmentRecord } from '@/hooks/useStudentQueries';
 import { cn } from '@/lib/utils';
 
 interface ActiveGuidanceBannerProps {
@@ -20,6 +20,7 @@ export function ActiveGuidanceBanner({
   onRefresh,
   className,
 }: ActiveGuidanceBannerProps) {
+  const acknowledgeMutation = useAcknowledgeGuidance();
   const [selectedGuidance, setSelectedGuidance] = useState<GuidanceAssignmentRecord | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
@@ -80,7 +81,7 @@ export function ActiveGuidanceBanner({
       window.dispatchEvent(new Event('bq_guidance_updated'));
 
       // Persist acknowledgment / dismissal to database
-      acknowledgeGuidanceAction(activeGuidance.id).catch(() => {});
+      acknowledgeMutation.mutateAsync(activeGuidance.id).catch(() => {});
     } catch (e) {}
   };
 

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import useRoleFlags from "@/hooks/useRoleFlags";
+import { getStudentInitials } from "@/utils/studentUtils";
 import type { StudentListItem } from "../types/types";
 
 interface AspirantRosterSidebarProps {
@@ -141,7 +142,7 @@ export function AspirantRosterSidebar({
           displayStudents.map((s: StudentListItem) => {
             const isSelected = selectedStudentId === s.id;
             const isHandledByMe = s.guidanceAssignments?.some((g) => g.advisorId === currentTeacherId);
-            const initials = (s.name || "ST").slice(0, 2).toUpperCase();
+            const initials = getStudentInitials(s);
             return (
               <div
                 key={s.id}

@@ -1,6 +1,6 @@
 import React from "react";
 import { Loader2, Send } from "lucide-react";
-import { DialogFooter } from "@/components/ui/dialog";
+import { SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { AddUserDialogFooterProps } from "./types";
 
@@ -13,22 +13,24 @@ export function AddUserDialogFooter({
   onSendInvitations,
 }: AddUserDialogFooterProps) {
   return (
-    <DialogFooter className="mt-8 flex items-center justify-end gap-2.5 py-2">
+    <SheetFooter className="flex-row items-center justify-end gap-2 border-t border-border bg-muted/20 shrink-0">
       {showFileImport ? (
         <>
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={onClose}
-            className="rounded-md bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
+            className="cursor-pointer"
           >
             Cancel
           </Button>
           <Button
             type="button"
             variant="secondary"
+            size="sm"
             onClick={onManualEntry}
-            className="rounded-md border border-border text-sm font-medium cursor-pointer transition-colors"
+            className="cursor-pointer"
           >
             Manual Entry
           </Button>
@@ -38,31 +40,34 @@ export function AddUserDialogFooter({
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={onClose}
             disabled={isPending}
-            className="px-4 rounded-md bg-background hover:bg-muted border border-border text-sm font-medium text-foreground cursor-pointer transition-colors"
+            className="cursor-pointer"
           >
             Cancel
           </Button>
-
-          {/* "Send invitations" Button */}
           <Button
             type="button"
+            size="sm"
             onClick={onSendInvitations}
             disabled={!hasAtLeastOneEmail || isPending}
-            className="px-4 rounded-md text-sm font-medium gap-2 transition-colors cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none shadow-xs"
+            className="cursor-pointer"
           >
             {isPending ? (
-              <Loader2 className="size-[15px] animate-spin" />
+              <>
+                <Loader2 className="animate-spin" aria-hidden="true" />
+                <span>Sending...</span>
+              </>
             ) : (
-              <Send className="size-[15px]" />
+              <>
+                <Send aria-hidden="true" />
+                <span>Send invitations</span>
+              </>
             )}
-            <span>
-              {isPending ? "Sending..." : "Send invitations"}
-            </span>
           </Button>
         </>
       )}
-    </DialogFooter>
+    </SheetFooter>
   );
 }

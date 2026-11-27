@@ -234,7 +234,7 @@ export default function StudentManagement({
         title={
           filterMyAdviseesOnly
             ? "My Advisees"
-            : "Student Directory & Advising"
+            : "Students"
         }
         description={
           filterMyAdviseesOnly

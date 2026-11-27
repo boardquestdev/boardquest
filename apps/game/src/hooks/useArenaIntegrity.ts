@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { logArenaIntegrityIncidentAction } from '@/app/actions/arena';
+import { useLogIntegrityIncident } from '@/hooks/useStudentQueries';
 
 export interface UseArenaIntegrityOptions {
   isActive: boolean;
@@ -25,6 +25,11 @@ export function useArenaIntegrity({
   onViolation,
 }: UseArenaIntegrityOptions) {
   // Real-time privacy shield (blackout while window is blurred/minimized)
+  const logIncidentMutation = useLogIntegrityIncident();
+  const logIncidentRef = useRef(logIncidentMutation.mutateAsync);
+  useEffect(() => {
+    logIncidentRef.current = logIncidentMutation.mutateAsync;
+  }, [logIncidentMutation.mutateAsync]);
   const [isShieldActive, setIsShieldActive] = useState(false);
   const [shieldReason, setShieldReason] = useState<'blur' | 'printscreen' | 'fullscreen_exit' | null>(null);
 
@@ -160,7 +165,7 @@ export function useArenaIntegrity({
       details = 'Attempted text copy or right-click context menu';
     }
 
-    logArenaIntegrityIncidentAction({
+    logIncidentRef.current({
       incidentType,
       subject,
       nodeId,

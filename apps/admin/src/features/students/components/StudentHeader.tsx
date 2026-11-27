@@ -17,7 +17,7 @@ export interface StudentHeaderProps {
 
 export default function StudentHeader({
   canAddStudent = true,
-  title = "Student Directory & Advising",
+  title = "Students",
   description = "Manage enrolled students, academic standing, and guidance advising.",
   totalCount,
   currentStanding,
@@ -31,11 +31,11 @@ export default function StudentHeader({
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
           <GraduationCap className="size-5 text-primary" aria-hidden="true" />
           <span>{title}</span>
-          {totalCount !== undefined && totalCount > 0 && (
+          {/* {totalCount !== undefined && totalCount > 0 && (
             <Badge variant="secondary" className="font-mono text-xs tabular-nums">
               {totalCount} registered
             </Badge>
-          )}
+          )} */}
         </h1>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>

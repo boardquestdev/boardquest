@@ -46,12 +46,6 @@ export const authenticateToken = async (req, res, next) => {
                         req.cookies?.user_id ||
                         req.cookies?.accessToken ||
                         req.cookies?.token;
-                if (!token) {
-                    const defaultStudent = await prisma.user.findFirst({ select: { id: true } });
-                    if (defaultStudent) {
-                        token = defaultStudent.id;
-                    }
-                }
             }
             else {
                 // Admin routes MUST prioritize accessToken over rc_accessToken

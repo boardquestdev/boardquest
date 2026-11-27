@@ -1,5 +1,6 @@
 import React from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { AddUserDialogProps } from "./types";
 import { useAddUserDialog } from "./useAddUserDialog";
 import { AddUserDialogHeader } from "./AddUserDialogHeader";
@@ -43,11 +44,10 @@ export function AddUserDialog({
   });
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent
-        overlayClassName="bg-black/40 backdrop-blur-sm dark:bg-black/60"
-        showCloseButton={false}
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-w-3xl lg:max-w-[840px] w-[95vw] rounded-md bg-card text-card-foreground border border-border shadow-2xl gap-0 outline-none max-h-[90vh] overflow-y-auto"
+    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full data-[side=right]:w-full data-[side=right]:sm:max-w-xl sm:max-w-xl flex flex-col gap-0 p-0 overflow-hidden bg-background text-foreground"
       >
         <AddUserDialogHeader
           showFileImport={showFileImport}
@@ -55,29 +55,33 @@ export function AddUserDialog({
           onClose={onClose}
         />
 
-        {showFileImport ? (
-          <AddUserFileImportDropzone
-            dragActive={dragActive}
-            isUploadingFile={isUploadingFile}
-            defaultCategory={defaultCategory}
-            fileInputRef={fileInputRef}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onFileUpload={handleFileUpload}
-          />
-        ) : (
-          <AddUserCollaboratorRowsList
-            rows={rows}
-            isSuperAdmin={isSuperAdmin}
-            isDeanOrSuperAdmin={isDeanOrSuperAdmin}
-            firstSelectTriggerRef={firstSelectTriggerRef}
-            onEmailChange={handleEmailChange}
-            onRoleChange={handleRoleChange}
-            onRemoveRow={handleRemoveRow}
-            onAddMember={handleAddMember}
-          />
-        )}
+        <ScrollArea className="flex-1 min-h-0 bg-background">
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
+            {showFileImport ? (
+              <AddUserFileImportDropzone
+                dragActive={dragActive}
+                isUploadingFile={isUploadingFile}
+                defaultCategory={defaultCategory}
+                fileInputRef={fileInputRef}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onFileUpload={handleFileUpload}
+              />
+            ) : (
+              <AddUserCollaboratorRowsList
+                rows={rows}
+                isSuperAdmin={isSuperAdmin}
+                isDeanOrSuperAdmin={isDeanOrSuperAdmin}
+                firstSelectTriggerRef={firstSelectTriggerRef}
+                onEmailChange={handleEmailChange}
+                onRoleChange={handleRoleChange}
+                onRemoveRow={handleRemoveRow}
+                onAddMember={handleAddMember}
+              />
+            )}
+          </div>
+        </ScrollArea>
 
         <AddUserDialogFooter
           showFileImport={showFileImport}
@@ -87,8 +91,8 @@ export function AddUserDialog({
           onManualEntry={handleManualEntry}
           onSendInvitations={handleSendInvitations}
         />
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 

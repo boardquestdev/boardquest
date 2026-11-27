@@ -163,7 +163,8 @@ export default function ViewStudent() {
   const unlockedBadgesCount = studentBadges.length;
 
   const totalPoints = activeStudent.scorecardSummary?.totalPoints ?? (activeStudent.xp || 0);
-  const avgAccuracy = activeStudent.scorecardSummary?.avgProficiency ?? 0;
+  const avgProficiency = activeStudent.scorecardSummary?.avgProficiency ?? 0;
+  const avgAccuracy = activeStudent.avgAccuracy ?? avgProficiency;
   const totalQuestions = (activeStudent.subjectMetrics || []).reduce(
     (acc, m) => acc + (m.totalQuestionsAnswered || 0),
     0
@@ -428,22 +429,22 @@ export default function ViewStudent() {
               How Points Are Calculated
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Standardized parameters governing candidate evaluation points in BoardQuest.
+              Canonical BoardQuest evaluation formula shared across Game and Admin portals.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 text-xs py-2">
             <div className="p-4 rounded-md bg-muted/40 border border-border space-y-2">
               <span className="font-bold text-foreground text-[11px] uppercase tracking-wider block">
-                Per-Subject Points (Max 1,200 Pts / subject)
+                Per-Subject Points
               </span>
               <p className="font-mono text-primary font-bold text-xs">
-                Points = (Correct Answers &times; 25) + (Completion % &times; 6)
+                Points = Round((Proficiency % &times; 12) + (Completion % &times; 6))
               </p>
               <ul className="text-muted-foreground text-[11px] space-y-1 list-disc pl-4 pt-1">
-                <li><strong>25 Pts</strong> awarded per verified correct question answered.</li>
+                <li><strong>12 Pts</strong> awarded per 1% volume-weighted subject proficiency.</li>
                 <li><strong>6 Pts</strong> awarded per 1% curriculum modules completed.</li>
-                <li>Capped at 1,200 points maximum per discipline.</li>
+                <li>Proficiency scales raw accuracy by PRC question volume benchmark (min(bank, 300/150)).</li>
               </ul>
             </div>
 

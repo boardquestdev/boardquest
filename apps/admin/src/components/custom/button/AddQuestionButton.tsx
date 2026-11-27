@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { CheckCircle2, PlusCircleIcon } from "lucide-react";
-import MarronButton from "./MarronButton";
+import { CheckCircle2, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { useMyEncodingProgress } from "@/features/encoding-tracker";
 import { showFeedback } from "@/components/modal";
@@ -53,18 +53,26 @@ export default function AddQuestionButton({
   return (
     <>
       {isQuotaMet ? (
-        <MarronButton
-          icon={<CheckCircle2 size={15} />}
-          label="Quota Completed"
+        <Button
+          type="button"
+          variant="success"
+          size="sm"
           onClick={handleAddQuestion}
-          className="bg-emerald-600 hover:bg-emerald-700 hover:text-white border-emerald-600 shadow-2xs"
-        />
+          className="cursor-pointer font-medium gap-1.5"
+        >
+          <CheckCircle2 aria-hidden="true" />
+          <span>Quota Completed</span>
+        </Button>
       ) : (
-        <MarronButton
-          icon={<PlusCircleIcon />}
-          label="Add Question"
+        <Button
+          type="button"
+          size="sm"
           onClick={handleAddQuestion}
-        />
+          className="cursor-pointer font-medium gap-1.5"
+        >
+          <Plus aria-hidden="true" />
+          <span>Add Question</span>
+        </Button>
       )}
 
       <AddQuestionsDialog

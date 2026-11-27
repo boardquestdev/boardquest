@@ -3,22 +3,31 @@
 import { useEffect, useState, Suspense } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { Settings, LogOut, MapPin, Mail, Calendar as CalendarIcon, Zap, Clock, Award, Shield, Swords, Heart, Crosshair, Lock, CheckCircle2, GraduationCap, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { getUserProfile } from '@/app/actions/user';
-import { getDailyLoginStatusAction } from '@/app/actions/daily-login';
-import { getStudentGuidanceAssignmentsAction, type GuidanceAssignmentRecord } from '@/app/actions/guidance';
+import { apiFetch } from '@/lib/api-client';
+import {
+  studentQueryKeys,
+  useUserProfile,
+  useDailyLoginStatus,
+  useGuidanceAssignments,
+  useUserBadges,
+  useMasterBadges,
+  getStreakXpBonusPercent,
+  type GuidanceAssignmentRecord,
+  type UserBadgeDetails,
+} from '@/hooks/useStudentQueries';
 import { GuidanceCounselingDialog } from '@/components/guidance/GuidanceCounselingDialog';
 import { useToast } from '@/hooks/use-toast';
 import { getLevelProgress, getRankTitle } from '@/lib/badge-system';
 import { calculatePlayerStats } from '@/lib/game-logic';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AccountSettingsDialog } from '@/components/profile/AccountSettingsDialog';
-import { getUserBadgesAction, getAllMasterBadgesAction, type UserBadgeDetails } from '@/app/actions/badge';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -220,19 +229,36 @@ export default function ProfilePage() {
 function ProfileContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [dbUserBadges, setDbUserBadges] = useState<UserBadgeDetails[]>([]);
-  const [masterBadges, setMasterBadges] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [viewAllBadgesOpen, setViewAllBadgesOpen] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [initialSettingsTab, setInitialSettingsTab] = useState<string>('profile');
   const [autoOpenCalendar, setAutoOpenCalendar] = useState<boolean>(false);
   const [badgeFilter, setBadgeFilter] = useState<'all' | 'earned' | 'locked'>('all');
-  const [guidanceList, setGuidanceList] = useState<GuidanceAssignmentRecord[]>([]);
   const [selectedGuidance, setSelectedGuidance] = useState<GuidanceAssignmentRecord | null>(null);
   const [guidanceDialogOpen, setGuidanceDialogOpen] = useState(false);
+
+  const { data: rawProfile = null, isLoading: profileLoading, isError: profileError } = useUserProfile();
+  const { data: dailyStatusRes = null } = useDailyLoginStatus();
+  const { data: guidanceList = [] } = useGuidanceAssignments();
+  const { data: dbUserBadges = [] } = useUserBadges();
+  const { data: masterBadges = [] } = useMasterBadges();
+
+  const userProfile: UserProfile | null = rawProfile
+    ? {
+        ...(rawProfile as UserProfile),
+        streak:
+          dailyStatusRes && typeof dailyStatusRes.currentStreak === 'number'
+            ? Math.max((rawProfile as any).streak ?? 0, dailyStatusRes.currentStreak)
+            : (rawProfile as any).streak,
+        loginStreak:
+          dailyStatusRes && typeof dailyStatusRes.currentStreak === 'number'
+            ? dailyStatusRes.currentStreak
+            : (rawProfile as any).loginStreak,
+      }
+    : null;
+  const loading = profileLoading;
 
   useEffect(() => {
     const openParam = searchParams.get('openSettings');
@@ -252,62 +278,21 @@ function ProfileContent() {
   }, [searchParams]);
 
   useEffect(() => {
-    async function loadProfile() {
-      try {
-        const [profile, guidanceRes, userBadgesRes, masterBadgesRes, dailyStatusRes] = await Promise.all([
-          getUserProfile() as Promise<UserProfile | null>,
-          getStudentGuidanceAssignmentsAction().catch(() => ({ success: false, data: [] })),
-          getUserBadgesAction().catch(() => ({ success: false, data: [] })),
-          getAllMasterBadgesAction().catch(() => ({ success: false, data: [] })),
-          getDailyLoginStatusAction().catch(() => null)
-        ]);
-
-        if (!profile) {
-          router.replace('/login');
-          return;
-        }
-
-        if (dailyStatusRes && typeof dailyStatusRes.currentStreak === 'number') {
-          profile.streak = Math.max(profile.streak ?? 0, dailyStatusRes.currentStreak);
-          profile.loginStreak = dailyStatusRes.currentStreak;
-        }
-
-        setUserProfile(profile);
-
-        if (userBadgesRes?.success && userBadgesRes.data) {
-          setDbUserBadges(userBadgesRes.data);
-        }
-
-        if (masterBadgesRes?.success && masterBadgesRes.data) {
-          setMasterBadges(masterBadgesRes.data);
-        }
-
-        if (guidanceRes?.success && guidanceRes.data) {
-          setGuidanceList(guidanceRes.data);
-        }
-      } catch (error) {
-        console.error('Failed to load profile:', error);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to load profile data.",
-        });
-        router.replace('/login');
-      } finally {
-        setLoading(false);
-      }
+    if (!profileLoading && (profileError || !rawProfile)) {
+      router.replace('/login');
     }
-    loadProfile();
+  }, [profileLoading, profileError, rawProfile, router]);
 
+  useEffect(() => {
     const handleSync = () => {
-      loadProfile();
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
     };
 
     window.addEventListener('bq_settings_updated', handleSync);
     return () => {
       window.removeEventListener('bq_settings_updated', handleSync);
     };
-  }, [router, toast]);
+  }, [queryClient]);
 
   async function handleLogout() {
     try {
@@ -316,8 +301,8 @@ function ProfileContent() {
         localStorage.removeItem('bq_today_questions_count');
       } catch {}
 
-      // Cleanly terminate session and invalidate cookies via dedicated API route
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
+      queryClient.clear();
 
       toast({
         title: "Logged Out",
@@ -443,7 +428,7 @@ function ProfileContent() {
             {(() => {
               const localEquipped = typeof window !== 'undefined' ? localStorage.getItem('boardquest_equipped_reagent') : null;
               const activeEquippedItem = userProfile.equippedItem && userProfile.equippedItem !== 'none' ? userProfile.equippedItem : localEquipped;
-              const stats = calculatePlayerStats(userProfile.level, userProfile.streak, activeEquippedItem);
+              const stats = (userProfile as any).combatStats || calculatePlayerStats(userProfile.level, userProfile.streak, activeEquippedItem);
 
               return (
                 <Card className="border border-border shadow-md rounded-2xl bg-card overflow-hidden">
@@ -551,7 +536,12 @@ function ProfileContent() {
                       {userProfile.streak} {userProfile.streak === 1 ? 'Day' : 'Days'} Streak
                     </span>
                   </div>
-                  <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 font-semibold text-[10px] shrink-0">+20% XP</Badge>
+                  <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 font-semibold text-[10px] shrink-0">
+                    {(() => {
+                      const bonus = (userProfile as any).streakBonusPct ?? getStreakXpBonusPercent(userProfile.streak);
+                      return bonus > 0 ? `+${bonus}% XP` : 'No Streak Bonus';
+                    })()}
+                  </Badge>
                 </div>
 
                 <div className="space-y-2">
@@ -997,7 +987,10 @@ function ProfileContent() {
           initialTab={initialSettingsTab}
           autoOpenTargetExamCalendar={autoOpenCalendar}
           onProfileUpdated={(updatedUser) => {
-            setUserProfile((prev) => (prev ? { ...prev, ...updatedUser } : null));
+            queryClient.setQueryData(studentQueryKeys.profile(), (prev: any) =>
+              prev ? { ...prev, ...updatedUser } : updatedUser
+            );
+            queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
           }}
         />
       )}
@@ -1008,11 +1001,7 @@ function ProfileContent() {
         open={guidanceDialogOpen}
         onOpenChange={setGuidanceDialogOpen}
         onAcknowledged={() => {
-          getStudentGuidanceAssignmentsAction()
-            .then(res => {
-              if (res.success && res.data) setGuidanceList(res.data);
-            })
-            .catch(() => { });
+          queryClient.invalidateQueries({ queryKey: studentQueryKeys.guidance() });
         }}
       />
     </div>

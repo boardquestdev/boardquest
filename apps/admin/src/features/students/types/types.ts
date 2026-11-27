@@ -127,9 +127,31 @@ export interface Student {
   name: string;
   firstName?: string;
   lastName?: string;
+  initials?: string;
   level: number;
   xp: number;
   streak: number;
+  streakBonusPct?: number;
+  combatStats?: {
+    maxHp: number;
+    baseDamage: number;
+    bonusDamage: number;
+    totalDamage: number;
+    defense: number;
+    critRate: number;
+    multiplier: number;
+    equippedItemId?: string | null;
+    equippedItemName: string;
+    equippedItemBuff: string;
+    equippedItemIcon: string;
+    equippedItemImageUrl?: string;
+  };
+  xpProgress?: {
+    currentLevel: number;
+    currentLevelXp: number;
+    xpForNextLevel: number;
+    percentage: number;
+  };
   location?: string;
   createdAt: string;
   equippedItem?: string | null;

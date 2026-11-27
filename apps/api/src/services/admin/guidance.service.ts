@@ -3,6 +3,139 @@ import { ApiError } from "../../utils/apiError";
 import { GuidanceStatus, Role } from "../../types/prisma.types";
 import { createNotification } from "./notification.service";
 import { sendAdvisorOutreachEmail } from "../mail.service";
+import { computeStudentOption2Standing, resolveNameAndInitials } from "../shared/studentMetrics.engine";
+import { isSuperAdmin, getSuperAdminProfile } from "../../config/credentials";
+
+const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+
+export async function fetchAdminUserMap(
+  adminIds: Array<string | null | undefined>,
+): Promise<Map<string, { id: string; name: string; email: string; role?: string; employeeId?: string }>> {
+  const map = new Map<string, { id: string; name: string; email: string; role?: string; employeeId?: string }>();
+  const uniqueIds = Array.from(new Set(adminIds.filter((id): id is string => Boolean(id))));
+  if (uniqueIds.length === 0) return map;
+
+  const validObjectIds = uniqueIds.filter((id) => OBJECT_ID_RE.test(id));
+  if (validObjectIds.length > 0 && (prisma as any).adminUser?.findMany) {
+    try {
+      const admins = await (prisma as any).adminUser.findMany({
+        where: { id: { in: validObjectIds } },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          employeeId: true,
+        },
+      });
+      for (const admin of admins || []) {
+        if (admin?.id) {
+          map.set(admin.id, admin);
+        }
+      }
+    } catch {
+      // Fallback to map entries resolved below
+    }
+  }
+
+  for (const id of uniqueIds) {
+    if (!map.has(id) && isSuperAdmin(id)) {
+      const superProfile = getSuperAdminProfile();
+      if (superProfile) {
+        map.set(id, {
+          id: superProfile.id,
+          name: superProfile.name,
+          email: superProfile.email,
+          role: superProfile.role,
+          employeeId: superProfile.employeeId,
+        });
+      }
+    }
+  }
+
+  return map;
+}
+
+async function fetchStudentMap(
+  studentIds: Array<string | null | undefined>,
+  includeExamResults = false,
+): Promise<Map<string, any>> {
+  const map = new Map<string, any>();
+  const uniqueIds = Array.from(
+    new Set(studentIds.filter((id): id is string => typeof id === "string" && OBJECT_ID_RE.test(id))),
+  );
+  if (uniqueIds.length === 0) return map;
+
+  const students = await prisma.user.findMany({
+    where: { id: { in: uniqueIds } },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      level: true,
+      xp: true,
+      avatarUrl: true,
+      ...(includeExamResults ? { examResults: true } : {}),
+    },
+  });
+
+  for (const student of students || []) {
+    if (student?.id) {
+      map.set(student.id, student);
+    }
+  }
+
+  return map;
+}
+
+/**
+ * Resolves student, advisor, and assigner relations in-memory so orphaned MongoDB
+ * ObjectId references return null instead of crashing Prisma non-null includes.
+ */
+async function hydrateGuidanceAssignments(
+  assignments: any[],
+  options: { includeExamResults?: boolean; dropMissingStudents?: boolean } = {},
+): Promise<any[]> {
+  if (!Array.isArray(assignments) || assignments.length === 0) return [];
+
+  const [studentMap, adminMap] = await Promise.all([
+    fetchStudentMap(
+      assignments.map((a) => a.studentId),
+      Boolean(options.includeExamResults),
+    ),
+    fetchAdminUserMap(
+      assignments.flatMap((a) => [a.advisorId, a.assignedById]),
+    ),
+  ]);
+
+  const hydrated = assignments.map((a) => ({
+    ...a,
+    student: a.studentId ? studentMap.get(a.studentId) ?? null : null,
+    advisor: a.advisorId ? adminMap.get(a.advisorId) ?? null : null,
+    assignedBy: a.assignedById ? adminMap.get(a.assignedById) ?? null : null,
+  }));
+
+  if (options.dropMissingStudents) {
+    return hydrated.filter((a) => a.student !== null);
+  }
+
+  return hydrated;
+}
+
+async function hydrateOutreachLogs(logs: any[]): Promise<any[]> {
+  if (!Array.isArray(logs) || logs.length === 0) return [];
+
+  const [studentMap, adminMap] = await Promise.all([
+    fetchStudentMap(logs.map((l) => l.studentId)),
+    fetchAdminUserMap(logs.map((l) => l.advisorId)),
+  ]);
+
+  return logs.map((log) => ({
+    ...log,
+    student: log.studentId ? studentMap.get(log.studentId) ?? null : null,
+    advisor: log.advisorId ? adminMap.get(log.advisorId) ?? null : null,
+  }));
+}
 
 export interface CreateGuidancePayload {
   studentId?: string;
@@ -114,7 +247,7 @@ export const bulkCreateGuidanceAssignments = async (
   }
 
   // Create guidance assignment for each student
-  const assignments = await Promise.all(
+  const rawAssignments = await Promise.all(
     students.map((student) =>
       (prisma as any).guidanceAssignment.create({
         data: {
@@ -135,17 +268,10 @@ export const bulkCreateGuidanceAssignments = async (
           deadline: deadline ? new Date(deadline) : null,
           status: GuidanceStatus.PENDING,
         },
-        include: {
-          student: {
-            select: { id: true, name: true, email: true, level: true, xp: true },
-          },
-          advisor: {
-            select: { id: true, name: true, email: true, role: true },
-          },
-        },
       }),
     ),
   );
+  const assignments = await hydrateGuidanceAssignments(rawAssignments);
 
   createNotification({
     recipientId: advisorId,
@@ -245,7 +371,7 @@ export const createGuidanceAssignment = async (
     );
   }
 
-  const assignment = await (prisma as any).guidanceAssignment.create({
+  const rawAssignment = await (prisma as any).guidanceAssignment.create({
     data: {
       studentId,
       advisorId,
@@ -264,24 +390,8 @@ export const createGuidanceAssignment = async (
       deadline: deadline ? new Date(deadline) : null,
       status: GuidanceStatus.PENDING,
     },
-    include: {
-      student: {
-        select: { id: true, name: true, email: true, level: true, xp: true },
-      },
-      advisor: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          employeeId: true,
-        },
-      },
-      assignedBy: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-    },
   });
+  const [assignment] = await hydrateGuidanceAssignments([rawAssignment]);
 
   createNotification({
     recipientId: advisorId,
@@ -319,51 +429,44 @@ export const getGuidanceAssignments = async (filters: {
 
   if (filters.search?.trim()) {
     const term = filters.search.trim();
-    where.OR = [
-      { student: { name: { contains: term, mode: "insensitive" } } },
-      { student: { email: { contains: term, mode: "insensitive" } } },
-      { advisor: { name: { contains: term, mode: "insensitive" } } },
+    const [matchingStudents, matchingAdvisors] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          OR: [
+            { name: { contains: term, mode: "insensitive" } },
+            { email: { contains: term, mode: "insensitive" } },
+          ],
+        },
+        select: { id: true },
+      }),
+      (prisma as any).adminUser.findMany({
+        where: { name: { contains: term, mode: "insensitive" } },
+        select: { id: true },
+      }),
+    ]);
+
+    const orClauses: any[] = [
       { reason: { contains: term, mode: "insensitive" } },
     ];
+    if (matchingStudents.length > 0) {
+      orClauses.push({ studentId: { in: matchingStudents.map((s: any) => s.id) } });
+    }
+    if (matchingAdvisors.length > 0) {
+      orClauses.push({ advisorId: { in: matchingAdvisors.map((a: any) => a.id) } });
+    }
+    where.OR = orClauses;
   }
 
-  // Ensure query only targets existing students to prevent Prisma MongoDB relation crashes
-  const activeStudents = await prisma.user.findMany({ select: { id: true } });
-  const activeStudentIds = activeStudents.map((s) => s.id);
-  if (!filters.studentId) {
-    where.studentId = { in: activeStudentIds };
-  }
-
-  const assignments = await (prisma as any).guidanceAssignment.findMany({
+  const rawAssignments = await (prisma as any).guidanceAssignment.findMany({
     where,
-    include: {
-      student: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          level: true,
-          xp: true,
-          examResults: true,
-        },
-      },
-      advisor: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          employeeId: true,
-        },
-      },
-      assignedBy: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-    },
     orderBy: { createdAt: "desc" },
   });
 
-  return assignments;
+  // Hydrate relations safely and exclude records whose student account was deleted
+  return hydrateGuidanceAssignments(rawAssignments, {
+    includeExamResults: true,
+    dropMissingStudents: true,
+  });
 };
 
 export const updateGuidanceAssignment = async (
@@ -394,7 +497,7 @@ export const updateGuidanceAssignment = async (
     );
   }
 
-  const updated = await (prisma as any).guidanceAssignment.update({
+  const rawUpdated = await (prisma as any).guidanceAssignment.update({
     where: { id: assignmentId },
     data: {
       status: payload.status || existing.status,
@@ -419,49 +522,45 @@ export const updateGuidanceAssignment = async (
           ? payload.deadline ? new Date(payload.deadline) : null
           : existing.deadline,
     },
-    include: {
-      student: {
-        select: { id: true, name: true, email: true, level: true, xp: true },
-      },
-      advisor: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-      assignedBy: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-    },
   });
 
+  const [updated] = await hydrateGuidanceAssignments([rawUpdated]);
   return updated;
 };
 
 export const getFailingStudents = async () => {
-  const students = await (prisma.user as any).findMany({
-    include: {
-      examResults: true,
-      mastery: true,
-      guidanceAssignments: {
-        include: {
-          advisor: {
-            select: { id: true, name: true, email: true, role: true },
-          },
-        },
+  const [students, dbSubjects] = await Promise.all([
+    (prisma.user as any).findMany({
+      include: {
+        examResults: true,
+        mastery: true,
+        guidanceAssignments: true,
       },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.subject
+      .findMany({
+        select: { id: true, name: true, weightPercent: true },
+      })
+      .catch(() => []),
+  ]);
+
+  const advisorIds = students.flatMap((st: any) =>
+    (st.guidanceAssignments || []).map((g: any) => g.advisorId).filter(Boolean),
+  );
+  const advisorMap = await fetchAdminUserMap(advisorIds);
 
   const failingStudents = students.map((st: any) => {
     const totalExams = st.examResults?.length || 0;
-    const avgAccuracy =
-      totalExams > 0
-        ? st.examResults.reduce(
-            (acc: number, r: any) => acc + (r.accuracy || 0),
-            0,
-          ) / totalExams
-        : 0;
+    const option2 = computeStudentOption2Standing(st, dbSubjects);
+    const nameInfo = resolveNameAndInitials(st);
 
-    const activeGuidance = (st.guidanceAssignments || []).find(
+    const hydratedGuidance = (st.guidanceAssignments || []).map((g: any) => ({
+      ...g,
+      advisor: g.advisorId ? advisorMap.get(g.advisorId) ?? null : null,
+    }));
+
+    const activeGuidance = hydratedGuidance.find(
       (g: any) =>
         g.status === GuidanceStatus.PENDING ||
         g.status === GuidanceStatus.IN_PROGRESS,
@@ -469,9 +568,17 @@ export const getFailingStudents = async () => {
 
     return {
       ...st,
+      guidanceAssignments: hydratedGuidance,
+      name: nameInfo.name,
+      firstName: nameInfo.firstName,
+      lastName: nameInfo.lastName,
+      initials: nameInfo.initials,
       totalExams,
-      avgAccuracy: Math.round(avgAccuracy),
-      isFailing: totalExams > 0 ? avgAccuracy < 75 : false,
+      avgAccuracy: option2.overallScore,
+      isFailing: option2.isFailing,
+      academicStanding: option2.academicStanding,
+      conditionFailed: option2.conditionFailed,
+      failingSubjects: option2.failingSubjects,
       activeGuidance: activeGuidance || null,
     };
   });
@@ -628,18 +735,10 @@ export const getStudentOutreachLogs = async (studentId: string) => {
 
   const logs = await (prisma as any).outreachLog.findMany({
     where: { studentId },
-    include: {
-      advisor: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-      student: {
-        select: { id: true, name: true, email: true },
-      },
-    },
     orderBy: { createdAt: "desc" },
   });
 
-  return logs;
+  return hydrateOutreachLogs(logs);
 };
 
 

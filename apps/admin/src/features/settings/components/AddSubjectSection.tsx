@@ -88,14 +88,15 @@ export default function AddSubjectSection() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Button
             type="button"
+            size="sm"
             onClick={() => setIsAddModalOpen(true)}
-            className="gap-1.5 cursor-pointer font-medium text-xs px-4 h-9"
+            className="cursor-pointer font-medium gap-1.5"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            Add Subject
+            <Plus aria-hidden="true" />
+            <span>Add Subject</span>
           </Button>
         </div>
       </div>

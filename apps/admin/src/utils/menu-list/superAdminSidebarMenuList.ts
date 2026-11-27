@@ -70,7 +70,7 @@ export const superAdminNavItem: NavItemProps[] = [
     sideBarCategoryName: "SYSTEM & AUDIT",
     content: [
       {
-        title: "Logs Management",
+        title: "Logs",
         path: "/logs-management",
         icon: "ScrollText",
       },
@@ -86,14 +86,6 @@ export const superAdminNavItem: NavItemProps[] = [
           {
             title: "Users",
             path: "/settings?tab=users",
-          },
-          {
-            title: "Add Subject",
-            path: "/settings?tab=add-subject",
-          },
-          {
-            title: "Add Student",
-            path: "/settings?tab=add-student",
           },
           {
             title: "Game Management",

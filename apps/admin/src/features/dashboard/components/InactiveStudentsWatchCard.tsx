@@ -11,6 +11,7 @@ import { Badge } from "@/components/reui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useStudents } from "@/features/students/api/useStudent";
+import { getStudentInitials } from "@/utils/studentUtils";
 import type { Student } from "@/features/students/types/types";
 import {
   WatchlistCard,
@@ -122,12 +123,7 @@ export function InactiveStudentsWatchCard({
       {displayStudents.map((student) => {
         const daysSince = student.engagement?.daysSinceLastActive ?? 0;
         const isSevere = daysSince >= 14;
-        const initials = (student.name || "S")
-          .split(" ")
-          .slice(0, 2)
-          .map((n) => n[0])
-          .join("")
-          .toUpperCase();
+        const initials = getStudentInitials(student);
 
         const hasGuidance =
           student.activeGuidance ||

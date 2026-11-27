@@ -11,7 +11,8 @@ import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { getUserProfile } from '@/app/actions/user';
+import { useQueryClient } from '@tanstack/react-query';
+import { studentQueryKeys, useUserProfile } from '@/hooks/useStudentQueries';
 
 import { NotificationBell } from '@/components/navigation/NotificationBell';
 import { TourButton } from '@/components/tour/TourButton';
@@ -26,31 +27,17 @@ export function LayoutContent({
   isLoggedIn: boolean;
 }) {
   const pathname = usePathname();
-  const [user, setUser] = useState<any>(null);
+  const queryClient = useQueryClient();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isAuthPage = pathname === '/login' || pathname === '/signup' || pathname === '/forgot-password';
+  const { data: user = null } = useUserProfile({ enabled: !isAuthPage });
 
   useEffect(() => {
-    let isSubscribed = true;
-
-    async function loadUser() {
-      if (!isAuthPage) {
-        try {
-          const profile = await getUserProfile();
-          if (profile && isSubscribed) {
-            setUser(profile);
-          }
-        } catch (error) {
-          console.warn('Failed to load user profile in layout:', error);
-        }
-      }
-    }
-    loadUser();
-
     const handleUpdate = () => {
       if (!isAuthPage) {
-        loadUser();
+        queryClient.invalidateQueries({ queryKey: studentQueryKeys.profile() });
+        queryClient.invalidateQueries({ queryKey: studentQueryKeys.stats() });
       }
     };
 
@@ -58,11 +45,10 @@ export function LayoutContent({
     window.addEventListener('bq_stats_updated', handleUpdate);
 
     return () => {
-      isSubscribed = false;
       window.removeEventListener('bq_settings_updated', handleUpdate);
       window.removeEventListener('bq_stats_updated', handleUpdate);
     };
-  }, [isAuthPage]);
+  }, [isAuthPage, queryClient]);
 
   if (isAuthPage) {
     return <div className="w-full min-h-screen min-h-[100dvh] bg-background">{children}</div>;

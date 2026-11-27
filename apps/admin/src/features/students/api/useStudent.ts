@@ -77,6 +77,10 @@ export function useCreateStudent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["studentsList"] });
+      queryClient.invalidateQueries({ queryKey: ["student"] });
+      queryClient.invalidateQueries({ queryKey: ["studentReport"] });
+      queryClient.invalidateQueries({ queryKey: ["allStudentsExport"] });
     },
   });
 }
@@ -101,6 +105,10 @@ export function useBulkCreateStudents() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["studentsList"] });
+      queryClient.invalidateQueries({ queryKey: ["student"] });
+      queryClient.invalidateQueries({ queryKey: ["studentReport"] });
+      queryClient.invalidateQueries({ queryKey: ["allStudentsExport"] });
     },
   });
 }
@@ -116,7 +124,7 @@ export function useStudentExamResults(studentId?: string, initialData?: ExamResu
       return response.data?.data?.results || [];
     },
     enabled: !!studentId,
-    initialData: initialData && initialData.length > 0 ? initialData : undefined,
+    placeholderData: initialData && initialData.length > 0 ? initialData : undefined,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
   });

@@ -7,15 +7,32 @@ interface StudentCombatAttributesCardProps {
   student: Student;
 }
 
+const REAGENT_LEVEL_REQUIREMENTS: Record<string, number> = {
+  erlenmeyer_shield: 1,
+  buffered_saline: 1,
+  pipette_clarity: 2,
+  immersion_oil: 3,
+  spectrophotometer_prism: 4,
+  blood_agar_plate: 5,
+  heparin_tube: 6,
+};
+
 export function calculatePlayerStats(
   level: number = 1,
   streak: number = 0,
   equippedItem?: string | null
 ) {
   const safeLevel = Math.max(1, level);
-  const hasShield = equippedItem === "erlenmeyer_shield";
-  const hasClarity = equippedItem === "pipette_clarity";
-  const hasSaline = equippedItem === "buffered_saline" || safeLevel >= 5;
+  const reqLevel = equippedItem && equippedItem !== "none" ? REAGENT_LEVEL_REQUIREMENTS[equippedItem] : undefined;
+  const validItem = reqLevel && safeLevel >= reqLevel ? equippedItem : null;
+
+  const hasShield = validItem === "erlenmeyer_shield";
+  const hasClarity = validItem === "pipette_clarity";
+  const hasSaline = validItem === "buffered_saline";
+  const hasImmersionOil = validItem === "immersion_oil";
+  const hasPrism = validItem === "spectrophotometer_prism";
+  const hasBap = validItem === "blood_agar_plate";
+  const hasHeparin = validItem === "heparin_tube";
 
   // HP: Base 100 + (level - 1) * 15 + (+20 HP if Shield is equipped)
   const maxHp = 100 + (safeLevel - 1) * 15 + (hasShield ? 20 : 0);
@@ -34,11 +51,11 @@ export function calculatePlayerStats(
   const totalDamage = baseDamage + bonusDamage;
   const streakBonusPct = Math.round(streakMul * 100);
 
-  // DEF: Base 5 + level * 1.2 (+15 if Shield equipped)
-  const defense = 5 + Math.floor(safeLevel * 1.2) + (hasShield ? 15 : 0);
+  // DEF: Base 5 + level * 1.2 (+15 if Shield equipped, +8 if Heparin Tube equipped)
+  const defense = 5 + Math.floor(safeLevel * 1.2) + (hasShield ? 15 : 0) + (hasHeparin ? 8 : 0);
 
-  // CRIT Rate: Base 15% + (streak * 2)% capped at +25% (+10% if Pipette of Clarity equipped)
-  const critRate = Math.min(50, 15 + Math.min(25, streak * 2) + (hasClarity ? 10 : 0));
+  // CRIT Rate: Base 15% + (streak * 2)% capped at +25% (+10% if Pipette of Clarity or Prism equipped)
+  const critRate = Math.min(50, 15 + Math.min(25, streak * 2) + (hasClarity || hasPrism ? 10 : 0));
 
   // Multiplier: 1.0x to 1.50x based on streak
   let multiplier = 1.0;
@@ -47,8 +64,8 @@ export function calculatePlayerStats(
   else if (streak >= 7) multiplier = 1.15;
   else if (streak >= 3) multiplier = 1.05;
 
-  let equippedItemName = "Buffered Saline Solution";
-  let equippedItemIcon = "💧";
+  let equippedItemName = "None Equipped";
+  let equippedItemIcon = "🎒";
 
   if (hasShield) {
     equippedItemName = "Erlenmeyer Shield";
@@ -56,8 +73,20 @@ export function calculatePlayerStats(
   } else if (hasClarity) {
     equippedItemName = "Pipette of Clarity";
     equippedItemIcon = "🧪";
-  } else if (equippedItem === "none" || (!hasSaline && !equippedItem)) {
-    equippedItemName = "Standard Reagent";
+  } else if (hasSaline) {
+    equippedItemName = "Buffered Saline";
+    equippedItemIcon = "💧";
+  } else if (hasImmersionOil) {
+    equippedItemName = "Immersion Oil";
+    equippedItemIcon = "🔬";
+  } else if (hasPrism) {
+    equippedItemName = "Spectrophotometer Prism";
+    equippedItemIcon = "🌈";
+  } else if (hasBap) {
+    equippedItemName = "Blood Agar Plate";
+    equippedItemIcon = "🧫";
+  } else if (hasHeparin) {
+    equippedItemName = "Heparin Tube";
     equippedItemIcon = "🧪";
   }
 
@@ -103,7 +132,24 @@ export function calculatePlayerStats(
 export function StudentCombatAttributesCard({ student }: StudentCombatAttributesCardProps) {
   const level = student?.level || 1;
   const streak = student?.streak || 0;
-  const stats = calculatePlayerStats(level, streak, student?.equippedItem);
+  const fallback = calculatePlayerStats(level, streak, student?.equippedItem);
+  const apiStats = student?.combatStats;
+  const stats = {
+    ...fallback,
+    ...(apiStats
+      ? {
+          maxHp: apiStats.maxHp,
+          baseDamage: apiStats.baseDamage,
+          bonusDamage: apiStats.bonusDamage,
+          totalDamage: apiStats.totalDamage,
+          defense: apiStats.defense,
+          critRate: apiStats.critRate,
+          multiplier: apiStats.multiplier,
+          equippedItemName: apiStats.equippedItemName,
+          equippedItemIcon: apiStats.equippedItemIcon,
+        }
+      : {}),
+  };
 
   return (
     <Card className="bg-card border border-border rounded-md p-4 sm:p-5 shadow-2xs flex flex-col justify-between h-full">

@@ -12,11 +12,11 @@ export default function LeaderboardHeader({ totalCount }: LeaderboardHeaderProps
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
           <Trophy className="size-5 text-primary" aria-hidden="true" />
           <span>Leaderboards</span>
-          {typeof totalCount === "number" && (
+          {/* {typeof totalCount === "number" && (
             <Badge variant="secondary" className="font-mono text-xs">
               {totalCount} Candidate{totalCount === 1 ? "" : "s"}
             </Badge>
-          )}
+          )} */}
         </h1>
         <p className="text-xs text-muted-foreground">
           Real-time student rankings compiled from activity and quiz performance.

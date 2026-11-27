@@ -24,10 +24,12 @@ export default function CalendarHeader({
 
       {canManage && (
         <Button
+          type="button"
+          size="sm"
           onClick={onAddSchedule}
-          className="h-9 px-4 rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:bg-primary/90 flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="cursor-pointer font-medium gap-1.5 shrink-0"
         >
-          <Plus size={14} />
+          <Plus aria-hidden="true" />
           <span>Schedule Review Period</span>
         </Button>
       )}

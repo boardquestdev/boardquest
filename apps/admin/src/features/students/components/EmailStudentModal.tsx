@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from "@/hooks/useAxiosPrivate";
 import useRoleFlags from "@/hooks/useRoleFlags";
+import { getStudentInitials } from "@/utils/studentUtils";
 import {
   Sheet,
   SheetContent,
@@ -213,7 +214,7 @@ export function EmailStudentModal({
             <div className="flex items-center gap-3 min-w-0">
               <Avatar className="size-9 border border-border shrink-0">
                 <AvatarFallback className="font-semibold text-xs uppercase bg-muted text-muted-foreground">
-                  {student.name.slice(0, 2)}
+                  {getStudentInitials(student)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">

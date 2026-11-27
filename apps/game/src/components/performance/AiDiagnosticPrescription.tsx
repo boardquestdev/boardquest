@@ -33,10 +33,11 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { SubjectMasteryItem } from './SubjectTechnicalBreakdown';
 import { TopicMasteryModal } from './TopicMasteryModal';
+import { apiFetch } from '@/lib/api-client';
 import {
-  getAiDiagnosticAction,
+  useDiagnosticPrescription,
   type AiDiagnosticResponse
-} from '@/app/actions/diagnostic';
+} from '@/hooks/useStudentQueries';
 import { type GenerateDiagnosticOutput } from '@/ai/flows/generate-diagnostic-analysis';
 
 export interface StatusTierInfo {
@@ -120,9 +121,15 @@ export function AiDiagnosticPrescription({
   onOpenGoalSettings,
   onOpenTopicMastery
 }: AiDiagnosticPrescriptionProps) {
-  const [loading, setLoading] = useState(true);
+  const {
+    data: queryDiagnostic,
+    isLoading: queryLoading,
+    isFetching,
+  } = useDiagnosticPrescription();
+  const [manualDiagnostic, setManualDiagnostic] = useState<AiDiagnosticResponse | null>(null);
+  const diagnosticData = manualDiagnostic ?? (queryDiagnostic as AiDiagnosticResponse | null) ?? null;
+  const loading = queryLoading && !diagnosticData;
   const [refreshing, setRefreshing] = useState(false);
-  const [diagnosticData, setDiagnosticData] = useState<AiDiagnosticResponse | null>(null);
   const [cooldownRemaining, setCooldownRemaining] = useState<number>(0);
 
   // Dynamic Topic Matrix Modal State
@@ -139,27 +146,28 @@ export function AiDiagnosticPrescription({
   const fetchDiagnostic = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) {
       setRefreshing(true);
-    } else {
-      setLoading(true);
     }
 
     try {
-      const res = await getAiDiagnosticAction({ forceRefresh });
-      setDiagnosticData(res);
-      if (res?.cooldownSeconds !== undefined) {
-        setCooldownRemaining(res.cooldownSeconds);
+      const res = await apiFetch<AiDiagnosticResponse>(
+        forceRefresh ? '/study/diagnostic?forceRefresh=true' : '/study/diagnostic'
+      );
+      setManualDiagnostic(res);
+      if ((res as any)?.cooldownSeconds !== undefined) {
+        setCooldownRemaining((res as any).cooldownSeconds);
       }
     } catch (err) {
       console.error('Failed to load AI Diagnostic Analysis:', err);
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchDiagnostic(false);
-  }, [fetchDiagnostic]);
+    if ((queryDiagnostic as any)?.cooldownSeconds !== undefined) {
+      setCooldownRemaining((queryDiagnostic as any).cooldownSeconds);
+    }
+  }, [queryDiagnostic]);
 
   // Live countdown timer for the regenerate button cooldown
   useEffect(() => {

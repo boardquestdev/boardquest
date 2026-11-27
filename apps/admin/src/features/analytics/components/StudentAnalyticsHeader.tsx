@@ -1,6 +1,7 @@
 import { ShieldCheck, Award, Flame, Sparkles, RefreshCw } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { getStudentInitials } from "@/utils/studentUtils";
 import type { StudentAnalyticsResult } from "../types/types";
 
 interface StudentAnalyticsHeaderProps {
@@ -15,7 +16,7 @@ export function StudentAnalyticsHeader({ report, isRefetching }: StudentAnalytic
   const level = report?.studentInfo?.level ?? 1;
   const streak = report?.studentInfo?.streak ?? 0;
   const xp = report?.studentInfo?.xp ?? 0;
-  const initials = (name || "ST").slice(0, 2).toUpperCase();
+  const initials = getStudentInitials(report?.studentInfo || { name });
 
   return (
     <div className="p-3 sm:p-4 rounded-md bg-card border border-border/70 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 min-w-0">

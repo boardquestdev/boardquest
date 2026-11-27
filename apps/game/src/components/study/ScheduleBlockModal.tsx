@@ -22,8 +22,12 @@ import {
 } from 'lucide-react';
 import { format, addDays, startOfDay, differenceInDays } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { saveStudyBlock, deleteStudyBlock, type StudyBlockInput } from '@/app/actions/study-plan';
-import { getCategories } from '@/app/actions/study';
+import {
+  useCategories,
+  useSaveStudyBlock,
+  useDeleteStudyBlock,
+  type StudyBlockInput,
+} from '@/hooks/useStudentQueries';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -235,6 +239,8 @@ export interface ScheduleBlockModalProps {
   onSaved: () => void;
 }
 
+const EMPTY_ARRAY: any[] = [];
+
 export function ScheduleBlockModal({
   open,
   onOpenChange,
@@ -249,36 +255,19 @@ export function ScheduleBlockModal({
 }: ScheduleBlockModalProps) {
   const { toast } = useToast();
   const today = startOfDay(new Date());
+  const saveStudyBlockMutation = useSaveStudyBlock();
+  const deleteStudyBlockMutation = useDeleteStudyBlock();
 
-  const [subjects, setSubjects] = useState<SubjectOption[]>(availableSubjects || []);
-  const [isLoadingSubjects, setIsLoadingSubjects] = useState<boolean>(
-    !availableSubjects || availableSubjects.length === 0
-  );
-
-  // Sync or fetch dynamic subjects directly from MongoDB Subject collection
-  useEffect(() => {
-    if (availableSubjects && availableSubjects.length > 0) {
-      setSubjects(availableSubjects);
-      setIsLoadingSubjects(false);
-      return;
-    }
-    let isMounted = true;
-    setIsLoadingSubjects(true);
-    getCategories()
-      .then((cats) => {
-        if (isMounted) {
-          setSubjects(cats || []);
-          setIsLoadingSubjects(false);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to fetch subjects in ScheduleBlockModal:', err);
-        if (isMounted) setIsLoadingSubjects(false);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [availableSubjects]);
+  const { data: queryCategoriesData, isLoading: queryLoadingSubjects } = useCategories({
+    enabled: !(availableSubjects && availableSubjects.length > 0),
+  });
+  const queryCategories = queryCategoriesData ?? EMPTY_ARRAY;
+  const subjects: SubjectOption[] =
+    availableSubjects && availableSubjects.length > 0
+      ? availableSubjects
+      : (queryCategories as SubjectOption[]);
+  const isLoadingSubjects =
+    !(availableSubjects && availableSubjects.length > 0) && queryLoadingSubjects;
 
   const displaySubjects: SubjectMetaConfig[] = useMemo(() => {
     return subjects.map((s) => resolveSubjectMeta(s));
@@ -635,32 +624,24 @@ export function ScheduleBlockModal({
         status: 'IN_PROGRESS',
       };
 
-      const res = await saveStudyBlock(payload);
-      if (res.success) {
-        toast({
-          title: hasExistingSchedule ? 'Study Schedule Updated' : 'Study Block Scheduled',
-          description: `Scheduled ${selectedSubject} from ${format(
-            cleanStart,
-            'MMM dd'
-          )} to ${format(cleanEnd, 'MMM dd, yyyy')}.`,
-        });
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('bq_study_plan_updated'));
-        }
-        onSaved();
-        onOpenChange(false);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Could Not Save Schedule',
-          description: res.error || 'Tactical sync failed.',
-        });
+      await saveStudyBlockMutation.mutateAsync(payload);
+      toast({
+        title: hasExistingSchedule ? 'Study Schedule Updated' : 'Study Block Scheduled',
+        description: `Scheduled ${selectedSubject} from ${format(
+          cleanStart,
+          'MMM dd'
+        )} to ${format(cleanEnd, 'MMM dd, yyyy')}.`,
+      });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('bq_study_plan_updated'));
       }
-    } catch {
+      onSaved();
+      onOpenChange(false);
+    } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Network Error',
-        description: 'Unable to communicate with the study planner database.',
+        title: 'Could Not Save Schedule',
+        description: error?.message || 'Unable to communicate with the study planner database.',
       });
     } finally {
       setIsSubmitting(false);
@@ -671,31 +652,23 @@ export function ScheduleBlockModal({
     if (!selectedSubject) return;
     setIsDeleting(true);
     try {
-      const res = await deleteStudyBlock(selectedSubject);
-      if (res.success) {
-        toast({
-          title: 'Schedule Removed',
-          description: `Removed study block for ${selectedSubject}.`,
-        });
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('bq_study_plan_updated'));
-        }
-        setStartDate(null);
-        setEndDate(null);
-        onSaved();
-        onOpenChange(false);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error Removing Block',
-          description: res.error || 'Failed to remove block.',
-        });
+      await deleteStudyBlockMutation.mutateAsync(selectedSubject);
+      toast({
+        title: 'Schedule Removed',
+        description: `Removed study block for ${selectedSubject}.`,
+      });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('bq_study_plan_updated'));
       }
-    } catch {
+      setStartDate(null);
+      setEndDate(null);
+      onSaved();
+      onOpenChange(false);
+    } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to delete study plan.',
+        title: 'Error Removing Block',
+        description: error?.message || 'Unable to communicate with the study planner database.',
       });
     } finally {
       setIsDeleting(false);

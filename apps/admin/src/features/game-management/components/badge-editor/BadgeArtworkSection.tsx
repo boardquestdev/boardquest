@@ -1,16 +1,20 @@
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import {
-  ImageIcon,
   UploadCloud,
   Loader2,
   CheckCircle2,
   Eye,
   X,
-  HelpCircle,
-  Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 import { ICONS } from "./badgeEditorConstants";
 
 interface BadgeArtworkSectionProps {
@@ -46,31 +50,30 @@ export default function BadgeArtworkSection({
   onDragLeave,
   onDrop,
 }: BadgeArtworkSectionProps) {
+  const [showFallbackIcons, setShowFallbackIcons] = useState(false);
+  const selectedIconMeta =
+    ICONS.find((item) => item.name === selectedIconName) || ICONS[0];
+  const SelectedIcon = selectedIconMeta.Icon;
+
   return (
-    <div className="p-4 rounded-md border border-border/80 bg-accent/15 space-y-4">
-      <div className="flex items-center justify-between border-b border-border/60 pb-2">
-        <div className="flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-primary" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-            1. Badge Artwork & Iconography
-          </h3>
-        </div>
-        <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono">
-          Storage Folder:{" "}
-          <code className="bg-background px-1.5 py-0.5 rounded border border-border text-primary font-bold">
-            badge_icon_image
-          </code>
+    <section className="px-5 sm:px-6 py-5 space-y-5 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Artwork &amp; Iconography
+        </h3>
+        <span className="text-xs text-muted-foreground font-mono">
+          badge_icon_image
         </span>
       </div>
 
-      {/* Badge Artwork Upload & Preview */}
-      <div>
-        <Label className="text-xs font-bold text-foreground mb-1.5 flex items-center justify-between">
-          <span>Custom Artwork Upload</span>
-          <span className="text-[10px] text-muted-foreground font-normal">
-            Optional
-          </span>
-        </Label>
+      {/* Custom Artwork Upload */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label className="text-xs font-medium text-foreground">
+            Custom Artwork
+          </Label>
+          <span className="text-xs text-muted-foreground">Optional</span>
+        </div>
 
         <input
           ref={fileInputRef}
@@ -85,13 +88,12 @@ export default function BadgeArtworkSection({
         />
 
         {imagePreviewUrl ? (
-          /* Attached Image Preview Box */
-          <div className="p-3.5 rounded-md border border-primary/30 bg-primary/5 space-y-3">
-            <div className="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="relative w-14 h-14 rounded-md overflow-hidden border-2 border-primary/40 bg-background shadow-xs flex items-center justify-center shrink-0">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3 py-1 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative size-12 rounded-md overflow-hidden border border-border bg-muted/30 flex items-center justify-center shrink-0">
                   {uploadingImage ? (
-                    <Loader2 className="w-6 h-6 text-primary animate-spin" />
+                    <Loader2 className="size-5 text-primary animate-spin" />
                   ) : (
                     <img
                       src={imagePreviewUrl}
@@ -101,24 +103,24 @@ export default function BadgeArtworkSection({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                     {isCloudUploaded ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
                         <span className="text-emerald-700 dark:text-emerald-400">
                           Cloud Storage Artwork
                         </span>
                       </>
                     ) : (
                       <>
-                        <Eye className="w-4 h-4 text-amber-500 shrink-0" />
+                        <Eye className="size-3.5 text-amber-500 shrink-0" />
                         <span className="text-amber-700 dark:text-amber-400">
-                          Local Preview (Pending Cloud Upload)
+                          Local Preview (Pending Upload)
                         </span>
                       </>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate max-w-sm mt-0.5 font-mono">
+                  <p className="text-xs text-muted-foreground truncate max-w-xs mt-0.5 font-mono">
                     {selectedFile
                       ? `${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
                       : imageUrl || "Ready for badge display"}
@@ -126,14 +128,14 @@ export default function BadgeArtworkSection({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={uploadingImage}
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-8 text-xs font-semibold cursor-pointer"
+                  className="h-7.5 px-2.5 text-xs font-medium cursor-pointer"
                 >
                   Change
                 </Button>
@@ -143,97 +145,120 @@ export default function BadgeArtworkSection({
                   size="sm"
                   disabled={uploadingImage}
                   onClick={onRemoveImage}
-                  className="h-8 text-xs text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 font-semibold cursor-pointer"
+                  className="h-7.5 px-2 text-xs text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 font-medium cursor-pointer"
                 >
-                  <X className="w-3.5 h-3.5 mr-1" /> Remove
+                  <X className="size-3.5 mr-1" />
+                  Remove
                 </Button>
               </div>
             </div>
 
             {selectedFile && !isCloudUploaded && (
-              <div className="flex items-center gap-2 p-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]">
-                <HelpCircle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
-                <span>
-                  Previewing local file. It will be automatically uploaded to
-                  Supabase Storage when you save this badge.
-                </span>
-              </div>
+              <p className="text-xs text-amber-600 dark:text-amber-400">
+                Previewing local file — it will automatically upload to Supabase Storage when you save.
+              </p>
             )}
           </div>
         ) : (
-          /* Upload Dropzone */
           <div
+            role="button"
+            tabIndex={0}
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
             onDrop={onDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-md p-4 flex items-center gap-4 cursor-pointer transition-all ${
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            className={cn(
+              "border border-dashed rounded-md px-3.5 py-3 flex items-center gap-3 cursor-pointer transition-colors",
               dragOver
-                ? "border-primary bg-primary/10 scale-[1.01]"
-                : "border-border/80 hover:border-primary/50 hover:bg-accent/40 bg-card/60"
-            }`}
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-primary/50 hover:bg-muted/40"
+            )}
           >
-            <div className="p-3 rounded-md bg-primary/10 text-primary shrink-0 shadow-xs">
+            <div className="size-9 rounded-md bg-muted/60 text-muted-foreground flex items-center justify-center shrink-0">
               {uploadingImage ? (
-                <Loader2 className="w-6 h-6 animate-spin" />
+                <Loader2 className="size-4.5 animate-spin text-primary" />
               ) : (
-                <UploadCloud className="w-6 h-6" />
+                <UploadCloud className="size-4.5" />
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-foreground">
+              <p className="text-xs font-medium text-foreground">
                 {uploadingImage
                   ? "Uploading artwork to Cloud Storage..."
-                  : "Click or drag & drop badge artwork image"}
+                  : "Click or drag & drop badge artwork"}
               </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                PNG, JPG, WEBP, SVG • Previews instantly before uploading to
-                Supabase Storage folder{" "}
-                <span className="font-semibold text-primary">
-                  badge_icon_image
-                </span>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                PNG, JPG, WEBP, SVG — previews instantly before upload
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Fallback Icon Picker */}
-      <div className="space-y-2 pt-2 border-t border-border/60">
-        <div className="flex items-center justify-between">
-          <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-primary" /> Fallback Icon Picker
-          </Label>
-          <span className="text-[10px] text-muted-foreground">
-            Used whenever no custom photo is uploaded
-          </span>
+      {/* Fallback Icon Picker (Collapsible) */}
+      <Collapsible open={showFallbackIcons} onOpenChange={setShowFallbackIcons}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <SelectedIcon className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+            <span className="text-xs font-medium text-foreground">
+              Fallback Icon
+            </span>
+            <span className="text-xs text-muted-foreground truncate">
+              {selectedIconMeta.label} · Used when no artwork is uploaded
+            </span>
+          </div>
+          <CollapsibleTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="h-7 px-2 text-xs font-medium text-muted-foreground hover:text-foreground gap-1 shrink-0 cursor-pointer"
+            >
+              <span>{showFallbackIcons ? "Hide" : "Choose icon"}</span>
+              <ChevronDown
+                className={cn(
+                  "size-3.5 transition-transform duration-150",
+                  showFallbackIcons && "rotate-180"
+                )}
+                aria-hidden="true"
+              />
+            </Button>
+          </CollapsibleTrigger>
         </div>
 
-        <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-10 gap-2">
-          {ICONS.map(({ name, Icon, label }) => {
-            const isSelected = selectedIconName === name;
-            return (
-              <Button
-                key={name}
-                variant="ghost"
-                type="button"
-                onClick={() => onSelectIcon(name)}
-                title={`${label} Icon`}
-                className={`h-auto p-2.5 rounded-md border transition-all flex flex-col items-center justify-center gap-1 group cursor-pointer ${
-                  isSelected
-                    ? "border-primary bg-primary/20 text-primary ring-2 ring-primary/40 shadow-xs scale-105 hover:bg-primary/25"
-                    : "border-border/70 bg-card hover:bg-accent hover:border-primary/40 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
-                <span className="text-[9px] font-semibold truncate max-w-full">
-                  {label}
-                </span>
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+        <CollapsibleContent className="pt-2.5">
+          <div className="grid grid-cols-7 sm:grid-cols-10 gap-1">
+            {ICONS.map(({ name, Icon, label }) => {
+              const isSelected = selectedIconName === name;
+              return (
+                <Button
+                  key={name}
+                  variant="ghost"
+                  type="button"
+                  onClick={() => onSelectIcon(name)}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "h-9 w-full rounded-md transition-colors flex items-center justify-center p-0 cursor-pointer",
+                    isSelected
+                      ? "bg-primary/12 text-primary ring-1 ring-primary/40 hover:bg-primary/15"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  <Icon className="size-4" />
+                </Button>
+              );
+            })}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </section>
   );
 }

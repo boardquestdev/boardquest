@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
 import SettingsHeader from "../components/SettingsHeader";
-import ThemeSettingsCard from "../components/ThemeSettingsCard";
-import NotificationSettingsCard from "../components/NotificationSettingsCard";
+import AppearanceSettings from "../components/AppearanceSettings";
+import NotificationSettings from "../components/NotificationSettings";
 import UserManagement from "@/features/users/pages/UserManagement";
 import AddSubjectSection from "../components/AddSubjectSection";
 import AddStudentSection from "../components/AddStudentSection";
@@ -37,16 +38,18 @@ function Settings() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground animate-in fade-in duration-150">
-      {/* Header - only for General settings; Users, Add Subject, Add Student, and Game Management provide their own focused headers */}
+    <div className="flex flex-col gap-6 p-4 md:p-6 w-full min-h-full font-sans bg-background text-foreground">
+      {/* Header - matches UserHeader / GameManagementHeader */}
       {activeTab === "general" && <SettingsHeader />}
 
-      {/* Tab 1: General (Theme & Notifications) */}
+      {/* Tab 1: General (Centered single Card containing Appearance & Notifications without separators) */}
       {activeTab === "general" && (
-        <div className="flex flex-col gap-4 w-full min-w-0">
-          <ThemeSettingsCard />
-          <NotificationSettingsCard />
-        </div>
+        <Card className="w-full max-w-4xl mx-auto min-w-0">
+          <CardContent className="flex flex-col gap-10">
+            <AppearanceSettings />
+            <NotificationSettings />
+          </CardContent>
+        </Card>
       )}
 
       {/* Tab 2: Users Management */}

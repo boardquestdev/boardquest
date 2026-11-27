@@ -35,14 +35,24 @@ export function DashboardBanner() {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <Button className="text-xs" onClick={() => navigate("/question-bank")}>
-            <Plus />
-            {"Add Question"}
+        <Button
+          type="button"
+          size="sm"
+          className="cursor-pointer font-medium gap-1.5"
+          onClick={() => navigate("/question-bank")}
+        >
+          <Plus aria-hidden="true" />
+          <span>Add Question</span>
         </Button>
-        <Button className="text-xs" variant="outline" onClick={() => navigate("/student-management")}>
-            <GraduationCap className="size-3.5 text-primary" />
-            {"Students"}
-
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="cursor-pointer font-medium gap-1.5"
+          onClick={() => navigate("/student-management")}
+        >
+          <GraduationCap aria-hidden="true" />
+          <span>Students</span>
         </Button>
       </div>
     </div>

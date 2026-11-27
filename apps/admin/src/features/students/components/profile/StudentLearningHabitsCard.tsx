@@ -154,24 +154,7 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
 
     const normTarget = target.subject.trim().toLowerCase();
 
-    // 1. Check matching metric from student.subjectMetrics
-    const matchedMetric = student?.subjectMetrics?.find((m) => {
-      const s = (m.subject || "").trim().toLowerCase();
-      return s === normTarget || s.includes(normTarget) || normTarget.includes(s);
-    });
-
-    let actualPercent = matchedMetric?.completion ?? 0;
-
-    // 2. If metric completion is 0, check lessonCompletions directly
-    if (actualPercent === 0 && student?.lessonCompletions) {
-      const completedCount = student.lessonCompletions.filter((c: any) => {
-        const s = (c.subject || "").trim().toLowerCase();
-        return (s === normTarget || s.includes(normTarget) || normTarget.includes(s)) && c.status === "completed";
-      }).length;
-      actualPercent = Math.min(100, Math.round((completedCount / 2) * 100));
-    }
-
-    // 3. If student.calendarPace matches this active subject, prefer the backend's official calendarPace
+    // 1. Prefer backend canonical calendarPace when active subject matches
     const calPace = student?.calendarPace;
     if (
       calPace &&
@@ -184,6 +167,24 @@ export function StudentLearningHabitsCard({ student }: StudentLearningHabitsCard
         actualPercent: calPace.actualPercent,
         lagPercent: calPace.lagPercent,
       };
+    }
+
+    // 2. Check matching metric from student.subjectMetrics
+    const matchedMetric = student?.subjectMetrics?.find((m) => {
+      const s = (m.subject || "").trim().toLowerCase();
+      return s === normTarget || s.includes(normTarget) || normTarget.includes(s);
+    });
+
+    let actualPercent = matchedMetric?.completion ?? 0;
+
+    // 3. If metric completion unavailable, derive from lessonCompletions using real module count
+    if (!matchedMetric && student?.lessonCompletions) {
+      const completedCount = student.lessonCompletions.filter((c: any) => {
+        const s = (c.subject || "").trim().toLowerCase();
+        return (s === normTarget || s.includes(normTarget) || normTarget.includes(s)) && c.status === "completed";
+      }).length;
+      const expectedLessonsCount = Math.max(2, completedCount);
+      actualPercent = Math.min(100, Math.round((completedCount / expectedLessonsCount) * 100));
     }
 
     const lagPercent = actualPercent - expectedPercent;

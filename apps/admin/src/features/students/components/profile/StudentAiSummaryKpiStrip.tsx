@@ -2,6 +2,7 @@ import { Sparkles, Heart, Trophy, Zap, Award, AlertTriangle } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { KpiInfoPopover } from "@/components/custom/kpi-card/KpiInfoPopover";
+import { getStreakXpBonusPercent } from "@/utils/studentUtils";
 import type { Student } from "../../types/types";
 
 interface StudentAiSummaryKpiStripProps {
@@ -13,40 +14,55 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
   const metrics = student.subjectMetrics || [];
   const settings = student.userSettings;
 
-  // Derive metrics
+  // Derive metrics strictly from canonical API data (no hardcoded fallbacks)
   const totalPoints = scorecard?.totalPoints ?? (student.xp || 0);
   const avgCompletion = scorecard?.avgCompletion ?? (
     metrics.length > 0
       ? Math.round(metrics.reduce((acc, m) => acc + (m.completion || 0), 0) / metrics.length)
       : 0
   );
-  const avgProficiency = scorecard?.avgProficiency ?? 74;
-  const standingTier = scorecard?.tierStanding ?? (avgProficiency >= 75 ? "Proficient Standing" : "Needs Focus");
+  const avgProficiency = scorecard?.avgProficiency ?? (
+    metrics.length > 0
+      ? Math.round((metrics.reduce((acc, m) => acc + (m.proficiency || 0), 0) / metrics.length) * 10) / 10
+      : 0
+  );
   const isAtRisk = avgProficiency < 75 || avgCompletion < 60;
   const totalSubjects = scorecard?.totalSubjects ?? (metrics.length > 0 ? metrics.length : 6);
   const masteredCount = scorecard?.masteredCount ?? metrics.filter((m) => m.status === "Mastered").length;
   const inTrainingCount = Math.max(0, totalSubjects - masteredCount);
+  const totalQuestionsAnswered = metrics.reduce((sum, m) => sum + (m.totalQuestionsAnswered || 0), 0);
 
-  // Find weakest and strongest disciplines
+  // Find weakest and strongest disciplines from actual metrics
   const sortedByProficiency = [...metrics].sort((a, b) => (a.proficiency || 0) - (b.proficiency || 0));
-  const weakest = sortedByProficiency[0] || { subject: "Hematology", proficiency: 48 };
-  const strongest = sortedByProficiency[sortedByProficiency.length - 1] || { subject: "Clinical Chemistry", proficiency: 86 };
+  const weakest = sortedByProficiency[0];
 
-  // Calculate days remaining to exam
-  let daysUntilExam = 42;
+  // Calculate days remaining to exam only when configured
+  let daysUntilExam: number | null = null;
   if (settings?.targetExamDate) {
     const diff = new Date(settings.targetExamDate).getTime() - Date.now();
-    daysUntilExam = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    if (!Number.isNaN(diff)) {
+      daysUntilExam = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    }
   }
 
-  // Generate dynamic AI diagnosis sentence
-  const summarySentence = `${student.name || "Student"} is at ${
-    isAtRisk ? "high risk of board examination lag" : "favorable licensure readiness"
-  } because ${
-    weakest.proficiency < 60
-      ? `mastery in ${weakest.subject} has dropped to ${weakest.proficiency}%`
-      : `curriculum completion is currently at ${avgCompletion}%`
-  } and practice activity has slowed over recent study sessions with ${daysUntilExam} days remaining before the PRC Licensure Exam.`;
+  const streakDays = student.streak || 0;
+  const streakBonusPct = student.streakBonusPct ?? getStreakXpBonusPercent(streakDays);
+
+  // Generate dynamic AI diagnosis sentence without fabricated numbers
+  const countdownClause = daysUntilExam !== null
+    ? ` with ${daysUntilExam} days remaining before the target licensure exam date.`
+    : ".";
+  const summarySentence = totalQuestionsAnswered === 0 && avgCompletion === 0
+    ? `${student.name || "Student"} has not yet completed practice quests or syllabus modules${countdownClause}`
+    : `${student.name || "Student"} is at ${
+        isAtRisk ? "high risk of board examination lag" : "favorable licensure readiness"
+      } because ${
+        weakest && weakest.proficiency < 60
+          ? `mastery in ${weakest.subject} is ${weakest.proficiency}%`
+          : `curriculum completion is currently at ${avgCompletion}%`
+      }${
+        streakDays === 0 ? " and recent study streak has reset" : ` with a ${streakDays}-day study streak`
+      }${countdownClause}`;
 
   return (
     <div className="bg-card border border-border rounded-md overflow-hidden shadow-2xs">
@@ -140,14 +156,16 @@ export function StudentAiSummaryKpiStrip({ student }: StudentAiSummaryKpiStripPr
           </div>
           <div className="flex items-center justify-between gap-1">
             <span className="text-xs sm:text-[13px] font-extrabold text-foreground truncate">
-              {student.streak || 0} {(student.streak || 0) === 1 ? "Day" : "Days"} Streak
+              {streakDays} {streakDays === 1 ? "Day" : "Days"} Streak
             </span>
-            <Badge
-              variant="outline"
-              className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 text-[9.5px] font-extrabold px-1.5 py-0 rounded shrink-0"
-            >
-              +20% XP
-            </Badge>
+            {streakBonusPct > 0 && (
+              <Badge
+                variant="outline"
+                className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 text-[9.5px] font-extrabold px-1.5 py-0 rounded shrink-0"
+              >
+                +{streakBonusPct}% XP
+              </Badge>
+            )}
           </div>
           <span className="text-[10.5px] text-muted-foreground truncate">
             {student.streak >= 7 ? "High streak consistency" : "Daily practice rhythm"}

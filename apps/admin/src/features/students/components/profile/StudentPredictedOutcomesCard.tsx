@@ -26,10 +26,10 @@ export function StudentPredictedOutcomesCard({ student, readinessScore: propRead
 
   const tierInfo = getReadinessTier(readinessScore);
 
-  // Weakest and strongest subjects
+  // Weakest and strongest subjects (real records only)
   const sorted = [...metrics].sort((a, b) => (a.proficiency || 0) - (b.proficiency || 0));
-  const weakest = sorted[0] || { subject: "Hematology", proficiency: 48 };
-  const strongest = sorted[sorted.length - 1] || { subject: "Clinical Chemistry", proficiency: 86 };
+  const weakest = sorted[0];
+  const strongest = sorted[sorted.length - 1];
 
   // Gauge geometry
   const radius = 82;
@@ -59,11 +59,17 @@ export function StudentPredictedOutcomesCard({ student, readinessScore: propRead
     return list;
   }, [cx, cy, radius, totalTicks, activeTicks]);
 
-  // Main drivers dynamically compiled from student status
+  // Main drivers dynamically compiled from real student telemetry
   const mainDrivers = [
-    student.streak === 0 ? "Inactivity detected on recent practice" : `${student.streak}-day active practice consistency`,
-    `High accuracy anchor: ${strongest.subject} (${strongest.proficiency}%)`,
-    `Stalled discipline: ${weakest.subject} (${weakest.proficiency}% accuracy)`,
+    student.streak === 0
+      ? "Inactivity detected on recent practice"
+      : `${student.streak}-day active practice consistency`,
+    strongest && strongest.proficiency > 0
+      ? `Top discipline: ${strongest.subject} (${strongest.proficiency}%)`
+      : "No discipline proficiency benchmarked yet",
+    weakest
+      ? `Lowest discipline: ${weakest.subject} (${weakest.proficiency}% proficiency)`
+      : "Complete quest rounds to compute focus areas",
   ];
 
   return (

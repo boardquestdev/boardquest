@@ -1,25 +1,26 @@
-import { Crown, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
+  type SortingState,
+  type RowSelectionState,
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { Crown } from "lucide-react";
 import type { RankTier } from "../../types/types";
-import RankTableRow from "./RankTableRow";
-import { ColumnHeaderFilter } from "@/components/custom/table";
+import { GameDataGrid } from "../GameDataGrid";
+import { getRankColumns } from "./columns";
 
 interface RanksTableProps {
   ranks: RankTier[];
   isLoading: boolean;
   hasActiveFilters: boolean;
-  selectedStatus?: string;
-  onStatusChange?: (val: string) => void;
+  selectedRankIds?: string[];
+  onSelectAll?: (selected: boolean) => void;
+  onSelectRank?: (rankId: string, selected: boolean) => void;
   onResetFilters: () => void;
   onAddRank: () => void;
+  onViewRank: (rank: RankTier) => void;
   onEditRank: (rank: RankTier) => void;
   onDeleteRank: (rank: RankTier) => void;
   onToggleRankActive: (id: string) => void;
@@ -31,130 +32,92 @@ export default function RanksTable({
   ranks,
   isLoading,
   hasActiveFilters,
-  selectedStatus = "ALL",
-  onStatusChange,
+  selectedRankIds = [],
+  onSelectAll,
+  onSelectRank,
   onResetFilters,
   onAddRank,
+  onViewRank,
   onEditRank,
   onDeleteRank,
   onToggleRankActive,
   onInspectStudents,
   pagination,
 }: RanksTableProps) {
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
+  useEffect(() => {
+    const nextSelection: RowSelectionState = {};
+    for (const id of selectedRankIds) {
+      nextSelection[id] = true;
+    }
+    setRowSelection(nextSelection);
+  }, [selectedRankIds]);
+
+  const columns = useMemo(
+    () =>
+      getRankColumns({
+        onSelectAll,
+        onSelectRank,
+        onViewRank,
+        onEditRank,
+        onDeleteRank,
+        onToggleRankActive,
+        onInspectStudents,
+      }),
+    [
+      onSelectAll,
+      onSelectRank,
+      onViewRank,
+      onEditRank,
+      onDeleteRank,
+      onToggleRankActive,
+      onInspectStudents,
+    ]
+  );
+
+  const table = useReactTable({
+    data: ranks,
+    columns,
+    state: { sorting, rowSelection },
+    onSortingChange: setSorting,
+    onRowSelectionChange: (updater) => {
+      const next =
+        typeof updater === "function" ? updater(rowSelection) : updater;
+      setRowSelection(next);
+    },
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getRowId: (row) => row.id,
+  });
+
   return (
-    <div className="w-full rounded-md border border-border/80 bg-card overflow-hidden shadow-xs">
-      <Table>
-        <TableHeader className="bg-muted/40 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-          <TableRow>
-            <TableHead className="py-2.5 px-4 font-extrabold">Rank Tier & Artwork</TableHead>
-            <TableHead className="py-2.5 px-3 font-extrabold">Level Bracket</TableHead>
-            <TableHead className="py-2.5 px-3 font-extrabold">Min Required XP</TableHead>
-            <TableHead className="py-2.5 px-3 font-extrabold">Perks & Perks</TableHead>
-            <TableHead className="py-2.5 px-3 font-extrabold">Enrolled Students</TableHead>
-            <TableHead className="py-2.5 px-3 font-extrabold">
-              {onStatusChange ? (
-                <ColumnHeaderFilter
-                  title="Status"
-                  selectedValue={selectedStatus}
-                  onSelect={onStatusChange}
-                  options={[
-                    { label: "Active", value: "active" },
-                    { label: "Disabled", value: "inactive" },
-                  ]}
-                />
-              ) : (
-                "Status"
-              )}
-            </TableHead>
-            <TableHead className="py-2.5 px-4 font-extrabold text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="divide-y divide-border/60">
-          {isLoading ? (
-            Array.from({ length: 4 }).map((_, idx) => (
-              <TableRow key={idx} className="animate-pulse">
-                <TableCell className="py-3 px-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-md bg-muted shrink-0" />
-                    <div className="space-y-1.5 flex-1">
-                      <div className="h-3.5 bg-muted rounded w-28" />
-                      <div className="h-2.5 bg-muted rounded w-44" />
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="py-3 px-3">
-                  <div className="h-4 bg-muted rounded-full w-14" />
-                </TableCell>
-                <TableCell className="py-3 px-3">
-                  <div className="h-3.5 bg-muted rounded w-16" />
-                </TableCell>
-                <TableCell className="py-3 px-3">
-                  <div className="h-3.5 bg-muted rounded w-20" />
-                </TableCell>
-                <TableCell className="py-3 px-3">
-                  <div className="h-3.5 bg-muted rounded w-16" />
-                </TableCell>
-                <TableCell className="py-3 px-3">
-                  <div className="h-4 bg-muted rounded-full w-10" />
-                </TableCell>
-                <TableCell className="py-3 px-4 text-right">
-                  <div className="h-7 bg-muted rounded w-14 ml-auto" />
-                </TableCell>
-              </TableRow>
-            ))
-          ) : ranks.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={7} className="py-12 px-4 text-center">
-                <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-2.5">
-                  <div className="w-12 h-12 rounded-md bg-muted/60 text-muted-foreground border border-border flex items-center justify-center">
-                    <Crown className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-sm font-bold text-foreground">
-                    {hasActiveFilters
-                      ? "No matching rank tiers found"
-                      : "No rank progression created yet"}
-                  </h3>
-                  <p className="text-xs text-muted-foreground text-center">
-                    {hasActiveFilters
-                      ? "Try clearing or modifying your search and filter criteria."
-                      : "Create your first gamified student rank tier to set up level progression."}
-                  </p>
-                  {hasActiveFilters ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={onResetFilters}
-                      className="mt-2 h-8 text-xs cursor-pointer"
-                    >
-                      Clear All Filters
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={onAddRank}
-                      className="mt-2 h-8 text-xs font-bold gap-1.5 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Create First Rank
-                    </Button>
-                  )}
-                </div>
-              </TableCell>
-            </TableRow>
-          ) : (
-            ranks.map((rank) => (
-              <RankTableRow
-                key={rank.id}
-                rank={rank}
-                onEditRank={onEditRank}
-                onDeleteRank={onDeleteRank}
-                onToggleRankActive={onToggleRankActive}
-                onInspectStudents={onInspectStudents}
-              />
-            ))
-          )}
-        </TableBody>
-      </Table>
-      {pagination}
-    </div>
+    <GameDataGrid
+      table={table}
+      isLoading={isLoading}
+      isEmpty={ranks.length === 0}
+      primaryColumnId="title"
+      hiddenMobileColumnIds={["studentCount"]}
+      hiddenTabletColumnIds={["perks"]}
+      skeletonWidths={["w-24", "w-16", "w-28", "w-24", "w-20"]}
+      emptyIcon={<Crown className="size-4" aria-hidden="true" />}
+      emptyTitle={
+        hasActiveFilters
+          ? "No Matching Rank Tiers Found"
+          : "No Rank Progression Created Yet"
+      }
+      emptyDescription={
+        hasActiveFilters
+          ? "No rank tiers match your current search and filter criteria."
+          : "Create your first aspirant rank tier to configure level progression."
+      }
+      hasActiveFilters={hasActiveFilters}
+      onResetFilters={onResetFilters}
+      emptyCreateLabel="Create Rank Tier"
+      onEmptyCreate={onAddRank}
+      onRowClick={onViewRank}
+      pagination={pagination}
+    />
   );
 }

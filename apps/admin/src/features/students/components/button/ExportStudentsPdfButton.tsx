@@ -82,16 +82,17 @@ export default function ExportStudentsPdfButton({
   };
 
   return (
-    <div className={`inline-flex items-center rounded-md shadow-xs ${className}`}>
+    <div className={`inline-flex items-center ${className}`}>
       {/* Main Action Button - Navigates to Dedicated Full Export Page */}
       <Button
         type="button"
         variant="outline"
+        size="sm"
         onClick={() => handleOpenExportPage()}
-        className="h-9 px-3.5 text-xs font-semibold rounded-r-none border-r-0 border-border bg-card hover:bg-muted text-foreground hover:text-foreground cursor-pointer flex items-center gap-1.5 transition-all"
+        className="cursor-pointer font-medium gap-1.5 rounded-r-none border-r-0"
         title="Open Full-Page Student Roster Export Studio"
       >
-        <FileDown size={14} className="text-[#A70202]" />
+        <FileDown aria-hidden="true" />
         <span>Export Roster</span>
       </Button>
 
@@ -101,10 +102,11 @@ export default function ExportStudentsPdfButton({
           <Button
             type="button"
             variant="outline"
-            className="h-9 px-2 rounded-l-none border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-all"
+            size="sm"
+            className="cursor-pointer rounded-l-none px-1.5 text-muted-foreground hover:text-foreground"
             title="More export options"
           >
-            <ChevronDown size={13} />
+            <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64 rounded-md font-sans text-xs">

@@ -26,7 +26,7 @@ export function StudentCompetencyAnalytics({
     { key: "Histopathologic Techniques & MT Laws", label: "Histopath" },
   ];
 
-  // Radar Data Geometry (Pure SVG)
+  // Radar Data Geometry (Pure SVG, real API metrics only — 0% default for unattempted domains)
   const radarAxes = useMemo(() => {
     return defaultLabels.map((axis, i) => {
       const match = metrics.find(
@@ -35,9 +35,7 @@ export function StudentCompetencyAnalytics({
           m.radarLabel?.toLowerCase() === axis.label.toLowerCase() ||
           m.subject.toLowerCase() === axis.key.toLowerCase(),
       );
-      // Sensible default values if not yet tracked
-      const fallbackProficiency = [86, 74, 48, 80, 66, 52][i] || 70;
-      const value = match?.proficiency ?? fallbackProficiency;
+      const value = match?.proficiency ?? 0;
       const angle = ((Math.PI * 2) / defaultLabels.length) * i - Math.PI / 2;
       return {
         ...axis,
@@ -71,17 +69,17 @@ export function StudentCompetencyAnalytics({
     })
     .join(" ");
 
-  // Fallback accuracy history if empty
+  // Real accuracy history from API (zeroed skeleton bars if empty, never fabricated attempt counts)
   const displayHistory: SubjectAccuracyHistoryItem[] = useMemo(() => {
     if (accuracyHistory && accuracyHistory.length > 0) return accuracyHistory;
-    return [
-      { subject: "Chem", fullSubjectName: "Clinical Chemistry", avgAccuracy: 86, attemptCount: 14, totalScore: 120, totalQuestions: 140 },
-      { subject: "Micro", fullSubjectName: "Microbiology", avgAccuracy: 74, attemptCount: 11, totalScore: 81, totalQuestions: 110 },
-      { subject: "Hema", fullSubjectName: "Hematology", avgAccuracy: 48, attemptCount: 9, totalScore: 43, totalQuestions: 90 },
-      { subject: "Microsc", fullSubjectName: "Clinical Microscopy", avgAccuracy: 80, attemptCount: 10, totalScore: 84, totalQuestions: 105 },
-      { subject: "Immuno", fullSubjectName: "Blood Banking & Serology", avgAccuracy: 66, attemptCount: 9, totalScore: 63, totalQuestions: 95 },
-      { subject: "Histo", fullSubjectName: "Histopathology & Laws", avgAccuracy: 52, attemptCount: 7, totalScore: 39, totalQuestions: 75 },
-    ];
+    return defaultLabels.map((axis) => ({
+      subject: axis.label,
+      fullSubjectName: axis.key,
+      avgAccuracy: 0,
+      attemptCount: 0,
+      totalScore: 0,
+      totalQuestions: 0,
+    }));
   }, [accuracyHistory]);
 
   const totalRuns = displayHistory.reduce((acc, h) => acc + (h.attemptCount || 0), 0);

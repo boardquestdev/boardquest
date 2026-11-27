@@ -3,6 +3,7 @@ import { ArrowLeft, Info, Settings, Zap, Trophy, Sparkles, UserCheck, Mail } fro
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getStudentInitials } from "@/utils/studentUtils";
 import type { Student } from "../../types/types";
 
 interface StudentProfileHeaderProps {
@@ -60,7 +61,7 @@ export function StudentProfileHeader({
         <div className="flex items-center gap-3.5">
           <Avatar className="h-12 w-12 sm:h-14 sm:w-14 border-2 border-border shadow-xs bg-muted text-foreground">
             <AvatarFallback className="font-extrabold text-base sm:text-lg bg-primary/10 text-primary uppercase">
-              {(student.name || "ST").slice(0, 2)}
+              {getStudentInitials(student)}
             </AvatarFallback>
           </Avatar>
 
@@ -120,36 +121,39 @@ export function StudentProfileHeader({
         <div className="flex items-center gap-2 self-start md:self-center shrink-0">
           {/* Info / Print Scorecard button (ⓘ) */}
           <Button
+            type="button"
             variant="outline"
-            size="icon"
+            size="icon-sm"
             onClick={onOpenScorecard}
-            className="size-9 rounded-md border-border text-muted-foreground hover:text-foreground hover:bg-muted shadow-2xs cursor-pointer"
+            className="cursor-pointer text-muted-foreground hover:text-foreground"
             title="Official Candidate Performance Scorecard"
           >
-            <Info size={16} />
+            <Info aria-hidden="true" />
           </Button>
 
           {/* Manage / Point Formula button */}
           <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={onOpenFormula}
-            className="h-9 px-3 text-xs font-bold rounded-md border-border text-foreground hover:bg-muted shadow-2xs cursor-pointer flex items-center gap-1.5"
+            className="cursor-pointer font-medium gap-1.5"
           >
-            <Settings size={14} className="text-muted-foreground" />
+            <Settings className="text-muted-foreground" aria-hidden="true" />
             <span>Point Formula</span>
           </Button>
 
           {/* Reach Out via Email Button */}
           {onReachOut && (
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={onReachOut}
-              className="h-9 px-3 text-xs font-bold rounded-md border-primary/30 text-primary hover:bg-primary/10 shadow-2xs cursor-pointer flex items-center gap-1.5"
+              className="cursor-pointer font-medium gap-1.5 border-primary/30 text-primary hover:bg-primary/10"
               title={`Reach out to ${student.name} via email`}
             >
-              <Mail size={14} />
+              <Mail aria-hidden="true" />
               <span>Reach Out</span>
             </Button>
           )}
@@ -157,20 +161,21 @@ export function StudentProfileHeader({
           {/* Primary Action Button or Active Guidance Status */}
           {activeGuidance ? (
             <div
-              className="h-9 px-3 text-xs font-bold rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center gap-1.5"
+              className="h-7 px-2.5 text-[0.8rem] font-medium rounded-[min(var(--radius-md),12px)] bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center gap-1.5"
               title={`Guidance active with advisor ${activeGuidance.advisor?.name || "Advisor"}`}
             >
-              <UserCheck size={14} />
+              <UserCheck className="size-3.5" aria-hidden="true" />
               <span>Assigned: {activeGuidance.advisor?.name || "Advisor"}</span>
             </div>
           ) : (
             onAssignGuidance && (
               <Button
+                type="button"
                 size="sm"
                 onClick={onAssignGuidance}
-                className="h-9 px-3.5 text-xs font-bold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs cursor-pointer flex items-center gap-1.5"
+                className="cursor-pointer font-medium gap-1.5"
               >
-                <Zap size={14} className="fill-current text-primary-foreground" />
+                <Zap className="fill-current" aria-hidden="true" />
                 <span>Assign Guidance</span>
               </Button>
             )

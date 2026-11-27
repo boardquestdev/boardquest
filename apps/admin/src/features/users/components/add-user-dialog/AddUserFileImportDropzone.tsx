@@ -1,5 +1,6 @@
 import React from "react";
-import { Loader2, Upload, Download } from "lucide-react";
+import { Download, Loader2, Upload } from "lucide-react";
+import { Frame } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import {
   downloadSampleInviteCSV,
@@ -21,66 +22,39 @@ export function AddUserFileImportDropzone({
     defaultCategory === "external" ? "external" : "internal";
 
   return (
-    <div
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
-      onClick={() => fileInputRef.current?.click()}
-      className={`mt-6 relative flex flex-col items-center justify-center border-2 border-dashed rounded-md py-12 px-6 text-center cursor-pointer transition-colors animate-in fade-in duration-200 ${
-        dragActive
-          ? "border-primary bg-primary/10"
-          : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50"
-      }`}
-    >
-      <div className="size-12 rounded-md bg-card border border-border flex items-center justify-center text-primary mb-3 shadow-xs">
-        {isUploadingFile ? (
-          <Loader2 className="size-6 animate-spin" />
-        ) : (
-          <Upload className="size-6" />
-        )}
-      </div>
-      <h4 className="text-sm font-semibold text-foreground">
-        {isUploadingFile
-          ? "Extracting collaborators from spreadsheet..."
-          : "Drag and drop your spreadsheet here"}
-      </h4>
-      <p className="text-xs text-muted-foreground mt-1">
-        or{" "}
-        <span className="text-primary underline font-medium">browse files</span>{" "}
-        (.csv, .xlsx, .xls)
-      </p>
-      <p className="text-[11px] text-muted-foreground/80 mt-1 max-w-sm">
-        Emails and roles will be automatically extracted and loaded into the
-        collaborator list.
-      </p>
-
-      <div
-        className="flex items-center gap-2 mt-4 pt-3 border-t border-border/60"
-        onClick={(e) => e.stopPropagation()}
+    <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
+        onClick={() => fileInputRef.current?.click()}
+        className={`w-full flex flex-col items-center justify-center border-2 border-dashed rounded-md py-10 px-6 text-center cursor-pointer transition-colors ${
+          dragActive
+            ? "border-primary bg-primary/10"
+            : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50"
+        }`}
       >
-        <span className="text-xs text-muted-foreground">
-          Download sample format:
+        <div className="size-11 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
+          {isUploadingFile ? (
+            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Upload className="size-5" aria-hidden="true" />
+          )}
+        </div>
+        <span className="text-sm font-medium text-foreground">
+          {isUploadingFile
+            ? "Extracting collaborators from spreadsheet..."
+            : "Drag and drop your spreadsheet here"}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => downloadSampleInviteCSV(sampleCategory)}
-          className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
-        >
-          <Download className="size-3" />
-          <span>CSV</span>
-        </Button>
-        <span className="text-muted-foreground text-xs">•</span>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => downloadSampleInviteXLSX(sampleCategory)}
-          className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
-        >
-          <Download className="size-3" />
-          <span>XLSX</span>
-        </Button>
-      </div>
+        <span className="text-xs text-muted-foreground mt-1">
+          Browse files (.csv, .xlsx, .xls)
+        </span>
+        <span className="text-xs text-muted-foreground mt-1 max-w-sm">
+          Emails and roles are automatically extracted into the collaborator
+          list.
+        </span>
+      </button>
 
       <input
         ref={fileInputRef}
@@ -90,6 +64,40 @@ export function AddUserFileImportDropzone({
         className="hidden"
         id="invite-collaborators-file-input"
       />
+
+      <Frame spacing="sm" className="bg-muted/30">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">
+            Download sample format:
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => downloadSampleInviteCSV(sampleCategory)}
+              className="text-primary cursor-pointer"
+            >
+              <Download aria-hidden="true" />
+              <span>CSV</span>
+            </Button>
+            <span
+              aria-hidden
+              className="bg-muted-foreground/40 size-1 shrink-0 rounded-full"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => downloadSampleInviteXLSX(sampleCategory)}
+              className="text-primary cursor-pointer"
+            >
+              <Download aria-hidden="true" />
+              <span>XLSX</span>
+            </Button>
+          </div>
+        </div>
+      </Frame>
     </div>
   );
 }

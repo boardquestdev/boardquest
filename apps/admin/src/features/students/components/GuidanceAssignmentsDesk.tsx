@@ -55,20 +55,12 @@ import { DataTablePagination } from "@/components/custom/pagination";
 import EmailStudentModal from "./EmailStudentModal";
 import { GuidanceStudentSheet } from "./GuidanceStudentSheet";
 import { cn } from "@/lib/utils";
+import { getStudentInitials } from "@/utils/studentUtils";
 
 const ITEMS_PER_PAGE = 10;
 
-const getInitials = (name?: string): string => {
-  if (!name) return "ST";
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "ST"
-  );
-};
+const getInitials = (name?: string): string =>
+  getStudentInitials({ name });
 
 export function GuidanceAssignmentsDesk() {
   const axiosPrivate = useAxiosPrivate();
@@ -466,7 +458,9 @@ export function GuidanceAssignmentsDesk() {
                                 {item.advisor?.name || "Unassigned"}
                               </span>
                               <span className="text-xs text-muted-foreground truncate">
-                                {item.advisor?.role || "Faculty"} • {item.advisor?.email}
+                                {item.advisor
+                                  ? `${item.advisor.role || "Faculty"}${item.advisor.email ? ` • ${item.advisor.email}` : ""}`
+                                  : "Advisor account removed"}
                               </span>
                             </div>
                           </TableCell>

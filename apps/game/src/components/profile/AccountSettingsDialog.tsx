@@ -52,20 +52,23 @@ import {
   GraduationCap,
   Pencil,
 } from 'lucide-react';
-import { getActiveSessionsAction, terminateSessionAction, type ActiveSessionRecord } from '@/app/actions/session';
 import { useTheme } from 'next-themes';
+import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import {
-  updateUserProfileDetails,
-  changeUserPassword,
-  exportUserStudyData,
-  getUserSettingsAction,
-  saveUserSettingsAction,
-  deleteUserAccountAction,
-  checkUserReviewCenterEnrollmentAction,
-  type ReviewCenterEnrollmentInfo,
-} from '@/app/actions/user';
-import { getSubjects } from '@/app/actions/study';
+  studentQueryKeys,
+  useActiveSessions,
+  useTerminateSession,
+  useUserSettings,
+  useCategories,
+  useUpdateProfileDetails,
+  useSaveUserSettings,
+  useChangePassword,
+  useDeleteAccount,
+  useUserProfile,
+  exportUserStudyDataApi,
+  type ActiveSessionRecord,
+} from '@/hooks/useStudentQueries';
 import { startTourByKey, isTourCompleted } from '@/lib/tour-config';
 import { TargetExamCalendar } from '@/components/profile/TargetExamCalendar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -95,6 +98,8 @@ interface AccountSettingsDialogProps {
   autoOpenTargetExamCalendar?: boolean;
 }
 
+const EMPTY_ARRAY: any[] = [];
+
 export function AccountSettingsDialog({
   open,
   onOpenChange,
@@ -105,7 +110,21 @@ export function AccountSettingsDialog({
 }: AccountSettingsDialogProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState(initialTab);
+
+  const { data: activeSessionsData, isLoading: loadingSessions, refetch: fetchActiveSessions } = useActiveSessions({ enabled: open });
+  const activeSessions: ActiveSessionRecord[] = activeSessionsData?.sessions || [];
+  const { data: liveUserProfile } = useUserProfile({ enabled: open });
+  const { data: dbSettings } = useUserSettings({ enabled: open });
+  const { data: dbSubjectsData } = useCategories({ enabled: open });
+  const dbSubjects = dbSubjectsData ?? EMPTY_ARRAY;
+
+  const updateProfileMutation = useUpdateProfileDetails();
+  const saveSettingsMutation = useSaveUserSettings();
+  const changePasswordMutation = useChangePassword();
+  const deleteAccountMutation = useDeleteAccount();
+  const terminateSessionMutation = useTerminateSession();
 
   // Form states - Profile
   const initialNameParts = (userProfile.name || '').trim().split(/\s+/);
@@ -161,161 +180,125 @@ export function AccountSettingsDialog({
   const [isExporting, setIsExporting] = useState(false);
 
   // Active Sessions state
-  const [activeSessions, setActiveSessions] = useState<ActiveSessionRecord[]>([]);
-  const [loadingSessions, setLoadingSessions] = useState(false);
   const [terminatingSessionId, setTerminatingSessionId] = useState<string | null>(null);
 
-  // Review Center Enrollment state
-  const [reviewCenterEnrollment, setReviewCenterEnrollment] = useState<ReviewCenterEnrollmentInfo>(() => {
-    return (userProfile as any)?.reviewCenterEnrollment || { isEnrolled: false };
-  });
-  const [isCheckingEnrollment, setIsCheckingEnrollment] = useState(false);
-
-  const fetchActiveSessions = async () => {
-    setLoadingSessions(true);
-    try {
-      const res = await getActiveSessionsAction();
-      if (res.success && res.sessions) {
-        setActiveSessions(res.sessions);
-      }
-    } catch (e) {
-      console.error('Failed to fetch active sessions:', e);
-    } finally {
-      setLoadingSessions(false);
-    }
-  };
+  // Review Center Enrollment state derived from unified API profile
+  const reviewCenterEnrollment: {
+    isEnrolled?: boolean;
+    companyName?: string | null;
+    batchName?: string | null;
+    programName?: string | null;
+    schoolYear?: string | null;
+    targetExamDate?: string | Date | null;
+  } =
+    (liveUserProfile as any)?.reviewCenterEnrollment ||
+    (userProfile as any)?.reviewCenterEnrollment || { isEnrolled: false };
+  const isCheckingEnrollment = false;
 
   useEffect(() => {
-    async function checkEnrollment() {
-      setIsCheckingEnrollment(true);
-      try {
-        const info = await checkUserReviewCenterEnrollmentAction();
-        if (info) {
-          setReviewCenterEnrollment(info);
-          if (info.isEnrolled && info.companyName) {
-            setSchool(info.companyName);
-          }
-        }
-      } catch (e) {
-        console.warn('Review center candidate check notice:', e);
-      } finally {
-        setIsCheckingEnrollment(false);
-      }
-    }
-
     if (open) {
       setIsEditingName(false);
       fetchActiveSessions();
-      checkEnrollment();
     }
-  }, [open]);
+  }, [open, fetchActiveSessions]);
 
-  // Sync initial user values
+  // Sync dynamic subjects from TanStack Query
   useEffect(() => {
-    if (userProfile) {
-      const parts = (userProfile.name || '').trim().split(/\s+/);
+    if (Array.isArray(dbSubjects) && dbSubjects.length > 0) {
+      setDynamicSubjects(dbSubjects.map((s: any) => s.name));
+    } else {
+      setDynamicSubjects([]);
+    }
+  }, [dbSubjects]);
+
+  // Sync initial user values & settings
+  useEffect(() => {
+    const srcProfile = liveUserProfile || userProfile;
+    if (srcProfile) {
+      const parts = (srcProfile.name || '').trim().split(/\s+/);
       setFirstName(
-        userProfile.firstName || (parts.length > 1 ? parts.slice(0, -1).join(' ') : (parts[0] || ''))
+        srcProfile.firstName || (parts.length > 1 ? parts.slice(0, -1).join(' ') : (parts[0] || ''))
       );
       setLastName(
-        userProfile.lastName || (parts.length > 1 ? parts[parts.length - 1] : '')
+        srcProfile.lastName || (parts.length > 1 ? parts[parts.length - 1] : '')
       );
-      setLocation(userProfile.location || 'Cebu, Philippines');
-      if ((userProfile as any).reviewCenterEnrollment) {
-        const rcInfo = (userProfile as any).reviewCenterEnrollment;
-        setReviewCenterEnrollment(rcInfo);
-        if (rcInfo.isEnrolled && rcInfo.companyName) {
-          setSchool(rcInfo.companyName);
-        }
+      setLocation(srcProfile.location || 'Cebu, Philippines');
+      if ((srcProfile as any).reviewCenterEnrollment?.isEnrolled && (srcProfile as any).reviewCenterEnrollment?.companyName) {
+        setSchool((srcProfile as any).reviewCenterEnrollment.companyName);
       }
     }
 
-    async function loadSettings() {
+    if (dbSettings) {
+      if (dbSettings.dailyQuota) setDailyQuota(String(dbSettings.dailyQuota));
+      if (dbSettings.focusSubject) setFocusSubject(dbSettings.focusSubject);
+      else setFocusSubject('none');
+      if (dbSettings.defaultDifficulty) setDefaultDifficulty(dbSettings.defaultDifficulty);
+      if (dbSettings.confidencePrompts !== undefined) setConfidencePrompts(dbSettings.confidencePrompts);
+      if (dbSettings.sfxVolume !== undefined) setSfxVolume([dbSettings.sfxVolume]);
+      if (dbSettings.bgmVolume !== undefined) setBgmVolume([dbSettings.bgmVolume]);
+      if (dbSettings.ambientMusic !== undefined) setAmbientMusic(dbSettings.ambientMusic);
+      if (dbSettings.floatingDamageText !== undefined) setFloatingDamageText(dbSettings.floatingDamageText);
+      if (dbSettings.hitScreenFlash !== undefined) setHitScreenFlash(dbSettings.hitScreenFlash);
+      if (dbSettings.streakAlerts !== undefined) setStreakAlerts(dbSettings.streakAlerts);
+      if (dbSettings.countdownAlerts !== undefined) setCountdownAlerts(dbSettings.countdownAlerts);
+      if (dbSettings.achievementAlerts !== undefined) setAchievementAlerts(dbSettings.achievementAlerts);
+      if (dbSettings.school) setSchool(dbSettings.school);
+      else setSchool('');
+      if (dbSettings.targetBatch) setTargetBatch(dbSettings.targetBatch);
+      else setTargetBatch('');
+      if (dbSettings.targetExamDate) setTargetExamDate(new Date(dbSettings.targetExamDate));
+      else setTargetExamDate(null);
+    } else {
       try {
-        const [dbSettings, dbSubjects] = await Promise.all([
-          getUserSettingsAction(),
-          getSubjects().catch(() => [])
-        ]);
+        const savedQuota = localStorage.getItem('bq_pref_daily_quota');
+        if (savedQuota) setDailyQuota(savedQuota);
 
-        if (dbSubjects && dbSubjects.length > 0) {
-          setDynamicSubjects(dbSubjects.map(s => s.name));
-        } else {
-          setDynamicSubjects([]);
-        }
+        const savedSubject = localStorage.getItem('bq_pref_focus_subject');
+        if (savedSubject) setFocusSubject(savedSubject);
 
-        if (dbSettings) {
-          if (dbSettings.dailyQuota) setDailyQuota(String(dbSettings.dailyQuota));
-          if (dbSettings.focusSubject) setFocusSubject(dbSettings.focusSubject);
-          else setFocusSubject('none');
-          if (dbSettings.defaultDifficulty) setDefaultDifficulty(dbSettings.defaultDifficulty);
-          if (dbSettings.confidencePrompts !== undefined) setConfidencePrompts(dbSettings.confidencePrompts);
-          if (dbSettings.sfxVolume !== undefined) setSfxVolume([dbSettings.sfxVolume]);
-          if (dbSettings.bgmVolume !== undefined) setBgmVolume([dbSettings.bgmVolume]);
-          if (dbSettings.ambientMusic !== undefined) setAmbientMusic(dbSettings.ambientMusic);
-          if (dbSettings.floatingDamageText !== undefined) setFloatingDamageText(dbSettings.floatingDamageText);
-          if (dbSettings.hitScreenFlash !== undefined) setHitScreenFlash(dbSettings.hitScreenFlash);
-          if (dbSettings.streakAlerts !== undefined) setStreakAlerts(dbSettings.streakAlerts);
-          if (dbSettings.countdownAlerts !== undefined) setCountdownAlerts(dbSettings.countdownAlerts);
-          if (dbSettings.achievementAlerts !== undefined) setAchievementAlerts(dbSettings.achievementAlerts);
-          if (dbSettings.school) setSchool(dbSettings.school);
-          else setSchool('');
-          if (dbSettings.targetBatch) setTargetBatch(dbSettings.targetBatch);
-          else setTargetBatch('');
-          if (dbSettings.targetExamDate) setTargetExamDate(new Date(dbSettings.targetExamDate));
-          else setTargetExamDate(null);
-        } else {
-          // Fallback to client localStorage
-          const savedQuota = localStorage.getItem('bq_pref_daily_quota');
-          if (savedQuota) setDailyQuota(savedQuota);
+        const savedDiff = localStorage.getItem('bq_pref_default_diff');
+        if (savedDiff) setDefaultDifficulty(savedDiff);
 
-          const savedSubject = localStorage.getItem('bq_pref_focus_subject');
-          if (savedSubject) setFocusSubject(savedSubject);
+        const savedConf = localStorage.getItem('bq_pref_confidence_prompts');
+        if (savedConf !== null) setConfidencePrompts(savedConf === 'true');
 
-          const savedDiff = localStorage.getItem('bq_pref_default_diff');
-          if (savedDiff) setDefaultDifficulty(savedDiff);
+        const savedSfx = localStorage.getItem('bq_pref_sfx_vol');
+        if (savedSfx) setSfxVolume([parseInt(savedSfx, 10)]);
 
-          const savedConf = localStorage.getItem('bq_pref_confidence_prompts');
-          if (savedConf !== null) setConfidencePrompts(savedConf === 'true');
+        const savedBgm = localStorage.getItem('bq_pref_bgm_vol');
+        if (savedBgm) setBgmVolume([parseInt(savedBgm, 10)]);
 
-          const savedSfx = localStorage.getItem('bq_pref_sfx_vol');
-          if (savedSfx) setSfxVolume([parseInt(savedSfx, 10)]);
+        const savedMusic = localStorage.getItem('bq_pref_ambient_music');
+        if (savedMusic !== null) setAmbientMusic(savedMusic === 'true');
 
-          const savedBgm = localStorage.getItem('bq_pref_bgm_vol');
-          if (savedBgm) setBgmVolume([parseInt(savedBgm, 10)]);
+        const savedFloating = localStorage.getItem('bq_pref_floating_damage');
+        if (savedFloating !== null) setFloatingDamageText(savedFloating === 'true');
 
-          const savedMusic = localStorage.getItem('bq_pref_ambient_music');
-          if (savedMusic !== null) setAmbientMusic(savedMusic === 'true');
+        const savedFlash = localStorage.getItem('bq_pref_hit_flash');
+        if (savedFlash !== null) setHitScreenFlash(savedFlash === 'true');
 
-          const savedFloating = localStorage.getItem('bq_pref_floating_damage');
-          if (savedFloating !== null) setFloatingDamageText(savedFloating === 'true');
+        const savedStreakAlert = localStorage.getItem('bq_pref_streak_alerts');
+        if (savedStreakAlert !== null) setStreakAlerts(savedStreakAlert === 'true');
 
-          const savedFlash = localStorage.getItem('bq_pref_hit_flash');
-          if (savedFlash !== null) setHitScreenFlash(savedFlash === 'true');
+        const savedCountdown = localStorage.getItem('bq_pref_countdown_alerts');
+        if (savedCountdown !== null) setCountdownAlerts(savedCountdown === 'true');
 
-          const savedStreakAlert = localStorage.getItem('bq_pref_streak_alerts');
-          if (savedStreakAlert !== null) setStreakAlerts(savedStreakAlert === 'true');
+        const savedAchieve = localStorage.getItem('bq_pref_achievement_alerts');
+        if (savedAchieve !== null) setAchievementAlerts(savedAchieve === 'true');
 
-          const savedCountdown = localStorage.getItem('bq_pref_countdown_alerts');
-          if (savedCountdown !== null) setCountdownAlerts(savedCountdown === 'true');
+        const savedSchool = localStorage.getItem('bq_pref_school');
+        if (savedSchool) setSchool(savedSchool);
 
-          const savedAchieve = localStorage.getItem('bq_pref_achievement_alerts');
-          if (savedAchieve !== null) setAchievementAlerts(savedAchieve === 'true');
+        const savedBatch = localStorage.getItem('bq_pref_target_batch');
+        if (savedBatch) setTargetBatch(savedBatch);
 
-          const savedSchool = localStorage.getItem('bq_pref_school');
-          if (savedSchool) setSchool(savedSchool);
-
-          const savedBatch = localStorage.getItem('bq_pref_target_batch');
-          if (savedBatch) setTargetBatch(savedBatch);
-
-          const savedDate = localStorage.getItem('bq_pref_target_exam_date');
-          if (savedDate) setTargetExamDate(new Date(savedDate));
-        }
+        const savedDate = localStorage.getItem('bq_pref_target_exam_date');
+        if (savedDate) setTargetExamDate(new Date(savedDate));
       } catch (e) {
         console.error('Error loading preferences:', e);
       }
     }
-    loadSettings();
-  }, [userProfile]);
+  }, [userProfile, liveUserProfile, dbSettings, open]);
 
   // Function to launch spotlight guide for the currently selected tab
   const handleStartTabTour = (tabKey: string, force: boolean = false) => {
@@ -370,16 +353,12 @@ export function AccountSettingsDialog({
 
     setIsSavingProfile(true);
     try {
-      const res = await updateUserProfileDetails({
+      const updatedUser = await updateProfileMutation.mutateAsync({
         name: `${cleanFirst} ${cleanLast}`,
         firstName: cleanFirst,
         lastName: cleanLast,
         location,
       });
-
-      if (!res.success) {
-        throw new Error(res.error || 'Failed to update profile');
-      }
 
       const dateIso = targetExamDate ? targetExamDate.toISOString() : null;
 
@@ -392,7 +371,7 @@ export function AccountSettingsDialog({
         localStorage.removeItem('bq_pref_target_exam_date');
       }
 
-      await saveUserSettingsAction({
+      await saveSettingsMutation.mutateAsync({
         school,
         targetBatch,
         targetExamDate: dateIso,
@@ -408,8 +387,8 @@ export function AccountSettingsDialog({
         description: 'Your academic credentials have been saved.',
       });
 
-      if (res.user) {
-        onProfileUpdated(res.user);
+      if (updatedUser) {
+        onProfileUpdated(updatedUser?.user || updatedUser);
       }
 
       onOpenChange(false);
@@ -432,7 +411,7 @@ export function AccountSettingsDialog({
       localStorage.setItem('bq_pref_default_diff', defaultDifficulty);
       localStorage.setItem('bq_pref_confidence_prompts', String(confidencePrompts));
 
-      await saveUserSettingsAction({
+      await saveSettingsMutation.mutateAsync({
         dailyQuota: parseInt(dailyQuota, 10),
         focusSubject: focusSubject || 'none',
         defaultDifficulty,
@@ -472,7 +451,7 @@ export function AccountSettingsDialog({
       localStorage.setItem('bq_pref_floating_damage', String(floatingDamageText));
       localStorage.setItem('bq_pref_hit_flash', String(hitScreenFlash));
 
-      await saveUserSettingsAction({
+      await saveSettingsMutation.mutateAsync({
         sfxVolume: sfxVolume[0],
         bgmVolume: bgmVolume[0],
         ambientMusic,
@@ -512,7 +491,7 @@ export function AccountSettingsDialog({
       localStorage.setItem('bq_pref_countdown_alerts', String(countdownAlerts));
       localStorage.setItem('bq_pref_achievement_alerts', String(achievementAlerts));
 
-      await saveUserSettingsAction({
+      await saveSettingsMutation.mutateAsync({
         streakAlerts,
         countdownAlerts,
         achievementAlerts,
@@ -573,14 +552,10 @@ export function AccountSettingsDialog({
 
     setIsChangingPassword(true);
     try {
-      const res = await changeUserPassword({
+      await changePasswordMutation.mutateAsync({
         currentPassword,
         newPassword,
       });
-
-      if (!res.success) {
-        throw new Error(res.error || 'Failed to update password');
-      }
 
       toast({
         title: 'Password Changed',
@@ -607,12 +582,13 @@ export function AccountSettingsDialog({
   const handleExportData = async () => {
     setIsExporting(true);
     try {
-      const res = await exportUserStudyData();
-      if (!res.success || !res.data) {
-        throw new Error(res.error || 'Export failed');
+      const res = await exportUserStudyDataApi();
+      const exportPayload = res?.data ?? res;
+      if (!exportPayload) {
+        throw new Error('Export failed');
       }
 
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(res.data, null, 2));
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute('href', dataStr);
       downloadAnchor.setAttribute('download', `BoardQuest_Transcript_${userProfile.name.replace(/\s+/g, '_')}.json`);
@@ -658,14 +634,10 @@ export function AccountSettingsDialog({
 
     setIsDeletingAccount(true);
     try {
-      const res = await deleteUserAccountAction({
+      await deleteAccountMutation.mutateAsync({
         password: deletePassword,
-        confirmationText: deleteConfirmationText.trim(),
       });
-
-      if (!res.success) {
-        throw new Error(res.error || 'Failed to delete account');
-      }
+      queryClient.clear();
 
       // Clear all client-side cached storage
       try {
@@ -1405,7 +1377,7 @@ export function AccountSettingsDialog({
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={fetchActiveSessions}
+                      onClick={() => fetchActiveSessions()}
                       disabled={loadingSessions}
                       className="h-7 text-[11px] text-muted-foreground hover:text-foreground px-2"
                     >
@@ -1469,26 +1441,28 @@ export function AccountSettingsDialog({
                               </div>
                             </div>
 
-                            {!sess.isCurrent && (
+                            {!(sess as any).isCurrent && (
                               <Button
                                 size="sm"
                                 variant="outline"
-                                disabled={terminatingSessionId === sess.sessionId}
+                                disabled={terminatingSessionId === (sess as any).sessionId}
                                 onClick={async () => {
-                                  setTerminatingSessionId(sess.sessionId);
-                                  const res = await terminateSessionAction(sess.sessionId);
-                                  setTerminatingSessionId(null);
-                                  if (res.success) {
+                                  const sid = (sess as any).sessionId || sess.id;
+                                  setTerminatingSessionId(sid);
+                                  try {
+                                    await terminateSessionMutation.mutateAsync(sid);
                                     toast({
                                       title: "Session Terminated",
                                       description: "The remote device session was logged out.",
                                     });
                                     fetchActiveSessions();
+                                  } finally {
+                                    setTerminatingSessionId(null);
                                   }
                                 }}
                                 className="text-[10px] h-7 px-2.5 rounded-lg border-red-500/30 text-red-600 hover:bg-red-500/10 shrink-0 font-semibold"
                               >
-                                {terminatingSessionId === sess.sessionId ? (
+                                {terminatingSessionId === ((sess as any).sessionId || sess.id) ? (
                                   <Loader2 className="w-3 h-3 animate-spin" />
                                 ) : (
                                   'Log Out Device'

@@ -29,7 +29,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { acknowledgeGuidanceAction, type GuidanceAssignmentRecord } from '@/app/actions/guidance';
+import { useAcknowledgeGuidance, type GuidanceAssignmentRecord } from '@/hooks/useStudentQueries';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -47,6 +47,7 @@ export function GuidanceCounselingDialog({
   onAcknowledged,
 }: GuidanceCounselingDialogProps) {
   const { toast } = useToast();
+  const acknowledgeMutation = useAcknowledgeGuidance();
   const [acknowledging, setAcknowledging] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -112,7 +113,7 @@ export function GuidanceCounselingDialog({
         }
       } catch (e) {}
 
-      await acknowledgeGuidanceAction(guidance.id);
+      await acknowledgeMutation.mutateAsync(guidance.id);
       window.dispatchEvent(new Event('bq_guidance_updated'));
 
       toast({

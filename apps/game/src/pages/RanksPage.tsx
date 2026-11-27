@@ -23,37 +23,26 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { getUserStats, getGlobalLeaderboard, getRankTiersAction } from '@/app/actions/user';
+import {
+  useUserStats,
+  useGlobalLeaderboard,
+  useRankTiers,
+} from '@/hooks/useStudentQueries';
 import { getRankTitle } from '@/lib/badge-system';
 import Link from 'next/link';
 
 function LeaderboardContent() {
-  const [user, setUser] = useState<any>(null);
-  const [topUsers, setTopUsers] = useState<any[]>([]);
-  const [rankTiers, setRankTiers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [totalUsers, setTotalUsers] = useState(0);
-  const [currentUserRank, setCurrentUserRank] = useState<number | null>(null);
   const limit = 10;
 
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      const [stats, leadersData, tiersData] = await Promise.all([
-        getUserStats(),
-        getGlobalLeaderboard(page, limit),
-        getRankTiersAction()
-      ]);
-      setUser(stats);
-      setTopUsers(leadersData.topUsers || []);
-      setTotalUsers(leadersData.totalUsers || 0);
-      setCurrentUserRank(leadersData.currentUserRank || null);
-      setRankTiers(tiersData || []);
-      setLoading(false);
-    }
-    loadData();
-  }, [page]);
+  const { data: user = null, isLoading: userLoading } = useUserStats();
+  const { data: leadersData, isLoading: leadersLoading } = useGlobalLeaderboard(page, limit);
+  const { data: rankTiers = [], isLoading: tiersLoading } = useRankTiers();
+
+  const topUsers = leadersData?.topUsers || [];
+  const totalUsers = leadersData?.totalUsers || 0;
+  const currentUserRank = leadersData?.currentUserRank || null;
+  const loading = userLoading && leadersLoading && tiersLoading;
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -319,7 +308,7 @@ function LeaderboardContent() {
             </div>
           ) : (
             <div className="divide-y divide-border/50">
-              {topUsers.map((u, idx) => {
+              {topUsers.map((u: any, idx: number) => {
                 const rank = (page - 1) * limit + idx + 1;
                 const isCurrentUser = user && u.id === user.id;
 

@@ -1,33 +1,12 @@
 $ jest
-PASS src/__tests__/questionCommentReview.test.ts (9.595 s)
-PASS src/__tests__/schedule.test.ts (9.609 s)
-PASS src/__tests__/calendar.test.ts (9.612 s)
-PASS src/__tests__/game.test.ts (9.64 s)
-PASS src/__tests__/candidate.test.ts (9.787 s)
-PASS src/__tests__/assessmentRoute.test.ts (9.813 s)
-PASS src/__tests__/studentService.perf.test.ts (10.224 s)
-  ● Console
-
-    console.log
-      ⚡ [Bootstrap] Successfully created Super Admin account in database (Email: undefined )
-
-      at runBootstrap (src/services/admin/bootstrap.service.ts:97:13)
-
-PASS src/__tests__/guidance.test.ts
-PASS src/__tests__/user.test.ts (10.251 s)
-PASS src/__tests__/notification.test.ts
-PASS src/__tests__/encodingQuotaRestriction.test.ts
-PASS src/__tests__/reviewCenter.test.ts
-PASS src/__tests__/logs.test.ts
-PASS src/__tests__/extractQuestion.test.ts
-PASS src/__tests__/student.test.ts (10.656 s)
-PASS src/__tests__/analytics.test.ts
-PASS src/__tests__/rcNotification.test.ts
-PASS src/__tests__/auth.test.ts (10.755 s)
-PASS src/__tests__/reviewCenterSubject.test.ts
-PASS src/__tests__/statsCalculator.test.ts
-PASS src/__tests__/systemSettings.test.ts
-PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/guidanceService.orphanedRelations.test.ts (23.944 s)
+PASS src/__tests__/guidance.test.ts (25.76 s)
+PASS src/__tests__/assessmentRoute.test.ts (25.69 s)
+PASS src/__tests__/candidate.test.ts (25.719 s)
+PASS src/__tests__/game.test.ts (26.089 s)
+PASS src/__tests__/calendar.test.ts (26.279 s)
+PASS src/__tests__/user.test.ts (26.629 s)
+PASS src/__tests__/schedule.test.ts
 PASS src/__tests__/superAdminBootstrap.test.ts
   ● Console
 
@@ -36,14 +15,57 @@ PASS src/__tests__/superAdminBootstrap.test.ts
 
       at runBootstrap (src/services/admin/bootstrap.service.ts:97:13)
 
-PASS src/__tests__/reviewCenterAuth.test.ts
 PASS src/__tests__/upload.test.ts
-PASS src/__tests__/question.test.ts (11.16 s)
+PASS src/__tests__/auth.test.ts (29.145 s)
+PASS src/__tests__/studentMetrics.engine.test.ts (29.152 s)
+  ● Console
+
+    console.error
+      Gemini API call failed, falling back to local engine: Error: Gemini API returned status 404
+          at AnalyticsService.fetchGeminiInsights (D:\Code\boardquest-production\boardquest-admin-rc\apps\api\src\services\admin\analytics.service.ts:855:13)
+          at processTicksAndRejections (node:internal/process/task_queues:103:5)
+          at AnalyticsService.getStudentAnalytics (D:\Code\boardquest-production\boardquest-admin-rc\apps\api\src\services\admin\analytics.service.ts:770:20)
+          at Object.<anonymous> (D:\Code\boardquest-production\boardquest-admin-rc\apps\api\src\__tests__\studentMetrics.engine.test.ts:253:25)
+
+    [0m [90m 770 |[39m         insights [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mfetchGeminiInsights(apiKey[33m,[39m student[33m,[39m examsCount[33m,[39m avgScore[33m,[39m avgAccuracy[33m,[39m masteryData[33m,[39m lessonsCompleted)[33m;[39m
+     [90m 771 |[39m       } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 772 |[39m         console[33m.[39merror([32m"Gemini API call failed, falling back to local engine:"[39m[33m,[39m error)[33m;[39m
+     [90m     |[39m                 [31m[1m^[22m[39m
+     [90m 773 |[39m         insights [33m=[39m [36mthis[39m[33m.[39mgenerateLocalInsights(student[33m,[39m examsCount[33m,[39m avgScore[33m,[39m masteryData[33m,[39m lessonsCompleted)[33m;[39m
+     [90m 774 |[39m       }
+     [90m 775 |[39m     } [36melse[39m {[0m
+
+      at AnalyticsService.getStudentAnalytics (src/services/admin/analytics.service.ts:772:17)
+      at Object.<anonymous> (src/__tests__/studentMetrics.engine.test.ts:253:25)
+
+PASS src/__tests__/reviewCenter.test.ts
+PASS src/__tests__/studentService.perf.test.ts
+  ● Console
+
+    console.log
+      ⚡ [Bootstrap] Successfully created Super Admin account in database (Email: undefined )
+
+      at runBootstrap (src/services/admin/bootstrap.service.ts:97:13)
+
+PASS src/__tests__/student.test.ts (29.415 s)
+PASS src/__tests__/extractQuestion.test.ts
+PASS src/__tests__/questionCommentReview.test.ts
+PASS src/__tests__/analytics.test.ts
+PASS src/__tests__/questionParaphraser.test.ts
+PASS src/__tests__/reviewCenterAuth.test.ts
+PASS src/__tests__/rcNotification.test.ts
+PASS src/__tests__/question.test.ts (30.077 s)
+PASS src/__tests__/logs.test.ts
+PASS src/__tests__/systemSettings.test.ts
+PASS src/__tests__/notification.test.ts
+PASS src/__tests__/encodingQuotaRestriction.test.ts
+PASS src/__tests__/statsCalculator.test.ts
+PASS src/__tests__/reviewCenterSubject.test.ts
 PASS src/__tests__/assessment.test.ts
 
-Test Suites: 27 passed, 27 total
-Tests:       266 passed, 266 total
+Test Suites: 29 passed, 29 total
+Tests:       281 passed, 281 total
 Snapshots:   0 total
-Time:        12.364 s, estimated 17 s
+Time:        32.119 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -15,6 +15,7 @@ import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import useRoleFlags from "@/hooks/useRoleFlags";
 import { cn } from "@/lib/utils";
+import { getStudentInitials } from "@/utils/studentUtils";
 
 interface StudentTableRowProps {
   student: Student & {
@@ -125,7 +126,7 @@ export default function StudentTableRow({
         <div className="flex items-center gap-2.5 min-w-0">
           <Avatar className="size-7 border border-primary/20 shrink-0">
             <AvatarFallback className="font-bold text-[10px] bg-primary/10 text-primary uppercase">
-              {student.name.slice(0, 2)}
+              {getStudentInitials(student)}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">

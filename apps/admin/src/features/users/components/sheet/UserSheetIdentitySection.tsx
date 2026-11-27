@@ -179,10 +179,10 @@ export function UserSheetIdentitySection({
   return (
     <Frame className="border border-border rounded-md bg-card overflow-hidden p-0 gap-0">
       <FrameHeader className="border-b border-border/60 pb-3">
-        <div className="flex items-center justify-between gap-3">
-          <FrameTitle className="text-xs font-semibold flex items-center gap-2">
-            <User className="size-4 text-primary" aria-hidden="true" />
-            <span>Account</span>
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <FrameTitle className="text-xs font-semibold flex items-center gap-2 min-w-0">
+            <User className="size-4 text-primary shrink-0" aria-hidden="true" />
+            <span className="truncate">Account</span>
           </FrameTitle>
 
           {!isEditing ? (
@@ -192,14 +192,14 @@ export function UserSheetIdentitySection({
               size="sm"
               onClick={handleStartEdit}
               disabled={isSuperAdminAccount && currentUserRole !== "SUPERADMIN"}
-              className="gap-1.5 text-xs font-semibold cursor-pointer"
+              className="gap-1.5 text-xs font-semibold cursor-pointer shrink-0"
               aria-label="Edit account information"
             >
               <Pencil className="size-3.5 text-primary" aria-hidden="true" />
               <span>Edit</span>
             </Button>
           ) : (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <Button
                 type="button"
                 variant="default"
@@ -240,12 +240,12 @@ export function UserSheetIdentitySection({
       <FramePanel className="p-3">
         <dl className="divide-y divide-border/60">
           {/* Full Name */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 gap-1 items-center sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0 ">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 gap-2 items-center sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Full Name
             </dt>
             {isEditing ? (
-              <dd className="w-full sm:text-right">
+              <dd className="w-full min-w-0 sm:text-right">
                 <Input
                   value={formData.name}
                   onChange={(e) =>
@@ -257,19 +257,19 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right min-w-0 break-words">
                 {member.name || "—"}
               </dd>
             )}
           </div>
 
           {/* Phone Number */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Phone Number
             </dt>
             {isEditing ? (
-              <dd className="w-full sm:text-right">
+              <dd className="w-full min-w-0 sm:text-right">
                 <Input
                   value={formData.phoneNumber}
                   onChange={(e) =>
@@ -284,21 +284,21 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground font-mono text-right">
+              <dd className="text-xs font-semibold text-foreground font-mono text-right min-w-0 break-words">
                 {member.phoneNumber || "—"}
               </dd>
             )}
           </div>
 
           {/* Employee ID */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               {isExternal
                 ? "Partner / Representative ID"
                 : "Employee / Staff ID"}
             </dt>
             {isEditing ? (
-              <dd className="w-full sm:text-right">
+              <dd className="w-full min-w-0 sm:text-right">
                 <Input
                   value={formData.employeeId}
                   onChange={(e) =>
@@ -317,29 +317,29 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground font-mono text-right">
+              <dd className="text-xs font-semibold text-foreground font-mono text-right min-w-0 break-words">
                 {member.employeeId || "—"}
               </dd>
             )}
           </div>
 
           {/* Assigned Institutional Role */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Assigned Institutional Role
             </dt>
             {isEditing ? (
-              <dd className="w-full flex justify-start sm:justify-end">
+              <dd className="w-full min-w-0 flex justify-end">
                 {isExternal ? (
                   <Badge
                     variant="outline"
                     className={cn(
-                      "inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold",
+                      "inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold max-w-full",
                       getRoleBadgeColor(member.role),
                     )}
                   >
-                    <Building2 className="size-3" aria-hidden="true" />
-                    <span>{roleLabel}</span>
+                    <Building2 className="size-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{roleLabel}</span>
                   </Badge>
                 ) : (
                   <Select
@@ -354,7 +354,7 @@ export function UserSheetIdentitySection({
                   >
                     <SelectTrigger
                       size="sm"
-                      className="w-full sm:w-52 text-xs"
+                      className="w-full min-w-0 text-xs"
                       aria-label="Assigned Institutional Role"
                     >
                       <SelectValue placeholder="Select role" />
@@ -374,28 +374,28 @@ export function UserSheetIdentitySection({
                 )}
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right min-w-0 flex justify-end">
                 <Badge
                   variant="outline"
                   className={cn(
-                    "inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold",
+                    "inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold max-w-full",
                     getRoleBadgeColor(member.role),
                   )}
                 >
-                  <Shield className="size-3" aria-hidden="true" />
-                  <span>{roleLabel}</span>
+                  <Shield className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{roleLabel}</span>
                 </Badge>
               </dd>
             )}
           </div>
 
           {/* Account Status */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Account Status
             </dt>
             {isEditing ? (
-              <dd className="w-full flex justify-start sm:justify-end">
+              <dd className="w-full min-w-0 flex justify-end">
                 <Select
                   value={formData.accountStatus}
                   onValueChange={(val) =>
@@ -408,7 +408,7 @@ export function UserSheetIdentitySection({
                 >
                   <SelectTrigger
                     size="sm"
-                    className="w-full sm:w-52 text-xs"
+                    className="w-full min-w-0 text-xs"
                     aria-label="Account Status"
                   >
                     <SelectValue placeholder="Select status" />
@@ -436,21 +436,21 @@ export function UserSheetIdentitySection({
                 </Select>
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right min-w-0 flex justify-end">
                 <Badge
                   variant={
                     initialIsAccountActive ? "success-light" : "warning-light"
                   }
-                  className="inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold max-w-full"
                 >
                   <span
                     className={cn(
-                      "size-1.5 rounded-full",
+                      "size-1.5 rounded-full shrink-0",
                       initialIsAccountActive ? "bg-success" : "bg-warning",
                     )}
                     aria-hidden="true"
                   />
-                  <span>
+                  <span className="truncate">
                     {initialIsAccountActive ? "Active" : "Deactivated"}
                   </span>
                 </Badge>
@@ -460,12 +460,12 @@ export function UserSheetIdentitySection({
 
           {/* Review Center / Organization (External only) */}
           {isExternal && (
-            <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-              <dt className="text-xs text-muted-foreground font-normal shrink-0">
+            <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+              <dt className="text-xs text-muted-foreground font-normal min-w-0">
                 Review Center / Organization
               </dt>
               {isEditing ? (
-                <dd className="w-full sm:w-52 sm:text-right">
+                <dd className="w-full min-w-0 sm:text-right">
                   <Input
                     value={formData.companyName}
                     onChange={(e) =>
@@ -481,7 +481,7 @@ export function UserSheetIdentitySection({
                 </dd>
               ) : (
                 <dd
-                  className="text-xs font-semibold text-foreground truncate text-right max-w-full sm:max-w-xs"
+                  className="text-xs font-semibold text-foreground truncate text-right min-w-0 max-w-full"
                   title={member.companyName}
                 >
                   {member.companyName || "—"}
@@ -491,12 +491,12 @@ export function UserSheetIdentitySection({
           )}
 
           {/* Location */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Location
             </dt>
             {isEditing ? (
-              <dd className="w-full m:text-right">
+              <dd className="w-full min-w-0 sm:text-right">
                 <Input
                   value={formData.location}
                   onChange={(e) =>
@@ -511,28 +511,28 @@ export function UserSheetIdentitySection({
                 />
               </dd>
             ) : (
-              <dd className="text-xs font-semibold text-foreground text-right">
+              <dd className="text-xs font-semibold text-foreground text-right min-w-0 break-words">
                 {member.location || "Philippines"}
               </dd>
             )}
           </div>
 
           {/* Date Registered (Read-only metadata) */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Date Registered
             </dt>
-            <dd className="text-xs font-semibold text-foreground text-right">
+            <dd className="text-xs font-semibold text-foreground text-right min-w-0 break-words">
               {formatDateDisplay(member.createdAt)}
             </dd>
           </div>
 
           {/* Last Login Activity (Read-only metadata) */}
-          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-1 sm:gap-4">
-            <dt className="text-xs text-muted-foreground font-normal shrink-0">
+          <div className="py-2.5 sm:py-3 first:pt-0 last:pb-0 grid grid-cols-2 items-center gap-2 sm:gap-4">
+            <dt className="text-xs text-muted-foreground font-normal min-w-0">
               Last Login Activity
             </dt>
-            <dd className="text-xs font-semibold text-foreground text-right">
+            <dd className="text-xs font-semibold text-foreground text-right min-w-0 break-words">
               {formatDateTimeDisplay(member.lastActiveAt)}
             </dd>
           </div>

@@ -44,9 +44,8 @@ import {
   type SubjectOption,
 } from '@/components/study/ScheduleBlockModal';
 import { calculateRemainingTime } from '@/lib/study-timer';
-import { getCategories } from '@/app/actions/study';
+import { useCategories, type ReviewCenterProgramData } from '@/hooks/useStudentQueries';
 import { normalizeSubjectName } from '@/lib/game-logic';
-import type { ReviewCenterProgramData } from '@/app/actions/study-plan';
 import { useToast } from '@/hooks/use-toast';
 
 export interface StudyPlanRecord {
@@ -82,6 +81,8 @@ export function findSubjectMetric(subjectName: string, metrics: any[]): any | un
   );
 }
 
+const EMPTY_ARRAY: any[] = [];
+
 export function StudyScheduleTimeline({
   initialPlans = [],
   program,
@@ -99,27 +100,14 @@ export function StudyScheduleTimeline({
   const [selectedSubjectForModal, setSelectedSubjectForModal] = useState<string | undefined>(undefined);
   const [clickedDateForSchedule, setClickedDateForSchedule] = useState<Date | undefined>(undefined);
 
-  const [subjects, setSubjects] = useState<SubjectOption[]>(availableSubjects || []);
-
-  useEffect(() => {
-    if (availableSubjects && availableSubjects.length > 0) {
-      setSubjects(availableSubjects);
-      return;
-    }
-    let isMounted = true;
-    getCategories()
-      .then((cats) => {
-        if (isMounted && cats && Array.isArray(cats)) {
-          setSubjects(cats);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load categories in StudyScheduleTimeline:', err);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [availableSubjects]);
+  const { data: queryCategoriesData } = useCategories({
+    enabled: !(availableSubjects && availableSubjects.length > 0),
+  });
+  const queryCategories = queryCategoriesData ?? EMPTY_ARRAY;
+  const subjects: SubjectOption[] =
+    availableSubjects && availableSubjects.length > 0
+      ? availableSubjects
+      : (queryCategories as SubjectOption[]);
 
   const availableSubjectMetas: SubjectMetaConfig[] = useMemo(() => {
     return subjects.map((s) => resolveSubjectMeta(s));

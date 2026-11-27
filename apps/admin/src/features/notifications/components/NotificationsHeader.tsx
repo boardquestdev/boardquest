@@ -72,10 +72,10 @@ export function NotificationsHeader({
           variant="outline"
           size="sm"
           onClick={onRefresh}
-          className="h-8 text-xs gap-1 rounded-md border-border hover:bg-accent cursor-pointer px-2.5"
+          className="cursor-pointer font-medium gap-1.5"
         >
-          <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
-          Refresh
+          <RefreshCw className={isLoading ? "animate-spin" : ""} aria-hidden="true" />
+          <span>Refresh</span>
         </Button>
 
         {unreadCount > 0 && (
@@ -85,10 +85,10 @@ export function NotificationsHeader({
             size="sm"
             onClick={handleMarkAllAsRead}
             disabled={markAllAsReadMutation.isPending}
-            className="h-8 text-xs gap-1 rounded-md border-border hover:bg-primary/10 text-primary cursor-pointer font-bold px-2.5"
+            className="cursor-pointer font-medium gap-1.5 hover:bg-primary/10 text-primary"
           >
-            <CheckCheck size={13} />
-            {markAllAsReadMutation.isPending ? "Marking..." : "Mark All Read"}
+            <CheckCheck aria-hidden="true" />
+            <span>{markAllAsReadMutation.isPending ? "Marking..." : "Mark All Read"}</span>
           </Button>
         )}
 
@@ -99,12 +99,14 @@ export function NotificationsHeader({
             size="sm"
             onClick={handleClearAll}
             disabled={clearAllNotificationsMutation.isPending}
-            className="h-8 text-xs gap-1 rounded-md border-border hover:bg-destructive/10 text-destructive cursor-pointer font-bold px-2.5"
+            className="cursor-pointer font-medium gap-1.5 hover:bg-destructive/10 text-destructive"
           >
-            <Trash2 size={13} />
-            {clearAllNotificationsMutation.isPending
-              ? "Clearing..."
-              : "Clear All"}
+            <Trash2 aria-hidden="true" />
+            <span>
+              {clearAllNotificationsMutation.isPending
+                ? "Clearing..."
+                : "Clear All"}
+            </span>
           </Button>
         )}
       </div>

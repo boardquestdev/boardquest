@@ -194,12 +194,12 @@ export function UserSheetSubjectsSection({
 
   if (!isTeacher) {
     return (
-      <div className="p-4 sm:p-5 rounded-md bg-primary/5 border border-primary/20 flex items-start gap-3.5">
+      <div className="p-4 sm:p-5 rounded-md bg-primary/5 border border-primary/20 flex items-start gap-3.5 min-w-0">
         <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/20 shrink-0">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
+        <div className="space-y-1 min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-xs font-bold text-foreground">
               All Subjects & Categories (Global Oversight)
             </h4>
@@ -218,14 +218,14 @@ export function UserSheetSubjectsSection({
   return (
     <>
       <Frame className="border border-border rounded-md bg-card overflow-hidden p-0 gap-0">
-        <FrameHeader className="border-b border-border/60 pb-3 flex flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FrameTitle className="text-xs font-semibold flex items-center gap-2">
-              <BookOpen className="size-4 text-primary" aria-hidden="true" />
-              <span>Handled Subjects</span>
+        <FrameHeader className="border-b border-border/60 pb-3 flex flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <FrameTitle className="text-xs font-semibold flex items-center gap-2 min-w-0">
+              <BookOpen className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <span className="truncate">Handled Subjects</span>
             </FrameTitle>
             {handledCategories.length > 0 && (
-              <Badge variant="outline">
+              <Badge variant="outline" className="shrink-0">
                 {handledCategories.length}
               </Badge>
             )}
@@ -236,7 +236,7 @@ export function UserSheetSubjectsSection({
               onClick={handleOpenEdit}
               variant="outline"
               size="sm"
-              className="gap-1.5 text-xs font-semibold cursor-pointer"
+              className="gap-1.5 text-xs font-semibold cursor-pointer shrink-0"
             >
               <Edit3 className="size-3.5" aria-hidden="true" />
               <span>Edit Subjects</span>
@@ -278,17 +278,17 @@ export function UserSheetSubjectsSection({
                         navigate(`/subject-management/${subjectId}`);
                       }
                     }}
-                    className="flex items-center justify-between p-3.5 sm:p-4 hover:bg-muted/40 transition-colors cursor-pointer group"
+                    className="flex items-center justify-between gap-2 sm:gap-3 p-3.5 sm:p-4 hover:bg-muted/40 transition-colors cursor-pointer group min-w-0"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="size-9 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
                         <IconComp className="size-4" aria-hidden="true" />
                       </div>
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                           {detailedCat.name}
                         </p>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
+                        {/* <div className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
                           <span>Subject</span>
                           {questionsCount !== null && (
                             <>
@@ -302,7 +302,7 @@ export function UserSheetSubjectsSection({
                               <span>{modulesCount} Modules</span>
                             </>
                           )}
-                        </div>
+                        </div> */}
                       </div>
                     </div>
 
@@ -441,13 +441,13 @@ export function UserSheetSubjectsSection({
                         type="button"
                         onClick={() => toggleSubjectSelection(subject.id)}
                         className={cn(
-                          "w-full flex items-center justify-between p-2 rounded-md text-xs font-medium transition-colors text-left cursor-pointer",
+                          "w-full flex items-center justify-between gap-2 p-2 rounded-md text-xs font-medium transition-colors text-left cursor-pointer min-w-0",
                           isChecked
                             ? "bg-primary/10 text-primary"
                             : "hover:bg-muted text-foreground"
                         )}
                       >
-                        <span className="truncate">{subject.name}</span>
+                        <span className="truncate min-w-0 flex-1">{subject.name}</span>
                         {isChecked && (
                           <Check className="size-4 shrink-0 text-primary" />
                         )}

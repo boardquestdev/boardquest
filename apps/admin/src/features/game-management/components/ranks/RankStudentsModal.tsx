@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RankTier } from "../../types/types";
 import { useRankStudents } from "../../api/useGameManagement";
+import { getStudentInitials } from "@/utils/studentUtils";
 import { getRankIcon } from "./rankIcons";
 
 interface RankStudentsModalProps {
@@ -108,7 +109,7 @@ export default function RankStudentsModal({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
-                      {st.name?.charAt(0)?.toUpperCase() || "S"}
+                      {getStudentInitials(st)}
                     </div>
                     <div>
                       <div className="text-xs font-bold text-foreground">

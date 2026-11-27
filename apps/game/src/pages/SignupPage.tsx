@@ -21,7 +21,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { sendVerificationCode, verifyEmailAndSignUp } from '@/app/actions/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
+import { studentQueryKeys } from '@/hooks/useStudentQueries';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LoginBackgroundAnimator } from '@/components/auth/LoginBackgroundAnimator';
@@ -31,6 +33,7 @@ import { TermsAndConditionsModal, TermsTab } from '@/components/auth/TermsAndCon
 
 export default function SignupPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   // Step state: 'info' (Fill registration details) -> 'verify' (Verify 6-digit OTP)
@@ -148,31 +151,26 @@ export default function SignupPage() {
 
     setIsLoading(true);
     try {
-      const result = await sendVerificationCode(email, fullName);
+      const result: any = await apiFetch('/auth/send-code', {
+        method: 'POST',
+        body: { email, name: fullName },
+      });
 
-      if (result.success) {
-        setStep('verify');
-        setResendCooldown(60);
-        setOtp(['', '', '', '', '', '']);
-        if (result.devCode) {
-          setDevCode(result.devCode);
-        }
-        toast({
-          title: "Verification Code Sent",
-          description: `A 6-digit code has been dispatched to ${email}.`,
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Verification Failed",
-          description: result.error || "Failed to dispatch verification code.",
-        });
+      setStep('verify');
+      setResendCooldown(60);
+      setOtp(['', '', '', '', '', '']);
+      if (result?.devCode) {
+        setDevCode(result.devCode);
       }
-    } catch {
+      toast({
+        title: "Verification Code Sent",
+        description: `A 6-digit code has been dispatched to ${email}.`,
+      });
+    } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
+        title: "Verification Failed",
+        description: err?.message || "Failed to dispatch verification code.",
       });
     } finally {
       setIsLoading(false);
@@ -184,28 +182,23 @@ export default function SignupPage() {
     if (resendCooldown > 0 || isResending) return;
     setIsResending(true);
     try {
-      const result = await sendVerificationCode(email, fullName);
-      if (result.success) {
-        setResendCooldown(60);
-        if (result.devCode) {
-          setDevCode(result.devCode);
-        }
-        toast({
-          title: "Code Resent",
-          description: `New verification code sent to ${email}.`,
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Resend Failed",
-          description: result.error || "Could not resend code.",
-        });
+      const result: any = await apiFetch('/auth/send-code', {
+        method: 'POST',
+        body: { email, name: fullName },
+      });
+      setResendCooldown(60);
+      if (result?.devCode) {
+        setDevCode(result.devCode);
       }
-    } catch {
+      toast({
+        title: "Code Resent",
+        description: `New verification code sent to ${email}.`,
+      });
+    } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to resend code. Please try again.",
+        title: "Resend Failed",
+        description: err?.message || "Could not resend code.",
       });
     } finally {
       setIsResending(false);
@@ -279,44 +272,39 @@ export default function SignupPage() {
 
     setIsLoading(true);
     try {
-      const formData = new FormData();
-      formData.append('firstName', cleanFirstName);
-      formData.append('lastName', cleanLastName);
-      formData.append('name', fullName);
-      formData.append('email', email);
-      formData.append('password', password);
-      formData.append('code', fullCode);
+      await apiFetch('/auth/register', {
+        method: 'POST',
+        body: {
+          firstName: cleanFirstName,
+          lastName: cleanLastName,
+          name: fullName,
+          email,
+          password,
+          code: fullCode,
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
 
-      const result = await verifyEmailAndSignUp(formData);
-
-      if (result.success) {
-        try {
-          sessionStorage.setItem('bq_just_logged_in', 'true');
-          sessionStorage.removeItem('bq_daily_modal_dismissed');
-          localStorage.removeItem('bq_pref_target_exam_date');
-          localStorage.removeItem('bq_pref_target_batch');
-          localStorage.removeItem('bq_pref_school');
-          localStorage.setItem('bq_pref_focus_subject', 'none');
-          localStorage.removeItem('bq_read_notifications');
-        } catch (e) { }
-        toast({
-          title: "Account Verified & Created",
-          description: "Welcome to BoardQuest! Expedition initialized.",
-        });
-        router.push('/');
-        router.refresh();
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Verification Failed",
-          description: result.error || "Invalid verification code.",
-        });
-      }
-    } catch {
+      try {
+        sessionStorage.setItem('bq_just_logged_in', 'true');
+        sessionStorage.removeItem('bq_daily_modal_dismissed');
+        localStorage.removeItem('bq_pref_target_exam_date');
+        localStorage.removeItem('bq_pref_target_batch');
+        localStorage.removeItem('bq_pref_school');
+        localStorage.setItem('bq_pref_focus_subject', 'none');
+        localStorage.removeItem('bq_read_notifications');
+      } catch (e) { }
+      toast({
+        title: "Account Verified & Created",
+        description: "Welcome to BoardQuest! Expedition initialized.",
+      });
+      router.push('/');
+      router.refresh();
+    } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "Signup Error",
-        description: "An unexpected error occurred during account registration.",
+        title: "Verification Failed",
+        description: err?.message || "Invalid verification code.",
       });
     } finally {
       setIsLoading(false);

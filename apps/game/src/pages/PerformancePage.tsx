@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
@@ -17,9 +18,16 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { getUserStats, getUserSettingsAction } from '@/app/actions/user';
-import { getStudyPlans } from '@/app/actions/study-plan';
-import { getSubjectMetrics, getCategories, getSubjectPerformanceHistoryAction, type SubjectAccuracyHistoryItem } from '@/app/actions/study';
+import {
+  studentQueryKeys,
+  useUserStats,
+  useUserSettings,
+  useStudyPlans,
+  useSubjectMetrics,
+  useCategories,
+  useSubjectPerformanceHistory,
+  type SubjectAccuracyHistoryItem,
+} from '@/hooks/useStudentQueries';
 import { StudentPointingCard } from '@/components/performance/StudentPointingCard';
 import { AiDiagnosticPrescription } from '@/components/performance/AiDiagnosticPrescription';
 import { SubjectTechnicalBreakdown, SubjectMasteryItem } from '@/components/performance/SubjectTechnicalBreakdown';
@@ -40,103 +48,56 @@ const RADAR_LABELS: Record<string, string> = {
 
 function PerformanceContent() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
-  const [userSettings, setUserSettings] = useState<any>(null);
-  const [subjectMetrics, setSubjectMetrics] = useState<any[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [nextObjective, setNextObjective] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [performanceHistory, setPerformanceHistory] = useState<SubjectAccuracyHistoryItem[]>([]);
+  const queryClient = useQueryClient();
   const [scorecardOpen, setScorecardOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const { data: user = null, isLoading: userLoading } = useUserStats();
+  const { data: userSettings = null } = useUserSettings();
+  const { data: plans = [] } = useStudyPlans();
+  const { data: subjectMetrics = [], isLoading: metricsLoading } = useSubjectMetrics({
+    refetchInterval: 30_000,
+  });
+  const { data: dbCategories = [] } = useCategories();
+  const { data: performanceHistory = [] } = useSubjectPerformanceHistory({
+    refetchInterval: 30_000,
+  }) as { data: SubjectAccuracyHistoryItem[] };
+
+  const categories =
+    dbCategories && dbCategories.length > 0
+      ? dbCategories.map((c: any) => c.name)
+      : subjectMetrics && subjectMetrics.length > 0
+      ? subjectMetrics.map((m: any) => m.subject)
+      : SUBJECT_AREAS;
+
+  const nextObjective = (() => {
+    if (!plans || plans.length === 0) return null;
+    const today = new Date();
+    const futurePlans = plans
+      .filter((p: any) => new Date(p.endDate || p.targetDate || p.createdAt) >= today)
+      .sort((a: any, b: any) => {
+        const dateA = new Date(a.endDate || a.targetDate || a.createdAt).getTime();
+        const dateB = new Date(b.endDate || b.targetDate || b.createdAt).getTime();
+        return dateA - dateB;
+      });
+    return futurePlans.length > 0 ? futurePlans[0] : null;
+  })();
+
+  const loading = userLoading && metricsLoading;
+
   useEffect(() => {
-    async function loadData() {
-      try {
-        const [stats, plans, metrics, dbCategories, historyData, settings] = await Promise.all([
-          getUserStats().catch(() => null),
-          getStudyPlans().catch(() => []),
-          getSubjectMetrics().catch(() => []),
-          getCategories().catch(() => []),
-          getSubjectPerformanceHistoryAction().catch(() => []),
-          getUserSettingsAction().catch(() => null)
-        ]);
-
-        setUser(stats);
-        setUserSettings(settings);
-        setSubjectMetrics(metrics || []);
-        setPerformanceHistory(historyData || []);
-
-        const fetchedCategoryNames = dbCategories && dbCategories.length > 0
-          ? dbCategories.map((c: any) => c.name)
-          : (metrics && metrics.length > 0 ? metrics.map((m: any) => m.subject) : SUBJECT_AREAS);
-
-        setCategories(fetchedCategoryNames);
-
-        if (plans && plans.length > 0) {
-          const today = new Date();
-          const futurePlans = plans
-            .filter((p: any) => new Date(p.endDate || p.targetDate || p.createdAt) >= today)
-            .sort((a: any, b: any) => {
-              const dateA = new Date(a.endDate || a.targetDate || a.createdAt).getTime();
-              const dateB = new Date(b.endDate || b.targetDate || b.createdAt).getTime();
-              return dateA - dateB;
-            });
-
-          if (futurePlans.length > 0) {
-            setNextObjective(futurePlans[0]);
-          }
-        }
-      } catch (error) {
-        console.error('Failed to load performance data:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-
-    // Listen for setting and stats updates across the app
-    const handleSettingsUpdated = async () => {
-      const settings = await getUserSettingsAction().catch(() => null);
-      if (settings) setUserSettings(settings);
+    const handleSync = () => {
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
     };
 
-    const handleStatsUpdated = async () => {
-      try {
-        const [stats, metrics, historyData, settings] = await Promise.all([
-          getUserStats().catch(() => null),
-          getSubjectMetrics().catch(() => []),
-          getSubjectPerformanceHistoryAction().catch(() => []),
-          getUserSettingsAction().catch(() => null)
-        ]);
-        if (stats) setUser(stats);
-        if (metrics) setSubjectMetrics(metrics);
-        if (historyData) setPerformanceHistory(historyData);
-        if (settings) setUserSettings(settings);
-      } catch (err) { }
-    };
-
-    window.addEventListener('bq_settings_updated', handleSettingsUpdated);
-    window.addEventListener('bq_stats_updated', handleStatsUpdated);
-
-    // Refresh metrics every 30 seconds
-    const metricsRefreshInterval = setInterval(async () => {
-      const [metrics, historyData, settings] = await Promise.all([
-        getSubjectMetrics().catch(() => []),
-        getSubjectPerformanceHistoryAction().catch(() => []),
-        getUserSettingsAction().catch(() => null)
-      ]);
-      setSubjectMetrics(metrics || []);
-      if (historyData) setPerformanceHistory(historyData);
-      if (settings) setUserSettings(settings);
-    }, 30000);
+    window.addEventListener('bq_settings_updated', handleSync);
+    window.addEventListener('bq_stats_updated', handleSync);
 
     return () => {
-      window.removeEventListener('bq_settings_updated', handleSettingsUpdated);
-      window.removeEventListener('bq_stats_updated', handleStatsUpdated);
-      clearInterval(metricsRefreshInterval);
+      window.removeEventListener('bq_settings_updated', handleSync);
+      window.removeEventListener('bq_stats_updated', handleSync);
     };
-  }, []);
+  }, [queryClient]);
 
   if (loading) {
     return (
@@ -567,7 +528,12 @@ function PerformanceContent() {
             classString: 'Aspirant'
           }}
           onProfileUpdated={(updated) => {
-            if (updated) setUser((prev: any) => ({ ...prev, ...updated }));
+            if (updated) {
+              queryClient.setQueryData(studentQueryKeys.stats(), (prev: any) =>
+                prev ? { ...prev, ...updated } : updated
+              );
+              queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
+            }
           }}
         />
       )}

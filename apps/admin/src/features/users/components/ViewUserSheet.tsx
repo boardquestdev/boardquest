@@ -189,8 +189,8 @@ export default function ViewUserSheet({
             />
 
             {/* Scrollable Single-Column Body */}
-            <ScrollArea className="flex-1 min-h-0 bg-background">
-              <div className="p-4 sm:p-5 space-y-4">
+            <ScrollArea className="flex-1 min-h-0 min-w-0 w-full bg-background overflow-x-hidden">
+              <div className="p-4 sm:p-5 space-y-4 min-w-0 w-full">
                 {/* Section 1: Account & Identity */}
                 <UserSheetIdentitySection
                   member={member}

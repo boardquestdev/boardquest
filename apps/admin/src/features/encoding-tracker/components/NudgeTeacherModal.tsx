@@ -1,15 +1,24 @@
-import { useState, useEffect } from "react";
+import { useId, useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Badge } from "@/components/reui/badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Bell, Loader2, Send } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Bell, Loader2, Send, Users } from "lucide-react";
 import type { FacultyTrackItem } from "../types/encodingTracker.types";
 import {
   useSendTeacherNudgeMutation,
@@ -17,7 +26,7 @@ import {
 } from "../api/useEncodingTracker";
 import { showFeedback } from "@/components/modal";
 
-interface NudgeTeacherModalProps {
+export interface NudgeTeacherModalProps {
   isOpen: boolean;
   onClose: () => void;
   item: FacultyTrackItem | null;
@@ -25,6 +34,23 @@ interface NudgeTeacherModalProps {
   incompleteCount?: number;
   selectedSubject?: string;
   schoolYear?: string;
+}
+
+const DEFAULT_BULK_MESSAGE =
+  "Hi, this is a reminder from the Academic Team to complete your assigned question encoding quota. Please log in to your question bank to continue encoding your remaining items.";
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "response" in err &&
+    typeof (err as { response?: { data?: { message?: unknown } } }).response
+      ?.data?.message === "string"
+  ) {
+    return (err as { response: { data: { message: string } } }).response.data
+      .message;
+  }
+  return fallback;
 }
 
 export function NudgeTeacherModal({
@@ -36,42 +62,60 @@ export function NudgeTeacherModal({
   selectedSubject,
   schoolYear,
 }: NudgeTeacherModalProps) {
-  const [customMessage, setCustomMessage] = useState<string>("");
+  const messageId = useId();
+  const [draft, setDraft] = useState<{ key: string; value: string } | null>(
+    null,
+  );
 
   const singleNudgeMutation = useSendTeacherNudgeMutation();
   const bulkNudgeMutation = useSendBulkTeacherNudgesMutation();
 
-  useEffect(() => {
-    if (isBulk) {
-      setCustomMessage(
-        "Hi, this is a reminder from the Academic Team to complete your assigned question encoding quota. Please log in to your question bank to continue encoding your remaining items.",
-      );
-    } else if (item) {
-      const remaining = item.remainingCount;
-      const target = item.targetCount;
-      const subject = item.subject.name;
-      setCustomMessage(
-        `Hi ${item.teacher.name}, this is a reminder that you have ${remaining} questions remaining out of your target of ${target} for ${subject}. Please take some time to continue authoring your questions.`,
-      );
-    }
-  }, [item, isBulk]);
+  const targetKey = isBulk ? "bulk" : (item?.id ?? "none");
+  const defaultMessage = isBulk
+    ? DEFAULT_BULK_MESSAGE
+    : item
+      ? `Hi ${item.teacher.name}, this is a reminder that you have ${item.remainingCount} questions remaining out of your target of ${item.targetCount} for ${item.subject.name}. Please take some time to continue authoring your questions.`
+      : "";
+
+  const customMessage =
+    draft && draft.key === targetKey ? draft.value : defaultMessage;
+
+  const isPending = singleNudgeMutation.isPending || bulkNudgeMutation.isPending;
+  const trimmedMessage = customMessage.trim();
+
+  const handleClose = () => {
+    setDraft(null);
+    onClose();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!trimmedMessage) {
+      showFeedback.error("Please enter a notification message.");
+      return;
+    }
+
     if (isBulk) {
+      if (incompleteCount === 0) {
+        showFeedback.info("All faculty members have completed their quotas.");
+        handleClose();
+        return;
+      }
+
       try {
         const res = await bulkNudgeMutation.mutateAsync({
           subjectId: selectedSubject === "ALL" ? undefined : selectedSubject,
           schoolYear,
+          customMessage: trimmedMessage,
         });
         showFeedback.success(
           `Reminders dispatched to ${res.data?.totalNudged || incompleteCount} faculty members!`,
         );
-        onClose();
-      } catch (err: any) {
+        handleClose();
+      } catch (err: unknown) {
         showFeedback.error(
-          err?.response?.data?.message || "Failed to dispatch bulk reminders",
+          getErrorMessage(err, "Failed to dispatch bulk reminders"),
         );
       }
     } else if (item) {
@@ -79,88 +123,175 @@ export function NudgeTeacherModal({
         await singleNudgeMutation.mutateAsync({
           teacherId: item.teacher.id,
           subjectId: item.subject.id,
-          customMessage: customMessage.trim() || undefined,
+          customMessage: trimmedMessage,
         });
         showFeedback.success(`Reminder sent to ${item.teacher.name}!`);
-        onClose();
-      } catch (err: any) {
+        handleClose();
+      } catch (err: unknown) {
         showFeedback.error(
-          err?.response?.data?.message || "Failed to send reminder to teacher",
+          getErrorMessage(err, "Failed to send reminder to teacher"),
         );
       }
     }
   };
 
-  const isPending = singleNudgeMutation.isPending || bulkNudgeMutation.isPending;
+  if (!isBulk && !item) return null;
+
+  const isOverdue = !isBulk && item?.status === "OVERDUE";
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-md bg-amber-500/10 text-amber-600">
-              <Bell className="w-4 h-4" />
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isPending) handleClose();
+      }}
+    >
+      <SheetContent side="right" className="sm:max-w-md">
+        <SheetHeader className="border-b border-border">
+          <div className="flex items-start gap-3 pr-8">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-warning/25 bg-warning/10 text-warning-foreground dark:text-warning">
+              <Bell className="size-4" aria-hidden="true" />
             </div>
-            <div>
-              <DialogTitle className="text-base font-semibold">
-                {isBulk
-                  ? `Nudge Incomplete Faculty (${incompleteCount})`
-                  : `Nudge ${item?.teacher.name}`}
-              </DialogTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {isBulk
-                  ? "Sends in-app notifications to all faculty with incomplete quotas."
-                  : `${item?.subject.name} • ${item?.remainingCount} items remaining`}
-              </p>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <SheetTitle className="tracking-tight">
+                  {isBulk
+                    ? "Nudge Incomplete Faculty"
+                    : `Nudge ${item?.teacher.name ?? "Faculty"}`}
+                </SheetTitle>
+                {isBulk && (
+                  <Badge variant="outline" className="tabular-nums">
+                    {incompleteCount}
+                  </Badge>
+                )}
+              </div>
+              <SheetDescription className="flex flex-wrap items-center gap-1.5 text-xs">
+                {isBulk ? (
+                  <span>
+                    Sends in-app notifications to all faculty with incomplete quotas.
+                  </span>
+                ) : (
+                  <>
+                    <span>{item?.subject.name}</span>
+                    <span
+                      aria-hidden="true"
+                      className="size-1 shrink-0 rounded-full bg-muted-foreground/40"
+                    />
+                    <span className="tabular-nums">
+                      {item?.remainingCount ?? 0} items remaining
+                    </span>
+                  </>
+                )}
+              </SheetDescription>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="message" className="text-xs">
-              Notification Message
-            </Label>
-            <Textarea
-              id="message"
-              rows={4}
-              value={customMessage}
-              onChange={(e) => setCustomMessage(e.target.value)}
-              className="text-xs resize-none"
-              required
-            />
-            <p className="text-[11px] text-muted-foreground">
-              This message will appear in the teacher's notification center with a
-              direct shortcut to author questions.
-            </p>
-          </div>
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col gap-4"
+        >
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="flex flex-col gap-4 px-4">
+              <Frame spacing="sm">
+                <FramePanel>
+                  <div className="flex items-center justify-between gap-3 p-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Users
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {isBulk
+                            ? `${incompleteCount} incomplete ${
+                                incompleteCount === 1 ? "faculty member" : "faculty members"
+                              }`
+                            : item?.teacher.email || item?.teacher.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                          {isBulk
+                            ? schoolYear
+                              ? `${schoolYear} encoding cycle`
+                              : "Active encoding cycle"
+                            : `${item?.encodedCount ?? 0} of ${
+                                item?.targetCount ?? 0
+                              } questions encoded`}
+                        </span>
+                      </div>
+                    </div>
+                    <Badge variant={isOverdue ? "destructive-light" : "warning-light"}>
+                      {isOverdue ? "Overdue" : "Incomplete"}
+                    </Badge>
+                  </div>
+                </FramePanel>
+              </Frame>
 
-          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor={messageId}>
+                    Notification Message
+                  </FieldLabel>
+                  <Textarea
+                    id={messageId}
+                    rows={5}
+                    value={customMessage}
+                    onChange={(e) =>
+                      setDraft({ key: targetKey, value: e.target.value })
+                    }
+                    placeholder="Write a reminder message for faculty..."
+                    className="min-h-28 resize-none"
+                    required
+                  />
+                  <FieldDescription className="text-xs">
+                    This message will appear in the teacher&apos;s notification
+                    center with a direct shortcut to author questions.
+                  </FieldDescription>
+                </Field>
+              </FieldGroup>
+            </div>
+          </ScrollArea>
+
+          <SheetFooter className="border-t border-border sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={isPending}
             >
               Cancel
             </Button>
             <Button
               type="submit"
+              variant="default"
               size="sm"
-              disabled={isPending}
-              className="gap-1.5 bg-amber-600 hover:bg-amber-700 text-white"
+              disabled={
+                isPending ||
+                !trimmedMessage ||
+                (isBulk && incompleteCount === 0)
+              }
             >
               {isPending ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <>
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                  <span>Sending...</span>
+                </>
               ) : (
-                <Send className="w-3.5 h-3.5" />
+                <>
+                  <Send aria-hidden="true" />
+                  <span>
+                    {isBulk ? "Send Bulk Reminders" : "Send Reminder"}
+                  </span>
+                </>
               )}
-              {isBulk ? "Send Bulk Reminders" : "Send Reminder"}
             </Button>
-          </DialogFooter>
+          </SheetFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
+
+export { NudgeTeacherModal as NudgeTeacherSheet };
+

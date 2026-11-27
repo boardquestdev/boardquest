@@ -35,11 +35,11 @@ export function QuestionBankHeader({
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
           <BookOpen className="size-5 text-primary" aria-hidden="true" />
           <span>{title}</span>
-          {totalCount !== undefined && totalCount > 0 && (
+          {/* {totalCount !== undefined && totalCount > 0 && (
             <Badge variant="secondary" className="font-mono text-xs tabular-nums">
               {totalCount} questions
             </Badge>
-          )}
+          )} */}
         </h1>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>

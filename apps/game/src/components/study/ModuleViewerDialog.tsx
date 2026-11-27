@@ -30,7 +30,7 @@ import {
   Eye,
   CheckCircle2
 } from 'lucide-react';
-import { saveStudyNote, getUserStudyNote } from '@/app/actions/study';
+import { useStudyNote, useSaveStudyNote } from '@/hooks/useStudentQueries';
 
 export interface LearningModule {
   id: string;
@@ -66,6 +66,8 @@ export function ModuleViewerDialog({
   // Student Study Notes State
   const [notes, setNotes] = useState('');
   const [lastSaved, setLastSaved] = useState<string | null>(null);
+  const { data: noteData } = useStudyNote(module?.id || '', { enabled: Boolean(open && module?.id) });
+  const saveStudyNoteMutation = useSaveStudyNote();
 
   // Load saved notes for this module from DB & localStorage
   useEffect(() => {
@@ -76,17 +78,17 @@ export function ModuleViewerDialog({
         const localSaved = localStorage.getItem(`bq_study_notes_${module.id}`);
         if (localSaved) setNotes(localSaved);
       } catch {}
-
-      getUserStudyNote(module.id).then((dbNotes) => {
-        if (dbNotes) {
-          setNotes(dbNotes);
-          setLastSaved('Auto-Saved');
-        } else {
-          setLastSaved(null);
-        }
-      }).catch(() => {});
     }
   }, [module?.id]);
+
+  useEffect(() => {
+    if (noteData?.notes) {
+      setNotes(noteData.notes);
+      setLastSaved('Auto-Saved');
+    } else if (module?.id) {
+      setLastSaved(null);
+    }
+  }, [noteData, module?.id]);
 
   // Auto-save notes on change
   const handleNotesChange = (val: string) => {
@@ -97,7 +99,7 @@ export function ModuleViewerDialog({
         localStorage.setItem(`bq_study_notes_${module.id}`, val);
       } catch {}
 
-      saveStudyNote(module.id, val).then(() => {
+      saveStudyNoteMutation.mutateAsync({ moduleId: module.id, notes: val }).then(() => {
         setLastSaved('Auto-Saved');
       }).catch(() => {
         setLastSaved('Auto-Saved');

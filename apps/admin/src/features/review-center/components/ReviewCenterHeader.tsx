@@ -13,12 +13,12 @@ export default function ReviewCenterHeader({
       <div className="flex flex-col gap-0.5">
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
           <Building2 className="size-5 text-primary" aria-hidden="true" />
-          <span>Review Centers</span>
-          {typeof totalCount === "number" && (
+          <span>Review Center</span>
+          {/* {typeof totalCount === "number" && (
             <Badge variant="secondary" className="font-mono text-xs">
               {totalCount} Partner{totalCount === 1 ? "" : "s"}
             </Badge>
-          )}
+          )} */}
         </h1>
         <p className="text-xs text-muted-foreground">
           Manage affiliated review centers, representative accounts, and partner details.

@@ -95,9 +95,10 @@ export default function ReviewCenterHeader({
             type="button"
             onClick={onOpenOverview}
             variant="outline"
-            className="rounded-md border-border hover:bg-muted text-xs font-semibold px-3 h-8.5 flex items-center gap-1.5 cursor-pointer shrink-0"
+            size="sm"
+            className="cursor-pointer font-medium gap-1.5 shrink-0"
           >
-            <Building2 size={13} />
+            <Building2 aria-hidden="true" />
             <span>Overview Info</span>
           </Button>
 

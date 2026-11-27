@@ -1,9 +1,14 @@
-import React from "react";
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
 import {
   Select,
   SelectContent,
@@ -11,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { GameBadge, BadgeType, BadgeCategory } from "../../types/types";
 import {
   BADGE_TYPES,
@@ -32,57 +38,87 @@ export default function BadgeIdentitySection({
   onTypeChange,
   onApplyPreset,
 }: BadgeIdentitySectionProps) {
+  const [showPresets, setShowPresets] = useState(false);
+  const activePreset = BOARDQUESTERS_PRESETS.find(
+    (p) => p.badgeId === formData.badgeId
+  );
+
   return (
-    <div className="p-4 rounded-md border border-border/80 bg-accent/15 space-y-4">
-      <div className="flex items-center justify-between border-b border-border/60 pb-2">
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-primary" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-            2. Badge Details & Identity
-          </h3>
-        </div>
-        <span className="text-[10px] text-muted-foreground font-semibold">
-          Synced with BoardQuesters Engine
+    <section className="px-5 sm:px-6 py-5 space-y-4 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Details &amp; Identity
+        </h3>
+        <span className="text-xs text-muted-foreground">
+          BoardQuesters Engine
         </span>
       </div>
 
-      {/* Quick Presets Bar */}
-      <div className="space-y-1.5 p-2.5 rounded-md bg-background/60 border border-border/80">
-        <div className="flex items-center justify-between">
-          <Label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>BoardQuesters Preset Badges (Click to auto-populate)</span>
-          </Label>
-          <span className="text-[10px] font-mono text-muted-foreground">
-            Standard Game Slugs
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 flex-wrap pt-1">
-          {BOARDQUESTERS_PRESETS.map((p) => (
+      {/* Quick Presets (Collapsible) */}
+      <Collapsible open={showPresets} onOpenChange={setShowPresets}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="size-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+            <span className="text-xs font-medium text-foreground">
+              Quick Presets
+            </span>
+            <span className="text-xs text-muted-foreground truncate">
+              {activePreset
+                ? `${activePreset.title} (${activePreset.badgeId})`
+                : "Standard BoardQuesters slugs"}
+            </span>
+          </div>
+          <CollapsibleTrigger asChild>
             <Button
-              key={p.badgeId}
+              type="button"
               variant="ghost"
               size="xs"
-              type="button"
-              onClick={() => onApplyPreset(p)}
-              className={`h-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition-all cursor-pointer ${
-                formData.badgeId === p.badgeId
-                  ? "bg-primary text-primary-foreground border-primary shadow-2xs hover:bg-primary/90"
-                  : "bg-card hover:bg-accent hover:border-primary/50 text-foreground border-border/80"
-              }`}
+              className="h-7 px-2 text-xs font-medium text-muted-foreground hover:text-foreground gap-1 shrink-0 cursor-pointer"
             >
-              {p.title}{" "}
-              <span className="font-mono text-[9px] opacity-75">
-                ({p.badgeId})
-              </span>
+              <span>{showPresets ? "Hide" : "Browse presets"}</span>
+              <ChevronDown
+                className={cn(
+                  "size-3.5 transition-transform duration-150",
+                  showPresets && "rotate-180"
+                )}
+                aria-hidden="true"
+              />
             </Button>
-          ))}
+          </CollapsibleTrigger>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <CollapsibleContent className="pt-2.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {BOARDQUESTERS_PRESETS.map((p) => {
+              const isActive = formData.badgeId === p.badgeId;
+              return (
+                <Button
+                  key={p.badgeId}
+                  variant="ghost"
+                  size="xs"
+                  type="button"
+                  onClick={() => onApplyPreset(p)}
+                  className={cn(
+                    "h-6.5 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                    isActive
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "bg-muted/60 hover:bg-muted text-foreground/85 hover:text-foreground"
+                  )}
+                >
+                  <span>{p.title}</span>
+                  <span className="font-mono text-xs opacity-65 ml-1">
+                    {p.badgeId}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5">
         <div className="space-y-1.5">
-          <Label htmlFor="title" className="text-xs font-bold text-foreground">
+          <Label htmlFor="title" className="text-xs font-medium text-foreground">
             Badge Title <span className="text-rose-500">*</span>
           </Label>
           <Input
@@ -98,7 +134,7 @@ export default function BadgeIdentitySection({
                   : val.toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
               });
             }}
-            className="h-9 text-xs font-semibold bg-background"
+            className="h-9 text-xs md:text-xs font-medium"
             required
           />
         </div>
@@ -106,12 +142,12 @@ export default function BadgeIdentitySection({
         <div className="space-y-1.5">
           <Label
             htmlFor="badgeId"
-            className="text-xs font-bold text-foreground flex items-center justify-between"
+            className="text-xs font-medium text-foreground flex items-center justify-between"
           >
             <span>
               Badge Slug / ID <span className="text-rose-500">*</span>
             </span>
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="text-xs font-mono font-normal text-muted-foreground">
               Game linking slug
             </span>
           </Label>
@@ -126,15 +162,13 @@ export default function BadgeIdentitySection({
                   .replace(/[^a-z0-9-]+/g, "-"),
               })
             }
-            className="h-9 text-xs font-mono font-semibold bg-background"
+            className="h-9 text-xs md:text-xs font-mono font-medium"
             required
           />
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label htmlFor="category" className="text-xs font-bold text-foreground">
+          <Label htmlFor="category" className="text-xs font-medium text-foreground">
             Category
           </Label>
           <Select
@@ -145,14 +179,14 @@ export default function BadgeIdentitySection({
           >
             <SelectTrigger
               id="category"
-              className="h-9 text-xs font-semibold bg-background"
+              className="h-9 w-full text-xs font-medium"
             >
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
               {BADGE_CATEGORIES.map((cat) => (
-                <SelectItem key={cat.value} value={cat.value}>
-                  <span className="font-bold mr-1.5">{cat.badgeTag}</span>
+                <SelectItem key={cat.value} value={cat.value} className="text-xs">
+                  <span className="font-semibold mr-1.5">{cat.badgeTag}</span>
                   <span className="text-xs text-muted-foreground">
                     ({cat.label})
                   </span>
@@ -165,7 +199,7 @@ export default function BadgeIdentitySection({
         <div className="space-y-1.5">
           <Label
             htmlFor="unlockCondition"
-            className="text-xs font-bold text-foreground"
+            className="text-xs font-medium text-foreground"
           >
             Unlock Condition Short Text
           </Label>
@@ -176,7 +210,7 @@ export default function BadgeIdentitySection({
             onChange={(e) =>
               onUpdateField({ unlockCondition: e.target.value })
             }
-            className="h-9 text-xs font-semibold bg-background"
+            className="h-9 text-xs md:text-xs font-medium"
           />
         </div>
       </div>
@@ -184,9 +218,9 @@ export default function BadgeIdentitySection({
       <div className="space-y-1.5">
         <Label
           htmlFor="description"
-          className="text-xs font-bold text-foreground"
+          className="text-xs font-medium text-foreground"
         >
-          Description & Unlock Details <span className="text-rose-500">*</span>
+          Description &amp; Unlock Details <span className="text-rose-500">*</span>
         </Label>
         <Textarea
           id="description"
@@ -194,19 +228,19 @@ export default function BadgeIdentitySection({
           value={formData.description || ""}
           onChange={(e) => onUpdateField({ description: e.target.value })}
           rows={2}
-          className="text-xs min-h-[60px] bg-background leading-relaxed"
+          className="text-xs md:text-xs min-h-[64px] leading-relaxed"
           required
         />
       </div>
 
       {/* Tier and XP Reward */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5">
         <div className="space-y-1.5">
           <Label
             htmlFor="badgeType"
-            className="text-xs font-bold text-foreground"
+            className="text-xs font-medium text-foreground"
           >
-            Tier & Visual Theme
+            Tier &amp; Visual Theme
           </Label>
           <Select
             value={formData.badgeType || "bronze"}
@@ -214,15 +248,15 @@ export default function BadgeIdentitySection({
           >
             <SelectTrigger
               id="badgeType"
-              className="h-9 text-xs font-semibold bg-background"
+              className="h-9 w-full text-xs font-medium"
             >
               <SelectValue placeholder="Tier" />
             </SelectTrigger>
             <SelectContent>
               {BADGE_TYPES.map((bt) => (
-                <SelectItem key={bt.type} value={bt.type}>
+                <SelectItem key={bt.type} value={bt.type} className="text-xs">
                   <span
-                    className={`font-bold flex items-center gap-2 ${bt.color}`}
+                    className={`font-semibold flex items-center gap-2 ${bt.color}`}
                   >
                     {bt.badgeTag} ({bt.label})
                   </span>
@@ -235,7 +269,7 @@ export default function BadgeIdentitySection({
         <div className="space-y-1.5">
           <Label
             htmlFor="xp"
-            className="text-xs font-bold text-foreground flex items-center justify-between"
+            className="text-xs font-medium text-foreground"
           >
             XP Milestone Reward
           </Label>
@@ -248,11 +282,11 @@ export default function BadgeIdentitySection({
             onChange={(e) =>
               onUpdateField({ xp: Number(e.target.value) })
             }
-            className="h-9 text-xs font-semibold bg-background"
+            className="h-9 text-xs md:text-xs font-medium tabular-nums"
             required
           />
         </div>
       </div>
-    </div>
+    </section>
   );
 }

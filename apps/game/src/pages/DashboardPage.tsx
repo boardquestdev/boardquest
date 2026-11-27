@@ -2,7 +2,8 @@
 "use client";
 
 import Link from 'next/link';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Zap, ChevronRight, Loader2, Trophy, Target, Calendar as CalendarIcon, Pencil, PlayCircle, BookOpen, GraduationCap, Sparkles, CheckCircle2, Clock, FolderKanban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -10,271 +11,98 @@ import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { getUserStats, getLeaderboard, generateDailyMissions, getUserSettingsAction } from '@/app/actions/user';
-import { getStudyPlans } from '@/app/actions/study-plan';
-import { getStudentGuidanceAssignmentsAction, type GuidanceAssignmentRecord } from '@/app/actions/guidance';
-import { recordDailyLoginAction, getDailyLoginStatusAction } from '@/app/actions/daily-login';
+import {
+  studentQueryKeys,
+  useUserStats,
+  useLeaderboard,
+  useStudyPlans,
+  useDailyMissions,
+  useUserSettings,
+  useGuidanceAssignments,
+  useDailyLoginStatus,
+  useRecordDailyLogin,
+  useLessonCompletions,
+  useCategories,
+  useLearningModules,
+  type GuidanceAssignmentRecord,
+} from '@/hooks/useStudentQueries';
 import { type DailyLoginStatusData } from '@/lib/daily-login-config';
 import { DailyLoginWidget } from '@/components/dashboard/DailyLoginWidget';
 import { DailyLoginRewardModal } from '@/components/dashboard/DailyLoginRewardModal';
 import { ActiveGuidanceBanner } from '@/components/guidance/ActiveGuidanceBanner';
-import { getUserLessonCompletions, getCategories, getLearningModules } from '@/app/actions/study';
 import { format, differenceInCalendarDays, startOfDay } from 'date-fns';
 import { getLocalTodayDateString } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 
+const EMPTY_ARRAY: any[] = [];
+const EMPTY_RECORD: Record<string, string> = {};
+
 function DashboardContent() {
+  const queryClient = useQueryClient();
   const [mounted, setMounted] = useState(false);
-  const [user, setUser] = useState<any>(null);
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [userRank, setUserRank] = useState<number | null>(null);
-  const [_dailyMissions, setDailyMissions] = useState<any[]>([]);
-  const [guidanceList, setGuidanceList] = useState<GuidanceAssignmentRecord[]>([]);
-  const [dailyLoginStatus, setDailyLoginStatus] = useState<DailyLoginStatusData | null>(null);
   const [dailyModalOpen, setDailyModalOpen] = useState(false);
-  const [nextMilestone, setNextMilestone] = useState<{ subject: string; date: Date } | null>(null);
-  const [targetExamDate, setTargetExamDate] = useState<Date | null>(null);
-  const [dailyQuota, setDailyQuota] = useState<number>(50);
-  const [_focusSubject, setFocusSubject] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeCourseInfo, setActiveCourseInfo] = useState<{
-    status: 'not_started' | 'in_progress' | 'completed' | 'no_modules';
-    subject: string;
-    currentModuleTitle: string;
-    currentModuleDesc?: string;
-    currentModuleId?: string;
-    completedCount: number;
-    totalLessons: number;
-    progressPercent: number;
-    upNextModule?: { title: string; duration?: string } | null;
-  }>({
-    status: 'no_modules',
-    subject: 'BoardQuest Curriculum',
-    currentModuleTitle: 'No Learning Modules Available',
-    currentModuleDesc: 'Learning materials and review subjects are currently being prepared.',
-    completedCount: 0,
-    totalLessons: 0,
-    progressPercent: 0,
-    upNextModule: null
-  });
+  const [targetExamOverride, setTargetExamOverride] = useState<Date | null | undefined>(undefined);
+  const [_focusOverride, setFocusOverride] = useState<string | null | undefined>(undefined);
+  const [lastStudiedTick, setLastStudiedTick] = useState(0);
+  const recordedLoginRef = useRef(false);
 
-  const loadData = useCallback(async () => {
-    try {
-      const [stats, leadersData, plans, missions, settings, guidanceRes, loginRecordRes, completionsMap, dbCategories, dbModules] = await Promise.all([
-        getUserStats(),
-        getLeaderboard(),
-        getStudyPlans(),
-        generateDailyMissions(),
-        getUserSettingsAction().catch(() => null),
-        getStudentGuidanceAssignmentsAction().catch(() => ({ success: false, data: [] })),
-        recordDailyLoginAction().catch(() => ({ success: false, isLoggedIn: false, status: undefined })),
-        getUserLessonCompletions().catch(() => ({} as Record<string, string>)),
-        getCategories().catch(() => []),
-        getLearningModules().catch(() => []),
-      ]);
+  const { data: user = null, isLoading: userLoading } = useUserStats();
+  const { data: leadersData } = useLeaderboard();
+  const { data: plansData } = useStudyPlans();
+  const { data: missionsData } = useDailyMissions();
+  const { data: settings = null } = useUserSettings();
+  const { data: guidanceData } = useGuidanceAssignments();
+  const { data: dailyLoginStatus = null } = useDailyLoginStatus();
+  const { data: completionsData } = useLessonCompletions();
+  const { data: dbCategoriesData } = useCategories();
+  const { data: dbModulesData } = useLearningModules();
+  const recordDailyLoginMutation = useRecordDailyLogin();
 
-      setUser(stats);
-      setLeaderboard(Array.isArray(leadersData?.topUsers) ? leadersData.topUsers : Array.isArray(leadersData) ? leadersData : []);
-      setUserRank(leadersData?.currentUserRank ?? null);
-      setDailyMissions(missions);
-      if (guidanceRes?.success && guidanceRes.data) {
-        setGuidanceList(guidanceRes.data);
-      }
+  const plans = plansData ?? EMPTY_ARRAY;
+  const _dailyMissions = missionsData ?? EMPTY_ARRAY;
+  const guidanceList = guidanceData ?? EMPTY_ARRAY;
+  const completionsMap = completionsData ?? EMPTY_RECORD;
+  const dbCategories = dbCategoriesData ?? EMPTY_ARRAY;
+  const dbModules = dbModulesData ?? EMPTY_ARRAY;
 
-      let currentStatus: DailyLoginStatusData | null = null;
-      if (loginRecordRes && 'status' in loginRecordRes && loginRecordRes.status) {
-        currentStatus = loginRecordRes.status;
-      } else {
-        const statusRes = await getDailyLoginStatusAction().catch(() => null);
-        if (statusRes) currentStatus = statusRes;
-      }
-
-      if (currentStatus) {
-        setDailyLoginStatus(currentStatus);
-
-        // Check if user just logged in or if today's reward is available
-        try {
-          const justLoggedIn = sessionStorage.getItem('bq_just_logged_in') === 'true';
-          const dismissedToday = sessionStorage.getItem('bq_daily_modal_dismissed') === currentStatus.todayDate;
-
-          if (justLoggedIn || (!currentStatus.hasClaimedToday && !dismissedToday)) {
-            setDailyModalOpen(true);
-            sessionStorage.removeItem('bq_just_logged_in');
-          }
-        } catch (e) { }
-      }
-
-      const effectiveFocus = settings?.focusSubject && settings.focusSubject !== 'none' ? settings.focusSubject : null;
-      if (settings) {
-        setTargetExamDate(settings.targetExamDate ? new Date(settings.targetExamDate) : null);
-        setFocusSubject(effectiveFocus);
-      } else {
-        setTargetExamDate(null);
-        setFocusSubject(null);
-      }
-
-      if (plans && plans.length > 0) {
-        const today = new Date();
-        const futurePlans = plans.filter(p => new Date(p.endDate || p.targetDate || p.createdAt) >= today);
-        const activePlan = futurePlans.length > 0 ? futurePlans[0] : plans[plans.length - 1];
-        const planDate = activePlan.endDate || activePlan.targetDate || activePlan.createdAt;
-        setNextMilestone({ subject: activePlan.subject, date: new Date(planDate) });
-      }
-
-      // Build dynamic curriculum categories & modules purely from database
-      const baseCategories = (dbCategories && dbCategories.length > 0)
-        ? dbCategories.map((c: any) => ({ id: c.id, title: c.name }))
-        : [];
-
-      const dynamicCurriculum = baseCategories.map((cat: any) => {
-        const catId = cat.id;
-
-        const dynamicModulesForCat = (dbModules || []).filter((m: any) =>
-          m.categoryId === catId || (m.categoryId && m.categoryId.toString() === catId)
-        );
-
-        const lessons = dynamicModulesForCat.map((m: any) => ({
-          id: m.id,
-          title: m.title,
-          description: m.description || 'Uploaded learning module',
-          duration: `${m.fileUrls?.length || 1} Doc`,
-          status: completionsMap[m.id] || 'not-started'
-        }));
-
-        return {
-          id: cat.id,
-          title: cat.title,
-          lessons
-        };
-      });
-
-      // Load last studied info from localStorage or focus settings
-      let lastStudied: any = null;
-      try {
-        const raw = localStorage.getItem('bq_last_studied');
-        if (raw) lastStudied = JSON.parse(raw);
-      } catch (e) { }
-
-      const targetSubName = lastStudied?.subject || effectiveFocus || 'Clinical Chemistry';
-
-      let matchedCat = dynamicCurriculum.find(
-        c => c.title.toLowerCase() === targetSubName.toLowerCase() || c.id === targetSubName
-      );
-
-      if (!matchedCat && dynamicCurriculum.length > 0) {
-        matchedCat = dynamicCurriculum[0];
-      }
-
-      if (!matchedCat || matchedCat.lessons.length === 0) {
-        setActiveCourseInfo({
-          status: 'no_modules',
-          subject: targetSubName,
-          currentModuleTitle: 'No Learning Modules Available',
-          currentModuleDesc: `Learning materials for ${targetSubName} are currently being prepared. Select another subject in Study Subjects to begin.`,
-          completedCount: 0,
-          totalLessons: 0,
-          progressPercent: 0,
-          upNextModule: null
-        });
-      } else {
-        const lessons = matchedCat.lessons;
-        const totalL = lessons.length;
-        const compCount = lessons.filter((l: any) => l.status === 'completed').length;
-        const progPct = totalL > 0 ? Math.min(100, Math.round((compCount / totalL) * 100)) : 0;
-
-        let curMod = lessons[0];
-        let upNext: { title: string; duration?: string } | null = null;
-        let computedStatus: 'not_started' | 'in_progress' | 'completed' = 'not_started';
-
-        if (compCount === totalL && totalL > 0) {
-          computedStatus = 'completed';
-          curMod = lessons[lessons.length - 1];
-
-          const currentSubIdx = dynamicCurriculum.findIndex(c => c.id === matchedCat!.id);
-          if (dynamicCurriculum.length > 1) {
-            const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
-            if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
-              upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
-            }
-          }
-        } else if (lastStudied?.subject?.toLowerCase() === matchedCat.title.toLowerCase() && lastStudied?.moduleId) {
-          const foundIdx = lessons.findIndex((l: any) => l.id === lastStudied.moduleId);
-          if (foundIdx !== -1) {
-            curMod = lessons[foundIdx];
-            computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
-
-            if (foundIdx + 1 < lessons.length) {
-              upNext = lessons[foundIdx + 1];
-            } else {
-              const currentSubIdx = dynamicCurriculum.findIndex(c => c.id === matchedCat!.id);
-              if (dynamicCurriculum.length > 1) {
-                const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
-                if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
-                  upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
-                }
-              }
-            }
-          }
-        } else {
-          const uncompletedIdx = lessons.findIndex((l: any) => l.status !== 'completed');
-          if (uncompletedIdx !== -1) {
-            curMod = lessons[uncompletedIdx];
-            computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
-
-            if (uncompletedIdx + 1 < lessons.length) {
-              upNext = lessons[uncompletedIdx + 1];
-            } else {
-              const currentSubIdx = dynamicCurriculum.findIndex(c => c.id === matchedCat!.id);
-              if (dynamicCurriculum.length > 1) {
-                const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
-                if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
-                  upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
-                }
-              }
-            }
-          } else {
-            curMod = lessons[lessons.length - 1];
-            computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
-          }
-        }
-
-        setActiveCourseInfo({
-          status: computedStatus,
-          subject: matchedCat.title,
-          currentModuleTitle: curMod.title,
-          currentModuleDesc: curMod.description,
-          currentModuleId: curMod.id,
-          completedCount: compCount,
-          totalLessons: totalL,
-          progressPercent: progPct,
-          upNextModule: upNext
-        });
-      }
-
-      // Load preferences from localStorage
-      try {
-        const savedQuota = localStorage.getItem('bq_pref_daily_quota');
-        if (savedQuota) setDailyQuota(parseInt(savedQuota, 10));
-      } catch (e) { }
-    } catch (error) {
-      console.error('Failed to load dashboard:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const leaderboard: any[] = Array.isArray(leadersData?.topUsers)
+    ? leadersData.topUsers
+    : Array.isArray(leadersData)
+    ? leadersData
+    : [];
+  const userRank: number | null = leadersData?.currentUserRank ?? null;
 
   useEffect(() => {
     setMounted(true);
-    loadData();
+    if (!recordedLoginRef.current) {
+      recordedLoginRef.current = true;
+      recordDailyLoginMutation.mutate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  useEffect(() => {
+    if (!dailyLoginStatus) return;
+    try {
+      const justLoggedIn = sessionStorage.getItem('bq_just_logged_in') === 'true';
+      const dismissedToday = sessionStorage.getItem('bq_daily_modal_dismissed') === dailyLoginStatus.todayDate;
+      if (justLoggedIn || (!dailyLoginStatus.hasClaimedToday && !dismissedToday)) {
+        setDailyModalOpen(true);
+        sessionStorage.removeItem('bq_just_logged_in');
+      }
+    } catch {}
+  }, [dailyLoginStatus]);
+
+  useEffect(() => {
     const handleSync = (e?: any) => {
       if (e?.detail?.targetExamDate !== undefined) {
-        setTargetExamDate(e.detail.targetExamDate ? new Date(e.detail.targetExamDate) : null);
+        setTargetExamOverride(e.detail.targetExamDate ? new Date(e.detail.targetExamDate) : null);
       }
       if (e?.detail?.focusSubject !== undefined) {
-        setFocusSubject(e.detail.focusSubject && e.detail.focusSubject !== 'none' ? e.detail.focusSubject : null);
+        setFocusOverride(e.detail.focusSubject && e.detail.focusSubject !== 'none' ? e.detail.focusSubject : null);
       }
-      loadData();
+      setLastStudiedTick((t) => t + 1);
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
     };
 
     window.addEventListener('bq_settings_updated', handleSync);
@@ -292,7 +120,176 @@ function DashboardContent() {
       window.removeEventListener('bq_last_studied_updated', handleSync);
       window.removeEventListener('storage', handleSync);
     };
-  }, [loadData]);
+  }, [queryClient]);
+
+  const effectiveFocus =
+    _focusOverride !== undefined
+      ? _focusOverride
+      : settings?.focusSubject && settings.focusSubject !== 'none'
+      ? settings.focusSubject
+      : null;
+
+  const targetExamDate =
+    targetExamOverride !== undefined
+      ? targetExamOverride
+      : settings?.targetExamDate
+      ? new Date(settings.targetExamDate)
+      : null;
+
+  const dailyQuota = useMemo(() => {
+    if (settings?.dailyQuota) return Number(settings.dailyQuota);
+    if (typeof window !== 'undefined') {
+      const savedQuota = localStorage.getItem('bq_pref_daily_quota');
+      if (savedQuota) return parseInt(savedQuota, 10) || 50;
+    }
+    return 50;
+  }, [settings]);
+
+  const nextMilestone = useMemo<{ subject: string; date: Date } | null>(() => {
+    if (!plans || plans.length === 0) return null;
+    const today = new Date();
+    const futurePlans = plans.filter(
+      (p: any) => new Date(p.endDate || p.targetDate || p.createdAt) >= today
+    );
+    const activePlan = futurePlans.length > 0 ? futurePlans[0] : plans[plans.length - 1];
+    const planDate = activePlan.endDate || activePlan.targetDate || activePlan.createdAt;
+    return { subject: activePlan.subject, date: new Date(planDate) };
+  }, [plans]);
+
+  const activeCourseInfo = useMemo<{
+    status: 'not_started' | 'in_progress' | 'completed' | 'no_modules';
+    subject: string;
+    currentModuleTitle: string;
+    currentModuleDesc?: string;
+    currentModuleId?: string;
+    completedCount: number;
+    totalLessons: number;
+    progressPercent: number;
+    upNextModule?: { title: string; duration?: string } | null;
+  }>(() => {
+    void lastStudiedTick;
+    const baseCategories =
+      dbCategories && dbCategories.length > 0
+        ? dbCategories.map((c: any) => ({ id: c.id, title: c.name }))
+        : [];
+
+    const dynamicCurriculum = baseCategories.map((cat: any) => {
+      const catId = cat.id;
+      const dynamicModulesForCat = (dbModules || []).filter(
+        (m: any) => m.categoryId === catId || (m.categoryId && m.categoryId.toString() === catId)
+      );
+      const lessons = dynamicModulesForCat.map((m: any) => ({
+        id: m.id,
+        title: m.title,
+        description: m.description || 'Uploaded learning module',
+        duration: `${m.fileUrls?.length || 1} Doc`,
+        status: completionsMap[m.id] || 'not-started',
+      }));
+      return { id: cat.id, title: cat.title, lessons };
+    });
+
+    let lastStudied: any = null;
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem('bq_last_studied');
+        if (raw) lastStudied = JSON.parse(raw);
+      } catch {}
+    }
+
+    const targetSubName = lastStudied?.subject || effectiveFocus || 'Clinical Chemistry';
+    let matchedCat = dynamicCurriculum.find(
+      (c: any) => c.title.toLowerCase() === targetSubName.toLowerCase() || c.id === targetSubName
+    );
+    if (!matchedCat && dynamicCurriculum.length > 0) {
+      matchedCat = dynamicCurriculum[0];
+    }
+
+    if (!matchedCat || matchedCat.lessons.length === 0) {
+      return {
+        status: 'no_modules',
+        subject: targetSubName,
+        currentModuleTitle: 'No Learning Modules Available',
+        currentModuleDesc: `Learning materials for ${targetSubName} are currently being prepared. Select another subject in Study Subjects to begin.`,
+        completedCount: 0,
+        totalLessons: 0,
+        progressPercent: 0,
+        upNextModule: null,
+      };
+    }
+
+    const lessons = matchedCat.lessons;
+    const totalL = lessons.length;
+    const compCount = lessons.filter((l: any) => l.status === 'completed').length;
+    const progPct = totalL > 0 ? Math.min(100, Math.round((compCount / totalL) * 100)) : 0;
+
+    let curMod = lessons[0];
+    let upNext: { title: string; duration?: string } | null = null;
+    let computedStatus: 'not_started' | 'in_progress' | 'completed' = 'not_started';
+
+    if (compCount === totalL && totalL > 0) {
+      computedStatus = 'completed';
+      curMod = lessons[lessons.length - 1];
+      const currentSubIdx = dynamicCurriculum.findIndex((c: any) => c.id === matchedCat!.id);
+      if (dynamicCurriculum.length > 1) {
+        const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
+        if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
+          upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
+        }
+      }
+    } else if (lastStudied?.subject?.toLowerCase() === matchedCat.title.toLowerCase() && lastStudied?.moduleId) {
+      const foundIdx = lessons.findIndex((l: any) => l.id === lastStudied.moduleId);
+      if (foundIdx !== -1) {
+        curMod = lessons[foundIdx];
+        computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
+        if (foundIdx + 1 < lessons.length) {
+          upNext = lessons[foundIdx + 1];
+        } else {
+          const currentSubIdx = dynamicCurriculum.findIndex((c: any) => c.id === matchedCat!.id);
+          if (dynamicCurriculum.length > 1) {
+            const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
+            if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
+              upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
+            }
+          }
+        }
+      }
+    } else {
+      const uncompletedIdx = lessons.findIndex((l: any) => l.status !== 'completed');
+      if (uncompletedIdx !== -1) {
+        curMod = lessons[uncompletedIdx];
+        computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
+        if (uncompletedIdx + 1 < lessons.length) {
+          upNext = lessons[uncompletedIdx + 1];
+        } else {
+          const currentSubIdx = dynamicCurriculum.findIndex((c: any) => c.id === matchedCat!.id);
+          if (dynamicCurriculum.length > 1) {
+            const nextCat = dynamicCurriculum[(currentSubIdx + 1) % dynamicCurriculum.length];
+            if (nextCat && nextCat.lessons.length > 0 && nextCat.id !== matchedCat.id) {
+              upNext = { title: `${nextCat.title}: ${nextCat.lessons[0].title}`, duration: nextCat.lessons[0].duration };
+            }
+          }
+        }
+      } else {
+        curMod = lessons[lessons.length - 1];
+        computedStatus = compCount > 0 ? 'in_progress' : 'not_started';
+      }
+    }
+
+    return {
+      status: computedStatus,
+      subject: matchedCat.title,
+      currentModuleTitle: curMod.title,
+      currentModuleDesc: curMod.description,
+      currentModuleId: curMod.id,
+      completedCount: compCount,
+      totalLessons: totalL,
+      progressPercent: progPct,
+      upNextModule: upNext,
+    };
+  }, [dbCategories, dbModules, completionsMap, effectiveFocus, lastStudiedTick]);
+
+  const loading = userLoading && !user;
+  const loadData = () => queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
 
   const _totalMastery = user?.mastery?.length > 0
     ? Math.round(user.mastery.reduce((acc: number, m: any) => acc + m.proficiency, 0) / user.mastery.length)
@@ -603,7 +600,7 @@ function DashboardContent() {
             </CardHeader>
             <CardContent className="p-3 sm:p-6 lg:p-8">
               <div className="space-y-3 sm:space-y-4">
-                {(leaderboard || []).map((u, idx) => (
+                {(leaderboard || []).map((u: any, idx: number) => (
                   <div key={idx} className="flex items-center gap-2.5 sm:gap-4 pb-3 sm:pb-4 last:pb-0 border-b border-border last:border-b-0 min-w-0">
                     <div className="flex-shrink-0">
                       <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-primary/10 flex items-center justify-center">

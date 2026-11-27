@@ -82,14 +82,6 @@ export const teamLeadNavItem: NavItemProps[] = [
             title: "Users",
             path: "/settings?tab=users",
           },
-          {
-            title: "Add Subject",
-            path: "/settings?tab=add-subject",
-          },
-          {
-            title: "Add Student",
-            path: "/settings?tab=add-student",
-          },
         ],
       },
     ],

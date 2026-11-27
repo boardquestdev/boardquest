@@ -8,7 +8,9 @@ import { Mail, Lock, Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { login } from '@/app/actions/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
+import { studentQueryKeys } from '@/hooks/useStudentQueries';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LoginBackgroundAnimator } from '@/components/auth/LoginBackgroundAnimator';
@@ -16,6 +18,7 @@ import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -35,9 +38,15 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const result = await login(formData);
+    const email = String(formData.get('email') || '').trim();
+    const password = String(formData.get('password') || '');
 
-    if (result.success) {
+    try {
+      await apiFetch('/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      });
+      await queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
       try {
         sessionStorage.setItem('bq_just_logged_in', 'true');
         sessionStorage.removeItem('bq_daily_modal_dismissed');
@@ -47,11 +56,11 @@ export default function LoginPage() {
         description: "Welcome back, Aspirant. Re-establishing mission parameters.",
       });
       router.push('/');
-    } else {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Verification Failed",
-        description: result.error || "Invalid credentials.",
+        description: error?.message || "Invalid credentials.",
       });
     }
     setIsLoading(false);

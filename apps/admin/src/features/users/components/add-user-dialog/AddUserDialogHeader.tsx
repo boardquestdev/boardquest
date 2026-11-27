@@ -1,60 +1,54 @@
 import React from "react";
-import { Users, FileSpreadsheet, X } from "lucide-react";
+import { FileSpreadsheet, UserPlus, Users } from "lucide-react";
 import {
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { AddUserDialogHeaderProps } from "./types";
 
 export function AddUserDialogHeader({
   showFileImport,
   onToggleFileImport,
-  onClose,
 }: AddUserDialogHeaderProps) {
   return (
-    <DialogHeader className="gap-0 flex flex-row justify-between items-start text-left">
-      <div>
-        <DialogTitle className="text-[18px] font-semibold text-foreground leading-tight">
-          Invite Collaborators
-        </DialogTitle>
-        <DialogDescription className="text-[14px] text-muted-foreground mt-1.5 leading-normal">
-          Add each person with the access they need.
-        </DialogDescription>
-      </div>
+    <SheetHeader className="border-b border-border bg-card shrink-0 pr-12">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-9 rounded-md bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+            <UserPlus className="size-4" aria-hidden="true" />
+          </div>
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <SheetTitle className="tracking-tight truncate">
+              Invite Collaborators
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Add each person with the access they need.
+            </SheetDescription>
+          </div>
+        </div>
 
-      <div className="flex items-center gap-2">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
+          size="sm"
           onClick={onToggleFileImport}
-          className="text-xs text-muted-foreground hover:text-foreground hover:bg-muted gap-1.5 cursor-pointer transition-colors shrink-0"
+          className="cursor-pointer shrink-0"
         >
           {showFileImport ? (
             <>
-              <Users className="size-3.5 text-primary" />
+              <Users className="text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">Manual Entry</span>
             </>
           ) : (
             <>
-              <FileSpreadsheet className="size-3.5 text-primary" />
+              <FileSpreadsheet className="text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">Import Spreadsheet</span>
             </>
           )}
         </Button>
-        {/* Top-Right Close Button */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onClose}
-          className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md focus:outline-none focus:ring-1 focus:ring-ring"
-          aria-label="Close"
-        >
-          <X className="size-[18px]" />
-        </Button>
       </div>
-    </DialogHeader>
+    </SheetHeader>
   );
 }

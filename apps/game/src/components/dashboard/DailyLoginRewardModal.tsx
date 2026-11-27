@@ -27,7 +27,7 @@ import {
   type DailyLoginStatusData,
   getStreakTierInfo,
 } from '@/lib/daily-login-config';
-import { claimDailyLoginRewardAction } from '@/app/actions/daily-login';
+import { useClaimDailyReward } from '@/hooks/useStudentQueries';
 import { playSfx } from '@/lib/audio-manager';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -48,6 +48,7 @@ export function DailyLoginRewardModal({
   onRewardClaimed,
 }: DailyLoginRewardModalProps) {
   const { toast } = useToast();
+  const claimRewardMutation = useClaimDailyReward();
   const [claiming, setClaiming] = useState(false);
   const [optimisticClaimed, setOptimisticClaimed] = useState(false);
   const [countdown, setCountdown] = useState<string>('');
@@ -100,8 +101,8 @@ export function DailyLoginRewardModal({
 
     setClaiming(true);
     try {
-      const res = await claimDailyLoginRewardAction();
-      if (res.success && res.reward) {
+      const res: any = await claimRewardMutation.mutateAsync();
+      if (res?.reward || res?.claimed || res?.xpAwarded !== undefined) {
         window.dispatchEvent(new Event('bq_stats_updated'));
         window.dispatchEvent(new Event('bq_daily_login_updated'));
 
@@ -112,14 +113,14 @@ export function DailyLoginRewardModal({
         setOptimisticClaimed(false);
         toast({
           title: 'Notice',
-          description: res.error || 'Reward already claimed for today.',
+          description: res?.error || 'Reward already claimed for today.',
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       setOptimisticClaimed(false);
       toast({
         title: 'Error',
-        description: 'Failed to record daily check-in. Please try again.',
+        description: err?.message || 'Failed to record daily check-in. Please try again.',
         variant: 'destructive',
       });
     } finally {

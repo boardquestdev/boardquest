@@ -17,6 +17,7 @@ import {
 import { Badge } from "@/components/reui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useStudents } from "@/features/students/api/useStudent";
+import { getStudentInitials } from "@/utils/studentUtils";
 import type { Student } from "@/features/students/types/types";
 import {
   WatchlistCard,
@@ -182,12 +183,7 @@ export function CalendarPaceLagCard({
           pace?.activeSubject ||
           student.userSettings?.focusSubject ||
           (isUnscheduled ? "No Active Study Plan" : "Study Plan");
-        const initials = (student.name || "S")
-          .split(" ")
-          .slice(0, 2)
-          .map((n) => n[0])
-          .join("")
-          .toUpperCase();
+        const initials = getStudentInitials(student);
 
         const hasGuidance =
           student.activeGuidance ||

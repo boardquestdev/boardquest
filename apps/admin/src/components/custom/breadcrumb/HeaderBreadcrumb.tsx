@@ -36,10 +36,13 @@ const formatSegment = (segment: string) => {
     return "Review Center";
   }
   if (segment.toLowerCase() === "subject-management") {
-    return "Subject Management";
+    return "Subject";
   }
   if (segment.toLowerCase() === "student-management") {
     return "Students";
+  }
+  if (segment.toLowerCase() === "logs-management") {
+    return "Logs";
   }
   if (
     segment.toLowerCase() === "settings" ||

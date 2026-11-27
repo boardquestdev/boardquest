@@ -50,10 +50,20 @@ import { QuizInterface, Question } from '@/components/quiz/QuizInterface';
 import { ChapterWorldMap } from '@/components/quiz/ChapterWorldMap';
 import { XP_PER_QUESTION, calculatePlayerStats, REAGENT_LEVEL_REQUIREMENTS } from '@/lib/game-logic';
 import { provideExamFeedback } from '@/ai/flows/provide-exam-feedback';
-import { getQuestQuestions } from '@/app/actions/arena';
-import { completeQuest, getNodeClearsAction, saveNodeClearAction } from '@/app/actions/quest';
-import { getCategories, getSubjectTopicMasteryAction, type TopicMasteryDetail } from '@/app/actions/study';
-import { getUserProfile, saveUserInventory, purchaseReagentAction, getUserSettingsAction, saveUserSettingsAction, saveArenaOnboardingAction } from '@/app/actions/user';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  studentQueryKeys,
+  fetchQuestQuestionsApi,
+  fetchSubjectTopicMasteryApi,
+  useCompleteQuest,
+  useSaveNodeClear,
+  useSaveInventory,
+  usePurchaseReagent,
+  useSaveUserSettings,
+  useSaveArenaOnboarding,
+  type TopicMasteryDetail,
+} from '@/hooks/useStudentQueries';
+import { apiFetch } from '@/lib/api-client';
 import { QuestArenaOnboardingModal } from '@/components/quest/QuestArenaOnboardingModal';
 import { calculateEarnedBadges, type Badge as BadgeType } from '@/lib/badge-system';
 import { getLocalTodayDateString } from '@/lib/notifications';
@@ -283,6 +293,13 @@ type UserAnswerRecord = {
 export default function LearningQuest() {
   const router = useRouter();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const completeQuestMutation = useCompleteQuest();
+  const saveNodeClearMutation = useSaveNodeClear();
+  const saveInventoryMutation = useSaveInventory();
+  const purchaseReagentMutation = usePurchaseReagent();
+  const saveSettingsMutation = useSaveUserSettings();
+  const saveOnboardingMutation = useSaveArenaOnboarding();
   const carouselRef = useRef<HTMLDivElement>(null);
   const pendingNavigationUrlRef = useRef<string | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -323,11 +340,11 @@ export default function LearningQuest() {
   const loadCategories = useCallback(async (forcedFocus?: string | null) => {
     try {
       const [cats, userSettings] = await Promise.all([
-        getCategories().catch(() => []),
-        getUserSettingsAction().catch(() => null),
+        apiFetch<any[]>('/study/categories').catch(() => []),
+        apiFetch('/user/settings').catch(() => null),
       ]);
       if (cats && cats.length > 0) {
-        const names = cats.map(c => c.name);
+        const names: string[] = cats.map((c: any) => c.name);
 
         // Priority 1: URL search param ?subject= & ?topic=
         const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -433,8 +450,7 @@ export default function LearningQuest() {
     if (!targetSubject) return;
     setIsLoadingTopics(true);
     try {
-      const activeUserId = currentUserIdRef.current || undefined;
-      const res = await getSubjectTopicMasteryAction(targetSubject, activeUserId);
+      const res = await fetchSubjectTopicMasteryApi(targetSubject);
       if (res?.topics) {
         setSubjectTopics(res.topics);
       }
@@ -700,7 +716,7 @@ export default function LearningQuest() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('bq_pref_ambient_music', String(nextState));
     }
-    saveUserSettingsAction({ ambientMusic: nextState }).catch(() => {});
+    saveSettingsMutation.mutateAsync({ ambientMusic: nextState }).catch(() => {});
     window.dispatchEvent(new CustomEvent('bq_settings_updated', {
       detail: { ambientMusic: nextState }
     }));
@@ -1999,7 +2015,7 @@ export default function LearningQuest() {
     let isMounted = true;
     async function loadNodeStarsAndClears() {
       try {
-        const result = await getNodeClearsAction();
+        const result = await apiFetch('/arena/node-clears');
         if (result && isMounted) {
           setNodeClears(result.nodeClears || {});
           setNodeStars(result.nodeStars || {});
@@ -2144,7 +2160,7 @@ export default function LearningQuest() {
         setEquippedItem(null);
         try {
           localStorage.setItem('boardquest_equipped_reagent', 'none');
-          saveUserInventory(inventory, null).catch(() => {});
+          saveInventoryMutation.mutateAsync({ inventory, equippedItem: null }).catch(() => {});
         } catch (e) {}
       }
     }
@@ -2235,7 +2251,7 @@ export default function LearningQuest() {
     try {
       localStorage.setItem('boardquest_reagent_inventory', JSON.stringify(inventory));
       localStorage.setItem('boardquest_equipped_reagent', equippedItem || 'none');
-      saveUserInventory(inventory, equippedItem).catch(err => {
+      saveInventoryMutation.mutateAsync({ inventory, equippedItem }).catch(err => {
         console.warn('Silent fallback for saveUserInventory:', err);
       });
     } catch (e) {
@@ -2284,7 +2300,7 @@ export default function LearningQuest() {
     try {
       localStorage.setItem('boardquest_user_xp', newXp.toString());
       localStorage.setItem('boardquest_reagent_inventory', JSON.stringify(newInventory));
-      await purchaseReagentAction(itemId, cost, newInventory);
+      await purchaseReagentMutation.mutateAsync({ itemId, cost, newInventory });
     } catch (e) {
       console.error('Failed to save purchase to DB:', e);
     }
@@ -2834,12 +2850,12 @@ export default function LearningQuest() {
       const quota = typeof window !== 'undefined' ? parseInt(localStorage.getItem('bq_pref_daily_quota') || '50', 10) : 50;
 
       await Promise.all([
-        saveArenaOnboardingAction({
+        saveOnboardingMutation.mutateAsync({
           nickname: cleanNick,
           avatarGender: renameGender,
           dailyQuota: quota,
-        }),
-        saveUserSettingsAction({
+        } as any),
+        saveSettingsMutation.mutateAsync({
           arenaNickname: cleanNick,
           avatarGender: renameGender,
           sfxVolume: sfxVolume[0],
@@ -3212,7 +3228,7 @@ export default function LearningQuest() {
   // Fetch User Info on mount & whenever synced
   const fetchUser = useCallback(async () => {
     try {
-      const profile = await getUserProfile();
+      const profile = await apiFetch('/user/profile');
       if (profile?.id) currentUserIdRef.current = profile.id;
       if (profile?.name) setInitialProfileName(profile.name);
       const cachedNickname = profile?.id && typeof window !== 'undefined' ? localStorage.getItem(`bq_arena_nickname_${profile.id}`) : null;
@@ -3241,7 +3257,7 @@ export default function LearningQuest() {
 
       // Load user audio & combat settings
       try {
-        const settings = await getUserSettingsAction();
+        const settings = await apiFetch('/user/settings');
         if (settings) {
           if (settings.sfxVolume !== undefined) setSfxVolume([settings.sfxVolume]);
           if (settings.bgmVolume !== undefined) setBgmVolume([settings.bgmVolume]);
@@ -3697,8 +3713,8 @@ export default function LearningQuest() {
       }
       const topicToUse = topicOverride !== undefined ? topicOverride : selectedTopicFilter;
       const [selected, freshProfile] = await Promise.all([
-        getQuestQuestions(activeSubject, quizMode, limit, specificDifficulty, topicToUse || undefined, currentUserIdRef.current || undefined),
-        getUserProfile().catch(() => null)
+        fetchQuestQuestionsApi(activeSubject, quizMode, limit, specificDifficulty, topicToUse || undefined),
+        apiFetch('/user/profile').catch(() => null)
       ]);
 
       if (!selected || selected.length === 0) {
@@ -5371,7 +5387,11 @@ export default function LearningQuest() {
 
         if (nodeIndex !== -1 && isNodeUnlockedForClear(nodeIndex)) {
           const currentDiff = (bossDifficulty || 'MEDIUM').toUpperCase() as 'EASY' | 'MEDIUM' | 'HARD';
-          saveNodeClearAction(targetNodeId, currentDiff, selectedSubject);
+          saveNodeClearMutation.mutateAsync({
+            nodeId: targetNodeId,
+            difficulty: currentDiff,
+            subject: selectedSubject,
+          }).catch(() => {});
           setNodeClears(prevClears => {
             const prevNodeClears = prevClears[targetNodeId] || {};
             const updatedNodeClears = { ...prevNodeClears, [currentDiff]: true };
@@ -5394,7 +5414,7 @@ export default function LearningQuest() {
         }
       }
 
-      const result = await completeQuest({
+      const result: any = await completeQuestMutation.mutateAsync({
         score,
         totalQuestions: questions.length,
         confidenceLevel: selectedLevel as any,
@@ -5409,7 +5429,8 @@ export default function LearningQuest() {
         })).filter(ua => ua.questionId !== '')
       });
 
-      if (result.success) {
+      if (result && result.success !== false) {
+        queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
         // Immediately refresh topic mastery so Topic Drill screen reflects latest attempts & accuracy
         loadSubjectTopics(selectedSubject);
         if (result.totalXp !== undefined) {
@@ -8640,8 +8661,8 @@ export default function LearningQuest() {
               localStorage.setItem('bq_arena_gender_last', data.avatarGender);
             } catch (e) {}
           }
-          const res = await saveArenaOnboardingAction(data);
-          if (res.success) {
+          const res: any = await saveOnboardingMutation.mutateAsync(data as any);
+          if (res && res.success !== false) {
             setUserLastName(data.nickname);
             window.dispatchEvent(new CustomEvent('bq_settings_updated'));
             window.dispatchEvent(new CustomEvent('bq_stats_updated'));

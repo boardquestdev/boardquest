@@ -1,12 +1,13 @@
 import React from "react";
+import { Loader2 } from "lucide-react";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +17,6 @@ import {
   type RankEditorModalProps,
   getRankIconComponent,
   useRankEditorForm,
-  RankLivePreviewCard,
   RankLevelRangeSection,
   RankAppearanceSection,
 } from "./rank-editor";
@@ -59,47 +59,38 @@ export function RankEditorModal({
   const selectedIconComp = getRankIconComponent(icon);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto p-0 gap-0 border-border/80 bg-card">
-        <DialogHeader className="p-6 pb-4 border-b border-border/60 bg-muted/20">
-          <div className="flex items-center gap-3">
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full data-[side=right]:w-full data-[side=right]:max-w-lg data-[side=right]:sm:max-w-lg sm:max-w-lg flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground"
+      >
+        <SheetHeader className="p-4 sm:p-5 border-b border-border bg-card shrink-0 pr-12">
+          <div className="flex items-start gap-3 min-w-0">
             <div
-              className="p-2.5 rounded-md text-white shadow-md flex items-center justify-center"
+              className="p-2.5 rounded-md text-white shadow-2xs flex items-center justify-center shrink-0"
               style={{ backgroundColor: color }}
             >
-              {React.createElement(selectedIconComp, { className: "w-6 h-6" })}
+              {React.createElement(selectedIconComp, { className: "size-5" })}
             </div>
-            <div>
-              <DialogTitle className="text-lg font-bold text-foreground">
+            <div className="space-y-0.5 min-w-0">
+              <SheetTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground">
                 {isEditing ? "Edit Aspirant Rank Tier" : "Create New Rank Tier"}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground">
                 Configure student progression level requirements, icon styling, and XP thresholds.
-              </DialogDescription>
+              </SheetDescription>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Live Preview Card */}
-          <RankLivePreviewCard
-            title={title}
-            description={description}
-            minLevel={minLevel}
-            maxLevel={maxLevel}
-            isUncapped={isUncapped}
-            calculatedMinXp={calculatedMinXp}
-            icon={icon}
-            color={color}
-            isActive={isActive}
-            rank={rank}
-          />
-
-          {/* Form Inputs Grid */}
-          <div className="space-y-4">
-            {/* Title */}
+        <ScrollArea className="flex-1 min-h-0 bg-background">
+          <form
+            id="rank-editor-form"
+            onSubmit={handleSubmit}
+            className="p-4 sm:p-5 space-y-4"
+          >
             <div className="space-y-1.5">
-              <Label htmlFor="rank-title" className="text-xs font-bold text-foreground">
+              <Label htmlFor="rank-title" className="text-xs font-semibold text-foreground">
                 Rank Title <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -108,13 +99,12 @@ export function RankEditorModal({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Master Diagnostician"
                 required
-                className="h-10 text-sm font-medium"
+                className="h-9 text-xs font-medium bg-card"
               />
             </div>
 
-            {/* Description */}
             <div className="space-y-1.5">
-              <Label htmlFor="rank-desc" className="text-xs font-bold text-foreground">
+              <Label htmlFor="rank-desc" className="text-xs font-semibold text-foreground">
                 Description &amp; Criteria
               </Label>
               <Textarea
@@ -123,11 +113,10 @@ export function RankEditorModal({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Briefly explain what achievements or milestones this rank represents..."
                 rows={2}
-                className="text-xs resize-none"
+                className="text-xs resize-none bg-card"
               />
             </div>
 
-            {/* Level Range & Formula */}
             <RankLevelRangeSection
               minLevel={minLevel}
               onMinLevelChange={setMinLevel}
@@ -138,7 +127,6 @@ export function RankEditorModal({
               calculatedMinXp={calculatedMinXp}
             />
 
-            {/* Icon Picker & Color Palette */}
             <RankAppearanceSection
               icon={icon}
               onIconChange={setIcon}
@@ -146,10 +134,9 @@ export function RankEditorModal({
               onColorChange={setColor}
             />
 
-            {/* Active Status Switch */}
-            <div className="flex items-center justify-between p-3.5 rounded-md border border-border/80 bg-background">
+            <div className="flex items-center justify-between p-3.5 rounded-md border border-border bg-card">
               <div>
-                <Label htmlFor="rank-status-toggle" className="text-xs font-bold text-foreground cursor-pointer">
+                <Label htmlFor="rank-status-toggle" className="text-xs font-semibold text-foreground cursor-pointer">
                   Active Status
                 </Label>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -162,29 +149,39 @@ export function RankEditorModal({
                 onCheckedChange={setIsActive}
               />
             </div>
-          </div>
+          </form>
+        </ScrollArea>
 
-          <DialogFooter className="border-t border-border/60 pt-4 flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isSaving}
-              className="text-xs cursor-pointer"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={isSaving || !title.trim()}
-              className="text-xs font-bold cursor-pointer gap-1.5"
-            >
-              {isSaving ? "Saving Rank..." : isEditing ? "Save Changes" : "Create Rank Tier"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <div className="p-3.5 px-5 border-t border-border bg-card shrink-0 flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isSaving}
+            className="h-8.5 text-xs font-medium px-4 cursor-pointer"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="rank-editor-form"
+            size="sm"
+            disabled={isSaving || !title.trim()}
+            className="h-8.5 text-xs font-semibold gap-1.5 px-4 cursor-pointer"
+          >
+            {isSaving && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+            <span>
+              {isSaving
+                ? "Saving Rank..."
+                : isEditing
+                  ? "Save Changes"
+                  : "Create Rank Tier"}
+            </span>
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

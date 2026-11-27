@@ -42,9 +42,9 @@ export function UserSheetHeader({
     Boolean(member.companyName);
 
   return (
-    <SheetHeader className="p-4 sm:p-5 border-b border-border bg-card shrink-0 gap-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+    <SheetHeader className="p-4 sm:p-5 pr-12 sm:pr-12 border-b border-border bg-card shrink-0 gap-3">
+      <div className="flex items-start justify-between gap-3 min-w-0">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="relative shrink-0">
             <Avatar className="size-12 sm:size-14 rounded-md border border-border bg-muted/60">
               {member.avatarUrl ? (
@@ -67,8 +67,8 @@ export function UserSheetHeader({
             />
           </div>
 
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <SheetTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
                 {member.name || "User Details"}
               </SheetTitle>
@@ -102,9 +102,9 @@ export function UserSheetHeader({
               </Badge> */}
             </div>
 
-            <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground min-w-0">
               {member.email && (
-                <span className="truncate">{member.email}</span>
+                <span className="truncate min-w-0 max-w-full">{member.email}</span>
               )}
               {/* {member.employeeId && (
                 <>

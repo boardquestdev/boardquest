@@ -15,9 +15,14 @@ export function AddUserCollaboratorRowsList({
   onAddMember,
 }: AddUserCollaboratorRowsListProps) {
   return (
-    <>
-      {/* Collaborator Rows Container */}
-      <div className="mt-6 flex flex-col gap-3 max-h-[50vh] overflow-y-auto pr-1">
+    <div className="flex flex-col gap-3">
+      <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <div className="flex-[1.35]">Email Address *</div>
+        <div className="flex-1">Role *</div>
+        <div className="w-8 shrink-0" aria-hidden="true" />
+      </div>
+
+      <div className="flex flex-col gap-3">
         {rows.map((row, index) => (
           <AddUserCollaboratorRow
             key={row.id}
@@ -33,18 +38,18 @@ export function AddUserCollaboratorRowsList({
         ))}
       </div>
 
-      {/* "+ Add new member" Action Button (pr-[44px] to align with Select column) */}
-      <div className="mt-3.5 flex justify-end pr-[44px]">
+      <div className="flex justify-start">
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={onAddMember}
-          className="rounded-md bg-secondary hover:bg-secondary/80 border border-border text-sm font-medium text-secondary-foreground gap-2 cursor-pointer transition-colors"
+          className="cursor-pointer border-dashed"
         >
-          <Plus className="size-[16px]" />
+          <Plus aria-hidden="true" />
           <span>Add new member</span>
         </Button>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BookMarked,
   Clock,
@@ -32,18 +33,21 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { getStudyPlans, getGameDeadlineEvent, type CalendarEventData } from '@/app/actions/study-plan';
-import { StudyScheduleTimeline, type StudyPlanRecord } from '@/components/study/StudyScheduleTimeline';
 import {
-  getSubjectMetrics,
-  getCategories,
-  getLearningModules,
-  updateLessonStatus,
-  getUserLessonCompletions,
+  studentQueryKeys,
+  useCategories,
+  useLearningModules,
+  useStudyPlans,
+  useSubjectMetrics,
+  useDeadlineEvent,
+  useLessonCompletions,
+  useUserSettings,
+  useUpdateLessonStatus,
+  type CalendarEventData,
   type SubjectMetrics,
-  type LearningModuleData
-} from '@/app/actions/study';
-import { getUserSettingsAction } from '@/app/actions/user';
+  type LearningModuleData,
+} from '@/hooks/useStudentQueries';
+import { StudyScheduleTimeline, type StudyPlanRecord } from '@/components/study/StudyScheduleTimeline';
 import { getSubjectVolumeBenchmark, normalizeSubjectName } from '@/lib/game-logic';
 import { format } from 'date-fns';
 import { calculateRemainingTime } from '@/lib/study-timer';
@@ -69,52 +73,153 @@ const ICON_MAP: Record<string, any> = {
   "Histopathology and Medtech Laws": ShieldAlert,
 };
 
+const EMPTY_ARRAY: any[] = [];
+const EMPTY_RECORD: Record<string, string> = {};
+
 export default function StudyPage() {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [mounted, setMounted] = useState(false);
-  const [focusSubject, setFocusSubject] = useState<string | null>(null);
-  const [curriculum, setCurriculum] = useState<any[]>([]);
-  const [availableCategories, setAvailableCategories] = useState<{ id: string; name: string; icon?: string | null }[]>([]);
+  const [focusOverride, setFocusOverride] = useState<string | null | undefined>(undefined);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [targetDates, setTargetDates] = useState<Record<string, Date>>({});
-  const [subjectPlans, setSubjectPlans] = useState<Record<string, { startDate: Date; endDate: Date }>>({});
-  const [subjectMetrics, setSubjectMetrics] = useState<Record<string, SubjectMetrics>>({});
-  const [program, setProgram] = useState<CalendarEventData | null>(null);
-  const [loading, setLoading] = useState(true);
+
+  const { data: dbCategoriesData, isLoading: categoriesLoading } = useCategories();
+  const { data: dbModulesData, isLoading: modulesLoading } = useLearningModules();
+  const { data: plansData } = useStudyPlans();
+  const { data: metricsListData } = useSubjectMetrics({ refetchInterval: 30_000 });
+  const { data: program = null } = useDeadlineEvent();
+  const { data: lessonCompletionsData } = useLessonCompletions();
+  const { data: userSettings = null } = useUserSettings();
+  const updateLessonStatusMutation = useUpdateLessonStatus();
+
+  const dbCategories = dbCategoriesData ?? EMPTY_ARRAY;
+  const dbModules = dbModulesData ?? EMPTY_ARRAY;
+  const plans = plansData ?? EMPTY_ARRAY;
+  const metricsList = metricsListData ?? EMPTY_ARRAY;
+  const lessonCompletionsMap = lessonCompletionsData ?? EMPTY_RECORD;
 
   // Tab State: 'modules' (Curriculum Modules) vs 'timeline' (Study Schedule & Timeline)
   const [activeTab, setActiveTab] = useState<'modules' | 'timeline'>('modules');
-  const [rawPlans, setRawPlans] = useState<StudyPlanRecord[]>([]);
 
   // Search & PDF Viewer Dialog State
   const [searchQuery, setSearchQuery] = useState('');
   const [viewerModule, setViewerModule] = useState<DialogLearningModule | null>(null);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
-  const refreshStudyPlans = async () => {
-    try {
-      const plans = await getStudyPlans();
-      if (plans && Array.isArray(plans)) {
-        setRawPlans(plans);
-        const dates: Record<string, Date> = {};
-        const plansMap: Record<string, { startDate: Date; endDate: Date }> = {};
-        plans.forEach((p: any) => {
-          const rawStart = p.startDate || p.createdAt;
-          const rawEnd = p.endDate || p.targetDate || p.createdAt;
-          if (rawEnd) dates[p.subject] = new Date(rawEnd);
-          if (rawStart && rawEnd) {
-            plansMap[p.subject] = {
-              startDate: new Date(rawStart),
-              endDate: new Date(rawEnd)
-            };
-          }
-        });
-        setTargetDates(dates);
-        setSubjectPlans(plansMap);
-      }
-    } catch (err) {
-      console.error('Failed to refresh study plans:', err);
+  const loading = categoriesLoading && modulesLoading;
+  const availableCategories: { id: string; name: string; icon?: string | null }[] = useMemo(
+    () => (Array.isArray(dbCategories) ? dbCategories : []),
+    [dbCategories]
+  );
+  const rawPlans: StudyPlanRecord[] = useMemo(
+    () => (Array.isArray(plans) ? plans : []),
+    [plans]
+  );
+
+  const focusSubject = useMemo(() => {
+    if (focusOverride !== undefined) return focusOverride;
+    const settingsFocus = userSettings?.focusSubject;
+    const savedFocus =
+      settingsFocus !== undefined
+        ? settingsFocus
+        : typeof window !== 'undefined'
+        ? localStorage.getItem('bq_pref_focus_subject')
+        : null;
+    return savedFocus && savedFocus !== 'none' ? savedFocus : null;
+  }, [focusOverride, userSettings]);
+
+  const curriculum = useMemo(() => {
+    const baseList = Array.isArray(dbCategories) ? dbCategories : [];
+    const compMap: Record<string, string> = lessonCompletionsMap || {};
+    const modulesList: LearningModuleData[] = Array.isArray(dbModules) ? dbModules : [];
+
+    const dynamicCurriculum = baseList.map((cat: any) => {
+      const catId = cat.id;
+      const dynamicModulesForCat = modulesList.filter(
+        (m: any) => m.categoryId === catId || (m.categoryId && m.categoryId.toString() === catId)
+      );
+
+      const lessons = dynamicModulesForCat.map((m: any, idx: number) => ({
+        id: m.id,
+        title: m.title,
+        description: m.description || 'Uploaded learning module',
+        duration: `${m.fileUrls?.length || 0} PDF ${m.fileUrls?.length === 1 ? 'Doc' : 'Docs'}`,
+        fileUrls: m.fileUrls || [],
+        order: m.order || idx + 1,
+        isDynamic: true,
+        status: compMap[m.id] || 'not-started',
+      }));
+
+      return {
+        id: cat.id || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        title: cat.name,
+        icon: cat.icon && ICON_MAP[cat.icon] ? ICON_MAP[cat.icon] : ICON_MAP[cat.name] || BookMarked,
+        adminModuleCount: dynamicModulesForCat.length,
+        hasUploadedModules: dynamicModulesForCat.length > 0,
+        lessons,
+      };
+    });
+
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const urlSubject = searchParams?.get('subject');
+    const prioritySubject = urlSubject || focusSubject;
+
+    if (prioritySubject) {
+      dynamicCurriculum.sort((a: any, b: any) => {
+        if (a.title.toLowerCase() === prioritySubject.toLowerCase()) return -1;
+        if (b.title.toLowerCase() === prioritySubject.toLowerCase()) return 1;
+        return 0;
+      });
     }
+
+    return dynamicCurriculum;
+  }, [dbCategories, dbModules, lessonCompletionsMap, focusSubject]);
+
+  useEffect(() => {
+    if (curriculum.length === 0) return;
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const prioritySubject = searchParams?.get('subject') || focusSubject;
+    setSelectedCategoryId((prev) => {
+      if (prioritySubject && !prev) {
+        const matched = curriculum.find((c: any) => c.title.toLowerCase() === prioritySubject.toLowerCase());
+        if (matched) return matched.id;
+      }
+      const existsInNew = curriculum.some((c: any) => c.id === prev);
+      return existsInNew && prev ? prev : curriculum[0].id;
+    });
+  }, [curriculum, focusSubject]);
+
+  const { targetDates, subjectPlans } = useMemo(() => {
+    const dates: Record<string, Date> = {};
+    const plansMap: Record<string, { startDate: Date; endDate: Date }> = {};
+    if (Array.isArray(plans)) {
+      plans.forEach((p: any) => {
+        const rawStart = p.startDate || p.createdAt;
+        const rawEnd = p.endDate || p.targetDate || p.createdAt;
+        if (rawEnd) dates[p.subject] = new Date(rawEnd);
+        if (rawStart && rawEnd) {
+          plansMap[p.subject] = {
+            startDate: new Date(rawStart),
+            endDate: new Date(rawEnd),
+          };
+        }
+      });
+    }
+    return { targetDates: dates, subjectPlans: plansMap };
+  }, [plans]);
+
+  const subjectMetrics: Record<string, SubjectMetrics> = useMemo(() => {
+    const metricsMap: Record<string, SubjectMetrics> = {};
+    if (Array.isArray(metricsList)) {
+      metricsList.forEach((m: any) => {
+        metricsMap[m.subject] = m;
+      });
+    }
+    return metricsMap;
+  }, [metricsList]);
+
+  const refreshStudyPlans = async () => {
+    await queryClient.invalidateQueries({ queryKey: studentQueryKeys.studyPlans() });
   };
 
   useEffect(() => {
@@ -128,174 +233,27 @@ export default function StudyPage() {
       }
     }
 
-    async function loadData() {
-      try {
-        const [dbCategories, dbModules, plans, metrics, programData, lessonCompletionsMap, userSettings] = await Promise.all([
-          getCategories().catch(() => []),
-          getLearningModules().catch(() => []),
-          getStudyPlans().catch(() => []),
-          getSubjectMetrics().catch(() => []),
-          getGameDeadlineEvent().catch(() => null),
-          getUserLessonCompletions().catch(() => ({} as Record<string, string>)),
-          getUserSettingsAction().catch(() => null),
-        ]);
-
-        if (plans && Array.isArray(plans)) {
-          setRawPlans(plans);
-        }
-
-        const compMap: Record<string, string> = lessonCompletionsMap || {};
-        const modulesList: LearningModuleData[] = dbModules || [];
-
-        setProgram(programData);
-
-        const baseList = (dbCategories && Array.isArray(dbCategories)) ? dbCategories : [];
-        setAvailableCategories(baseList);
-
-        if (baseList.length === 0) {
-          setCurriculum([]);
-          setSelectedCategoryId(null);
-        } else {
-          const dynamicCurriculum = baseList.map((cat: any) => {
-            const catId = cat.id;
-
-            // Find dynamic modules uploaded for this category
-            const dynamicModulesForCat = modulesList.filter(m =>
-              m.categoryId === catId ||
-              (m.categoryId && m.categoryId.toString() === catId)
-            );
-
-            const lessons = dynamicModulesForCat.map((m, idx) => ({
-              id: m.id,
-              title: m.title,
-              description: m.description || 'Uploaded learning module',
-              duration: `${m.fileUrls.length || 0} PDF ${m.fileUrls.length === 1 ? 'Doc' : 'Docs'}`,
-              fileUrls: m.fileUrls || [],
-              order: m.order || idx + 1,
-              isDynamic: true,
-              status: compMap[m.id] || 'not-started'
-            }));
-
-            return {
-              id: cat.id || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              title: cat.name,
-              icon: (cat.icon && ICON_MAP[cat.icon]) ? ICON_MAP[cat.icon] : (ICON_MAP[cat.name] || BookMarked),
-              adminModuleCount: dynamicModulesForCat.length,
-              hasUploadedModules: dynamicModulesForCat.length > 0,
-              lessons
-            };
-          });
-
-          // Check URL param ?subject= or Focus Subject from settings
-          const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-          const urlSubject = searchParams?.get('subject');
-          const settingsFocus = userSettings?.focusSubject;
-          const savedFocus = settingsFocus !== undefined ? settingsFocus : (typeof window !== 'undefined' ? localStorage.getItem('bq_pref_focus_subject') : null);
-          const validFocus = savedFocus && savedFocus !== 'none' ? savedFocus : null;
-          const prioritySubject = urlSubject || validFocus;
-
-          if (validFocus) {
-            setFocusSubject(validFocus);
-          } else {
-            setFocusSubject(null);
-          }
-
-          if (prioritySubject) {
-            dynamicCurriculum.sort((a: any, b: any) => {
-              if (a.title.toLowerCase() === prioritySubject.toLowerCase()) return -1;
-              if (b.title.toLowerCase() === prioritySubject.toLowerCase()) return 1;
-              return 0;
-            });
-          }
-
-          setCurriculum(dynamicCurriculum);
-          setSelectedCategoryId(prev => {
-            if (prioritySubject) {
-              const matched = dynamicCurriculum.find((c: any) => c.title.toLowerCase() === prioritySubject.toLowerCase());
-              if (matched) return matched.id;
-            }
-            const existsInNew = dynamicCurriculum.some((c: any) => c.id === prev);
-            return existsInNew && prev ? prev : dynamicCurriculum[0].id;
-          });
-        }
-
-        const dates: Record<string, Date> = {};
-        const plansMap: Record<string, { startDate: Date; endDate: Date }> = {};
-        if (plans && Array.isArray(plans)) {
-          plans.forEach((p: any) => {
-            const rawStart = p.startDate || p.createdAt;
-            const rawEnd = p.endDate || p.targetDate || p.createdAt;
-            if (rawEnd) dates[p.subject] = new Date(rawEnd);
-            if (rawStart && rawEnd) {
-              plansMap[p.subject] = {
-                startDate: new Date(rawStart),
-                endDate: new Date(rawEnd)
-              };
-            }
-          });
-        }
-        setTargetDates(dates);
-        setSubjectPlans(plansMap);
-
-        const metricsMap: Record<string, SubjectMetrics> = {};
-        if (metrics && Array.isArray(metrics)) {
-          metrics.forEach((m: any) => {
-            metricsMap[m.subject] = m;
-          });
-        }
-        setSubjectMetrics(metricsMap);
-      } catch (err) {
-        console.warn('Could not load study curriculum data from server:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-
-    // Refresh metrics every 30 seconds to keep them in sync across pages
-    const metricsRefreshInterval = setInterval(async () => {
-      try {
-        const metrics = await getSubjectMetrics();
-        if (metrics && Array.isArray(metrics)) {
-          const metricsMap: Record<string, SubjectMetrics> = {};
-          metrics.forEach(m => {
-            metricsMap[m.subject] = m;
-          });
-          setSubjectMetrics(metricsMap);
-        }
-      } catch (err) { }
-    }, 30000);
-
     const handleSettingsUpdate = () => {
       try {
         const updatedFocus = localStorage.getItem('bq_pref_focus_subject');
-        setFocusSubject(updatedFocus && updatedFocus !== 'none' ? updatedFocus : null);
-      } catch { }
+        setFocusOverride(updatedFocus && updatedFocus !== 'none' ? updatedFocus : null);
+      } catch {}
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.settings() });
     };
 
-    const handleStatsUpdate = async () => {
-      try {
-        const metrics = await getSubjectMetrics();
-        if (metrics && Array.isArray(metrics)) {
-          const metricsMap: Record<string, SubjectMetrics> = {};
-          metrics.forEach(m => {
-            metricsMap[m.subject] = m;
-          });
-          setSubjectMetrics(metricsMap);
-        }
-      } catch (err) { }
+    const handleStatsUpdate = () => {
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.subjectMetrics() });
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.lessonCompletions() });
     };
 
     window.addEventListener('bq_settings_updated', handleSettingsUpdate);
     window.addEventListener('bq_stats_updated', handleStatsUpdate);
 
     return () => {
-      clearInterval(metricsRefreshInterval);
       window.removeEventListener('bq_settings_updated', handleSettingsUpdate);
       window.removeEventListener('bq_stats_updated', handleStatsUpdate);
     };
-  }, []);
-
+  }, [queryClient]);
 
   const handleToggleComplete = async (lessonId: string) => {
     if (!selectedCategory) return;
@@ -305,43 +263,22 @@ export default function StudyPage() {
     const nextStatus = currentLesson.status === 'completed' ? 'not-started' : 'completed';
 
     try {
-      const updated = await updateLessonStatus(selectedCategory.title, lessonId, nextStatus);
-      if (updated) {
-        // Update local curriculum state immediately
-        setCurriculum(prev => prev.map(cat => {
-          if (cat.title === selectedCategory.title) {
-            return {
-              ...cat,
-              lessons: cat.lessons.map((l: any) => l.id === lessonId ? { ...l, status: nextStatus } : l)
-            };
-          }
-          return cat;
-        }));
+      await updateLessonStatusMutation.mutateAsync({
+        subject: selectedCategory.title,
+        lessonId,
+        status: nextStatus,
+      });
 
-        // If the viewer dialog is open for this module, update its status as well
-        if (viewerModule && viewerModule.id === lessonId) {
-          setViewerModule(prev => prev ? { ...prev, status: nextStatus } : null);
-        }
-
-        // Refresh metrics
-        try {
-          const metrics = await getSubjectMetrics();
-          if (metrics && Array.isArray(metrics)) {
-            const metricsMap: Record<string, SubjectMetrics> = {};
-            metrics.forEach(m => {
-              metricsMap[m.subject] = m;
-            });
-            setSubjectMetrics(metricsMap);
-          }
-        } catch { }
-
-        toast({
-          title: nextStatus === 'completed' ? "Module Completed ✓" : "Module Reset",
-          description: nextStatus === 'completed'
-            ? "Awesome work! Your subject completion bar has been updated."
-            : "Module status reset to not started.",
-        });
+      if (viewerModule && viewerModule.id === lessonId) {
+        setViewerModule((prev) => (prev ? { ...prev, status: nextStatus } : null));
       }
+
+      toast({
+        title: nextStatus === 'completed' ? "Module Completed ✓" : "Module Reset",
+        description: nextStatus === 'completed'
+          ? "Awesome work! Your subject completion bar has been updated."
+          : "Module status reset to not started.",
+      });
     } catch (err) {
       toast({
         variant: "destructive",

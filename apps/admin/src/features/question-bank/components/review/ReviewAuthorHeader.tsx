@@ -66,14 +66,15 @@ export function ReviewAuthorHeader({
 
           {isStaff && (
             <Button
+              type="button"
               variant="success"
               size="sm"
               onClick={onApproveAllForAuthor}
               disabled={isApproving}
-              className="h-8 px-3 text-xs font-bold rounded-md gap-1.5 cursor-pointer shadow-2xs"
+              className="cursor-pointer font-medium gap-1.5"
             >
-              <CheckCircle2 size={13} />
-              Approve All for Author
+              <CheckCircle2 aria-hidden="true" />
+              <span>Approve All for Author</span>
             </Button>
           )}
         </div>

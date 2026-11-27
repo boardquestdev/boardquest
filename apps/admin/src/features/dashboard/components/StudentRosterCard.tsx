@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import appContent from "@/constants/appContent";
 import { useStudents } from "@/features/students";
+import { getStudentInitials } from "@/utils/studentUtils";
 
 interface StudentRosterCardProps {
   students?: any[];
@@ -71,7 +72,7 @@ export function StudentRosterCard({ students: propStudents }: StudentRosterCardP
               <div className="flex items-center gap-2 min-w-0">
                 <Avatar className="h-6.5 w-6.5 border border-primary/20 bg-primary/10 text-primary shrink-0">
                   <AvatarFallback className="font-bold text-[9.5px] bg-primary/10 text-primary uppercase">
-                    {(s.name || "ST").slice(0, 2)}
+                    {getStudentInitials(s)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">

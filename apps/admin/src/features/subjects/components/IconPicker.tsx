@@ -1,5 +1,6 @@
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Frame } from "@/components/reui/frame";
 import {
   FlaskConical,
   Dna,
@@ -80,33 +81,31 @@ interface IconPickerProps {
 
 export function IconPicker({ selectedIcon, onSelectIcon }: IconPickerProps) {
   return (
-    <div className="flex flex-col gap-2">
-      <Label className="text-xs font-semibold text-foreground">
-        Select Subject Icon
-      </Label>
-      <div className="grid grid-cols-8 sm:grid-cols-8 gap-1.5 p-2 bg-muted/30 border border-border rounded-md">
-        {CATEGORY_ICON_LIST.map((item) => {
-          const IconComp = item.icon;
-          const isSelected = selectedIcon === item.name;
-          return (
-            <Button
-              key={item.name}
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => onSelectIcon(item.name)}
-              title={item.label}
-              className={`p-2 size-auto rounded-md flex items-center justify-center transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-primary text-primary-foreground shadow-xs scale-105 hover:bg-primary hover:text-primary-foreground"
-                  : "bg-card hover:bg-muted text-muted-foreground hover:text-foreground border border-border/50"
-              }`}
-            >
-              <IconComp size={18} />
-            </Button>
-          );
-        })}
-      </div>
-    </div>
+    <Field>
+      <FieldLabel>Select Subject Icon</FieldLabel>
+      <Frame spacing="sm" className="bg-muted/30">
+        <div className="grid grid-cols-8 gap-1.5 justify-items-center">
+          {CATEGORY_ICON_LIST.map((item) => {
+            const IconComp = item.icon;
+            const isSelected = selectedIcon === item.name;
+            return (
+              <Button
+                key={item.name}
+                type="button"
+                variant={isSelected ? "default" : "outline"}
+                size="icon"
+                onClick={() => onSelectIcon(item.name)}
+                title={item.label}
+                aria-label={item.label}
+                aria-pressed={isSelected}
+                className="cursor-pointer"
+              >
+                <IconComp aria-hidden="true" />
+              </Button>
+            );
+          })}
+        </div>
+      </Frame>
+    </Field>
   );
 }

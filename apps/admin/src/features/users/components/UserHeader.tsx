@@ -29,18 +29,19 @@ export default function UserHeader({
       </div>
 
       {canAddUser && (
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Button
             type="button"
+            size="sm"
             onClick={onAddUserClick}
-            className="gap-1.5 cursor-pointer font-medium"
+            className="cursor-pointer font-medium gap-1.5"
           >
             {isExternal ? (
-              <Building2 className="size-4" aria-hidden="true" />
+              <Building2 aria-hidden="true" />
             ) : (
-              <UserPlus className="size-4" aria-hidden="true" />
+              <UserPlus aria-hidden="true" />
             )}
-            {isExternal ? "Add External User" : "Add User"}
+            <span>{isExternal ? "Add External User" : "Add User"}</span>
           </Button>
         </div>
       )}

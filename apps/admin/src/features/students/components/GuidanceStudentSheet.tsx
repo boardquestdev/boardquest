@@ -33,6 +33,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { getStudentInitials } from "@/utils/studentUtils";
+
 export interface GuidanceStudentSheetProps {
   assignment: any | null;
   isOpen: boolean;
@@ -42,17 +44,10 @@ export interface GuidanceStudentSheetProps {
   isUpdatingStatus?: boolean;
 }
 
-const getInitials = (name?: string): string => {
-  if (!name) return "ST";
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "ST"
-  );
-};
+const getInitials = (student?: { name?: string; firstName?: string; lastName?: string; initials?: string } | string): string =>
+  typeof student === "string"
+    ? getStudentInitials({ name: student })
+    : getStudentInitials(student);
 
 export function GuidanceStudentSheet({
   assignment,

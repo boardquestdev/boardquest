@@ -1,5 +1,6 @@
 import prisma from "../prisma";
 import { ApiError } from "../../utils/apiError";
+import { resolveNameAndInitials } from "../shared/studentMetrics.engine";
 
 export interface RankTierData {
   id: string;
@@ -345,12 +346,14 @@ export class GameRankService {
       ];
     }
 
-    const [students, total] = await Promise.all([
+    const [rawStudents, total] = await Promise.all([
       prisma.user.findMany({
         where,
         select: {
           id: true,
           name: true,
+          firstName: true,
+          lastName: true,
           email: true,
           level: true,
           xp: true,
@@ -364,6 +367,17 @@ export class GameRankService {
       }),
       prisma.user.count({ where }),
     ]);
+
+    const students = rawStudents.map((s) => {
+      const nameInfo = resolveNameAndInitials(s);
+      return {
+        ...s,
+        name: nameInfo.name,
+        firstName: nameInfo.firstName,
+        lastName: nameInfo.lastName,
+        initials: nameInfo.initials,
+      };
+    });
 
     return {
       rank: {

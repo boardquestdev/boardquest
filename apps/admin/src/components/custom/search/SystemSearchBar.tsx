@@ -207,7 +207,7 @@ const SYSTEM_SEARCH_ITEMS: SearchItem[] = [
     title: "System Audit Logs Card",
     description: "Comprehensive security, authentication, and action audit trail entries",
     category: "component",
-    pageName: "Logs Management",
+    pageName: "Logs",
     path: "/logs-management",
     icon: ScrollText,
     keywords: ["audit logs", "security logs", "events", "history", "timestamp", "activity"],

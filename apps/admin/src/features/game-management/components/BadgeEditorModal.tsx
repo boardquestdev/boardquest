@@ -1,20 +1,19 @@
-import React from "react";
+import { Sparkle, Loader2, Medal } from "lucide-react";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Sparkle, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { GameBadge } from "../types/types";
 import {
   BadgeArtworkSection,
   BadgeIdentitySection,
   BadgeUnlockCriteriaSection,
-  BadgeLivePreviewCard,
   useBadgeEditorForm,
   BADGE_TYPES,
   BADGE_CATEGORIES,
@@ -57,129 +56,156 @@ export function BadgeEditorModal({
     handleSubmit,
   } = useBadgeEditorForm({ badge, isOpen, onSave });
 
+  const activeTierMeta =
+    BADGE_TYPES.find((t) => t.type === formData.badgeType) || BADGE_TYPES[0];
+  const SelectedIconComp =
+    ICONS.find((i) => i.name === (formData.iconName || "Medal"))?.Icon || Medal;
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:max-w-4xl lg:max-w-5xl xl:max-w-6xl max-h-[92vh] p-0 flex flex-col overflow-hidden bg-card border border-border/80 shadow-2xl rounded-md">
-        {/* Modal Header */}
-        <DialogHeader className="px-6 py-4 border-b border-border/80 bg-accent/20 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-md bg-primary/10 text-primary border border-primary/25 shadow-xs">
-              <Sparkle className="w-5 h-5 text-primary animate-pulse" />
-            </div>
-            <div>
-              <DialogTitle className="text-lg font-black text-foreground tracking-tight flex items-center gap-2">
-                {badge ? "Edit Gamification Badge" : "Create Gamification Badge"}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                Configure badge metadata, upload Supabase Cloud Storage artwork,
-                fallback icon, tier styling, XP reward, and unlock criteria.
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-
-        {/* Scrollable Form Content */}
-        <form
-          id="badge-editor-form"
-          onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto px-6 py-5"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Inputs & Configuration (7 of 12 cols) */}
-            <div className="lg:col-span-7 xl:col-span-8 space-y-5">
-              {/* Section 1: Badge Artwork & Iconography */}
-              <BadgeArtworkSection
-                imagePreviewUrl={imagePreviewUrl}
-                selectedFile={selectedFile}
-                isCloudUploaded={isCloudUploaded}
-                uploadingImage={uploadingImage}
-                dragOver={dragOver}
-                selectedIconName={formData.iconName || "Medal"}
-                fileInputRef={fileInputRef}
-                imageUrl={formData.imageUrl}
-                onFileSelect={handleFileSelect}
-                onRemoveImage={handleRemoveImage}
-                onSelectIcon={(iconName) =>
-                  setFormData((prev) => ({ ...prev, iconName }))
-                }
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={handleDrop}
-              />
-
-              {/* Section 2: General Information */}
-              <BadgeIdentitySection
-                formData={formData}
-                onUpdateField={(updates) =>
-                  setFormData((prev) => ({ ...prev, ...updates }))
-                }
-                onTypeChange={handleTypeChange}
-                onApplyPreset={handleApplyPreset}
-              />
-
-              {/* Section 3: Unlock Rules & Status */}
-              <BadgeUnlockCriteriaSection
-                triggerRule={formData.triggerRule}
-                isActive={formData.isActive}
-                onUpdateTriggerRule={(triggerRule) =>
-                  setFormData((prev) => ({ ...prev, triggerRule }))
-                }
-                onToggleActive={(isActive) =>
-                  setFormData((prev) => ({ ...prev, isActive }))
-                }
-              />
-            </div>
-
-            {/* Right Column: Live Interactive Preview (5 of 12 cols) */}
-            <BadgeLivePreviewCard
-              formData={formData}
-              imagePreviewUrl={imagePreviewUrl}
-              isCloudUploaded={isCloudUploaded}
-            />
-          </div>
-        </form>
-
-        {/* Modal Footer */}
-        <DialogFooter className="px-6 py-4 border-t border-border/80 bg-muted/40 shrink-0 gap-2 flex items-center justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={uploadingImage || isSaving}
-            className="h-9 text-xs font-semibold px-4 cursor-pointer"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="badge-editor-form"
-            size="sm"
-            disabled={uploadingImage || isSaving}
-            className="h-9 text-xs font-bold gap-2 px-5 shadow-md bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
-          >
-            {uploadingImage ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Uploading
-                Artwork...
-              </>
-            ) : isSaving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Saving Badge...
-              </>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full data-[side=right]:w-full data-[side=right]:max-w-xl data-[side=right]:sm:max-w-xl sm:max-w-xl flex flex-col p-0 gap-0 overflow-hidden bg-background text-foreground"
+      >
+        {/* Sheet Header */}
+        <SheetHeader className="px-5 sm:px-6 py-4 border-b border-border bg-background shrink-0 pr-12">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {imagePreviewUrl ? (
+              <div
+                className={cn(
+                  "size-10 rounded-md overflow-hidden border shrink-0 bg-muted/30 flex items-center justify-center",
+                  activeTierMeta.borderColor
+                )}
+              >
+                <img
+                  src={imagePreviewUrl}
+                  alt={formData.title || "Badge artwork preview"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             ) : (
-              <>
-                <Sparkle className="w-4 h-4" />
-                {badge ? "Save Changes" : "Create Badge"}
-              </>
+              <div
+                className={cn(
+                  "size-10 rounded-md border flex items-center justify-center shrink-0",
+                  activeTierMeta.bgColor,
+                  activeTierMeta.borderColor,
+                  activeTierMeta.color
+                )}
+              >
+                <SelectedIconComp className="size-5" aria-hidden="true" />
+              </div>
             )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            <div className="space-y-0.5 min-w-0">
+              <SheetTitle className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
+                {badge ? "Edit Gamification Badge" : "Create Gamification Badge"}
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground">
+                Configure badge artwork, fallback icon, metadata, XP reward, and unlock criteria.
+              </SheetDescription>
+            </div>
+          </div>
+        </SheetHeader>
+
+        {/* Scrollable Single-Column Flat Form Body */}
+        <ScrollArea className="flex-1 min-h-0 bg-background">
+          <form
+            id="badge-editor-form"
+            onSubmit={handleSubmit}
+            className="divide-y divide-border/70"
+          >
+            <BadgeArtworkSection
+              imagePreviewUrl={imagePreviewUrl}
+              selectedFile={selectedFile}
+              isCloudUploaded={isCloudUploaded}
+              uploadingImage={uploadingImage}
+              dragOver={dragOver}
+              selectedIconName={formData.iconName || "Medal"}
+              fileInputRef={fileInputRef}
+              imageUrl={formData.imageUrl}
+              onFileSelect={handleFileSelect}
+              onRemoveImage={handleRemoveImage}
+              onSelectIcon={(iconName) =>
+                setFormData((prev) => ({ ...prev, iconName }))
+              }
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+            />
+
+            <BadgeIdentitySection
+              formData={formData}
+              onUpdateField={(updates) =>
+                setFormData((prev) => ({ ...prev, ...updates }))
+              }
+              onTypeChange={handleTypeChange}
+              onApplyPreset={handleApplyPreset}
+            />
+
+            <BadgeUnlockCriteriaSection
+              triggerRule={formData.triggerRule}
+              isActive={formData.isActive}
+              onUpdateTriggerRule={(triggerRule) =>
+                setFormData((prev) => ({ ...prev, triggerRule }))
+              }
+              onToggleActive={(isActive) =>
+                setFormData((prev) => ({ ...prev, isActive }))
+              }
+            />
+          </form>
+        </ScrollArea>
+
+        {/* Sticky Sheet Footer */}
+        <div className="px-5 sm:px-6 py-3.5 border-t border-border bg-background shrink-0 flex items-center justify-between gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground min-w-0">
+            <span className={cn("font-medium", activeTierMeta.color)}>
+              {activeTierMeta.label}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">+{formData.xp || 100} XP</span>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 ml-auto">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              disabled={uploadingImage || isSaving}
+              className="h-8.5 text-xs font-medium px-4 cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="badge-editor-form"
+              size="sm"
+              disabled={uploadingImage || isSaving}
+              className="h-8.5 text-xs font-semibold gap-1.5 px-4 cursor-pointer"
+            >
+              {uploadingImage ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <span>Uploading Artwork...</span>
+                </>
+              ) : isSaving ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <span>Saving Badge...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkle className="size-3.5" aria-hidden="true" />
+                  <span>{badge ? "Save Changes" : "Create Badge"}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

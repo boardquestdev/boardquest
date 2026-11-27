@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { showFeedback } from "@/components/modal";
 import type { RankTier } from "../types/types";
 import {
@@ -9,7 +9,8 @@ import {
   useDeleteRank,
 } from "../api/useGameManagement";
 import { RankEditorModal } from "./RankEditorModal";
-import DataTablePagination from "@/components/custom/pagination/DataTablePagination";
+import ViewRankSheet from "./ViewRankSheet";
+import { DataTablePagination } from "@/components/custom/pagination";
 import {
   RanksFilterToolbar,
   RanksTable,
@@ -20,6 +21,7 @@ import {
 interface RanksManagementTabProps {
   ranks?: RankTier[];
   isLoading?: boolean;
+  createTrigger?: number;
   onAddRank?: () => void;
   onEditRank?: (rank: RankTier) => void;
   onDeleteRank?: (id: string) => void;
@@ -29,6 +31,7 @@ interface RanksManagementTabProps {
 export function RanksManagementTab({
   ranks: propRanks,
   isLoading: propIsLoading,
+  createTrigger = 0,
   onAddRank,
   onEditRank,
   onDeleteRank,
@@ -38,12 +41,15 @@ export function RanksManagementTab({
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [selectedRankIds, setSelectedRankIds] = useState<string[]>([]);
 
-  // Modals state
+  // Modals & Sheet state
+  const [viewingRankId, setViewingRankId] = useState<string | null>(null);
   const [inspectingRank, setInspectingRank] = useState<RankTier | null>(null);
   const [deletingRank, setDeletingRank] = useState<RankTier | null>(null);
   const [isRankModalOpen, setIsRankModalOpen] = useState(false);
   const [editingRank, setEditingRank] = useState<RankTier | null>(null);
+  const prevTriggerRef = useRef(createTrigger);
 
   // Collocated Query & Mutations
   const { data: serverRanks = [], isLoading: isServerRanksLoading } =
@@ -60,6 +66,14 @@ export function RanksManagementTab({
     setIsRankModalOpen(true);
   };
 
+  useEffect(() => {
+    if (createTrigger > prevTriggerRef.current) {
+      handleAddRank();
+    }
+    prevTriggerRef.current = createTrigger;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createTrigger]);
+
   const handleEditRank = (rank: RankTier) => {
     if (onEditRank) return onEditRank(rank);
     setEditingRank(rank);
@@ -70,10 +84,11 @@ export function RanksManagementTab({
     if (onDeleteRank) return onDeleteRank(id);
     try {
       await deleteRankMutation.mutateAsync(id);
+      setSelectedRankIds((prev) => prev.filter((sid) => sid !== id));
       showFeedback.success("Aspirant rank tier deleted successfully.");
     } catch (err: any) {
       showFeedback.error(
-        err?.response?.data?.message || "Failed to delete rank tier.",
+        err?.response?.data?.message || "Failed to delete rank tier."
       );
     }
   };
@@ -85,7 +100,34 @@ export function RanksManagementTab({
       showFeedback.info("Rank tier active status updated.");
     } catch (err: any) {
       showFeedback.error(
-        err?.response?.data?.message || "Failed to toggle rank status.",
+        err?.response?.data?.message || "Failed to toggle rank status."
+      );
+    }
+  };
+
+  const handleBulkToggle = async (targetActive: boolean) => {
+    const idsToToggle = filteredRanks
+      .filter((r) => selectedRankIds.includes(r.id) && r.isActive !== targetActive)
+      .map((r) => r.id);
+
+    if (idsToToggle.length === 0) {
+      setSelectedRankIds([]);
+      return;
+    }
+
+    try {
+      await Promise.all(
+        idsToToggle.map((id) => toggleRankMutation.mutateAsync(id))
+      );
+      showFeedback.success(
+        `${idsToToggle.length} rank tier${idsToToggle.length > 1 ? "s" : ""} ${
+          targetActive ? "activated" : "disabled"
+        }.`
+      );
+      setSelectedRankIds([]);
+    } catch (err: any) {
+      showFeedback.error(
+        err?.response?.data?.message || "Failed to update selected rank tiers."
       );
     }
   };
@@ -135,99 +177,136 @@ export function RanksManagementTab({
   const startIndex = (currentPage - 1) * pageSize;
   const paginatedRanks = filteredRanks.slice(
     startIndex,
-    startIndex + pageSize,
+    startIndex + pageSize
   );
 
   const hasActiveFilters = Boolean(searchTerm) || selectedStatus !== "ALL";
 
   const handleResetFilters = () => {
+    setSelectedRankIds([]);
     setSearchTerm("");
     setSelectedStatus("ALL");
     setCurrentPage(1);
   };
 
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      setSelectedRankIds(paginatedRanks.map((r) => r.id));
+    } else {
+      setSelectedRankIds([]);
+    }
+  };
+
+  const handleSelectRank = (rankId: string, selected: boolean) => {
+    setSelectedRankIds((prev) =>
+      selected ? [...prev, rankId] : prev.filter((id) => id !== rankId)
+    );
+  };
+
   return (
-    <div className="space-y-3.5 w-full">
-      {/* Search & Filter Toolbar */}
-      <RanksFilterToolbar
-        searchTerm={searchTerm}
-        onSearchChange={(v) => {
-          setSearchTerm(v);
-          setCurrentPage(1);
-        }}
-        selectedStatus={selectedStatus}
-        onStatusChange={(v) => {
-          setSelectedStatus(v);
-          setCurrentPage(1);
-        }}
-        onResetFilters={handleResetFilters}
-        hasActiveFilters={hasActiveFilters}
-        onAddRank={handleAddRank}
-      />
+    <div className="w-full">
+      {/* Unified ReUI Directory Frame matching Users Page */}
+      <div className="rounded-md bg-card ring-1 ring-foreground/10 overflow-hidden">
+        <RanksFilterToolbar
+          searchTerm={searchTerm}
+          onSearchChange={(v) => {
+            setSelectedRankIds([]);
+            setSearchTerm(v);
+            setCurrentPage(1);
+          }}
+          selectedStatus={selectedStatus}
+          onStatusChange={(v) => {
+            setSelectedRankIds([]);
+            setSelectedStatus(v);
+            setCurrentPage(1);
+          }}
+          onResetFilters={handleResetFilters}
+          hasActiveFilters={hasActiveFilters}
+          selectedCount={selectedRankIds.length}
+          onClearSelection={() => setSelectedRankIds([])}
+          onBulkActivate={() => handleBulkToggle(true)}
+          onBulkDeactivate={() => handleBulkToggle(false)}
+        />
 
-      {/* Ranks Table View */}
-      <RanksTable
-        ranks={paginatedRanks}
-        isLoading={isLoading}
-        hasActiveFilters={hasActiveFilters}
-        selectedStatus={selectedStatus}
-        onStatusChange={(val) => {
-          setSelectedStatus(val);
-          setCurrentPage(1);
-        }}
-        onResetFilters={handleResetFilters}
-        onAddRank={handleAddRank}
-        onEditRank={handleEditRank}
-        onDeleteRank={setDeletingRank}
-        onToggleRankActive={handleToggleRankActive}
-        onInspectStudents={setInspectingRank}
-        pagination={
-          !isLoading && filteredRanks.length > 0 ? (
-            <DataTablePagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={filteredRanks.length}
-              pageSize={pageSize}
-              pageSizeOptions={[5, 10, 20, 50]}
-              onPageSizeChange={(newSize) => {
-                setPageSize(newSize);
-                setCurrentPage(1);
-              }}
-              hasNextPage={hasNextPage}
-              hasPreviousPage={currentPage > 1}
-              onNext={() => hasNextPage && setCurrentPage((p) => p + 1)}
-              onPrevious={() => currentPage > 1 && setCurrentPage((p) => p - 1)}
-              itemLabel="rank tiers"
-              variant="table-footer"
-            />
-          ) : null
-        }
-      />
+        <RanksTable
+          ranks={paginatedRanks}
+          isLoading={isLoading}
+          hasActiveFilters={hasActiveFilters}
+          selectedRankIds={selectedRankIds}
+          onSelectAll={handleSelectAll}
+          onSelectRank={handleSelectRank}
+          onResetFilters={handleResetFilters}
+          onAddRank={handleAddRank}
+          onViewRank={(rank) => setViewingRankId(rank.id)}
+          onEditRank={handleEditRank}
+          onDeleteRank={setDeletingRank}
+          onToggleRankActive={handleToggleRankActive}
+          onInspectStudents={setInspectingRank}
+          pagination={
+            (filteredRanks.length > 0 || isLoading) && (
+              <DataTablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredRanks.length}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 30, 50]}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setCurrentPage(1);
+                }}
+                hasNextPage={hasNextPage}
+                hasPreviousPage={currentPage > 1}
+                onNext={() => hasNextPage && setCurrentPage((p) => p + 1)}
+                onPrevious={() => currentPage > 1 && setCurrentPage((p) => p - 1)}
+                itemLabel="rank tiers"
+                isLoading={isLoading}
+                variant="table-footer"
+              />
+            )
+          }
+        />
+      </div>
 
-      {/* Real Enrolled Students Inspection Modal */}
+      {/* Right-side Rank Info Sheet */}
+      {(() => {
+        const viewingRank =
+          filteredRanks.find((r) => r.id === viewingRankId) ?? null;
+        return (
+          <ViewRankSheet
+            rank={viewingRank}
+            open={Boolean(viewingRankId)}
+            onClose={() => setViewingRankId(null)}
+            onEdit={handleEditRank}
+            onToggleActive={handleToggleRankActive}
+            onDelete={setDeletingRank}
+            onInspectStudents={setInspectingRank}
+          />
+        );
+      })()}
+
+      {/* Inspect Enrolled Students Modal */}
       <RankStudentsModal
         rank={inspectingRank}
         onClose={() => setInspectingRank(null)}
       />
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Rank Confirmation Modal */}
       <DeleteRankModal
         deletingRank={deletingRank}
         onClose={() => setDeletingRank(null)}
-        onConfirm={handleDeleteRank}
-        isPending={deleteRankMutation.isPending}
+        onConfirm={async (id) => {
+          await handleDeleteRank(id);
+          setDeletingRank(null);
+        }}
       />
 
-      {/* Rank CMS Modal Editor */}
+      {/* Create / Edit Modal */}
       <RankEditorModal
         isOpen={isRankModalOpen}
         onClose={() => setIsRankModalOpen(false)}
         rank={editingRank}
         onSave={handleSaveRank}
-        isSaving={createRankMutation.isPending || updateRankMutation.isPending}
       />
     </div>
   );
 }
-
-export default RanksManagementTab;

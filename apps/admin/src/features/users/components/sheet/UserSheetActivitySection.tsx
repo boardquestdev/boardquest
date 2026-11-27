@@ -66,9 +66,9 @@ export function UserSheetActivitySection({
               return (
                 <div
                   key={log.id || idx}
-                  className="p-3.5 sm:p-4 hover:bg-muted/30 transition-colors flex items-start justify-between gap-3 text-xs"
+                  className="p-3.5 sm:p-4 hover:bg-muted/30 transition-colors flex items-start justify-between gap-3 text-xs min-w-0"
                 >
-                  <div className="space-y-1 min-w-0">
+                  <div className="space-y-1 min-w-0 flex-1">
                     <p className="font-semibold text-foreground truncate">
                       {log.action || log.message || "User event"}
                     </p>

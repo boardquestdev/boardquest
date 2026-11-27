@@ -4,7 +4,6 @@ import prisma from "../prisma";
 import { hashBcrypt } from "../../utils/hash";
 import { notifyAnalyticsUpdated } from "./analytics.service";
 import { isSuperAdmin, getSuperAdminProfile } from "../../config/credentials";
-import { calculateSubjectProficiency, calculateReadinessScore, calculateStandingTier, } from "../../utils/statsCalculator";
 import { sendStudentCredentialsEmail } from "../mail.service";
 import { StudyPlanService, createStudyPlanSchema } from "./studyPlan.service";
 import { SubjectMasteryService, updateSubjectMasterySchema, } from "./subjectMastery.service";
@@ -12,136 +11,8 @@ import { ExamResultService, recordExamResultSchema, } from "./examResult.service
 import { AchievementService, awardAchievementSchema, } from "./achievement.service";
 import { LessonCompletionService, recordLessonCompletionSchema, } from "./lessonCompletion.service";
 import { assessmentService } from "../review-center/assessment.service";
-// ============ Option 2: Point-Weighted Subject + PRC Board Weights ============
-export const CANONICAL_BOARD_WEIGHTS = {
-    "Clinical Chemistry": 20,
-    "Microbiology": 20,
-    "Hematology": 20,
-    "Immunology & Serology and Immunohematology": 20,
-    "Clinical Microscopy & Parasitology": 10,
-    "Histopathology and Medtech Laws": 10,
-};
-export function normalizeSubjectDomain(name) {
-    if (!name)
-        return "General";
-    const lower = name.toLowerCase().trim();
-    if (lower.includes("chem"))
-        return "Clinical Chemistry";
-    if (lower.includes("microb"))
-        return "Microbiology";
-    if (lower.includes("immuno") || lower.includes("serolog") || lower.includes("blood bank")) {
-        return "Immunology & Serology and Immunohematology";
-    }
-    if (lower.includes("hemat"))
-        return "Hematology";
-    if (lower.includes("microscop") || lower.includes("parasit") || lower.includes("urinalysis")) {
-        return "Clinical Microscopy & Parasitology";
-    }
-    if (lower.includes("histo") || lower.includes("law")) {
-        return "Histopathology and Medtech Laws";
-    }
-    return name.trim();
-}
-/**
- * Computes Option 2 academic standing:
- * 1. Subject Score = (Sum of Correct Questions in Subject / Sum of Total Questions in Subject) * 100
- * 2. Overall GWA = Sum(Subject Score * Board Weight) / Sum(Tested Board Weights)
- * 3. PRC Licensure Passing Benchmark:
- *    - UNTESTED: 0 exams taken
- *    - FAILING: Overall GWA < 75 OR any tested subject < 50% (PRC Condition Rule)
- *    - PASSING: Overall GWA >= 75 AND all tested subjects >= 50%
- */
-export function computeStudentOption2Standing(student, dbSubjects) {
-    const examResults = student.examResults || [];
-    const totalExamsTaken = examResults.length;
-    // Build subject map from DB subjects or canonical board subjects
-    const subjectMap = new Map();
-    if (Array.isArray(dbSubjects) && dbSubjects.length > 0) {
-        for (const sub of dbSubjects) {
-            const canonical = normalizeSubjectDomain(sub.name);
-            const weight = typeof sub.weightPercent === "number" && sub.weightPercent > 0
-                ? sub.weightPercent
-                : CANONICAL_BOARD_WEIGHTS[canonical] ?? 10;
-            subjectMap.set(canonical, { name: canonical, weight });
-        }
-    }
-    // Ensure all 6 canonical disciplines exist in subjectMap
-    for (const [canonName, defaultWeight] of Object.entries(CANONICAL_BOARD_WEIGHTS)) {
-        const key = normalizeSubjectDomain(canonName);
-        if (!subjectMap.has(key)) {
-            subjectMap.set(key, { name: key, weight: defaultWeight });
-        }
-    }
-    // Group exam questions and scores by subject domain
-    const subjectAggregates = new Map();
-    for (const exam of examResults) {
-        const domain = normalizeSubjectDomain(exam.subject || "");
-        const agg = subjectAggregates.get(domain) || {
-            totalCorrect: 0,
-            totalQuestions: 0,
-            examCount: 0,
-        };
-        agg.totalCorrect += exam.score || 0;
-        agg.totalQuestions += exam.total || 0;
-        agg.examCount += 1;
-        subjectAggregates.set(domain, agg);
-    }
-    // Option 2 Subject Score: (Total Correct in Subject / Total Questions in Subject) * 100
-    const evaluatedSubjects = [];
-    for (const [domainKey, meta] of subjectMap.entries()) {
-        const agg = subjectAggregates.get(domainKey);
-        const tested = Boolean(agg && agg.totalQuestions > 0);
-        const totalCorrect = agg?.totalCorrect || 0;
-        const totalQuestions = agg?.totalQuestions || 0;
-        const score = tested ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
-        evaluatedSubjects.push({
-            subject: meta.name,
-            score,
-            weight: meta.weight,
-            tested,
-            totalCorrect,
-            totalQuestions,
-            examCount: agg?.examCount || 0,
-        });
-    }
-    // If no exams taken at all, standing is UNTESTED
-    if (totalExamsTaken === 0) {
-        return {
-            overallScore: 0,
-            academicStanding: "UNTESTED",
-            isFailing: false,
-            conditionFailed: false,
-            conditionFailedSubjects: [],
-            failingSubjects: [],
-            evaluatedSubjects,
-        };
-    }
-    // Full-Curriculum GWA Evaluation Across All 6 Domains
-    const weightedSum = evaluatedSubjects.reduce((acc, s) => acc + s.score * s.weight, 0);
-    const totalBoardWeight = evaluatedSubjects.reduce((acc, s) => acc + s.weight, 0);
-    const overallScore = totalBoardWeight > 0 ? Math.round(weightedSum / totalBoardWeight) : 0;
-    // PRC Section 19 condition rule: < 50% in any domain
-    const conditionFailedSubjects = evaluatedSubjects
-        .filter((s) => s.score < 50)
-        .map((s) => s.subject);
-    const conditionFailed = conditionFailedSubjects.length > 0;
-    // Failing subjects (<75% benchmark)
-    const failingSubjects = evaluatedSubjects
-        .filter((s) => s.score < 75)
-        .map((s) => s.subject);
-    // Student is failing if overall GWA < 75 OR condition failed (< 50% in any domain)
-    const isFailing = overallScore < 75 || conditionFailed;
-    const academicStanding = isFailing ? "FAILING" : "PASSING";
-    return {
-        overallScore,
-        academicStanding,
-        isFailing,
-        conditionFailed,
-        conditionFailedSubjects,
-        failingSubjects,
-        evaluatedSubjects,
-    };
-}
+import { CANONICAL_BOARD_WEIGHTS, normalizeSubjectDomain, computeStudentOption2Standing, resolveNameAndInitials, getLevelFromXp, getLevelProgress, getStreakMultiplier, calculateCombatStats, syncAndValidateUserStreak, computeTopicMasteryForStudent, fetchQuestionCountsBySubject, computeSubjectMetricsAndScorecard, computeCalendarPaceAndEngagement, buildUserIdValues, extractMongoId, } from "../shared/studentMetrics.engine";
+export { CANONICAL_BOARD_WEIGHTS, normalizeSubjectDomain, computeStudentOption2Standing, };
 // ============ Validation Schemas ============
 export const createStudentSchema = z
     .object({
@@ -209,9 +80,10 @@ export class StudentService {
             return map;
         }
         try {
+            const idValues = studentIds.flatMap((id) => buildUserIdValues(id));
             const rawSettings = await this.db.$runCommandRaw({
                 find: "UserSettings",
-                filter: { userId: { $in: studentIds } },
+                filter: { userId: { $in: idValues } },
                 projection: {
                     userId: 1,
                     focusSubject: 1,
@@ -227,10 +99,12 @@ export class StudentService {
             });
             const batch = rawSettings?.cursor?.firstBatch || [];
             for (const item of batch) {
-                if (item?.userId) {
-                    map.set(item.userId, {
+                const uid = extractMongoId(item?.userId);
+                if (uid) {
+                    map.set(uid, {
                         ...item,
-                        id: item._id?.$oid || item._id?.toString?.() || item._id,
+                        id: extractMongoId(item._id) || item.id,
+                        userId: uid,
                         targetExamDate: this.parseMongoDate(item.targetExamDate),
                         createdAt: this.parseMongoDate(item.createdAt),
                         updatedAt: this.parseMongoDate(item.updatedAt),
@@ -463,122 +337,16 @@ export class StudentService {
     /**
      * Helper to compute calendar pace lag and activity engagement cadence for a student
      */
-    computeStudentPaceAndEngagement(student, activePlan, lessonCompletions = [], questionAttemptsOrSummary = [], achievements = [], examResults = []) {
-        const now = new Date();
-        // 1. Calendar Pace Lag
-        let calendarPace;
-        if (!activePlan || !activePlan.subject) {
-            calendarPace = {
-                status: "NOT_SCHEDULED",
-                expectedPercent: 0,
-                actualPercent: 0,
-                lagPercent: 0,
-                targetDate: null,
-            };
-        }
-        else {
-            const rawStart = activePlan.startDate || activePlan.createdAt || student.createdAt;
-            const rawEnd = activePlan.endDate || activePlan.targetDate || activePlan.startDate;
-            const startDate = rawStart ? new Date(rawStart) : new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
-            const endDate = rawEnd ? new Date(rawEnd) : new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
-            const totalDuration = endDate.getTime() - startDate.getTime();
-            const elapsed = now.getTime() - startDate.getTime();
-            let expectedPercent = 0;
-            if (totalDuration > 0) {
-                expectedPercent = Math.min(100, Math.max(0, Math.round((elapsed / totalDuration) * 100)));
-            }
-            else {
-                expectedPercent = now >= endDate ? 100 : 0;
-            }
-            // Actual completion in active plan's subject
-            const normSub = activePlan.subject.trim().toLowerCase();
-            const completedLessons = lessonCompletions.filter((c) => {
-                const s = (c.subject || "").trim().toLowerCase();
-                return (s === normSub || s.includes(normSub) || normSub.includes(s)) && c.status === "completed";
-            }).length;
-            // Total expected lessons in subject (default 2 based on curriculum map)
-            const expectedLessonsCount = 2;
-            const actualPercent = Math.min(100, Math.round((completedLessons / expectedLessonsCount) * 100));
-            const lagPercent = actualPercent - expectedPercent;
-            let status;
-            if (now > endDate && actualPercent < 100) {
-                status = "CRITICAL";
-            }
-            else if (lagPercent < -25) {
-                status = "CRITICAL";
-            }
-            else if (lagPercent < -10) {
-                status = "BEHIND";
-            }
-            else {
-                status = "ON_TRACK";
-            }
-            calendarPace = {
-                status,
-                expectedPercent,
-                actualPercent,
-                lagPercent,
-                activeSubject: activePlan.subject,
-                targetDate: activePlan.endDate || activePlan.targetDate || null,
-            };
-        }
-        // 2. Engagement Cadence
-        const activityDates = [];
-        if (student.createdAt)
-            activityDates.push(new Date(student.createdAt).getTime());
-        let weeklyAttemptCount = 0;
-        const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
-        if (Array.isArray(questionAttemptsOrSummary)) {
-            for (const qa of questionAttemptsOrSummary) {
-                if (qa.lastAttempt) {
-                    const ts = new Date(qa.lastAttempt).getTime();
-                    activityDates.push(ts);
-                    if (ts >= sevenDaysAgo) {
-                        weeklyAttemptCount += qa.attempts || 1;
-                    }
-                }
-            }
-        }
-        else if (questionAttemptsOrSummary) {
-            if (questionAttemptsOrSummary.latestAttemptMs) {
-                activityDates.push(questionAttemptsOrSummary.latestAttemptMs);
-            }
-            weeklyAttemptCount = questionAttemptsOrSummary.weeklyAttemptCount || 0;
-        }
-        for (const ach of achievements) {
-            if (ach.timestamp)
-                activityDates.push(new Date(ach.timestamp).getTime());
-        }
-        for (const ex of examResults) {
-            if (ex.timestamp)
-                activityDates.push(new Date(ex.timestamp).getTime());
-        }
-        for (const lc of lessonCompletions) {
-            if (lc.updatedAt)
-                activityDates.push(new Date(lc.updatedAt).getTime());
-        }
-        const latestTimestamp = activityDates.length > 0
-            ? Math.max(...activityDates)
-            : (student.createdAt ? new Date(student.createdAt).getTime() : now.getTime());
-        const latestDate = new Date(latestTimestamp);
-        const daysSinceLastActive = Math.max(0, Math.floor((now.getTime() - latestTimestamp) / (1000 * 60 * 60 * 24)));
-        let engagementStatus;
-        if (daysSinceLastActive > 5) {
-            engagementStatus = "DORMANT";
-        }
-        else if (daysSinceLastActive >= 3 || (weeklyAttemptCount === 0 && daysSinceLastActive >= 2)) {
-            engagementStatus = "LOW_CADENCE";
-        }
-        else {
-            engagementStatus = "ACTIVE";
-        }
-        const engagement = {
-            status: engagementStatus,
-            lastActiveAt: latestDate.toISOString(),
-            daysSinceLastActive,
-            weeklyAttemptCount,
-        };
-        return { calendarPace, engagement };
+    computeStudentPaceAndEngagement(student, activePlan, lessonCompletions = [], questionAttemptsOrSummary = [], achievements = [], examResults = [], subjectMetrics) {
+        return computeCalendarPaceAndEngagement({
+            student,
+            activePlan,
+            lessonCompletions,
+            questionAttemptsOrSummary,
+            achievements,
+            examResults,
+            subjectMetrics,
+        });
     }
     /**
      * Get all students with optional filters
@@ -663,8 +431,18 @@ export class StudentService {
                 }),
                 this.db.user.count({ where }),
             ]);
+            const enrichedCompact = compactStudents.map((cs) => {
+                const nameInfo = resolveNameAndInitials(cs);
+                return {
+                    ...cs,
+                    name: nameInfo.name,
+                    firstName: nameInfo.firstName,
+                    lastName: nameInfo.lastName,
+                    initials: nameInfo.initials,
+                };
+            });
             return {
-                data: compactStudents,
+                data: enrichedCompact,
                 summary: {
                     total: compactTotal,
                     onTrack: 0,
@@ -786,20 +564,20 @@ export class StudentService {
         }
         const studentIds = students.map((s) => s.id);
         const advisorIds = students.flatMap((s) => (s.guidanceAssignments || []).map((g) => g.advisorId).filter(Boolean));
-        const [userSettingsMap, studyPlansMap, attemptSummaryMap, advisorMap] = await Promise.all([
+        const [userSettingsMap, studyPlansMap, attemptSummaryMap, advisorMap, questionCountsBySubject,] = await Promise.all([
             this.fetchUserSettingsMap(studentIds),
             this.fetchStudyPlansMap(studentIds),
             this.fetchQuestionAttemptSummaries(studentIds),
             this.fetchAdvisorMap(advisorIds),
+            fetchQuestionCountsBySubject(this.db, dbSubjects),
         ]);
-        // Ensure deactivated badges are stripped out and attach target period + pace + engagement + academic failure info
-        const sanitizedStudents = students.map((s) => {
+        const formatStudentRow = (s, settingsMap, plansMap, attemptsMap, advMap) => {
             const enrichedGuidance = (s.guidanceAssignments || []).map((g) => ({
                 ...g,
-                advisor: g.advisor ?? (g.advisorId ? advisorMap.get(g.advisorId) || null : null),
+                advisor: g.advisor ?? (g.advisorId ? advMap.get(g.advisorId) || null : null),
             }));
-            const settings = userSettingsMap.get(s.id) || null;
-            const fetchedPlans = studyPlansMap.get(s.id);
+            const settings = settingsMap.get(s.id) || null;
+            const fetchedPlans = plansMap.get(s.id);
             const rawPlans = fetchedPlans && fetchedPlans.length > 0 ? fetchedPlans : (s.studyPlans || []);
             const plans = rawPlans.map((p) => ({
                 ...p,
@@ -811,11 +589,14 @@ export class StudentService {
                 .filter((p) => p.endDate && new Date(p.endDate) >= now)
                 .sort((a, b) => new Date(a.endDate).getTime() - new Date(b.endDate).getTime());
             const activeObj = futurePlans.length > 0 ? futurePlans[0] : (plans[0] || null);
-            const attemptSummary = attemptSummaryMap.get(s.id) ??
+            const attemptSummary = attemptsMap.get(s.id) ??
                 (Array.isArray(s.questionAttempts)
                     ? s.questionAttempts
                     : { latestAttemptMs: null, weeklyAttemptCount: 0 });
-            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(s, activeObj, s.lessonCompletions || [], attemptSummary, s.achievements || [], s.examResults || []);
+            // Comprehensive Subject Performance Calculation across ALL required subjects
+            const performance = this.computePerformanceAndTargets({ ...s, studyPlans: rawPlans }, settings, dbSubjects, questionCountsBySubject);
+            const subjectMetrics = performance.subjectMetrics || [];
+            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(s, activeObj, s.lessonCompletions || [], attemptSummary, s.achievements || [], s.examResults || [], subjectMetrics);
             const activeGuidance = enrichedGuidance.find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
             // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
@@ -827,11 +608,22 @@ export class StudentService {
             const conditionFailedSubjects = option2.conditionFailedSubjects;
             const failingSubjects = option2.failingSubjects;
             const totalExamsTaken = (s.examResults || []).length;
-            // Comprehensive Subject Performance Calculation across ALL required subjects
-            const performance = this.computePerformanceAndTargets({ ...s, studyPlans: rawPlans }, settings, dbSubjects);
-            const subjectMetrics = performance.subjectMetrics || [];
+            const nameInfo = resolveNameAndInitials(s);
+            const effectiveXp = Number(s.xp || 0);
+            const effectiveStreak = Number(s.streak || 0);
+            const effectiveLevel = s.level ?? getLevelFromXp(effectiveXp);
+            const combatStats = calculateCombatStats(effectiveLevel, effectiveStreak, s.equippedItem);
+            const { bonusPct: streakBonusPct } = getStreakMultiplier(effectiveStreak);
+            const xpProgress = getLevelProgress(effectiveXp);
             return {
                 ...s,
+                name: nameInfo.name,
+                firstName: nameInfo.firstName,
+                lastName: nameInfo.lastName,
+                initials: nameInfo.initials,
+                combatStats,
+                streakBonusPct,
+                xpProgress,
                 guidanceAssignments: enrichedGuidance,
                 studyPlans: rawPlans,
                 activeGuidance,
@@ -850,16 +642,43 @@ export class StudentService {
                 scorecardSummary: performance.scorecardSummary,
                 userBadges: (s.userBadges || []).filter((ub) => !ub.badge || ub.badge.isActive !== false),
             };
-        });
-        // Compute cohort summary counts
+        };
+        // Ensure deactivated badges are stripped out and attach target period + pace + engagement + academic failure info
+        const sanitizedStudents = students.map((s) => formatStudentRow(s, userSettingsMap, studyPlansMap, attemptSummaryMap, advisorMap));
+        // Compute cohort-wide summary counts (avoids page-sliced summary bias when paginated)
+        let summarySource = sanitizedStudents;
+        if (!hasCustomFilter && total > students.length && students.length > 0) {
+            const cohortRows = await this.db.user
+                .findMany({
+                where,
+                select: {
+                    id: true,
+                    createdAt: true,
+                    achievements: { select: { id: true, timestamp: true, subject: true, accuracy: true } },
+                    examResults: { select: { id: true, score: true, total: true, accuracy: true, subject: true, timestamp: true } },
+                    lessonCompletions: { select: { id: true, subject: true, status: true, updatedAt: true } },
+                    mastery: { select: { subject: true, proficiency: true, status: true } },
+                },
+            })
+                .catch(() => []);
+            if (Array.isArray(cohortRows) && cohortRows.length > 0) {
+                const cohortIds = cohortRows.map((c) => c.id);
+                const [cSettingsMap, cPlansMap, cAttemptsMap] = await Promise.all([
+                    this.fetchUserSettingsMap(cohortIds),
+                    this.fetchStudyPlansMap(cohortIds),
+                    this.fetchQuestionAttemptSummaries(cohortIds),
+                ]);
+                summarySource = cohortRows.map((c) => formatStudentRow(c, cSettingsMap, cPlansMap, cAttemptsMap, new Map()));
+            }
+        }
         const summary = {
             total: hasCustomFilter ? sanitizedStudents.length : total,
-            onTrack: sanitizedStudents.filter((s) => s.calendarPace?.status === "ON_TRACK").length,
-            behind: sanitizedStudents.filter((s) => s.calendarPace?.status === "BEHIND" || s.calendarPace?.status === "CRITICAL").length,
-            critical: sanitizedStudents.filter((s) => s.calendarPace?.status === "CRITICAL").length,
-            dormant: sanitizedStudents.filter((s) => s.engagement?.status === "DORMANT").length,
-            failing: sanitizedStudents.filter((s) => s.isFailing === true).length,
-            atRisk: sanitizedStudents.filter((s) => s.isFailing === true || s.calendarPace?.status === "CRITICAL" || s.engagement?.status === "DORMANT").length,
+            onTrack: summarySource.filter((s) => s.calendarPace?.status === "ON_TRACK").length,
+            behind: summarySource.filter((s) => s.calendarPace?.status === "BEHIND" || s.calendarPace?.status === "CRITICAL").length,
+            critical: summarySource.filter((s) => s.calendarPace?.status === "CRITICAL").length,
+            dormant: summarySource.filter((s) => s.engagement?.status === "DORMANT").length,
+            failing: summarySource.filter((s) => s.isFailing === true).length,
+            atRisk: summarySource.filter((s) => s.isFailing === true || s.calendarPace?.status === "CRITICAL" || s.engagement?.status === "DORMANT").length,
         };
         let resultStudents = sanitizedStudents;
         if (hasCustomFilter) {
@@ -945,210 +764,16 @@ export class StudentService {
     }
     /**
      * Helper to calculate technical performance, pointing scorecard, accuracy history,
-     * and study target periods matching BoardQuesters algorithms.
+     * and study target periods matching canonical Game algorithms.
      */
-    computePerformanceAndTargets(student, userSettings, dbSubjects) {
-        const OFFICIAL_DISCIPLINES = [
-            "Clinical Chemistry",
-            "Microbiology",
-            "Hematology",
-            "Immunology & Serology and Immunohematology",
-            "Clinical Microscopy & Parasitology",
-            "Histopathology and Medtech Laws",
-        ];
-        const dbSubjectNames = Array.isArray(dbSubjects) && dbSubjects.length > 0
-            ? dbSubjects
-                .filter((s) => {
-                const lower = (s.name || "").toLowerCase().trim();
-                const isOfficial = OFFICIAL_DISCIPLINES.some((o) => lower.includes(o.toLowerCase()) || o.toLowerCase().includes(lower));
-                const hasModules = Array.isArray(s.modules) && s.modules.some((m) => m.isPublished !== false);
-                return isOfficial || hasModules;
-            })
-                .map((s) => s.name)
-            : null;
-        const STANDARD_SUBJECTS = (dbSubjectNames && dbSubjectNames.length > 0)
-            ? dbSubjectNames
-            : OFFICIAL_DISCIPLINES;
-        const RADAR_LABELS = {
-            "Clinical Chemistry": "Chemistry",
-            "Hematology": "Hematology",
-            "Microbiology": "Microbiology",
-            "Immunology & Serology and Immunohematology": "Immunochem",
-            "Clinical Microscopy & Parasitology": "Microscopy",
-            "Histopathology & MT Laws": "Histopath",
-            "Histopathology and Medtech Laws": "Histopath",
-        };
-        const CURRICULUM_LESSONS_MAP = {
-            "Clinical Chemistry": 2,
-            "Hematology": 2,
-            "Microbiology": 2,
-            "Immunology & Serology and Immunohematology": 2,
-            "Clinical Microscopy & Parasitology": 2,
-            "Histopathology & MT Laws": 2,
-            "Histopathology and Medtech Laws": 2,
-        };
-        if (Array.isArray(dbSubjects) && dbSubjects.length > 0) {
-            dbSubjects.forEach((sub) => {
-                const count = Array.isArray(sub.modules) ? sub.modules.filter((m) => m.isPublished !== false).length : 0;
-                if (count > 0) {
-                    CURRICULUM_LESSONS_MAP[sub.name] = count;
-                }
-            });
-        }
-        const normalize = (name) => {
-            return normalizeSubjectDomain(name);
-        };
-        const allCompletions = student.lessonCompletions || [];
-        const allExamResults = student.examResults || [];
-        const allMastery = student.mastery || [];
-        const allAchievements = student.achievements || [];
-        const allStudyPlans = (student.studyPlans || []).map((sp) => ({
-            ...sp,
-            startDate: sp.startDate ? new Date(sp.startDate).toISOString() : (sp.createdAt ? new Date(sp.createdAt).toISOString() : new Date().toISOString()),
-            endDate: sp.endDate ? new Date(sp.endDate).toISOString() : (sp.targetDate ? new Date(sp.targetDate).toISOString() : new Date().toISOString()),
-            targetDate: sp.endDate ? new Date(sp.endDate).toISOString() : (sp.targetDate ? new Date(sp.targetDate).toISOString() : new Date().toISOString()),
-            priority: sp.priority || "MEDIUM",
-            goal: sp.goal || "",
-            targetQuestions: typeof sp.targetQuestions === "number" ? sp.targetQuestions : 50,
-            targetAccuracy: typeof sp.targetAccuracy === "number" ? sp.targetAccuracy : 75,
-            notes: sp.notes || "",
-            status: sp.status || "IN_PROGRESS",
-        }));
-        // 1. Compute Subject Metrics
-        const subjectMetrics = STANDARD_SUBJECTS.map((subjectName) => {
-            const normSubject = subjectName.trim().toLowerCase();
-            const totalLessons = CURRICULUM_LESSONS_MAP[subjectName] || 2;
-            const completedCount = allCompletions.filter((c) => {
-                const s = (c.subject || "").trim().toLowerCase();
-                return (s === normSubject || s.includes(normSubject) || normSubject.includes(s)) && c.status === "completed";
-            }).length;
-            const completion = totalLessons > 0 ? Math.min(100, Math.round((completedCount / totalLessons) * 100)) : 0;
-            const matchedExams = allExamResults.filter((e) => {
-                const s = normalize(e.subject || "");
-                return s === subjectName;
-            });
-            const totalQAnswered = matchedExams.reduce((sum, r) => sum + (r.total || 0), 0);
-            const totalCorrect = matchedExams.reduce((sum, r) => sum + (r.score || 0), 0);
-            const rawAccuracy = totalQAnswered > 0 ? (totalCorrect / totalQAnswered) * 100 : 0;
-            const volumeWeight = Math.min(1.0, totalQAnswered / 100);
-            const dbMasteryRecord = allMastery.find((m) => normalize(m.subject || "") === subjectName);
-            const { proficiency, status } = calculateSubjectProficiency({
-                dbMastery: dbMasteryRecord,
-                exams: matchedExams,
-                completedLessons: completedCount,
-                totalLessons,
-            });
-            // BoardQuesters pointing formula: 25 Pts per correct question answered + 6 Pts per % completion (capped at 1,200 max)
-            const points = Math.min(1200, Math.round(totalCorrect * 25 + completion * 6));
-            return {
-                subject: subjectName,
-                shortName: subjectName.split(" ")[0],
-                radarLabel: RADAR_LABELS[subjectName] || subjectName.split(" ")[0],
-                completion,
-                mastery: Math.round(rawAccuracy),
-                proficiency,
-                totalQuestionsAnswered: totalQAnswered,
-                totalCorrect,
-                masteryStatus: status,
-                status,
-                points,
-            };
+    computePerformanceAndTargets(student, userSettings, dbSubjects, questionCountsBySubject, topicBreakdownBySubject) {
+        return computeSubjectMetricsAndScorecard({
+            student,
+            userSettings,
+            dbSubjects,
+            questionCountsBySubject,
+            topicBreakdownBySubject,
         });
-        // 2. Compute pointing system totals
-        const disciplinePoints = subjectMetrics.reduce((acc, m) => acc + (m.points || 0), 0);
-        const totalPoints = disciplinePoints + (student.xp || 0);
-        const avgProficiency = calculateReadinessScore(subjectMetrics);
-        const avgCompletion = subjectMetrics.length > 0
-            ? Math.round(subjectMetrics.reduce((acc, m) => acc + m.completion, 0) / subjectMetrics.length)
-            : 0;
-        const masteredCount = subjectMetrics.filter((m) => m.status === "Mastered").length;
-        // Standing Tier
-        const tierStanding = calculateStandingTier(avgProficiency, totalPoints);
-        // 3. Compute Accuracy History Bar Chart Data
-        const accuracyHistory = STANDARD_SUBJECTS.map((subName) => {
-            const canonical = normalize(subName);
-            const relevantExams = allExamResults.filter((e) => normalize(e.subject || "") === canonical);
-            const relevantAchievements = allAchievements.filter((a) => normalize(a.subject || "") === canonical && a.accuracy !== null && a.accuracy !== undefined);
-            let avgAcc = 0;
-            let attemptCount = relevantExams.length;
-            const totalScore = relevantExams.reduce((sum, r) => sum + (r.score || 0), 0);
-            const totalQuestions = relevantExams.reduce((sum, r) => sum + (r.total || 0), 0);
-            if (relevantExams.length > 0) {
-                const sumAcc = relevantExams.reduce((sum, r) => sum + (r.accuracy || 0), 0);
-                avgAcc = Math.round(sumAcc / relevantExams.length);
-            }
-            else if (relevantAchievements.length > 0) {
-                const sumAcc = relevantAchievements.reduce((sum, a) => sum + (a.accuracy || 0), 0);
-                avgAcc = Math.round(sumAcc / relevantAchievements.length);
-                attemptCount = relevantAchievements.length;
-            }
-            return {
-                subject: RADAR_LABELS[canonical] || canonical.split(" ")[0],
-                fullSubjectName: canonical,
-                avgAccuracy: avgAcc,
-                attemptCount,
-                totalScore,
-                totalQuestions,
-            };
-        });
-        // 4. Compute Active Mission Objective Milestone
-        const now = new Date();
-        const futurePlans = allStudyPlans
-            .filter((p) => new Date(p.endDate || p.targetDate || p.createdAt) >= now)
-            .sort((a, b) => {
-            const dateA = new Date(a.endDate || a.targetDate || a.createdAt).getTime();
-            const dateB = new Date(b.endDate || b.targetDate || b.createdAt).getTime();
-            return dateA - dateB;
-        });
-        const activePlan = futurePlans.length > 0 ? futurePlans[0] : (allStudyPlans[0] || null);
-        let activeObjective = null;
-        if (activePlan) {
-            const targetEndDate = new Date(activePlan.endDate || activePlan.targetDate || activePlan.createdAt);
-            const diffDays = Math.max(0, Math.ceil((targetEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
-            const matchedMetric = subjectMetrics.find((m) => normalize(m.subject) === normalize(activePlan.subject));
-            activeObjective = {
-                id: typeof activePlan.id === "object" && activePlan.id ? activePlan.id.toString() : String(activePlan.id || ""),
-                subject: activePlan.subject,
-                startDate: activePlan.startDate,
-                endDate: activePlan.endDate,
-                targetDate: activePlan.endDate || activePlan.targetDate,
-                priority: activePlan.priority || "MEDIUM",
-                goal: activePlan.goal || "",
-                targetQuestions: typeof activePlan.targetQuestions === "number" ? activePlan.targetQuestions : 50,
-                targetAccuracy: typeof activePlan.targetAccuracy === "number" ? activePlan.targetAccuracy : 75,
-                notes: activePlan.notes || "",
-                status: activePlan.status || "IN_PROGRESS",
-                daysRemaining: diffDays,
-                mastery: matchedMetric?.proficiency ?? matchedMetric?.mastery ?? 0,
-                completion: matchedMetric?.completion ?? 0,
-                statusMastery: matchedMetric?.status ?? "In Training",
-            };
-        }
-        return {
-            userSettings: userSettings || {
-                userId: student.id,
-                focusSubject: "none",
-                targetExamDate: null,
-                targetBatch: "",
-                school: "",
-                dailyQuota: 50,
-                defaultDifficulty: "MEDIUM",
-            },
-            studyPlans: allStudyPlans,
-            subjectMetrics,
-            accuracyHistory,
-            avgProficiency: Number(avgProficiency.toFixed(1)),
-            scorecardSummary: {
-                totalPoints,
-                disciplinePoints,
-                avgProficiency: Number(avgProficiency.toFixed(1)),
-                avgCompletion,
-                masteredCount,
-                totalSubjects: STANDARD_SUBJECTS.length,
-                tierStanding,
-            },
-            activeObjective,
-        };
     }
     /**
      * Get student profile by ID with full performance and game target period data
@@ -1220,8 +845,33 @@ export class StudentService {
                 fetchedPlans && fetchedPlans.length > 0
                     ? fetchedPlans
                     : (sanitizedStudent.studyPlans || []);
-            // Compute performance metrics and target periods matching BoardQuesters
-            const performanceData = this.computePerformanceAndTargets(sanitizedStudent, userSettings, dbSubjects);
+            // Dynamically validate & sync DailyLogin streak and resolve firstName/lastName/initials
+            const [streakResult, topicMasteryResult] = await Promise.all([
+                syncAndValidateUserStreak(this.db, studentId, sanitizedStudent.streak || 0),
+                computeTopicMasteryForStudent(this.db, studentId, {
+                    studentName: sanitizedStudent.name,
+                    preloadedSubjects: dbSubjects,
+                    examResults: sanitizedStudent.examResults || [],
+                }).catch(() => null),
+            ]);
+            sanitizedStudent.streak = streakResult.streak;
+            if (streakResult.firstName && !sanitizedStudent.firstName) {
+                sanitizedStudent.firstName = streakResult.firstName;
+            }
+            if (streakResult.lastName && !sanitizedStudent.lastName) {
+                sanitizedStudent.lastName = streakResult.lastName;
+            }
+            const nameInfo = resolveNameAndInitials(sanitizedStudent);
+            const effectiveXp = Number(sanitizedStudent.xp || 0);
+            const effectiveLevel = sanitizedStudent.xp !== undefined && sanitizedStudent.xp !== null
+                ? getLevelFromXp(effectiveXp)
+                : Number(sanitizedStudent.level || 1);
+            sanitizedStudent.level = effectiveLevel;
+            const combatStats = calculateCombatStats(effectiveLevel, sanitizedStudent.streak || 0, sanitizedStudent.equippedItem);
+            const { bonusPct: streakBonusPct } = getStreakMultiplier(sanitizedStudent.streak || 0);
+            const xpProgress = getLevelProgress(effectiveXp);
+            // Compute performance metrics and target periods matching canonical Game formula
+            const performanceData = this.computePerformanceAndTargets(sanitizedStudent, userSettings, dbSubjects, topicMasteryResult?.questionCountsBySubject, topicMasteryResult?.breakdownMap);
             // Fetch Review Center candidate transcript if enrolled (passing preloaded candidate)
             let reviewCenterTranscript = null;
             try {
@@ -1245,7 +895,7 @@ export class StudentService {
                     ? sanitizedStudent.questionAttempts
                     : { latestAttemptMs: null, weeklyAttemptCount: 0 });
             // Compute calendar pace lag and activity engagement
-            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(sanitizedStudent, performanceData.activeObjective, sanitizedStudent.lessonCompletions || [], attemptSummary, sanitizedStudent.achievements || [], sanitizedStudent.examResults || []);
+            const { calendarPace, engagement: eng } = this.computeStudentPaceAndEngagement(sanitizedStudent, performanceData.activeObjective, sanitizedStudent.lessonCompletions || [], attemptSummary, sanitizedStudent.achievements || [], sanitizedStudent.examResults || [], performanceData.subjectMetrics);
             const activeGuidance = (sanitizedStudent.guidanceAssignments || []).find((g) => String(g.status).toUpperCase() === "PENDING" ||
                 String(g.status).toUpperCase() === "IN_PROGRESS") || null;
             // Option 2: Point-Weighted Subject + PRC Board Weights Academic Standing
@@ -1259,6 +909,13 @@ export class StudentService {
             const failingSubjects = option2.failingSubjects;
             return {
                 ...sanitizedStudent,
+                name: nameInfo.name,
+                firstName: nameInfo.firstName,
+                lastName: nameInfo.lastName,
+                initials: nameInfo.initials,
+                combatStats,
+                streakBonusPct,
+                xpProgress,
                 ...performanceData,
                 activeGuidance,
                 calendarPace,
@@ -1278,7 +935,7 @@ export class StudentService {
         catch (err) {
             if (err instanceof ApiError)
                 throw err;
-            throw new ApiError(404, "Student not found");
+            throw err;
         }
     }
     /**

@@ -41,9 +41,9 @@ import {
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import {
-  getSubjectTopicMasteryAction,
+  useTopicMastery,
   type SubjectTopicMasteryResponse
-} from '@/app/actions/study';
+} from '@/hooks/useStudentQueries';
 
 interface TopicMasteryModalProps {
   open: boolean;
@@ -79,48 +79,25 @@ export function TopicMasteryModal({
 }: TopicMasteryModalProps) {
   const router = useRouter();
 
-  const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<SubjectTopicMasteryResponse | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('ALL');
   const [sortBy, setSortBy] = useState<SortOption>('PRIORITY');
 
-  // Fetch topic breakdown data whenever modal opens for a subject
+  const { data: queryData, isLoading: loading, refetch } = useTopicMastery(subjectName || undefined, {
+    enabled: Boolean(open && subjectName),
+  });
+  const data = (queryData as SubjectTopicMasteryResponse | undefined) ?? null;
+
   useEffect(() => {
-    if (!open || !subjectName) return;
-
-    let isMounted = true;
-    setLoading(true);
-    setSearchQuery('');
-    setStatusFilter('ALL');
-
-    getSubjectTopicMasteryAction(subjectName)
-      .then((res) => {
-        if (isMounted) {
-          setData(res);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load topic mastery:', err);
-      })
-      .finally(() => {
-        if (isMounted) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+    if (open && subjectName) {
+      setSearchQuery('');
+      setStatusFilter('ALL');
+    }
   }, [open, subjectName]);
 
   const refreshData = () => {
     if (!subjectName) return;
-    setLoading(true);
-    getSubjectTopicMasteryAction(subjectName)
-      .then((res) => setData(res))
-      .catch((err) => console.error(err))
-      .finally(() => setLoading(false));
+    void refetch();
   };
 
   const IconComponent = subjectName ? SUBJECT_ICONS[subjectName] || FlaskConical : FlaskConical;

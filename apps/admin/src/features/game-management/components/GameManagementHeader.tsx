@@ -1,31 +1,44 @@
-import { Gamepad2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Gamepad2, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface GameManagementHeaderProps {
-  embedded?: boolean;
+  activeTab: "badges" | "ranks";
+  onAddClick?: () => void;
 }
 
 export default function GameManagementHeader({
-  embedded = false,
-}: GameManagementHeaderProps = {}) {
+  activeTab,
+  onAddClick,
+}: GameManagementHeaderProps) {
+  const isRanks = activeTab === "ranks";
+
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between sticky top-0 bg-background/95 backdrop-blur-md pb-3 pt-3.5 border-b border-border z-10 font-sans shrink-0",
-        embedded
-          ? "-mt-2 -mx-0 px-0"
-          : "-mt-4 -mx-4 md:-mt-6 md:-mx-6 px-4 md:px-6"
-      )}
-    >
-      <div>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col gap-0.5">
         <h1 className="text-lg md:text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-          <Gamepad2 className="text-primary size-5" />
+          <Gamepad2 className="size-5 text-primary" aria-hidden="true" />
           Game Management
         </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Configure study game badges, aspirant rank tiers, and scoring thresholds.
+        <p className="text-xs text-muted-foreground">
+          {isRanks
+            ? "Configure aspirant rank tiers, level brackets, XP thresholds, and progression perks."
+            : "Configure study game badges, unlock rules, and XP achievement rewards."}
         </p>
       </div>
+
+      {onAddClick && (
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            onClick={onAddClick}
+            className="cursor-pointer font-medium gap-1.5"
+          >
+            <Plus aria-hidden="true" />
+            <span>{isRanks ? "Create Rank Tier" : "Add Badge"}</span>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

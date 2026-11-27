@@ -129,9 +129,8 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
       data: SUBJECT_AREAS.map((subject) => ({
         userId: user.id,
         subject,
-        masteryLevel: 0,
-        questionsAttempted: 0,
-        questionsCorrect: 0,
+        proficiency: 0,
+        status: "Not Started",
       })),
     });
   } catch (mErr) {

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
   Flame,
@@ -28,49 +29,66 @@ import {
   type AppNotification,
 } from '@/lib/notifications';
 import {
-  getStudentGuidanceAssignmentsAction,
+  studentQueryKeys,
+  useGuidanceAssignments,
+  useStudyPlans,
+  useDeadlineEvent,
+  useSubjectMetrics,
   type GuidanceAssignmentRecord,
-} from '@/app/actions/guidance';
-import { getStudyPlans, getGameDeadlineEvent } from '@/app/actions/study-plan';
-import { getSubjectMetrics } from '@/app/actions/study';
+} from '@/hooks/useStudentQueries';
 import { GuidanceCounselingDialog } from '@/components/guidance/GuidanceCounselingDialog';
 import { cn } from '@/lib/utils';
+
+const EMPTY_ARRAY: any[] = [];
 
 interface NotificationBellProps {
   user: any;
 }
 
 export function NotificationBell({ user }: NotificationBellProps) {
-  const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [guidanceList, setGuidanceList] = useState<GuidanceAssignmentRecord[]>([]);
+  const queryClient = useQueryClient();
+  const [mounted, setMounted] = useState(false);
+  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
   const [open, setOpen] = useState(false);
   const [selectedGuidance, setSelectedGuidance] = useState<GuidanceAssignmentRecord | null>(null);
   const [isGuidanceDialogOpen, setIsGuidanceDialogOpen] = useState(false);
 
-  const fetchGuidanceAndSync = useCallback(async () => {
-    try {
-      const [guidanceRes, plans, program, metrics] = await Promise.all([
-        getStudentGuidanceAssignmentsAction().catch(() => ({ success: false, data: [] })),
-        getStudyPlans().catch(() => []),
-        getGameDeadlineEvent().catch(() => null),
-        getSubjectMetrics().catch(() => []),
-      ]);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-      const list = guidanceRes.success && guidanceRes.data ? guidanceRes.data : [];
-      setGuidanceList(list);
-      const notifs = generateDynamicNotifications(user, list, plans, program, metrics);
-      setNotifications(notifs);
-    } catch (e) {
-      const notifs = generateDynamicNotifications(user, []);
-      setNotifications(notifs);
+  const { data: guidanceData } = useGuidanceAssignments({ enabled: Boolean(user?.id) });
+  const { data: plansData } = useStudyPlans({ enabled: Boolean(user?.id) });
+  const { data: programData } = useDeadlineEvent({ enabled: Boolean(user?.id) });
+  const { data: metricsData } = useSubjectMetrics({ enabled: Boolean(user?.id) });
+
+  const guidanceList = guidanceData ?? EMPTY_ARRAY;
+  const plans = plansData ?? EMPTY_ARRAY;
+  const program = programData ?? null;
+  const metrics = metricsData ?? EMPTY_ARRAY;
+
+  const notifications = useMemo(() => {
+    if (!mounted) return EMPTY_ARRAY;
+    let base: AppNotification[];
+    try {
+      base = generateDynamicNotifications(user, guidanceList, plans, program, metrics);
+    } catch {
+      base = generateDynamicNotifications(user, EMPTY_ARRAY);
     }
-  }, [user]);
+    if (readIds.size === 0 && dismissedIds.size === 0) {
+      return base;
+    }
+    return base
+      .filter((n) => !dismissedIds.has(n.id))
+      .map((n) => (readIds.has(n.id) ? { ...n, read: true } : n));
+  }, [mounted, user, guidanceList, plans, program, metrics, readIds, dismissedIds]);
 
   useEffect(() => {
-    fetchGuidanceAndSync();
-
     const handleSync = () => {
-      fetchGuidanceAndSync();
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.guidance() });
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.studyPlans() });
+      queryClient.invalidateQueries({ queryKey: studentQueryKeys.subjectMetrics() });
     };
 
     window.addEventListener('bq_settings_updated', handleSync);
@@ -84,20 +102,27 @@ export function NotificationBell({ user }: NotificationBellProps) {
       window.removeEventListener('bq_guidance_updated', handleSync);
       window.removeEventListener('bq_study_plan_updated', handleSync);
     };
-  }, [fetchGuidanceAndSync]);
+  }, [queryClient]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const handleMarkAllRead = () => {
     markAllNotificationsAsRead(notifications);
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setReadIds((prev) => {
+      const next = new Set(prev);
+      notifications.forEach((n) => next.add(n.id));
+      return next;
+    });
   };
 
   const handleItemClick = (n: AppNotification) => {
     markNotificationAsRead(n.id);
-    setNotifications(prev =>
-      prev.map(item => (item.id === n.id ? { ...item, read: true } : item))
-    );
+    setReadIds((prev) => {
+      if (prev.has(n.id)) return prev;
+      const next = new Set(prev);
+      next.add(n.id);
+      return next;
+    });
 
     if (n.type === 'guidance' || n.type === 'guidance_resolved') {
       if (n.guidanceData) {
@@ -118,7 +143,12 @@ export function NotificationBell({ user }: NotificationBellProps) {
     e.stopPropagation();
     e.preventDefault();
     markNotificationAsRead(id);
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    setDismissedIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
   };
 
   return (
@@ -382,7 +412,9 @@ export function NotificationBell({ user }: NotificationBellProps) {
         guidance={selectedGuidance}
         open={isGuidanceDialogOpen}
         onOpenChange={setIsGuidanceDialogOpen}
-        onAcknowledged={fetchGuidanceAndSync}
+        onAcknowledged={() => {
+          queryClient.invalidateQueries({ queryKey: studentQueryKeys.guidance() });
+        }}
       />
     </>
   );
